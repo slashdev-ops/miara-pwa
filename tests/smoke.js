@@ -3877,6 +3877,12 @@ tryc('motyw A: panel wyniku (.readout, .stan) w tokenie --hero; w ciemnym ciemny
 });
 tryc('motyw A: przycisk rozgrzewki zawija napis zamiast go ucinać', () => /white-space:normal/.test(cssRule('.warm-go .btn')));
 tryc('motyw A: nowa pamięć podręczna miara-v6 (nowe kolory i sylwetka.js u wszystkich przy pierwszym otwarciu)', () => /const CACHE = 'miara-v6'/.test(fs.readFileSync(path.join(root, 'sw.js'), 'utf8')));
+// Przegląd motywu A, runda 3 (28.11.2026): „Mam tylko” w tym samym wzorze zaznaczenia co kafelki (Z10: jeden wzór zamiast trzech), ramka kontrolki 3:1
+tryc('motyw A: „Mam tylko” zaznaczone jak kafelek (tło --tint, ramka i obrys --green), niezaznaczone z ramką --edge', () => {
+  const rule = (sel) => { const i = sysCss.indexOf(sel + '{'); return i < 0 ? '' : sysCss.slice(i + sel.length + 1, sysCss.indexOf('}', i)); };
+  const on = rule('.eqf button[aria-pressed="true"]'), off = rule('.eqf button');
+  return /background:var\(--tint\)/.test(on) && /border-color:var\(--green\)/.test(on) && /inset 0 0 0 1px var\(--green\)/.test(on) && /border:1px solid var\(--edge\)/.test(off);
+});
 chain.then(() => {
   console.log(`WYNIK: ${ok} OK, ${bad} BLAD`);
   process.exit(bad ? 1 : 0);
