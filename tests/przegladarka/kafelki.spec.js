@@ -1,5 +1,5 @@
 // Kafelki wyboru zamiast pigułek (20.11.2026): .chips i .seg to siatka równych kolumn, kafelek 12 px, min. 48 px,
-// wybrany z wypełnieniem, wewnętrznym obrysem 2 px i pogrubieniem; przełączenie nie zmienia rozmiaru kafelka.
+// wybrany z jasnym tłem --tint, obrysem 2 px w zieleni i pogrubieniem (motyw A, 28.11.2026); przełączenie nie zmienia rozmiaru kafelka.
 const { test, expect } = require('@playwright/test');
 
 // Test sam ustawia szerokość i schemat kolorów, więc wystarczy jedna przeglądarka-projekt na silnik
@@ -113,5 +113,32 @@ for (const w of [320, 390]) for (const scheme of ['light', 'dark']) {
     // Niewybrany: bez inset 2 px
     const off = await page.locator('#lite [data-lite^="feel:"][aria-pressed="false"]').first().evaluate((e) => getComputedStyle(e).boxShadow);
     expect(off).not.toMatch(/ 2px/);
+  });
+}
+
+// Strażnik wzoru zaznaczenia (przegląd motywu A, 29.11.2026): każdy widoczny wybrany przycisk (aria-pressed="true")
+// ma tło --tint i ramkę w zieleni, więc nowy element nie wprowadzi kolejnego wzoru i nie będzie wyglądał jak przycisk główny
+for (const scheme of ['light', 'dark']) {
+  test(`jeden wzór zaznaczenia (${scheme}): wybrany ma tło --tint i ramkę --green na każdym ekranie`, async ({ page }) => {
+    const errors = await open(page, '#demo-start', 390, scheme);
+    const bad = [];
+    for (const v of ['day', 'meals', 'train', 'health', 'set', 'pet', 'intro', 'review', 'sos', 'mob', 'knee']) {
+      await page.evaluate((t) => { S.tab = t; render(); document.querySelectorAll('details.fold').forEach((d) => { d.open = true; }); }, v);
+      const found = await page.evaluate(() => {
+        const cv = document.createElement('canvas').getContext('2d'), root = getComputedStyle(document.documentElement);
+        const norm = (c) => { cv.fillStyle = '#000'; cv.fillStyle = c.trim(); return cv.fillStyle.toLowerCase(); };
+        const tint = norm(root.getPropertyValue('--tint')), green = norm(root.getPropertyValue('--green'));
+        const out = [];
+        for (const el of document.querySelectorAll('#main [aria-pressed="true"]')) {
+          const r = el.getBoundingClientRect(); if (!r.width || !r.height) continue;
+          const s = getComputedStyle(el), bg = norm(s.backgroundColor), bc = norm(s.borderTopColor);
+          if (bg !== tint || bc !== green) out.push(`${el.className || el.tagName}|${el.textContent.trim().slice(0, 16)}|tło ${bg}|ramka ${bc}`);
+        }
+        return out;
+      });
+      for (const f of found) bad.push(`${v}: ${f}`);
+    }
+    expect([...new Set(bad)], 'inny wzór zaznaczenia').toEqual([]);
+    expect(errors).toEqual([]);
   });
 }
