@@ -178,7 +178,7 @@ tryc('odznaka świętowana raz (petSeen)', () => {
 });
 tryc('wprowadzenie: 1 ekran danych, Zaczynam, bez kropek postępu i bez wyboru zwierzaka', () => { const a = view('intro', { introStep: 0, wel: null }); return a.includes('Twoje dane') && !a.includes('data-intronext') && a.includes('>Zaczynam<') && !a.includes('Krok 1 z') && !a.includes('data-petkind'); });
 const swSrc = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
-check('sw.js: pet.js i krój pisma w pamięci podręcznej, CACHE miara-v7 (motyw A: jeden wzór zaznaczenia)', swSrc.includes("'./pet.js'") && swSrc.includes("'miara-v7'") && swSrc.includes("'./fonts/fraunces-latin-ext-600-normal.woff2'"));
+check('sw.js: pet.js i krój pisma w pamięci podręcznej, CACHE miara-v8 (WCAG AAA: źródła, skróty, kontrast)', swSrc.includes("'./pet.js'") && swSrc.includes("'miara-v8'") && swSrc.includes("'./fonts/fraunces-latin-ext-600-normal.woff2'"));
 check('index.html: pet.js przed app.js', /pet\.js[\s\S]*app\.js/.test(html));
 
 // Zwierzak: sylwetka z pomiarów (opcjonalna)
@@ -1191,7 +1191,7 @@ tryc('dopasuj: wpisy „tylko dziś” starsze niż 7 dni są usuwane, nowsze i 
 tryc('dopasuj: stare dane bez adj i ver liczą plan jak dotąd', () => { const S = T.S(); delete S.adj; delete S.ver; return sandbox.dopOf('o1') === null; });
 // P1: ekran. Makra na karcie otwierają arkusz „Dopasuj danie”; zapis na dziś albo jako Twoja wersja; Zjem zapisuje dopasowane kcal
 const dopOpen = () => { const S = T.S(); S.adj = {}; S.ver = {}; view('meals', {}); const id = T.planIds()[0]; click({ dop: id }); return id; };
-tryc('dopasuj: makra na karcie posiłku to przycisk „Dopasuj makro dania”', () => { const S = T.S(); S.adj = {}; S.ver = {}; const h = view('meals', {}), id = T.planIds()[0]; return new RegExp('<button[^>]*data-dop="' + id + '"[^>]*aria-label="Dopasuj makro dania').test(h); });
+tryc('dopasuj: makra na karcie posiłku to przycisk „Dopasuj makro dania” (nazwa z treści, WCAG 2.5.3)', () => { const S = T.S(); S.adj = {}; S.ver = {}; const h = view('meals', {}), id = T.planIds()[0]; return new RegExp('<button[^>]*data-dop="' + id + '"[^>]*><span class="sr">Dopasuj makro dania').test(h); });
 tryc('dopasuj: arkusz: dialog, 3 suwaki makr z „przez:”, kafelki (Lżej niezaznaczony), przełącznik wyłączony, „Zapisz na dziś”', () => { dopOpen(); const h = sheetH();
   return /role="dialog"/.test(h) && h.includes('aria-modal="true"') && h.includes('Dopasuj danie') && (h.match(/data-dopsl="a"/g) || []).length >= 2 && h.includes('przez:')
     && /data-doptile="l"[^>]*aria-pressed="false"/.test(h) && h.includes('data-dopreset') && /role="switch"[^>]*aria-checked="false"[^>]*data-dopkeep|data-dopkeep[^>]*aria-checked="false"/.test(h) && h.includes('Zapisz na dziś'); });
@@ -1465,9 +1465,9 @@ tryc('jasne etykiety: filtr produktów pokazuje stan w tekście (chcę, bez)', (
   const h = view('meals', S0);
   return h.includes(`${c} (chcę)`) && h.includes(`${T.CHIPS[1]} (bez)`) && h.includes(`aria-pressed="true"`);
 });
-tryc('jasne etykiety: tydzień cyklu „Tydzień 1” zamiast „1”, dni sesji pełną nazwą dla czytnika', () => {
+tryc('jasne etykiety: tydzień cyklu „Tydzień 1” zamiast „1”, dni sesji: widoczny skrót i pełna nazwa dla czytnika (WCAG 2.5.3)', () => {
   const d = view('day', BASE({ sex: 'K' })), k = view('knee', BASE());
-  return d.includes('>Tydzień 1</button>') && k.includes('aria-label="poniedziałek"') && k.includes('aria-label="niedziela"');
+  return d.includes('>Tydzień 1</button>') && k.includes('aria-label="pn, poniedziałek"') && k.includes('aria-label="nd, niedziela"');
 });
 
 // Propozycja trybu po wprowadzeniu danych i tryb „Przyrost masy” (decyzja 10.11.2026; Iraki i in. 2019 PMC6680710, ISSN 2017 PMC5477153)
@@ -3876,13 +3876,19 @@ tryc('motyw A: panel wyniku (.readout, .stan) w tokenie --hero; w ciemnym ciemny
   if (bad.length) throw new Error(bad.join('; ')); return true;
 });
 tryc('motyw A: przycisk rozgrzewki zawija napis zamiast go ucinać', () => /white-space:normal/.test(cssRule('.warm-go .btn')));
-tryc('motyw A: nowa pamięć podręczna miara-v7 (nowe kolory u wszystkich przy pierwszym otwarciu)', () => /const CACHE = 'miara-v7'/.test(fs.readFileSync(path.join(root, 'sw.js'), 'utf8')));
+tryc('motyw A: nowa pamięć podręczna miara-v8 (poprawki AAA u wszystkich przy pierwszym otwarciu)', () => /const CACHE = 'miara-v8'/.test(fs.readFileSync(path.join(root, 'sw.js'), 'utf8')));
 // Przegląd motywu A, runda 3 (28.11.2026): „Mam tylko” w tym samym wzorze zaznaczenia co kafelki (Z10: jeden wzór zamiast trzech), ramka kontrolki 3:1
 tryc('motyw A: „Mam tylko” zaznaczone jak kafelek (tło --tint, ramka i obrys --green), niezaznaczone z ramką --edge', () => {
   const rule = (sel) => { const i = sysCss.indexOf(sel + '{'); return i < 0 ? '' : sysCss.slice(i + sel.length + 1, sysCss.indexOf('}', i)); };
   const on = rule('.eqf button[aria-pressed="true"]'), off = rule('.eqf button');
   return /background:var\(--tint\)/.test(on) && /border-color:var\(--green\)/.test(on) && /inset 0 0 0 1px var\(--green\)/.test(on) && /border:1px solid var\(--edge\)/.test(off);
 });
+// WCAG 2.1 AAA (29.11.2026): źródła zwinięte z linkami 44 px, objaśnienia skrótów, kontrast i interlinia
+tryc('AAA 2.5.5: źródła to zwijana lista, każdy link w osobnym wierszu', () => { const h = sandbox.srcHtml(['hall', 'glyc']); return /^<details class="srcl"/.test(h) && h.includes('<summary>Źródła (2)</summary>') && (h.match(/<li><a href="https:/g) || []).length === 2 && sandbox.srcHtml(['hall']).includes('<summary>Źródło</summary>') && sandbox.srcHtml([]) === ''; });
+tryc('AAA 2.5.5: link źródła ma co najmniej 44 px wysokości', () => /\.srcl a\{[^}]*min-height:44px/.test(sysCss) && /\.srcl summary\{[^}]*min-height:44px/.test(sysCss) && /\.srcone a\{[^}]*min-height:44px/.test(sysCss));
+tryc('AAA 3.1.4: skróty z ekranu dostają objaśnienie, bez skrótów nic się nie dopisuje', () => { const h = sandbox.skrotyHtml('BMI 24, FFM 50 kg, 300 kcal, MET 3,5, BMI'); return h.includes('class="fold skroty"') && (h.match(/<dt>/g) || []).length === 4 && h.includes('<dt>BMI</dt><dd>wskaźnik masy ciała') && sandbox.skrotyHtml('Waga 80 kg, kroki 9000') === '' && sandbox.skrotyHtml('METODA') === ''; });
+tryc('AAA 2.5.3: dzień tygodnia ma w nazwie widoczny skrót, przycisk dopasowania makra bez etykiety zastępującej treść', () => !/aria-label="\$\{f\}"/.test(fs.readFileSync(path.join(root, "app.js"), "utf8")) && !/class="dopbtn"[^>]*aria-label=/.test(fs.readFileSync(path.join(root, "app.js"), "utf8")));
+tryc('AAA 1.4.6/1.4.8: kafelki czasu bez przezroczystości tekstu, notka pokazowa z interlinią 1,5', () => !/\.trio \.(min|sub)\{[^}]*opacity/.test(sysCss) && /\.note\.demo\{[^}]*line-height:1\.5/.test(sysCss) && !/\.trio \.cell\{[^}]*background:rgba/.test(sysCss));
 chain.then(() => {
   console.log(`WYNIK: ${ok} OK, ${bad} BLAD`);
   process.exit(bad ? 1 : 0);
