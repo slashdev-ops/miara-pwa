@@ -167,7 +167,8 @@ const checkOverlap = (page) => page.evaluate(() => {
   }
   return [...new Set(out)];
 });
-for (const [hash, name] of CASES) for (const w of [320, 390]) {
+// 640 px = ekran 1280 px powiększony do 200% (WCAG 1.4.4, uwaga rady 30.11.2026): ✓ rośnie razem z napisem i dalej go nie zasłania
+for (const [hash, name] of CASES) for (const w of [320, 390, 640]) {
   test(`kafelki ${name} ${w}px: ✓ w rogu nie nachodzi na napis`, async ({ page }) => {
     await open(page, hash, w, 'light');
     if (name === 'hashimoto') await page.evaluate(() => { S.tab = 'health'; render(); document.querySelectorAll('details.fold').forEach((d) => { d.open = true; }); });
