@@ -36,14 +36,14 @@ test('dodaj: arkusz z paska, fokus w arkuszu, waga jednym wyborem z fokusem w po
   expect(errors).toEqual([]);
 });
 
-test('pasek: 6 pozycji mieści się bez ucinania podpisów, cele dotyku co najmniej 44 px, liczba braków widoczna', async ({ page }) => {
+test('pasek: 5 pozycji mieści się bez ucinania podpisów, cele dotyku co najmniej 44 px, liczba braków widoczna', async ({ page }) => {
   await open(page);
   await page.evaluate(() => { S.tab = 'set'; S.meas[todayKey()] = {}; S.days[todayKey()] = []; S.pain = {}; render(); });
   const r = await page.evaluate(() => [...document.querySelectorAll('nav.tabs button')].map((b) => {
     const q = b.getBoundingClientRect(), l = [...b.querySelectorAll('span.l,span.s')].find((x) => getComputedStyle(x).display !== 'none');
     return { w: q.width, h: q.height, cut: l ? l.scrollWidth > b.clientWidth + 1 : false, txt: b.textContent.trim() };
   }));
-  expect(r.length).toBe(6);
+  expect(r.length).toBe(5);
   for (const b of r) { expect(b.w, b.txt).toBeGreaterThanOrEqual(44); expect(b.h, b.txt).toBeGreaterThanOrEqual(44); expect(b.cut, b.txt).toBe(false); }
   await expect(page.locator('nav.tabs [data-tab="day"] .badge')).toHaveText('3');
 });
