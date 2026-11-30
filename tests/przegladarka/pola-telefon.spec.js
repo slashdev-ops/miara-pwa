@@ -26,9 +26,9 @@ for (const tab of ['help', 'health', 'labs', 'set', 'meals', 'day']) {
 for (const tab of ['set', 'labs', 'meals']) {
   test('przełączniki i suwaki na ekranie ' + tab + ': cel dotyku ≥ 44 px, tor przełącznika 51 × 31', async ({ page }) => {
     await open(page, tab, false);
-    // Posiłki od 30.11.2026: suwaki makro w arkuszu Filtry (zwinięty do paska), otwieramy go jak osoba
-    if (tab === 'meals') await page.locator('.fbar [data-fui="sh"]').click();
-    const C = await page.locator('#main').evaluate((m) => [...m.querySelectorAll('input.switch, input[type=range]')].filter((e) => e.getBoundingClientRect().height > 0)
+    // Posiłki od 30.11.2026: suwaki makro w arkuszu „Wszystkie filtry” (pasek jak w sklepie), otwieramy go jak osoba
+    if (tab === 'meals') await page.locator('.fbar2 [data-fsh="all"]').click();
+    const C = await page.locator(tab === 'meals' ? '#sheet' : '#main').evaluate((m) => [...m.querySelectorAll('input.switch, input[type=range]')].filter((e) => e.getBoundingClientRect().height > 0)
       .map((e) => { const r = e.getBoundingClientRect(), s = getComputedStyle(e), bw = parseFloat(s.borderTopWidth) || 0; return { id: e.id || e.getAttribute('aria-label') || e.dataset.k || e.dataset.r, sw: e.classList.contains('switch'), w: r.width, h: r.height, tw: r.width - 2 * bw, th: r.height - 2 * bw }; }));
     expect(C.length).toBeGreaterThan(0);
     for (const c of C) {

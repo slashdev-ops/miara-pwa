@@ -7,7 +7,7 @@
 @font-face{font-family:"Fraunces";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/fraunces-latin-600-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 :root{
   --bg:#EFEBE3; --surface:#FFFFFF; --surface2:#E6E0D4; --ink:#1C2621; --muted:#3A433D; --line:#DDD7CA;--edge:#7F7967;--accent:#194F3E;--on-accent:#FFFFFF;--blob1:rgb(31 92 72 / .08);--blob2:rgb(168 68 31 / .07);--blob3:rgb(31 92 72 / .03); --field:#6A6F66;
-  --green:#194F3E; --on-green:#FFFFFF; --on-green-muted:#E4F1EA; --tint:#E4F1EA; --hero:#194F3E; --on-hero:#FFFFFF; --on-hero-muted:#E4F1EA; --brass:#B07D22; --brass-ink:#57390B; --clay:#75341F;
+  --green:#194F3E; --on-green:#FFFFFF; --on-green-muted:#E4F1EA; --tint:#E4F1EA; --sel:#1A1F1C; --on-sel:#FFFFFF; --hero:#194F3E; --on-hero:#FFFFFF; --on-hero-muted:#E4F1EA; --brass:#B07D22; --brass-ink:#57390B; --clay:#75341F;
   --warn-ink:#663E00; --warn-bg:#FBF0DA;
   --shadow:0 1px 2px rgba(34,37,31,.06),0 8px 24px rgba(34,37,31,.05);
   --p:#1F5C48; --f:#C08A2E; --c:#5563B0; --duck:#F2D45C;
@@ -27,7 +27,7 @@
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
     --bg:#0D1210; --surface:#1D2622; --surface2:#28322D; --ink:#EDEBE5; --muted:#BFC2B9; --line:#323B36; --field:#7C8178; --edge:#6E7B72; --accent:#90CDB2; --on-accent:#0F1A15; --blob1:rgb(127 196 166 / .07); --blob2:rgb(240 138 93 / .06); --blob3:rgb(127 196 166 / .03);
-    --green:#90CDB2; --on-green:#0F1A15; --on-green-muted:#1F3A2E; --tint:#22302A; --hero:#1F3A2F; --on-hero:#EDEBE5; --on-hero-muted:#C9D6CE; --brass:#E2AE55; --brass-ink:#E8B866; --clay:#E69F85;
+    --green:#90CDB2; --on-green:#0F1A15; --on-green-muted:#1F3A2E; --tint:#22302A; --sel:#EDEBE5; --on-sel:#0D1210; --hero:#1F3A2F; --on-hero:#EDEBE5; --on-hero-muted:#C9D6CE; --brass:#E2AE55; --brass-ink:#E8B866; --clay:#E69F85;
     --warn-ink:#F2C77E; --warn-bg:#3A2C14;
     --shadow:0 1px 2px rgba(0,0,0,.35);
     --p:#7FC4A6; --f:#E2AE55; --c:#93A0EE; --duck:#CDB04A;
@@ -41,7 +41,7 @@
 }
 :root[data-theme="dark"]{
     --bg:#0D1210; --surface:#1D2622; --surface2:#28322D; --ink:#EDEBE5; --muted:#BFC2B9; --line:#323B36; --field:#7C8178; --edge:#6E7B72; --accent:#90CDB2; --on-accent:#0F1A15; --blob1:rgb(127 196 166 / .07); --blob2:rgb(240 138 93 / .06); --blob3:rgb(127 196 166 / .03);
-    --green:#90CDB2; --on-green:#0F1A15; --on-green-muted:#1F3A2E; --tint:#22302A; --hero:#1F3A2F; --on-hero:#EDEBE5; --on-hero-muted:#C9D6CE; --brass:#E2AE55; --brass-ink:#E8B866; --clay:#E69F85;
+    --green:#90CDB2; --on-green:#0F1A15; --on-green-muted:#1F3A2E; --tint:#22302A; --sel:#EDEBE5; --on-sel:#0D1210; --hero:#1F3A2F; --on-hero:#EDEBE5; --on-hero-muted:#C9D6CE; --brass:#E2AE55; --brass-ink:#E8B866; --clay:#E69F85;
     --warn-ink:#F2C77E; --warn-bg:#3A2C14;
     --shadow:0 1px 2px rgba(0,0,0,.35);
     --p:#7FC4A6; --f:#E2AE55; --c:#93A0EE; --duck:#CDB04A;
@@ -155,7 +155,7 @@ main p > .btn:not(.small) + .btn:not(.small){margin-top:8px}
 @supports not selector(:has(*)){.chips,.seg{grid-template-columns:repeat(auto-fit,minmax(min(100%,88px),1fr))}}
 .chip.exc{background:transparent;color:var(--clay);border-color:var(--clay);text-decoration:line-through}
 /* Wybrany: jasne tło zieleni, obrys 2 px w zieleni (ramka 1 px + cień wewnętrzny 1 px) i pogrubienie; nie wygląda jak przycisk główny (przegląd motywu A, 28.11.2026); bez zmiany rozmiaru */
-.chip.inc,.seg button.on{background:var(--tint);color:var(--ink);border-color:var(--green);font-weight:700;box-shadow:inset 0 0 0 1px var(--green)}
+.chip.inc,.seg button.on{background:var(--sel);color:var(--on-sel);border-color:var(--sel);font-weight:700}
 
 .slider{padding:8px 16px 12px}
 .slider + .slider{border-top:1px solid var(--line)}
@@ -427,7 +427,7 @@ button:disabled{opacity:.55;cursor:not-allowed;filter:none;transform:none}
 /* Niewybrany kafelek w kafelku: obramowanie --edge, granica komponentu co najmniej 3:1 do karty (WCAG 1.4.11), nie ozdobna ramka */
 :is(.panel,.fold,.note,.petcard,.card) :is(.chip,.seg button):not(.inc):not(.exc):not(.on):not(#_){background:var(--surface2);border:1px solid var(--edge)}
 /* Wybrany kafelek w kafelku zachowuje wewnętrzny obrys (to nie ramka, tylko znak wyboru) */
-:is(.panel,.fold,.note,.petcard,.card) :is(.chip.inc,.seg button.on):not(#_){box-shadow:inset 0 0 0 1px var(--green);border:1px solid var(--green)}
+:is(.panel,.fold,.note,.petcard,.card) :is(.chip.inc,.seg button.on):not(#_){border:1px solid var(--sel)}
 :is(.panel,.fold,.note,.petcard,.card) .chip.exc:not(#_){border:1px solid var(--clay)}
 
 /* Ścieżka kamieni (rada/2026-11-11_zwierzak-droga.md): kamienie z palety, skok tylko bez ograniczenia ruchu */
@@ -631,7 +631,7 @@ p>label:has(>input[type="checkbox"]){display:flex;align-items:center;gap:8px;min
 .warm-mode{display:flex;gap:4px;margin:10px 0 6px;background:var(--bg);padding:3px;border-radius:var(--r-s)}
 .warm-mode button{flex:1;min-height:44px;border:1px solid transparent;border-radius:var(--r-s);background:transparent;color:var(--muted);font:inherit;font-weight:600;cursor:pointer}
 /* Wybrana długość: wspólny wzór zaznaczenia (tło --tint, obrys 2 px w zieleni), przegląd motywu A 29.11.2026 */
-.warm-mode button[aria-pressed="true"]{background:var(--tint);color:var(--ink);border-color:var(--green);box-shadow:inset 0 0 0 1px var(--green);font-weight:700}
+.warm-mode button[aria-pressed="true"]{background:var(--sel);color:var(--on-sel);border-color:var(--sel);font-weight:700}
 .warm-part{margin:14px 0 6px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .warm-ex{display:grid;grid-template-columns:88px 1fr;gap:12px;padding:10px 0;border-top:1px solid var(--line);align-items:start}
 .warm-ex p{margin:2px 0 0}
@@ -680,7 +680,9 @@ p>label:has(>input[type="checkbox"]){display:flex;align-items:center;gap:8px;min
 /* Kafelki własnej klasy (nie .chip: tileLabels przepisuje treść .chip); zaznaczony jak akcent Z11: jasne tło koloru i kreska 2 px */
 .doptile{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;min-height:56px;padding:8px 10px;border:1px solid var(--line);border-radius:var(--r-s);background:var(--surface);color:var(--ink);font:inherit;font-size:15px;font-weight:600;text-align:left;cursor:pointer}
 .doptile>small{font-weight:400;font-size:12px;color:var(--muted)}
-.doptile.on{background:color-mix(in srgb,var(--green) var(--fm),var(--surface));box-shadow:inset 0 -2px 0 var(--green);font-weight:700}
+.doptile.on{background:var(--sel);color:var(--on-sel);border-color:var(--sel);font-weight:700}
+.doptile{position:relative}.doptile.on>small{color:var(--on-sel)}
+.doptile.on::after{content:"✓" / "";position:absolute;top:6px;right:8px;font-weight:700}
 .dopsh{margin:8px 0 2px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .dopsl{display:flex;flex-direction:column;padding:2px 0 0;border-top:1px solid var(--line)}.dopsl:first-of-type{border-top:0}
 .doptop2{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:15px}
@@ -714,7 +716,7 @@ body.hasbar .toast{bottom:calc(132px + env(safe-area-inset-bottom,0px))}
 .eqf{display:flex;gap:4px;margin:4px 0}
 .eqf button{flex:1 1 0;min-width:0;min-height:44px;padding:0 2px;border:1px solid var(--edge);border-radius:var(--r-s);background:var(--surface);color:var(--ink);font:inherit;font-size:13px;font-weight:600;white-space:nowrap;cursor:pointer}
 /* Wybrany sprzęt: ten sam wzór co kafelek wyboru (tło --tint, obrys 2 px w zieleni), przegląd motywu A 28.11.2026 */
-.eqf button[aria-pressed="true"]{background:var(--tint);border-color:var(--green);box-shadow:inset 0 0 0 1px var(--green);font-weight:700}
+.eqf button[aria-pressed="true"]{background:var(--sel);color:var(--on-sel);border-color:var(--sel);font-weight:700}
 .eqn{margin:2px 8px 6px;min-height:1.5em}
 .qstrip{position:relative;display:flex;gap:8px;overflow-x:auto;overscroll-behavior-x:contain;margin:0 -16px;padding:2px 16px 8px;scroll-padding-inline:16px;scrollbar-width:none}
 .qc{flex:0 0 200px;display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:44px;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r-s);background:var(--surface);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
@@ -724,8 +726,8 @@ body.hasbar .toast{bottom:calc(132px + env(safe-area-inset-bottom,0px))}
 .gl span{padding:0 4px;color:var(--ink);background:color-mix(in srgb,var(--c) var(--fm),var(--surface));box-shadow:inset 0 -2px 0 var(--c);white-space:nowrap}
 /* P4a warianty: wybór wariantu (styl Z11: odcień i kreska 2 px, ta sama grubość pisma, żeby wybór nie przesuwał zawijania) i stos wariantów w jednej komórce siatki (Z12) */
 .vsel{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin:6px 0}
-.vsel button{min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:var(--r-s);background:var(--surface);color:var(--ink);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
-.vsel button[aria-pressed="true"]{background:color-mix(in srgb,var(--green) var(--fm),var(--surface));box-shadow:inset 0 -2px 0 var(--green)}
+.vsel button{min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:var(--r-s);background:var(--surface);color:var(--ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.vsel button[aria-pressed="true"]{background:var(--sel);color:var(--on-sel);border-color:var(--sel);font-weight:700}
 .vstk{display:grid}
 .vstk>.stk{grid-area:1/1;min-width:0}
 .vstk>.stk.off{visibility:hidden}
@@ -808,12 +810,6 @@ body.hasbar .toast{bottom:calc(132px + env(safe-area-inset-bottom,0px))}
 .sil-t .btn{align-self:flex-start;min-height:44px}
 /* Wybór dania (makieta miara-posilki-filtry.html, 29.11.2026): pasek w jednej linii, rozwinięta grupa i aktywne filtry w tym samym wzorze zaznaczenia */
 /* od 360 px w jednej linii; na węższym ekranie zawija się, żeby żaden przycisk nie chował się za przewijaniem (WCAG 1.4.10) */
-.fbar{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px;padding:2px}
-.fbar button,.fpill{flex:0 0 auto;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:var(--r-s);background:var(--surface);color:var(--ink);font-size:15px;line-height:1.2;white-space:nowrap}
-.fbar button[aria-expanded="true"]{background:var(--tint);border-color:var(--green);box-shadow:inset 0 0 0 1px var(--green);font-weight:700}
-.fpills{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 8px;padding:2px}
-.fpill{background:var(--tint)}
-.fgrp{margin:0 0 8px}
 .seg button small{font-size:13px;font-weight:400}
 .tiph{display:flex;align-items:center;gap:4px}
 .tiph>h2,.tiph>h3{margin-right:auto}
@@ -825,6 +821,30 @@ body.hasbar .toast{bottom:calc(132px + env(safe-area-inset-bottom,0px))}
 nav.tabs button{font-size:13px;color:var(--ink);gap:2px}
 nav.tabs svg{box-sizing:content-box;padding:2px 12px;border-radius:var(--pill)}
 nav.tabs button.on{color:var(--ink);font-weight:700}
-nav.tabs button.on:not(.add) svg{background:var(--tint);box-shadow:inset 0 0 0 2px var(--green)}
+nav.tabs button.on:not(.add) svg{background:var(--sel);color:var(--on-sel)}
 nav.tabs button.add svg{background:var(--green);color:var(--on-green);padding:2px 12px}
 .seg.jasw{margin:0 0 12px}
+/* Wzór zaznaczenia W2 (30.11.2026, makieta miara-zaznaczenie-filtry.html): wypełnienie --sel, napis --on-sel, pogrubienie i znacznik ✓ (nie sam kolor, WCAG 1.4.1);
+   zieleń zostaje dla działań. Czytnik zna stan z aria-pressed, więc ✓ ma pusty tekst alternatywny. ✓ w prawym górnym rogu, żeby wybór nie zmieniał rozmiaru
+   kafelka ani położenia napisu; warianty dania rezerwują miejsce na ✓ przed nazwą. */
+:is(.chip,.seg button,.warm-mode button,.eqf button){position:relative}
+:is(.chip.inc,.seg button.on,.warm-mode button[aria-pressed="true"],.eqf button[aria-pressed="true"])::after{content:"✓" / "";position:absolute;top:2px;right:6px;font-size:13px;line-height:1.2;font-weight:700}
+.vsel button::before{content:"✓" / "";margin-right:4px;visibility:hidden}.vsel button[aria-pressed="true"]::before{visibility:visible}
+/* Pasek filtrów (30.11.2026, makieta miara-zaznaczenie-filtry.html): „Filtry” i „Sortuj” przypięte, szybkie filtry przewijane z zanikaniem przy prawej krawędzi
+   (podpowiedź, że jest ich więcej; uwaga rady), aktywny w W2 z ✓ przed wartością; dolny arkusz z opcjami w wierszach 48 px i stopką „Wyczyść” / „Pokaż N dań” */
+.fbar2{display:flex;gap:8px;align-items:center;margin:8px 0 4px}
+.fpin{display:flex;gap:8px;flex:none;padding-right:8px;border-right:1px solid var(--line)}
+.fscr{position:relative;display:flex;gap:8px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none;padding:2px 32px 2px 2px;-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 32px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 32px),transparent)}
+.fscr::-webkit-scrollbar{display:none}
+.fbar2 button{flex:none;min-height:44px;padding:0 12px;border:1px solid var(--edge);border-radius:var(--r-s);background:var(--surface);color:var(--ink);font:inherit;font-size:15px;line-height:1.2;white-space:nowrap}
+.fbar2 button.on{background:var(--sel);color:var(--on-sel);border-color:var(--sel);font-weight:700}
+.fbar2 button.on::before{content:"✓" / "";margin-right:4px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.fcnt{display:flex;gap:8px;align-items:baseline;margin:4px 0 8px}
+.fshh{display:flex;justify-content:space-between;align-items:center;gap:8px}.fshh h2{margin:0}
+.fshx{min-width:44px;min-height:44px;border:0;border-radius:50%;background:transparent;color:var(--ink);font:inherit;font-size:20px}
+.seg.fsl{display:flex;flex-direction:column;gap:4px}
+.sheetbox .seg.fsl button{display:flex;justify-content:flex-start;align-items:center;gap:6px;width:100%;min-height:48px;padding:8px 40px 8px 12px;text-align:left}
+.sheetbox .seg.fsl .lbl{justify-items:start;text-align:start}
+.fshf{position:sticky;bottom:calc(-16px - env(safe-area-inset-bottom,0px));display:flex;gap:8px;margin:12px -16px calc(-16px - env(safe-area-inset-bottom,0px));padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:1px solid var(--line)}
+.fshf .btn{flex:1;margin:0}

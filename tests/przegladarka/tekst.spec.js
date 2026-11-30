@@ -54,10 +54,11 @@ test('„Dlaczego?”: przeniesiony tekst ukryty do otwarcia, po otwarciu widocz
   expect(errors).toEqual([]);
 });
 
-// Posiłki od 30.11.2026: objaśnienia pod „i” (przycisk na dotknięcie) w arkuszu Filtry zamiast „Dlaczego?”
+// Posiłki od 30.11.2026: objaśnienia pod „i” (przycisk na dotknięcie) w arkuszu „Wszystkie filtry” zamiast „Dlaczego?”
 test('Posiłki: tekst pod „i” ukryty do dotknięcia, po dotknięciu widoczny', async ({ page }) => {
   const errors = await open(page);
-  await page.evaluate(() => { S.tab = 'meals'; MEAL_UI.g = 'sh'; render(); });
+  await page.evaluate(() => { S.tab = 'meals'; render(); });
+  await page.locator('.fbar2 [data-fsh="all"]').click();
   const t = page.locator('#tip_oznaczenia').getByText('Przy IO (reguła Miary)', { exact: false });
   await expect(t).toBeHidden();
   await page.locator('[data-tip="oznaczenia"]').click();
