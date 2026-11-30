@@ -440,7 +440,7 @@ function ordCalc(){const o=S.ord||{},dk=ordDish(),d=ORD[dk],q=num(ordQty()),per=
 function ordLabel(){const o=S.ord||{},dk=ordDish(),d=ORD[dk],q=ordQty(),ad=ORD_ADD.filter(([id])=>(o.add||{})[id]).map(x=>x[3]);
   return `${d.n}, ${dk==='tofu'?d.opts.find(x=>x[0]===q)[1]:d.lab(q)}${dk==='sushi'&&o.alt?', nigiri':''}${ad.length?', z '+ad.join(', '):''}`}
 function orderHtml(){const o=S.ord||{},dk=ordDish(),d=ORD[dk],q=String(ordQty()),t=ordCalc();
-  return `<details class="fold" id="zamowione" data-fold="zamowione"${OPEN_F.has('zamowione')?' open':''}><summary>Zamówione jedzenie</summary><div style="padding:0 16px">`+whyP('zamowione')+(o.dish?`<p class="small muted">Zapamiętane z ostatniego razu: ${esc(ordLabel())}.</p>`:'')+'<div class="panel" style="padding:12px 16px">'+seg(Object.entries(ORD).map(([k,v])=>[k,v.n]),dk,'orddish','scroll')
+  return `<details class="fold" id="zamowione" data-fold="zamowione"${OPEN_F.has('zamowione')?' open':''}><summary>Zamówione jedzenie</summary><div style="padding:0 16px">`+tipH('h3','zamowione','Jak to liczymy','zamówione jedzenie',whyBody('zamowione'))+(o.dish?`<p class="small muted">Zapamiętane z ostatniego razu: ${esc(ordLabel())}.</p>`:'')+'<div class="panel" style="padding:12px 16px">'+seg(Object.entries(ORD).map(([k,v])=>[k,v.n]),dk,'orddish','scroll')
     +'<div class="chips">'+d.opts.map(x=>{const [v,l]=Array.isArray(x)?x:[String(x),d.lab(x)];return `<button class="chip${v===q?' inc':''}" data-ordn="${v}" aria-pressed="${v===q}">${l}</button>`}).join('')+'</div>'
     +(d.alt?`<div class="chips"><button class="chip${o.alt?' inc':''}" data-ordalt="1" aria-pressed="${!!o.alt}">${d.alt.lab}</button></div>`:'')
     +'<p class="small" style="margin:8px 0 4px">Dodatki</p><div class="chips">'+ORD_ADD.map(([id,n])=>`<button class="chip${(o.add||{})[id]?' inc':''}" data-ordadd="${id}" aria-pressed="${!!(o.add||{})[id]}">${n}</button>`).join('')+'</div>'
@@ -1808,6 +1808,13 @@ function propBar(x,st){const tot=x.p*4+x.f*9+x.c*4||1;return `<div class="bar mb
 const FIBE=x=>({fib:x.fib,...(x.fibNA?{fibNA:1}:{})});
 const CHIPS=[...new Set(Object.values(ING).map(i=>i.chip).filter(Boolean))];
 function chipsOf(m){return new Set(m.ing.map(x=>ING[x[0]].chip).filter(Boolean))}
+// Rodzaj dania (makieta miara-posilki-filtry.html, 29.11.2026): z głównego źródła białka w składnikach. Mięso i ryba przed oznaczeniem „Słodkie”,
+// potem grupa z największą ilością białka (jajka, nabiał, reszta = roślinne). Reguła aplikacji
+const KAT=[['drob','Drób'],['ryba','Ryba'],['jajka','Jajka'],['nabial','Nabiał'],['roslinne','Roślinne'],['slodkie','Na słodko']];
+const KAT_G={kurczak_piers:'drob',kurczak_udko:'drob',indyk_piers:'drob',indyk_miel:'drob',dorsz:'ryba',losos:'ryba',losos_wedz:'ryba',makrela:'ryba',tunczyk:'ryba',jajko:'jajka',twarog:'nabial',skyr:'nabial',jogurt:'nabial',mleko:'nabial',serek_wiejski:'nabial',feta:'nabial',mozzarella:'nabial',ser_zolty:'nabial'};
+function katOf(m){const p={drob:0,ryba:0,jajka:0,nabial:0,roslinne:0};m.ing.forEach(([k,g])=>{p[KAT_G[k]||'roslinne']+=g*ING[k].p/100});
+  if(p.drob+p.ryba>0)return p.drob>=p.ryba?'drob':'ryba';if(m.sw)return 'slodkie';return ['jajka','nabial','roslinne'].reduce((b,k)=>p[k]>p[b]?k:b,'jajka')}
+function katName(k){const x=KAT.find(y=>y[0]===k);return x?x[1]:''}
 // Oznaczenia przepisów liczone z reguł (rada/2026-11-06_oznaczenia-przepisow); tylko oznaczenia pozytywne
 // „Dla mnie”: zasady jedzenia z profilu; dziś tylko IO ma regułę dla składu dań, reszta schorzeń nie (rada/2026-11-06_posilki-dla-mnie)
 function forMe(){return !!((S.prof||{}).cond||{}).io&&S.f.forme!==false}
@@ -1829,7 +1836,7 @@ function recOf(m,x){const c=(S.prof||{}).cond||{},fr=x.k>0?x.fib/x.k*100:0,r=[];
 // Punkty pozycji listy: rodzina liczy się najlepszym wariantem, żeby wybór wariantu nie przesuwał karty (Z12)
 function recScore(o){return o.vs?Math.max(...o.vs.map(v=>recOf(v.m,v.x).s)):recOf(o.m,o.x).s}
 function recSort(L){const sc=new Map(L.map(o=>[o,recScore(o)]));return L.filter(o=>sc.get(o)>0).sort((a,b)=>sc.get(b)-sc.get(a)).concat(L.filter(o=>!sc.get(o)))}
-function tagsHtml(m,x){const W=new Set(recOf(m,x).why);return mealTags(m,x).map(([l,w])=>`<span class="msep"><span aria-hidden="true"> | </span><span class="sr">, </span></span><span class="mtag${W.has(l)?' pw':''}" title="${w}">${l}</span>`).join('')}
+function tagsHtml(m,x){const W=new Set(recOf(m,x).why);return mealTags(m,x).filter(t=>t[0]!=='Słodkie').map(([l,w])=>`<span class="msep"><span aria-hidden="true"> | </span><span class="sr">, </span></span><span class="mtag${W.has(l)?' pw':''}" title="${w}">${l}</span>`).join('')}
 // ---------- P3 dania z planów F1 (makieta „Dania z wariantami” v6, 27.11.2026): filtr sprzętu, szybkie dania, główne składniki ----------
 // [klucz filtra, etykieta, znacznik z eqOf]; blender poza filtrem
 const EQF=[['plyta','Płyta','płyta'],['piekarnik','Piekarnik','piekarnik'],['mikro','Mikrofala','mikrofala'],['zimne','Na zimno','bez gotowania']];
@@ -1862,10 +1869,10 @@ function filtered(o){
   const cm=carbMult(),por=num(S.f.portion)||1;
   const inc=Object.keys(S.f.chips).filter(k=>S.f.chips[k]===1),exc=Object.keys(S.f.chips).filter(k=>S.f.chips[k]===-1);
   const sorters={p:(a,b)=>b.x.p/b.x.k-a.x.p/a.x.k,k:(a,b)=>a.x.k-b.x.k,t:(a,b)=>a.m.min-b.m.min};
-  const pc=S.f.pace||'all';
+  const pc=S.f.pace||'all',kt=o&&o.allTypes?'all':(o&&o.kat)||S.f.kat||'all';
   return MEALS.filter(m=>((o&&o.noEq)||eqOk(m))&&((o&&o.allTypes)||(!m.q&&(S.f.type==='all'||m.t===S.f.type)&&(pc==='all'||(pc==='quick'?m.min<=20:m.min>=25)))))
     .map(m=>({m,x:macros(m,cm,por),ch:chipsOf(m)}))
-    .filter(o=>(!(S.f.tags||{}).sw||o.m.sw)&&(!(S.f.tags||{}).io||ioFit(o.m,o.x))&&(!forMe()||ioFit(o.m,o.x)))
+    .filter(o=>(kt==='all'||katOf(o.m)===kt)&&(!(S.f.tags||{}).io||ioFit(o.m,o.x))&&(!forMe()||ioFit(o.m,o.x)))
     .filter(o=>!exc.some(c=>o.ch.has(c)))
     .filter(o=>!inc.length||inc.some(c=>o.ch.has(c)))
     .filter(o=>o.x.p>=S.f.minP&&o.x.k<=S.f.maxK&&o.x.c<=S.f.maxC)
@@ -2358,28 +2365,73 @@ function optList(list,cur,attr){return '<div class="panel">'+list.map(o=>`<butto
 function renderMeals(){
   const cm=carbMult(),n=trainNet();
   const carbTxt=S.f.carb==='auto'?(n>0?`Automatycznie z dzisiejszych treningów (${fmt(n)} kcal netto): węglowodany ×${fmt1(cm)}.`:'Automatycznie: brak treningu w dzienniku dnia, węglowodany ×1.'):`Ustawione ręcznie: węglowodany ×${fmt1(cm)}.`;
-  let h=planHtml()+eqHtml()+quickHtml()+'<h2>Albo wybierz sam</h2>'+seg([['sniadanie','Śniadanie'],['obiad','Obiad'],['kolacja','Kolacja'],['przekaska','Przekąska'],['all','Wszystkie']],S.f.type,'type','scroll','Rodzaj posiłku')+forMeHtml()+'<div id="oznaczenia"><p class="small" style="margin:8px 8px 4px"><b>Oznaczenia</b></p>'+whyP('oznaczenia')+'<div class="chips">'+[['sw','Słodkie'],['io','Przy IO']].map(([v,l])=>`<button class="chip${(S.f.tags||{})[v]?' inc':''}" data-ftag="${v}" aria-pressed="${!!(S.f.tags||{})[v]}">${l}</button>`).join('')+'</div></div>'+'<div id="rytm">'+seg([['all','Każdy czas'],['quick','Na co dzień, do 20 min'],['big','Na weekend, więcej czasu']],S.f.pace||'all','pace','scroll','Czas przygotowania')+'</div>';
-  h+='<details class="fold" data-fold="filtry"'+(OPEN_F.has('filtry')?' open':'')+'><summary>Filtry i sortowanie</summary><div style="padding:0 12px 12px">';
-  h+='<h2>Produkty</h2><p class="small muted">Dotknij raz: chcę. Drugi raz: bez tego. Trzeci: bez znaczenia.</p><div class="chips">'+CHIPS.map(c=>{const s=S.f.chips[c]||0;return `<button class="chip ${s===1?'inc':s===-1?'exc':''}" data-chip="${c}" aria-pressed="${s===1?'true':s===-1?'mixed':'false'}">${c}${s===1?' (chcę)':s===-1?' (bez)':''}</button>`}).join('')+'</div>';
-  h+='<h2 id="podtrening">Pod trening</h2>'+whyP('podtrening')+seg([['auto','Auto: z treningów dnia'],['1','Bez treningu'],['1.25','Lekki trening'],['1.5','Siłownia, cardio']],S.f.carb,'carb','scroll','Węglowodany pod trening')+`<p class="small muted">${carbTxt} Zmienia tylko porcję kaszy, ryżu, ziemniaków, pieczywa i płatków.</p>`;
-  h+='<h2 id="makro">Makro na porcję</h2>'+whyP('makro')+'<div class="panel">'+
-    `<div class="slider"><div class="top"><span>Białko co najmniej</span><b id="l_minP">${S.f.minP} g</b></div><input type="range" min="0" max="60" step="5" value="${S.f.minP}" data-r="minP" aria-label="Białko co najmniej" aria-valuetext="${rTxt('minP',S.f.minP)}"></div>`+
-    `<div class="slider"><div class="top"><span>Kalorie najwyżej</span><b id="l_maxK">${S.f.maxK>=1000?'bez limitu':S.f.maxK+' kcal'}</b></div><input type="range" min="150" max="1000" step="25" value="${S.f.maxK}" data-r="maxK" aria-label="Kalorie najwyżej" aria-valuetext="${rTxt('maxK',S.f.maxK)}"></div>`+
-    `<div class="slider"><div class="top"><span>Węglowodany najwyżej</span><b id="l_maxC">${S.f.maxC>=130?'bez limitu':S.f.maxC+' g'}</b></div><input type="range" min="0" max="130" step="5" value="${S.f.maxC}" data-r="maxC" aria-label="Węglowodany najwyżej" aria-valuetext="${rTxt('maxC',S.f.maxC)}"></div>`+
-    `<div class="slider"><div class="top"><span>Wielkość porcji</span><b id="l_portion">×${fmt1(S.f.portion)}</b></div><input type="range" min="0.7" max="1.5" step="0.05" value="${S.f.portion}" data-r="portion" aria-label="Wielkość porcji" aria-valuetext="${rTxt('portion',S.f.portion)}"></div>`+
-    '</div>';
-  h+='<h2>Sortuj</h2>'+seg([['p','Najwięcej białka na kcal'],['k','Najmniej kcal'],['t','Najszybsze']],S.f.sort,'sort','scroll','Sortowanie przepisów');
-  h+='</div></details><div id="mlist"></div>'+shopHtml()+orderHtml();
+  let h=planHtml()+eqHtml()+quickHtml()+mealPick(carbTxt);
+  h+='<div id="mlist"></div>'+shopHtml()+orderHtml();
   document.getElementById('main').innerHTML=h;
   renderMealList();
+  if(MEAL_UI.foc&&document.querySelector){const q=MEAL_UI.foc.split('|');MEAL_UI.foc='';for(const x of q){const b=document.querySelector('#main '+x);if(b&&b.focus){b.focus({preventScroll:true});break}}}
 }
+// Wybór dania (makieta miara-posilki-filtry.html, 29.11.2026): jeden pasek Pora / Rodzaj / Filtry; otwarta najwyżej jedna grupa (MEAL_UI.g),
+// po wyborze pory otwiera się rodzaj, gdy go jeszcze nie wybrano; po wyborze rodzaju wszystko się zwija. Wybór zapisany w S.f
+const MEAL_UI={g:undefined,foc:''};
+const TYP=[['sniadanie','Śniadanie'],['obiad','Obiad'],['kolacja','Kolacja'],['przekaska','Przekąska'],['all','Wszystkie']];
+const CARB_L={'1':'bez treningu','1.25':'lekki trening','1.5':'siłownia, cardio'};
+function activeF(){const f=S.f,r=[],ch=f.chips||{};
+  Object.keys(ch).forEach(c=>{if(ch[c]===1)r.push(['chip:'+c,'chcę: '+c]);else if(ch[c]===-1)r.push(['chip:'+c,'bez: '+c])});
+  if((f.tags||{}).io)r.push(['io','Przy IO']);
+  if(f.pace==='quick')r.push(['pace','do 20 min']);else if(f.pace==='big')r.push(['pace','więcej czasu']);
+  if(num(f.minP)>0)r.push(['minP',`białko ≥${f.minP} g`]);
+  if(num(f.maxK)<1000)r.push(['maxK',`do ${f.maxK} kcal`]);
+  if(num(f.maxC)<130)r.push(['maxC',`węglowodany ≤${f.maxC} g`]);
+  if(num(f.portion)&&num(f.portion)!==1)r.push(['portion',`porcja ×${fmt1(f.portion)}`]);
+  if(CARB_L[f.carb])r.push(['carb','pod trening: '+CARB_L[f.carb]]);
+  if(f.sort==='k'||f.sort==='t')r.push(['sort',f.sort==='k'?'najmniej kcal':'najszybsze']);
+  return r}
+function clearF(k){const f=S.f;if(k.startsWith('chip:')){if(f.chips)delete f.chips[k.slice(5)];return}
+  const D={pace:'all',minP:0,maxK:1000,maxC:130,portion:1,carb:'auto',sort:'p'};if(k==='io'){f.tags=f.tags||{};f.tags.io=false}else if(k in D)f[k]=D[k]}
+// Objaśnienie pod „i”: przycisk na dotknięcie (nie dymek), tekst rozwija się w treści; Esc zamyka (WCAG 1.4.13)
+function tipBtn(id,label){return `<button class="tipb" data-tip="${id}" aria-expanded="${OPEN_F.has('tip_'+id)}" aria-controls="tip_${id}" aria-label="Objaśnienie: ${label}">i</button>`}
+function tipBox(id,html){return `<div id="tip_${id}" class="tipx"${OPEN_F.has('tip_'+id)?'':' hidden'}>${html}</div>`}
+function tipH(tag,id,title,label,html,attr){return `<div class="tiph"><${tag}${attr||''}>${title}</${tag}>${tipBtn(id,label)}</div>`+tipBox(id,html)}
+function whyBody(id){const g=GLOSS.find(x=>x[0]===id);return g?`<p>${g[2]}</p>`+(g[4]?srcHtml(g[4]):''):''}
+function mealPick(carbTxt){const U=MEAL_UI,f=S.f;
+  if((f.tags||{}).sw){f.kat='slodkie';delete f.tags.sw}
+  if(U.g===undefined)U.g=f.kat==null?'pora':null;
+  const AF=activeF(),pl=(TYP.find(x=>x[0]===f.type)||TYP[1])[1],kl=f.kat&&f.kat!=='all'?katName(f.kat):'każdy';
+  const fb=(k,t)=>`<button data-fui="${k}" aria-expanded="${U.g===k}" aria-controls="f_${k}">${t}</button>`,grp=(k,inner)=>`<div id="f_${k}" class="fgrp"${U.g===k?'':' hidden'}>${inner}</div>`;
+  const kats=KAT.map(([k,l])=>[k,l,famPick(filtered({kat:k})).length]).filter(x=>x[2]||f.kat===x[0]);
+  let h=tipH('h2','wybor','Albo wybierz sam','wybór dania','<p>Wybierz porę i rodzaj dania; po wyborze grupy zwijają się do jednego paska. Rodzaj liczy się z głównego źródła białka w składnikach, dania na słodko mają własny rodzaj, a liczba przy rodzaju to liczba dań po wyborze. W Filtrach są produkty, czas, makro i sortowanie; aktywne filtry widać pod paskiem, ✕ usuwa filtr.</p>');
+  h+='<div class="fbar" role="group" aria-label="Wybór dania">'+fb('pora',`Pora: <b>${pl}</b>`)+fb('kat',`Rodzaj: <b>${kl}</b>`)+fb('sh',`Filtry${AF.length?` <b>(${AF.length})</b>`:''}`)+'</div>';
+  // Przy więcej niż 3 filtrach 2 pastylki i „+N więcej”: przy 390 px trzy pastylki i przycisk nie mieszczą się w jednej linii (pomiar 30.11.2026)
+  const PV=AF.length>3?2:3;
+  if(AF.length)h+='<div class="fpills">'+AF.slice(0,PV).map(([k,l])=>`<button class="fpill" data-fx="${esc(k)}" aria-label="${esc(l)}, usuń filtr">${esc(l)} <span aria-hidden="true">✕</span></button>`).join('')
+    +(AF.length>PV?`<button class="fpill" data-fui="sh" aria-expanded="${U.g==='sh'}" aria-controls="f_sh">+${AF.length-PV} więcej</button>`:'')+'</div>';
+  h+=grp('pora',seg(TYP,f.type,'type','scroll','Pora posiłku'));
+  const KO=[['all','Każdy rodzaj']].concat(kats.map(([k,l,n])=>[k,`${l} <small>${n}</small>`]));
+  h+=grp('kat',seg(KO,f.kat||'all','kat','scroll','Rodzaj dania'));
+  h+=grp('sh',forMeHtml()
+    +'<h3 id="rytm">Czas przygotowania</h3>'+seg([['all','Każdy czas'],['quick','Na co dzień, do 20 min'],['big','Na weekend, więcej czasu']],f.pace||'all','pace','scroll','Czas przygotowania')
+    +'<div id="oznaczenia">'+tipH('h3','oznaczenia','Oznaczenia','oznaczenia',whyBody('oznaczenia'))
+    +'<div class="chips">'+`<button class="chip${(f.tags||{}).io?' inc':''}" data-ftag="io" aria-pressed="${!!(f.tags||{}).io}">Przy IO</button>`+'</div></div>'
+    +tipH('h3','produkty','Produkty','produkty','<p>Dotknij raz: chcę. Drugi raz: bez tego. Trzeci: bez znaczenia.</p>')
+    +'<div class="chips">'+CHIPS.map(c=>{const s=f.chips[c]||0;return `<button class="chip ${s===1?'inc':s===-1?'exc':''}" data-chip="${c}" aria-pressed="${s===1?'true':s===-1?'mixed':'false'}">${c}${s===1?' (chcę)':s===-1?' (bez)':''}</button>`}).join('')+'</div>'
+    +tipH('h3','podtrening','Pod trening','pod trening',whyBody('podtrening')+`<p>${carbTxt} Zmienia tylko porcję kaszy, ryżu, ziemniaków, pieczywa i płatków.</p>`,' id="podtrening"')
+    +seg([['auto','Auto: z treningów dnia'],['1','Bez treningu'],['1.25','Lekki trening'],['1.5','Siłownia, cardio']],f.carb,'carb','scroll','Węglowodany pod trening')
+    +tipH('h3','makro','Makro na porcję','makro na porcję',whyBody('makro'),' id="makro"')+'<div class="panel">'
+    +`<div class="slider"><div class="top"><span>Białko co najmniej</span><b id="l_minP">${f.minP} g</b></div><input type="range" min="0" max="60" step="5" value="${f.minP}" data-r="minP" aria-label="Białko co najmniej" aria-valuetext="${rTxt('minP',f.minP)}"></div>`
+    +`<div class="slider"><div class="top"><span>Kalorie najwyżej</span><b id="l_maxK">${f.maxK>=1000?'bez limitu':f.maxK+' kcal'}</b></div><input type="range" min="150" max="1000" step="25" value="${f.maxK}" data-r="maxK" aria-label="Kalorie najwyżej" aria-valuetext="${rTxt('maxK',f.maxK)}"></div>`
+    +`<div class="slider"><div class="top"><span>Węglowodany najwyżej</span><b id="l_maxC">${f.maxC>=130?'bez limitu':f.maxC+' g'}</b></div><input type="range" min="0" max="130" step="5" value="${f.maxC}" data-r="maxC" aria-label="Węglowodany najwyżej" aria-valuetext="${rTxt('maxC',f.maxC)}"></div>`
+    +`<div class="slider"><div class="top"><span>Wielkość porcji</span><b id="l_portion">×${fmt1(f.portion)}</b></div><input type="range" min="0.7" max="1.5" step="0.05" value="${f.portion}" data-r="portion" aria-label="Wielkość porcji" aria-valuetext="${rTxt('portion',f.portion)}"></div>`
+    +'</div><h3>Sortuj</h3>'+seg([['p','Najwięcej białka na kcal'],['k','Najmniej kcal'],['t','Najszybsze']],f.sort,'sort','scroll','Sortowanie przepisów')
+    +'<p><button class="btn" data-fui="close">Gotowe, zwiń filtry</button></p>');
+  return h}
 function renderMealList(){renderMealList0();tileLabels(document.getElementById('mlist'))}
 function renderMealList0(){
   const L=recSort(famPick(filtered())),el=document.getElementById('mlist');if(!el)return;const recN=L.filter(o=>recScore(o)>0).length,PW=v=>recOf(v.m,v.x).why.includes('Białko 30+ g');
   const TN={sniadanie:'Śniadanie',obiad:'Obiad',kolacja:'Kolacja',przekaska:'Przekąska'};
   if(!L.length){el.innerHTML='<div class="note">Żaden posiłek nie spełnia tych warunków. Poluzuj limit kalorii lub białka albo odznacz produkt wykluczony.</div>';return}
   el.innerHTML=(recN?'':`<h2>${L.length} ${L.length===1?'propozycja':(L.length%10>=2&&L.length%10<=4&&(L.length%100<10||L.length%100>=20)?'propozycje':'propozycji')}</h2>`)+L.map((o,i)=>{const {m,x}=o;
-    const tot=x.p*4+x.f*9+x.c*4||1,isOpen=open.has(m.id),meta=v=>`<div class="meta">${S.f.type==='all'?TN[v.m.t]+', ':''}${v.m.min} min${v.m.prep?', z zapasu':''}${tagsHtml(v.m,v.x)}</div>`,NM=n=>`<div class="ntop"><div class="name">${n}</div><span class="mlnk">Przepis</span></div>`;
+    const tot=x.p*4+x.f*9+x.c*4||1,isOpen=open.has(m.id),meta=v=>`<div class="meta">${S.f.type==='all'?TN[v.m.t]+', ':''}${katName(katOf(v.m))}, ${v.m.min} min${v.m.prep?', z zapasu':''}${tagsHtml(v.m,v.x)}</div>`,NM=n=>`<div class="ntop"><div class="name">${n}</div><span class="mlnk">Przepis</span></div>`;
     const fam=o.vs&&FAM[m.fam]?o.vs:null,fn=fam&&FAM[m.fam],sn=S.seenNew||{};
     // Karta rodziny (Z12): nazwa i wybór wariantu stoją w miejscu, warianty w jednym stosie (komórka siatki), widoczny wybrany
     const body=fam?`<button class="mhead" data-recipe="${m.id}">${NM(fn)}</button><div class="vsel" role="group" aria-label="Wariant: ${fn}">`+fam.map(v=>`<button data-vsel="${m.fam}:${v.m.id}" aria-pressed="${v.m.id===m.id}">${v.m.vn}</button>`).join('')+(sn.var?'':NOWE_H)+'</div><div class="vstk">'
@@ -2627,8 +2679,8 @@ ${S.sex==='K'?`<div class="field"><label for="lip">Śledź objawy nóg (lipodemi
 const GLOSS=[
   ['jesli','Plan „jeśli…, to…”','Zdanie, które z góry łączy sytuację z działaniem, np. „Jeśli wracam po 18, to najpierw jem danie z listy”. Takie plany pomagają osiągać cele (metaanaliza 94 badań). Wybierasz go jednym dotknięciem w kroku tygodnia.','krok','gollw'],
   ['bialko','Białko za złotówkę','Porównujesz, z którego produktu białko wychodzi najtaniej: koszt 20 g białka, mniej więcej tyle, ile ma 100 g piersi z kurczaka. Ranking pokaże najtańsze źródła na zakupy.','health#bialko'],
-  ['makro','Makro na porcję','Zawęża listę dań do tych, które pasują do Twojego dnia: co najmniej tyle białka, najwyżej tyle kalorii i węglowodanów na porcję. Wielkość porcji przelicza gramatury.','meals#makro#filtry'],
-  ['podtrening','Pod trening','W dni z treningiem zwiększa porcję kaszy, ryżu, ziemniaków, pieczywa i płatków, żeby ciało miało z czego się regenerować. Auto bierze trening zapisany dziś.','meals#podtrening#filtry'],
+  ['makro','Makro na porcję','Zawęża listę dań do tych, które pasują do Twojego dnia: co najmniej tyle białka, najwyżej tyle kalorii i węglowodanów na porcję. Wielkość porcji przelicza gramatury.','meals#makro#fui:sh'],
+  ['podtrening','Pod trening','W dni z treningiem zwiększa porcję kaszy, ryżu, ziemniaków, pieczywa i płatków, żeby ciało miało z czego się regenerować. Auto bierze trening zapisany dziś.','meals#podtrening#fui:sh'],
   ['stan','Stan dziś','Jedno spojrzenie na wagę, jedzenie, sen i ruch. Przy każdej wartości widać, z ilu danych pochodzi.','day#stan'],
   ['karty','Co się dzieje','Karty z Twoich danych: co się zmieniło, dlaczego i co z tym zrobić. Każda podaje, na czym się opiera. Wszystkie są w Zdrowiu.','health'],
   ['netto','kcal netto','Kalorie z treningu ponad to, co ciało spaliłoby w tym czasie w spoczynku. Tylko ta część trafia do bilansu dnia.','train'],
@@ -2639,7 +2691,7 @@ const GLOSS=[
   ['tryb','Tryb: redukcja, utrzymanie albo przyrost masy','Redukcja: cel kalorii ok. 20% poniżej zapotrzebowania. Utrzymanie: cel równy zapotrzebowaniu. Przyrost masy: ok. 10% powyżej, 0,25-0,5% masy ciała tygodniowo. Miara proponuje tryb z Twoich danych.','set#tryb',['iraki','issn']],
   ['korekta','Korekta na spoczynkowe zużycie energii','Dokładniejsze kalorie z treningu: spoczynek liczony ze wzoru dla Twojej płci, wieku i wagi zamiast przybliżenia 1 kcal na kg na godzinę.','set#korekta'],
   ['zamowione','Zamówione','Zapis dania z dostawy lub restauracji: wybierz danie, ilość i dodatki, a Miara poda kalorie i białko z przedziałem ±30%. Regularny zapis liczy się bardziej niż dokładność.','meals#zamowione','fdcMaki'],
-  ['oznaczenia','Oznaczenia przepisów','Słodkie: danie na słodko lub słodycz z owoców. Przy IO (reguła Miary): porcja co najmniej 20 g białka i do 50 g węglowodanów, przekąska do 20 g.','meals#oznaczenia'],
+  ['oznaczenia','Oznaczenia przepisów','Na słodko: rodzaj dania ze słodyczą, zwykle z owoców. Przy IO (reguła Miary): porcja co najmniej 20 g białka i do 50 g węglowodanów, przekąska do 20 g.','meals#oznaczenia#fui:sh'],
   ['cykl','Tydzień cyklu dziś','Tydzień cyklu albo opakowania; „Przerwa w tabletkach” to dni bez hormonów. ICHD-3: napady od 2 dni przed do 3. dnia miesiączki w 2 z 3 cykli.','day#cykl','mm'],
   ['profil','Mój profil zdrowia','Zaznacz choroby i tabletki, a Miara ułoży plan działań z Twoich wpisów i zaleceń. Profil zostaje w tym telefonie; kopia bez danych zdrowotnych go pomija.','health#profil'],
   ['dyskretny','Tryb dyskretny','Karty o migrenie i antykoncepcji pokazują się tylko w Zdrowiu, nie na ekranie Mój dzień.','set#discreet']];
@@ -2654,7 +2706,7 @@ function whyP(id){const g=GLOSS.find(x=>x[0]===id);if(!g)return '';const t=g[2],
 const HELP=[
   ['Posiłki','Zapisać zjedzony posiłek','W planie dnia naciśnij Zjem przy daniu.','meals#plan'],
   ['Posiłki','Wybrać, co gotuję dziś','Otwórz przepis i naciśnij Gotuję to dziś. Wieczorem Według planu zapisze to danie.','meals#plan'],
-  ['Posiłki','Znaleźć szybkie danie albo większe na weekend','Nad listą dań wybierz Na co dzień albo Na weekend.','meals#rytm'],
+  ['Posiłki','Znaleźć szybkie danie albo większe na weekend','W Filtrach nad listą dań wybierz Na co dzień albo Na weekend.','meals#rytm#fui:sh'],
   ['Mój dzień','Sprawdzić, co mi utrudnia, i dostać krok na tydzień','Krok po kroku: 5 pytań, potem jeden krok na tydzień z postępem z Twoich zapisów.','krok'],
   ['Ustawienia','Dodać Miarę do ekranu głównego','Ikona na ekranie głównym. iPhone: Safari, Udostępnij, Do ekranu głównego. Android: Chrome, Więcej, Zainstaluj i utwórz skrót.','set#ekran'],
   ['Mój dzień','Pobierać wagę, kroki i sen z Apple Zdrowie','Skrót w aplikacji Skróty pobiera dane i otwiera Miarę; zapisujesz jednym przyciskiem.','help#skrot'],
@@ -2875,7 +2927,7 @@ document.addEventListener('click',e=>{
   if(d.ab&&AB[d.ab]){const r=actOf(d.ab);if(r.tap==='skip')return;if(r.tap==='undo'){actUndo(d.ab,at);return}}
   if(d.preset||d.datasave)S.touched={kg:true,cm:true,age:true,goal:true};
   if(b.parentNode&&b.parentNode.id==='toast')toastHide();
-  if(d.nav||d.sygsrc){const [tab,id,fd]=(d.nav||'health#syg_'+d.sygsrc).split('#');if(tab==='day'&&liteMiss(id)){S.tab='day';SHEET=false;render();liteMissToast();return}S.tab=tab;if(fd)fd.split(',').forEach(x=>OPEN_F.add(x));save();render();const el=id&&document.getElementById(id);
+  if(d.nav||d.sygsrc){const [tab,id,fd]=(d.nav||'health#syg_'+d.sygsrc).split('#');if(tab==='day'&&liteMiss(id)){S.tab='day';SHEET=false;render();liteMissToast();return}S.tab=tab;if(fd)fd.split(',').forEach(x=>{if(x.slice(0,4)==='fui:')MEAL_UI.g=x.slice(4);else OPEN_F.add(x)});save();render();const el=id&&document.getElementById(id);
     if(el){SKUP.reveal(el);if(el.scrollIntoView)el.scrollIntoView({behavior:'smooth',block:'center'});focusEl(el);if(el.classList){el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),2400)}}else window.scrollTo(0,0);return}
   if(d.cook){const m=MEALS.find(x=>x.id===d.cook),k=todayKey(),base=planFor(new Date().getDay()),i=m?base.findIndex(id=>MEALS.find(x=>x.id===id).t===m.t):-1;if(i<0)return;
     S.swaps=S.swaps||{};S.swaps[k]=S.swaps[k]||{};if(base[i]===m.id)delete S.swaps[k][i];else S.swaps[k][i]=m.id;save();render();
@@ -2885,7 +2937,11 @@ document.addEventListener('click',e=>{
   else if(d.sosstart){sosEnd=Date.now()+600000;clearInterval(sosT);sosT=setInterval(()=>{const l=Math.max(0,Math.ceil((sosEnd-Date.now())/1000)),el=document.getElementById('sosclock');if(el)el.textContent=mmss(l);if(l<=0){clearInterval(sosT);toast('Minęło 10 minut')}},1000)}
   else if(d.sosout){const out=d.sosout;if(out==='inne'){S.sosStep='inne'}else{logUrge(out);PET.react('urge');if(out==='plan'){const pid=PLAN[new Date().getDay()][3],m=MEALS.find(x=>x.id===pid),x=macros(m,1,1);day().push({kind:'m',id:pid,label:m.n,k:x.k,p:x.p,f:x.f,c:x.c,...FIBE(x)})}S.tab='day';sosEnd=0;clearInterval(sosT);toast(out==='minela'?'Zapisano: ochota minęła':'Zapisano przekąskę')}}
   else if(d.sossave){const k=num(document.getElementById('s_k').value),n=document.getElementById('s_n').value.trim();if(k>0)day().push({kind:'m',label:n||'Przekąska',k,p:0,f:0,c:0});logUrge('inne');S.tab='day';sosEnd=0;clearInterval(sosT);toast('Zapisano')}
-  else if(d.type){S.f.type=d.type}
+  else if(d.type){S.f.type=d.type;MEAL_UI.g=S.f.kat==null?'kat':null;MEAL_UI.foc=MEAL_UI.g?'#f_kat button':'[data-fui="pora"]';at.own=true}
+  else if(d.kat){S.f.kat=d.kat;MEAL_UI.g=null;MEAL_UI.foc='[data-fui="kat"]';at.own=true}
+  else if(d.fui){if(d.fui==='close'){MEAL_UI.g=null;MEAL_UI.foc='[data-fui="sh"]';at.own=true}else MEAL_UI.g=MEAL_UI.g===d.fui?null:d.fui}
+  else if(d.fx){clearF(d.fx);MEAL_UI.foc='.fpill|[data-fui="sh"]';at.own=true}
+  else if(d.tip){const k='tip_'+d.tip;if(OPEN_F.has(k))OPEN_F.delete(k);else OPEN_F.add(k)}
   else if(d.chip){const s=S.f.chips[d.chip]||0;const n=s===0?1:s===1?-1:0;if(n)S.f.chips[d.chip]=n;else delete S.f.chips[d.chip]}
   else if(d.carb){S.f.carb=d.carb}
   else if(d.sort){S.f.sort=d.sort}
@@ -3096,6 +3152,8 @@ document.addEventListener('selectionchange',()=>{const h=SEL_HOLD;if(!h)return;c
 // Klawisz Dalej (Enter) w polu liczby: zapis i fokus na następnym widocznym polu liczby na ekranie (w #main albo w otwartym arkuszu),
 // także bez id; w ostatnim zamyka klawiaturę
 function numScope(el){const sc=el.closest&&el.closest('#sheet')?'#sheet':'#main';return [...document.querySelectorAll(`${sc} input[inputmode="decimal"],${sc} input[inputmode="numeric"]`)].filter(x=>x.offsetParent!==null&&!x.classList.contains('wp-in'))}
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;const a=document.activeElement;if(!a||!a.closest)return;const bx=a.closest('.tipx'),id=bx?bx.id.slice(4):a.dataset&&a.dataset.tip;
+  if(!id||!OPEN_F.has('tip_'+id))return;OPEN_F.delete('tip_'+id);const x=document.getElementById('tip_'+id),b=document.querySelector('[data-tip="'+id+'"]');if(x)x.hidden=true;if(b){b.setAttribute('aria-expanded','false');b.focus()}});
 document.addEventListener('keydown',e=>{const el=e.target;if(e.key!=='Enter'||!el||el.tagName!=='INPUT'||!/^(decimal|numeric)$/.test(el.getAttribute('inputmode')||''))return;
   e.preventDefault();const all=numScope(el),i=all.indexOf(el),n=i>=0?all[i+1]:null;
   el.blur();if(n&&n.isConnected){n.focus();if(n.scrollIntoView){const r=n.getBoundingClientRect();if(r.bottom>innerHeight-90)n.scrollIntoView({block:'center'})}}});
