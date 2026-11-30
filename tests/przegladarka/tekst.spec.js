@@ -36,7 +36,6 @@ const MOVED = [
   ['set', 'Dla kobiet zwykle daje niższe wyniki'],
   ['set', 'Fitatu wymienia dane przez Apple Zdrowie'],
   ['set', '2024 Adult Compendium of Physical Activities'],
-  ['meals', 'Przy IO (reguła Miary)'],
   ['health', 'Ranking pokaże najtańsze źródła na zakupy.'],
   ['mob', 'Źródło nie podaje liczby powtórzeń'],
 ];
@@ -52,6 +51,17 @@ test('„Dlaczego?”: przeniesiony tekst ukryty do otwarcia, po otwarciu widocz
     await fold.locator(':scope > summary').click();
     await expect(txt).toBeVisible();
   }
+  expect(errors).toEqual([]);
+});
+
+// Posiłki od 30.11.2026: objaśnienia pod „i” (przycisk na dotknięcie) w arkuszu Filtry zamiast „Dlaczego?”
+test('Posiłki: tekst pod „i” ukryty do dotknięcia, po dotknięciu widoczny', async ({ page }) => {
+  const errors = await open(page);
+  await page.evaluate(() => { S.tab = 'meals'; MEAL_UI.g = 'sh'; render(); });
+  const t = page.locator('#tip_oznaczenia').getByText('Przy IO (reguła Miary)', { exact: false });
+  await expect(t).toBeHidden();
+  await page.locator('[data-tip="oznaczenia"]').click();
+  await expect(t).toBeVisible();
   expect(errors).toEqual([]);
 });
 

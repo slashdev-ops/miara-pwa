@@ -809,4 +809,18 @@ body.hasbar .toast{bottom:calc(132px + env(safe-area-inset-bottom,0px))}
 .sil-cap2{display:grid;grid-template-columns:1fr 1fr}
 .sil-t{display:flex;flex-direction:column;gap:4px;min-width:0}
 .sil-t .btn{align-self:flex-start;min-height:44px}
-
+/* Wybór dania (makieta miara-posilki-filtry.html, 29.11.2026): pasek w jednej linii, rozwinięta grupa i aktywne filtry w tym samym wzorze zaznaczenia */
+/* od 360 px w jednej linii; na węższym ekranie zawija się, żeby żaden przycisk nie chował się za przewijaniem (WCAG 1.4.10) */
+.fbar{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px;padding:2px}
+.fbar button,.fpill{flex:0 0 auto;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:var(--r-s);background:var(--surface);color:var(--ink);font-size:15px;line-height:1.2;white-space:nowrap}
+.fbar button[aria-expanded="true"]{background:var(--tint);border-color:var(--green);box-shadow:inset 0 0 0 1px var(--green);font-weight:700}
+.fpills{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 8px;padding:2px}
+.fpill{background:var(--tint)}
+.fgrp{margin:0 0 8px}
+.seg button small{font-size:13px;font-weight:400}
+.tiph{display:flex;align-items:center;gap:4px}
+.tiph>h2,.tiph>h3{margin-right:auto}
+.tipb{flex:0 0 auto;width:44px;height:44px;border:1px solid var(--line);border-radius:50%;background:var(--surface);color:var(--ink);font-weight:700;font-size:15px}
+.tipb[aria-expanded="true"]{background:var(--tint);border-color:var(--green);box-shadow:inset 0 0 0 1px var(--green)}
+.tipx{background:var(--tint);border-radius:var(--r-s);padding:4px 12px;margin:0 0 8px}
+.tipx p{line-height:1.5;margin:8px 0}
