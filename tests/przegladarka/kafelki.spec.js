@@ -142,3 +142,35 @@ for (const scheme of ['light', 'dark']) {
     expect(errors).toEqual([]);
   });
 }
+
+// Uwaga rady 30.11.2026 (dostępność): ✓ w rogu zaznaczonego kafelka nie nachodzi na napis, także przy dwuwierszowych napisach w 320 px.
+// Wszystkie kafelki na ekranie dostają zaznaczenie; ✓ mierzony próbką z tymi samymi wartościami co ::after (top, right, rozmiar), napis przez Range.
+const checkOverlap = (page) => page.evaluate(() => {
+  const tiles = [...document.querySelectorAll('#main .chip:not(.rec .chip), #main .seg button')].filter((t) => t.offsetParent);
+  for (const t of tiles) t.classList.add(t.classList.contains('chip') ? 'inc' : 'on');
+  const out = [];
+  for (const t of tiles) {
+    const a = getComputedStyle(t, '::after');
+    if (a.content === 'none' || a.position !== 'absolute') { out.push('brak ✓: ' + t.textContent.trim()); continue; }
+    const p = document.createElement('span');
+    p.textContent = '✓';
+    Object.assign(p.style, { position: 'absolute', top: a.top, right: a.right, fontSize: a.fontSize, lineHeight: a.lineHeight, fontWeight: a.fontWeight, fontFamily: a.fontFamily });
+    t.appendChild(p);
+    const c = p.getBoundingClientRect();
+    p.remove();
+    const walk = document.createTreeWalker(t, NodeFilter.SHOW_TEXT);
+    for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+      if (!n.data.trim()) continue;
+      const r = document.createRange(); r.selectNodeContents(n);
+      for (const x of r.getClientRects()) if (x.width && x.left < c.right - 0.5 && x.right > c.left + 0.5 && x.top < c.bottom - 0.5 && x.bottom > c.top + 0.5) { out.push(t.textContent.trim()); break; }
+    }
+  }
+  return [...new Set(out)];
+});
+for (const [hash, name] of CASES) for (const w of [320, 390]) {
+  test(`kafelki ${name} ${w}px: ✓ w rogu nie nachodzi na napis`, async ({ page }) => {
+    await open(page, hash, w, 'light');
+    if (name === 'hashimoto') await page.evaluate(() => { S.tab = 'health'; render(); document.querySelectorAll('details.fold').forEach((d) => { d.open = true; }); });
+    expect(await checkOverlap(page), '✓ na napisie').toEqual([]);
+  });
+}
