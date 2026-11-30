@@ -180,7 +180,7 @@ tryc('odznaka świętowana raz (petSeen)', () => {
 });
 tryc('wprowadzenie: 1 ekran danych, Zaczynam, bez kropek postępu i bez wyboru zwierzaka', () => { const a = view('intro', { introStep: 0, wel: null }); return a.includes('Twoje dane') && !a.includes('data-intronext') && a.includes('>Zaczynam<') && !a.includes('Krok 1 z') && !a.includes('data-petkind'); });
 const swSrc = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
-check('sw.js: pet.js i krój pisma w pamięci podręcznej, CACHE miara-v13 (miejsce na ✓ w kafelku)', swSrc.includes("'./pet.js'") && swSrc.includes("'miara-v13'") && swSrc.includes("'./fonts/fraunces-latin-ext-600-normal.woff2'"));
+check('sw.js: pet.js i krój pisma w pamięci podręcznej, CACHE miara-v14 (Kolacje 2)', swSrc.includes("'./pet.js'") && swSrc.includes("'miara-v14'") && swSrc.includes("'./fonts/fraunces-latin-ext-600-normal.woff2'"));
 check('index.html: pet.js przed app.js', /pet\.js[\s\S]*app\.js/.test(html));
 
 // Zwierzak: sylwetka z pomiarów (opcjonalna)
@@ -3877,7 +3877,7 @@ tryc('motyw A: panel wyniku (.readout, .stan) w tokenie --hero; w ciemnym ciemny
   if (bad.length) throw new Error(bad.join('; ')); return true;
 });
 tryc('motyw A: przycisk rozgrzewki zawija napis zamiast go ucinać', () => /white-space:normal/.test(cssRule('.warm-go .btn')));
-tryc('motyw A: nowa pamięć podręczna miara-v13 (poprawki AAA u wszystkich przy pierwszym otwarciu)', () => /const CACHE = 'miara-v13'/.test(fs.readFileSync(path.join(root, 'sw.js'), 'utf8')));
+tryc('motyw A: nowa pamięć podręczna miara-v14 (poprawki AAA u wszystkich przy pierwszym otwarciu)', () => /const CACHE = 'miara-v14'/.test(fs.readFileSync(path.join(root, 'sw.js'), 'utf8')));
 // Przegląd motywu A, runda 3 (28.11.2026): „Mam tylko” w tym samym wzorze zaznaczenia co kafelki (Z10: jeden wzór zamiast trzech), ramka kontrolki 3:1
 // WCAG 2.1 AAA (29.11.2026): źródła zwinięte z linkami 44 px, objaśnienia skrótów, kontrast i interlinia
 tryc('AAA 2.5.5: źródła to zwijana lista, każdy link w osobnym wierszu', () => { const h = sandbox.srcHtml(['hall', 'glyc']); return /^<details class="srcl"/.test(h) && h.includes('<summary>Źródła (2)</summary>') && (h.match(/<li><a href="https:/g) || []).length === 2 && sandbox.srcHtml(['hall']).includes('<summary>Źródło</summary>') && sandbox.srcHtml([]) === ''; });
@@ -3906,6 +3906,11 @@ tryc('Kolacje 1: nowe składniki granat, kuskus, suszone pomidory i szynka dojrz
 tryc('Forma: każde danie ma pole fo z listy form albo puste (świadomie bez formy); 8 form', () => { const K = T.FORMY.map((x) => x[0]); return K.length === 8 && T.MEALS.every((m) => Object.prototype.hasOwnProperty.call(m, 'fo') && (m.fo === '' || K.includes(m.fo))); });
 tryc('Forma: przypisanie zgodne z przeglądem (sałatka z ciecierzycą i fetą to sałatka, pudding chia i muffinki bez formy, szakszuka w omletach)', () => FM('q5').fo === 'salatka' && FM('s18').fo === '' && FM('s5').fo === '' && FM('s24').fo === 'omlet' && FM('s30').fo === 'kanapka' && FM('o3').fo === 'jednogarnkowe' && FM('o1').fo === '');
 tryc('Forma: filtr formy zawęża listę, łączy się z białkiem, pasek pokazuje „Forma: Sałatki”', () => { const S = T.S(); view('meals', BASE(PFD({ type: 'kolacja', kat: 'ryba', fo: 'salatka' }))); const L = T.filtered(); const h = mainHtml(); S.f.fo = 'all'; const all = T.filtered(); delete S.f.fo; delete S.f.kat; return L.length > 0 && L.every((o) => o.m.fo === 'salatka' && sandbox.katOf(o.m) === 'ryba') && all.length > L.length && h.includes('<span class="vh">Forma: </span>Sałatki'); });
+// Kolacje 2 (30.11.2026): 13 ciepłych kolacji z planów (makarony, tortille, bowle, zapiekanki, zupa, omlety, ciabatty); nazwy bez sosów i produktów bez źródła w tabelach
+const K2 = { k16: 'makaron', k17: 'makaron', k18: 'makaron', k19: '', k20: '', k21: '', k22: '', k23: '', k24: 'zupa', k25: 'omlet', k26: 'omlet', k27: 'kanapka', k28: 'kanapka' };
+tryc('Kolacje 2: 13 ciepłych kolacji, każda 405-520 kcal i co najmniej 25 g białka ze składników, z krokami, formą i sprzętem (płyta albo piekarnik)', () => Object.entries(K2).every(([id, fo]) => { const m = FM(id); if (!m) return false; const x = T.macros(m, 1, 1), e = sandbox.eqOf(m); return m.t === 'kolacja' && m.fo === fo && x.k >= 405 && x.k <= 520 && x.p >= 25 && T.STEPS[id] && T.STEPS[id].length >= 2 && !e.includes('bez gotowania') && (e.includes('płyta') || e.includes('piekarnik')); }));
+tryc('Kolacje 2: każde danie ma jeden składnik węglowodanowy z porcją (makaron, ryż, tortilla, pieczywo, ziemniaki) i rodzaj z głównego źródła białka', () => Object.keys(K2).every((id) => { const m = FM(id); return m && m.ing.filter((x) => x[2]).length === 1 && ['drob', 'ryba', 'jajka', 'nabial', 'mieso', 'roslinne'].includes(sandbox.katOf(m)); }) && sandbox.katOf(FM('k21')) === 'ryba' && sandbox.katOf(FM('k25')) === 'jajka');
+tryc('Kolacje 2: przy kolacji co najmniej 29 dań, w tym co najmniej 15 ciepłych z płyty albo piekarnika poza sałatkami', () => T.MEALS.filter((m) => m.t === 'kolacja').length >= 29 && T.MEALS.filter((m) => m.t === 'kolacja' && m.fo !== 'salatka' && !sandbox.eqOf(m).includes('bez gotowania')).length >= 15);
 // Wzór zaznaczenia W2 (30.11.2026, makieta miara-zaznaczenie-filtry.html): wypełnienie w kolorze tekstu (--sel), jasny napis (--on-sel), znacznik ✓ i pogrubienie;
 // zieleń zostaje dla działań (przyciski główne, „Dodaj”), więc zaznaczenie nie wygląda jak przycisk (uwaga rady 30.11, WCAG 1.4.1)
 const ruleW = (sel) => { const i = sysCss.indexOf(sel + '{'); return i < 0 ? '' : sysCss.slice(i + sel.length + 1, sysCss.indexOf('}', i)); };

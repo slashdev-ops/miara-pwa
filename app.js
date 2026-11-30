@@ -199,7 +199,21 @@ const MEALS=[
   {id:'k12',t:'kolacja',fo:'salatka',n:'Sałatka z fetą i rukolą',min:10,ing:[['feta',50],['rukola',50],['pomidorki',120],['ciecierzyca',120],['ogorek',80],['chleb',40,1],['oliwa',5]],how:'Ciecierzyca, pomidorki, ogórek, rukola i feta, skropione oliwą, z chlebem.'},
   {id:'k13',t:'kolacja',fo:'salatka',n:'Sałatka z pieczonych batatów',min:35,ing:[['bataty',180,1],['ciecierzyca',120],['feta',40],['jogurt',80],['rukola',40]],how:'Bataty w kostce pieczone 25-30 min w 200°C; z ciecierzycą, rukolą, fetą i sosem z jogurtu.'},
   {id:'k14',t:'kolacja',fo:'salatka',n:'Sałatka z makaronem i suszonymi pomidorami',min:20,ing:[['makaron',60,1],['suszone_pom',20],['mozzarella',70],['rukola',30],['oliwa',3]],how:'Makaron ugotowany i ostudzony; z suszonymi pomidorami, mozzarellą i rukolą, skropiony oliwą.'},
-  {id:'k15',t:'kolacja',fo:'salatka',n:'Sałatka z szynką dojrzewającą, awokado i pomidorkami',min:10,ing:[['szynka_dojrz',40],['awokado',50],['pomidorki',150],['mozzarella',50],['ciabatta',60,1],['rukola',30]],how:'Szynka dojrzewająca, awokado, pomidorki, mozzarella i rukola, z pieczywem.'}
+  {id:'k15',t:'kolacja',fo:'salatka',n:'Sałatka z szynką dojrzewającą, awokado i pomidorkami',min:10,ing:[['szynka_dojrz',40],['awokado',50],['pomidorki',150],['mozzarella',50],['ciabatta',60,1],['rukola',30]],how:'Szynka dojrzewająca, awokado, pomidorki, mozzarella i rukola, z pieczywem.'},
+  // Kolacje 2 (30.11.2026): ciepłe kolacje z planów, gramatury własne pod cel około 450 kcal; nazwy bez sosów i produktów spoza tabel składu
+  {id:'k16',t:'kolacja',fo:'makaron',n:'Pomidorowy makaron z kurczakiem',min:20,ing:[['makaron',70,1],['kurczak_piers',130],['pom_puszka',200],['cebula',50],['oliwa',5]],how:'Kurczak z cebulą na patelni, pomidory, makaron z wody.'},
+  {id:'k17',t:'kolacja',fo:'makaron',n:'Jesienny makaron z kurczakiem i pieczarkami',min:20,ing:[['makaron',65,1],['kurczak_piers',130],['pieczarki',150],['szpinak',60],['jogurt',50],['oliwa',5]],how:'Kurczak i pieczarki na patelni, szpinak, jogurt poza ogniem, makaron.'},
+  {id:'k18',t:'kolacja',fo:'makaron',n:'Makaron z kurczakiem, cukinią i suszonymi pomidorami',min:20,ing:[['makaron',60,1],['kurczak_piers',120],['cukinia',150],['suszone_pom',15],['oliwa',7]],how:'Kurczak i cukinia na patelni z suszonymi pomidorami, makaron.'},
+  {id:'k19',t:'kolacja',fo:'',n:'Zapiekana tortilla z indykiem i fasolą',min:25,ing:[['tortilla',60,1],['indyk_miel',110],['fasola',60],['pom_puszka',100],['ser_zolty',15]],how:'Farsz z indyka, fasoli i pomidorów na patelni, w tortilli z serem 10 min w 200°C.'},
+  {id:'k20',t:'kolacja',fo:'',n:'Fajita z kurczakiem i papryką',min:20,ing:[['tortilla',70,1],['kurczak_piers',120],['papryka',150],['cebula',50],['jogurt',50],['oliwa',5]],how:'Kurczak w paskach z papryką i cebulą na patelni, w tortilli z jogurtem.'},
+  {id:'k21',t:'kolacja',fo:'',n:'Łosoś z ryżem, awokado i ogórkiem',min:25,ing:[['losos',100],['ryz',50,1],['awokado',40],['ogorek',100]],how:'Ryż z garnka, łosoś na patelni 4 min z każdej strony, awokado i ogórek obok.'},
+  {id:'k22',t:'kolacja',fo:'',n:'Meksykański bowl z kurczakiem i fasolą',min:25,ing:[['ryz',45,1],['kurczak_piers',110],['fasola',80],['papryka',100],['pomidor',80],['awokado',30]],how:'Ryż z garnka, kurczak z papryką na patelni, fasola, pomidor i awokado w misce.'},
+  {id:'k23',t:'kolacja',fo:'',n:'Zapiekanka z kurczakiem, ziemniakami i brokułem',min:40,ing:[['ziemniaki',250,1],['kurczak_piers',130],['brokul',150],['ser_zolty',20],['jogurt',50]],how:'Ziemniaki w plastrach, kurczak i brokuł w naczyniu, jogurt i ser na wierzch, 30 min w 200°C.'},
+  {id:'k24',t:'kolacja',fo:'zupa',n:'Szybka zupa pomidorowa z fasolą i serowymi grzankami',min:20,ing:[['pom_puszka',350],['fasola',150],['cebula',50],['oliwa',4],['chleb',50,1],['ser_zolty',30]],how:'Cebula w garnku, pomidory i fasola 10 min, zmiksować; chleb z serem zapiec.'},
+  {id:'k25',t:'kolacja',fo:'omlet',n:'Jajka w pomidorach z fasolą i grzankami',min:20,ing:[['jajko',120],['fasola',100],['pom_puszka',200],['cebula',40],['oliwa',3],['chleb',50,1]],how:'Cebula, pomidory i fasola na patelni, jajka w zagłębieniach pod przykryciem, grzanki obok.'},
+  {id:'k26',t:'kolacja',fo:'omlet',n:'Omlet jak pizza z szynką dojrzewającą',min:15,ing:[['jajko',150],['szynka_dojrz',25],['pomidorki',100],['mozzarella',40],['rukola',20],['chleb',40,1]],how:'Omlet na patelni, na wierzch pomidorki i mozzarella pod przykryciem, szynka i rukola na koniec.'},
+  {id:'k27',t:'kolacja',fo:'kanapka',n:'Zapiekana ciabatta z mozzarellą, pieczarkami i indykiem',min:20,ing:[['ciabatta',80,1],['mozzarella',50],['pieczarki',100],['indyk_piers',60],['pomidor',80]],how:'Pieczarki i indyk na patelni, na ciabattę z mozzarellą, 8 min w 200°C, pomidor obok.'},
+  {id:'k28',t:'kolacja',fo:'kanapka',n:'Ciabatta z grillowanymi warzywami, fetą i jajkiem',min:20,ing:[['ciabatta',70,1],['cukinia',120],['papryka',100],['feta',60],['jajko',60],['oliwa',4],['rukola',20]],how:'Cukinia i papryka na patelni grillowej, na ciabattę z fetą, rukolą i jajkiem.'},
 ];
 
 // ---------- Dane: aktywności. MET z Compendium; "niesprawdzone" = wartość nie weryfikowana ze źródłem ----------
@@ -1227,7 +1241,20 @@ const STEPS={
   k12:['Ciecierzycę odsącz i opłucz, pokrój pomidorki i ogórek.','Wymieszaj z rukolą i oliwą z cytryną.','Pokrusz fetę na wierzch, podaj z chlebem.'],
   k13:['Bataty w kostce skrop wodą z przyprawami i piecz 25-30 min w 200°C.','Wymieszaj ciepłe bataty z ciecierzycą i rukolą.','Polej jogurtem z czosnkiem i pokrusz fetę.'],
   k14:['Makaron ugotuj w garnku według opakowania, przelej zimną wodą.','Suszone pomidory pokrój w paski, mozzarellę porwij.','Wymieszaj z rukolą i oliwą, dopraw pieprzem.'],
-  k15:['Pomidorki przekrój, awokado pokrój w plastry, mozzarellę porwij.','Ułóż na rukoli razem z plastrami szynki.','Podaj z pieczywem.']
+  k15:['Pomidorki przekrój, awokado pokrój w plastry, mozzarellę porwij.','Ułóż na rukoli razem z plastrami szynki.','Podaj z pieczywem.'],
+  k16:['Makaron ugotuj według opakowania.','Kurczaka w kostce podsmaż na patelni z cebulą i oliwą.','Dodaj pomidory z puszki, duś 5 min, dopraw bazylią i wymieszaj z makaronem.'],
+  k17:['Makaron ugotuj według opakowania.','Kurczaka i pieczarki podsmaż na patelni z oliwą, dodaj szpinak do zwiędnięcia.','Zdejmij z ognia, wmieszaj jogurt i makaron.'],
+  k18:['Makaron ugotuj według opakowania.','Kurczaka podsmaż na patelni, dodaj cukinię w półplasterkach i pokrojone suszone pomidory.','Wymieszaj z makaronem, dopraw czosnkiem i pieprzem.'],
+  k19:['Indyka podsmaż na patelni, dodaj fasolę i pomidory, duś 5 min.','Farsz zawiń w tortillę, posyp serem.','Zapiekaj 10 min w 200°C.'],
+  k20:['Kurczaka, paprykę i cebulę pokrój w paski.','Smaż na patelni z oliwą i przyprawą do fajity 8 min.','Podgrzej tortillę, nałóż farsz i jogurt.'],
+  k21:['Ryż ugotuj w garnku według opakowania.','Łososia smaż na patelni po 4 min z każdej strony.','Podaj z ryżem, plastrami awokado i ogórkiem.'],
+  k22:['Ryż ugotuj w garnku według opakowania.','Kurczaka z papryką podsmaż na patelni, dopraw kuminem.','Ułóż w misce ryż, kurczaka, fasolę, pomidor i awokado.'],
+  k23:['Ziemniaki pokrój w cienkie plastry, kurczaka w kostkę, brokuł na różyczki.','Ułóż w naczyniu, polej jogurtem z czosnkiem, posyp serem.','Zapiekaj 30 min w 200°C.'],
+  k24:['Cebulę zeszklij w garnku na oliwie.','Dodaj pomidory i fasolę, gotuj 10 min, zmiksuj.','Chleb z serem zapiecz w piekarniku 5 min w 200°C albo na patelni pod przykryciem.'],
+  k25:['Cebulę zeszklij na patelni, dodaj pomidory i fasolę, duś 5 min.','Zrób zagłębienia, wbij jajka, przykryj i trzymaj 5-6 min.','Podaj z grzankami.'],
+  k26:['Jajka roztrzep i wylej na rozgrzaną patelnię.','Gdy spód się zetnie, ułóż pomidorki i mozzarellę, przykryj na 3 min.','Na wierzch połóż szynkę i rukolę, podaj z pieczywem.'],
+  k27:['Pieczarki i indyka w paskach podsmaż na patelni.','Ciabattę przekrój, ułóż farsz i mozzarellę.','Zapiekaj 8 min w 200°C, podaj z pomidorem.'],
+  k28:['Jajko ugotuj na twardo albo weź z zapasu.','Cukinię i paprykę w plastrach grilluj na patelni z oliwą.','Ułóż na ciabatcie z fetą, rukolą i jajkiem.']
 };
 function eqOf(m){const s=(STEPS[m.id]||[m.how]).join(' '),e=[];if(/patelni|garnk|płyt/i.test(s))e.push('płyta');if(/°C/.test(s))e.push('piekarnik');if(/mikrofal/i.test(s))e.push('mikrofala');if(/blender/i.test(s))e.push('blender');return e.length?e:['bez gotowania']}
 function hhm(id,g){const r=Math.round(g/5)*5,half=v=>Math.round(v*2)/2,f=n=>String(n).replace('.',','),pl=(n,a,b)=>n===1?a:b;if(id==='jajko'){const n=Math.max(1,half(g/60));return `${f(n)} szt. (${r} g)`}if(id==='oliwa'){const n=Math.max(0.5,half(g/10));return `${f(n)} ${pl(n,'łyżka','łyżki')} (${r} g)`}if(id==='chleb'){const n=Math.max(0.5,half(g/40));return `${f(n)} ${pl(n,'kromka','kromki')} (${r} g)`}return `${r} g`}
