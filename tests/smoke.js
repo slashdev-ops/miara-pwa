@@ -178,7 +178,7 @@ tryc('odznaka świętowana raz (petSeen)', () => {
 });
 tryc('wprowadzenie: 1 ekran danych, Zaczynam, bez kropek postępu i bez wyboru zwierzaka', () => { const a = view('intro', { introStep: 0, wel: null }); return a.includes('Twoje dane') && !a.includes('data-intronext') && a.includes('>Zaczynam<') && !a.includes('Krok 1 z') && !a.includes('data-petkind'); });
 const swSrc = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
-check('sw.js: pet.js i krój pisma w pamięci podręcznej, CACHE miara-v9 (Posiłki: rodzaj dania, zwijany wybór)', swSrc.includes("'./pet.js'") && swSrc.includes("'miara-v9'") && swSrc.includes("'./fonts/fraunces-latin-ext-600-normal.woff2'"));
+check('sw.js: pet.js i krój pisma w pamięci podręcznej, CACHE miara-v10 (menu C1+: 5 miejsc, Ja)', swSrc.includes("'./pet.js'") && swSrc.includes("'miara-v10'") && swSrc.includes("'./fonts/fraunces-latin-ext-600-normal.woff2'"));
 check('index.html: pet.js przed app.js', /pet\.js[\s\S]*app\.js/.test(html));
 
 // Zwierzak: sylwetka z pomiarów (opcjonalna)
@@ -1162,9 +1162,9 @@ tryc('szybkie wpisy: pola pomiarów mają klawisz Dalej', () => { WP().reset(); 
 // Dodaj, braki na zakładce, powtórz wczoraj, skróty ikony (11.11.2026)
 const tabsH = () => els.tabs.innerHTML, sheetH = () => (els.sheet || { innerHTML: '' }).innerHTML;
 const NOW0 = (o) => BASE({ meas: { [dk(1)]: { w: '80,2', sleep: '7' } }, days: {}, ...o });
-tryc('dodaj: pasek ma 6 pozycji, „Dodaj” otwiera arkusz zamiast zmiany ekranu', () => {
+tryc('dodaj: pasek ma 5 pozycji, „Dodaj” otwiera arkusz zamiast zmiany ekranu', () => {
   view('day', NOW0()); const t = tabsH();
-  if ((t.match(/<button/g) || []).length !== 6 || !/data-addsheet="1"[^>]*aria-label="Dodaj wpis"/.test(t)) return false;
+  if ((t.match(/<button/g) || []).length !== 5 || !/data-addsheet="1"[^>]*aria-label="Dodaj wpis"/.test(t)) return false;
   click({ addsheet: '1' }); return T.S().tab === 'day' && /role="dialog"/.test(sheetH()) && sheetH().includes('aria-modal="true"');
 });
 tryc('dodaj: arkusz prowadzi do wagi, snu, kroków, posiłków i treningu, ból głowy zapisuje od razu', () => {
@@ -3878,7 +3878,7 @@ tryc('motyw A: panel wyniku (.readout, .stan) w tokenie --hero; w ciemnym ciemny
   if (bad.length) throw new Error(bad.join('; ')); return true;
 });
 tryc('motyw A: przycisk rozgrzewki zawija napis zamiast go ucinać', () => /white-space:normal/.test(cssRule('.warm-go .btn')));
-tryc('motyw A: nowa pamięć podręczna miara-v9 (poprawki AAA u wszystkich przy pierwszym otwarciu)', () => /const CACHE = 'miara-v9'/.test(fs.readFileSync(path.join(root, 'sw.js'), 'utf8')));
+tryc('motyw A: nowa pamięć podręczna miara-v10 (poprawki AAA u wszystkich przy pierwszym otwarciu)', () => /const CACHE = 'miara-v10'/.test(fs.readFileSync(path.join(root, 'sw.js'), 'utf8')));
 // Przegląd motywu A, runda 3 (28.11.2026): „Mam tylko” w tym samym wzorze zaznaczenia co kafelki (Z10: jeden wzór zamiast trzech), ramka kontrolki 3:1
 tryc('motyw A: „Mam tylko” zaznaczone jak kafelek (tło --tint, ramka i obrys --green), niezaznaczone z ramką --edge', () => {
   const rule = (sel) => { const i = sysCss.indexOf(sel + '{'); return i < 0 ? '' : sysCss.slice(i + sel.length + 1, sysCss.indexOf('}', i)); };
@@ -3903,6 +3903,13 @@ tryc('Posiłki: kafelek rodzaju pokazuje liczbę kart po wyborze, pusty rodzaj u
 tryc('Posiłki: aktywne filtry jako pastylki z ✕ i nazwą „usuń filtr”; powyżej 3 dwie pastylki i „+N więcej”; ✕ usuwa filtr', () => { let h = view('meals', BASE(PFD({ kat: 'all', chips: { Ryba: -1 }, minP: 30 }))); const a = h.includes('data-fx="chip:Ryba"') && h.includes('aria-label="bez: Ryba, usuń filtr"') && h.includes('aria-label="białko ≥30 g, usuń filtr"') && h.includes('Filtry <b>(2)</b>') && !h.includes('więcej</button>'); h = view('meals', BASE(PFD({ kat: 'all', chips: { Ryba: -1, Jajka: 1 }, minP: 30, maxK: 500, sort: 't' }))); const b = (h.match(/data-fx="/g) || []).length === 2 && /data-fui="sh"[^>]*>\+3 więcej<\/button>/.test(h) && h.includes('Filtry <b>(5)</b>'); click({ fx: 'chip:Ryba' }); click({ fx: 'minP' }); click({ fx: 'sort' }); const S = T.S(); return a && b && S.f.chips.Ryba === undefined && S.f.minP === 0 && S.f.sort === 'p'; });
 tryc('Posiłki: objaśnienia pod „i” (przycisk z aria-expanded), bez akapitów „Po co:”; dotknięcie rozwija tekst', () => { view('meals', BASE(PFD({ kat: 'all' }))); click({ fui: 'sh' }); let h = mainHtml(); const ids = ['wybor', 'produkty', 'podtrening', 'makro']; const a = !h.includes('<p class="why">') && ids.every((k) => new RegExp(`class="tipb" data-tip="${k}" aria-expanded="false" aria-controls="tip_${k}"`).test(h) && new RegExp(`id="tip_${k}"[^>]*hidden`).test(h)); click({ tip: 'produkty' }); h = mainHtml(); const b = /data-tip="produkty" aria-expanded="true"/.test(h) && /id="tip_produkty"(?![^>]*hidden)[^>]*>[\s\S]{0,200}Dotknij raz: chcę/.test(h); click({ tip: 'produkty' }); return a && b && /id="tip_produkty"[^>]*hidden/.test(mainHtml()); });
 tryc('Posiłki: karta dania pokazuje rodzaj zamiast znacznika Słodkie; stary filtr Słodkie przechodzi w rodzaj Na słodko', () => { let h = view('meals', BASE(PFD({ kat: 'all', type: 'obiad' }))); const a = els.mlist.innerHTML.includes('<div class="meta">Drób, 15 min, z zapasu'); view('meals', BASE(PFD({ kat: 'all', type: 'sniadanie', tags: { sw: true } }))); h = els.mlist.innerHTML; const S = T.S(); const r = a && S.f.kat === 'slodkie' && !S.f.tags.sw && !/class="mtag[^"]*"[^>]*>Słodkie</.test(h) && h.includes('Na słodko, '); delete S.f.kat; return r; });
+// Punkt 3 (30.11.2026, makieta miara-posilki-filtry.html, menu C1+): 5 miejsc, „Dodaj” w środku, „Ja” = Zdrowie i Ustawienia, bez skróconych podpisów
+const NAVB = () => [...els.tabs.innerHTML.matchAll(/<button([^>]*)>([\s\S]*?)<\/button>/g)].map((m) => ({ a: m[1], l: (/<span class="l">([^<]*)<\/span>/.exec(m[2]) || [])[1] }));
+tryc('menu C1+: 5 miejsc w kolejności Posiłki, Trening, Dodaj, Dzień, Ja; bez skróconych podpisów', () => { view('meals', BASE()); const b = NAVB(); return b.length === 5 && b.map((x) => x.l).join('|') === 'Posiłki|Trening|Dodaj|Dzień|Ja' && /data-addsheet="1"/.test(b[2].a) && /data-tab="day" aria-label="Mój dzień/.test(b[3].a) && !els.tabs.innerHTML.includes('class="s"') && !els.tabs.innerHTML.includes('Ustaw.'); });
+tryc('menu C1+: aktywne miejsce ma aria-current="page", tylko jedno', () => { view('train', BASE()); const t = els.tabs.innerHTML; return (t.match(/aria-current="page"/g) || []).length === 1 && /data-tab="train"[^>]*aria-current="page"/.test(t); });
+tryc('menu C1+: „Ja” aktywne na Zdrowiu, Ustawieniach, badaniach i liście na wizytę; nazwa zawiera podpis', () => ['health', 'set', 'labs', 'visit'].every((k) => { view(k, BASE()); return /class="on" data-tab="(health|set)" aria-label="Ja: Zdrowie i Ustawienia" aria-current="page"/.test(els.tabs.innerHTML); }));
+tryc('menu C1+: „Ja” prowadzi do ostatnio otwartego z Zdrowia i Ustawień (domyślnie Zdrowie)', () => { const S = T.S(); delete S.jaTab; view('meals', BASE()); const a = /data-tab="health" aria-label="Ja:/.test(els.tabs.innerHTML); click({ tab: 'set' }); click({ tab: 'meals' }); const b = /data-tab="set" aria-label="Ja:/.test(els.tabs.innerHTML); click({ tab: 'health' }); click({ tab: 'day' }); const c = /data-tab="health" aria-label="Ja:/.test(els.tabs.innerHTML); return a && b && c; });
+tryc('menu C1+: Zdrowie i Ustawienia zaczynają się przełącznikiem „Zdrowie | Ustawienia” (aria-pressed)', () => { const h = view('health', BASE()), s = view('set', BASE()); const sw = (x, on) => new RegExp(`^(?:<div class="note demo">[\\s\\S]*?</div>)?[\\s\\S]{0,400}<div class="seg jasw" role="group" aria-label="Ja: Zdrowie i Ustawienia"><button class="${on === 'health' ? 'on' : ''}" data-tab="health" aria-pressed="${on === 'health'}">Zdrowie</button><button class="${on === 'set' ? 'on' : ''}" data-tab="set" aria-pressed="${on === 'set'}">Ustawienia</button></div>`).test(x); return sw(h, 'health') && sw(s, 'set'); });
 chain.then(() => {
   console.log(`WYNIK: ${ok} OK, ${bad} BLAD`);
   process.exit(bad ? 1 : 0);

@@ -446,9 +446,6 @@ details.fold + details.fold{margin-top:0;border-top-left-radius:0;border-top-rig
 
 /* Szybkie wpisy (11.11.2026): „Dodaj” w pasku, arkusz, liczba braków w neutralnym kolorze, krótkie podpisy na wąskich ekranach */
 nav.tabs button{position:relative;min-width:0}
-nav.tabs .s{display:none}
-@media (max-width:430px){nav.tabs button{font-size:12px}nav.tabs .l.hs{display:none}nav.tabs .s{display:inline}}
-@media (max-width:359px){nav.tabs button{font-size:11px}}
 nav.tabs .badge{position:absolute;top:4px;left:calc(50% + 6px);min-width:18px;height:18px;padding:0 4px;border-radius:var(--pill);background:var(--surface2);color:var(--ink);border:1px solid var(--edge);font-size:11px;font-weight:700;line-height:16px;box-sizing:border-box}
 .sheetbg{position:fixed;inset:0;z-index:8;border:0;background:rgb(0 0 0 / .35);padding:0}
 .sheetbox{position:fixed;left:0;right:0;bottom:0;z-index:9;max-height:80vh;overflow:auto;background:var(--bg);border-radius:var(--r);padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));box-shadow:var(--shadow)}
@@ -824,3 +821,10 @@ body.hasbar .toast{bottom:calc(132px + env(safe-area-inset-bottom,0px))}
 .tipb[aria-expanded="true"]{background:var(--tint);border-color:var(--green);box-shadow:inset 0 0 0 1px var(--green)}
 .tipx{background:var(--tint);border-radius:var(--r-s);padding:4px 12px;margin:0 0 8px}
 .tipx p{line-height:1.5;margin:8px 0}
+/* Menu C1+ (30.11.2026): podpisy 13 px na każdej szerokości, wybór w pastylce (tło --tint, obrys 2 px w zieleni, pogrubienie), „Dodaj” wypełniony w środku */
+nav.tabs button{font-size:13px;color:var(--ink);gap:2px}
+nav.tabs svg{box-sizing:content-box;padding:2px 12px;border-radius:var(--pill)}
+nav.tabs button.on{color:var(--ink);font-weight:700}
+nav.tabs button.on:not(.add) svg{background:var(--tint);box-shadow:inset 0 0 0 2px var(--green)}
+nav.tabs button.add svg{background:var(--green);color:var(--on-green);padding:2px 12px}
+.seg.jasw{margin:0 0 12px}
