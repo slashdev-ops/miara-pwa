@@ -167,6 +167,8 @@ check(`${views.length} widoków × 2 płcie × 2 tryby bez błędu`, !renderErr,
 const mainHtml = () => els.main.innerHTML;
 const click = (data) => (lis.click || []).forEach((f) => f({ target: { closest: () => ({ dataset: data }) } }));
 const view = (tab, set) => { const S = T.S(); S.onb = true; S.tab = tab; Object.assign(S, set || {}); T.render(); return mainHtml(); };
+// Posiłki od 30.11.2026: filtry w arkuszu „Wszystkie filtry” (pasek jak w sklepie); viewF zwraca ekran razem z zawartością arkusza
+const viewF = (tab, set) => { const h = view(tab, set); if (tab !== 'meals') return h; click({ fsh: 'all' }); const s = (els.sheet || { innerHTML: '' }).innerHTML; click({ fshclose: '1' }); return h + s; };
 tryc('stare dane bez zwierzaka: karta zaprasza do wyboru', () => view('day', { pet: null }).includes('data-petpick'));
 tryc('karta: puste imię gąski to Pianka', () => view('day', { pet: { kind: 'gaska', name: '', since: '2026-11-01' } }).includes('Pianka'));
 tryc('karta: imię escapowane', () => { const h = view('day', { pet: { kind: 'kaczka', name: '<i>x</i>', since: '2026-11-01' } }); return h.includes('&lt;i&gt;x&lt;/i&gt;') && !h.includes('<i>x</i>'); });
@@ -178,7 +180,7 @@ tryc('odznaka świętowana raz (petSeen)', () => {
 });
 tryc('wprowadzenie: 1 ekran danych, Zaczynam, bez kropek postępu i bez wyboru zwierzaka', () => { const a = view('intro', { introStep: 0, wel: null }); return a.includes('Twoje dane') && !a.includes('data-intronext') && a.includes('>Zaczynam<') && !a.includes('Krok 1 z') && !a.includes('data-petkind'); });
 const swSrc = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
-check('sw.js: pet.js i krój pisma w pamięci podręcznej, CACHE miara-v11 (forma dania i sałatki)', swSrc.includes("'./pet.js'") && swSrc.includes("'miara-v11'") && swSrc.includes("'./fonts/fraunces-latin-ext-600-normal.woff2'"));
+check('sw.js: pet.js i krój pisma w pamięci podręcznej, CACHE miara-v12 (W2 i pasek filtrów)', swSrc.includes("'./pet.js'") && swSrc.includes("'miara-v12'") && swSrc.includes("'./fonts/fraunces-latin-ext-600-normal.woff2'"));
 check('index.html: pet.js przed app.js', /pet\.js[\s\S]*app\.js/.test(html));
 
 // Zwierzak: sylwetka z pomiarów (opcjonalna)
@@ -560,7 +562,7 @@ tryc('pomoc: przycisk Pomoc w nagłówku każdego ekranu', () => /<header>[\s\S]
 tryc('przewodnik: co najmniej 10 zadań, każde prowadzi do celu, który istnieje na ekranie docelowym', () => {
   const L = NAVS(view('help', BASE()));
   if (L.length < 10) throw new Error('zadań: ' + L.length);
-  const miss = L.filter((n) => { const [tab, id] = n.split('#'); return id && !view(tab, BASE({ sex: 'K', tips: { day: true, health: true, set: true, meals: true, train: true } })).includes(`id="${id}"`); });
+  const miss = L.filter((n) => { const [tab, id] = n.split('#'); return id && !viewF(tab, BASE({ sex: 'K', tips: { day: true, health: true, set: true, meals: true, train: true } })).includes(`id="${id}"`); });
   if (miss.length) throw new Error('brak celu: ' + miss.join(' '));
   return true;
 });
@@ -590,7 +592,7 @@ tryc('gotuję: danie trafia do planu dnia w miejsce posiłku tego samego rodzaju
 tryc('gotuję: Według planu zapisuje wybrane danie, plan pokazuje Twój wybór', () => { view('recipe', BASE({ swaps: {}, once: true })); click({ cook: 'o10' }); const h = view('meals', {}); click({ dayplan: '1' }); return h.includes('Twój wybór') && (T.S().days[T.todayKey()] || []).some((e) => e.id === 'o10'); });
 tryc('rytm: filtr Na co dzień pokazuje dania do 20 min', () => { const S = T.S(); view('meals', BASE()); S.f.type = 'all'; S.f.pace = 'quick'; const L = T.filtered(); S.f.pace = 'all'; S.f.type = 'obiad'; return L.length > 5 && L.every((o) => o.m.min <= 20); });
 tryc('rytm: filtr Na weekend pokazuje dania od 25 min', () => { const S = T.S(); S.f.type = 'obiad'; S.f.pace = 'big'; const L = T.filtered(); S.f.pace = 'all'; return L.length > 3 && L.every((o) => o.m.min >= 25); });
-tryc('rytm: Posiłki mają wybór Na co dzień i Na weekend', () => { const h = view('meals', BASE()); return h.includes('id="rytm"') && h.includes('data-pace="quick"') && h.includes('data-pace="big"'); });
+tryc('rytm: Posiłki mają wybór Na co dzień i Na weekend', () => { const h = viewF('meals', BASE()); return h.includes('id="rytm"') && h.includes('data-pace="quick"') && h.includes('data-pace="big"'); });
 tryc('plan: obiady w dni robocze do 20 min, w weekend większe danie', () => [1, 2, 3, 4, 5].every((d) => T.PLAN[d].map((id) => T.MEALS.find((m) => m.id === id)).filter((m) => m.t === 'obiad').every((m) => m.min <= 20)) && [6, 0].every((d) => T.PLAN[d].map((id) => T.MEALS.find((m) => m.id === id)).some((m) => m.t === 'obiad' && m.min >= 25)));
 
 // Zgłoszenie 06.11.2026: jeden styl przycisków pilnowany testami; „Po co” przy niejasnych sekcjach i w Pomocy
@@ -610,7 +612,7 @@ tryc('przyciski: każdy napis na przyciskach najwyżej 28 znaków', () => {
 });
 tryc('po co: Białko za złotówkę mówi, po co jest', () => { const h = view('health', BASE()); return h.includes('id="bialko"') && /id="bialko"[\s\S]{0,200}Po co:[^<]*<\/b>[^<]*najtaniej/.test(h); });
 tryc('po co: Pomoc ma część Co to znaczy? z hasłem Białko za złotówkę', () => { const h = view('help', BASE()); return h.includes('Co to znaczy?') && h.includes('data-nav="health#bialko"'); });
-tryc('po co: Makro na porcję i Pod trening z objaśnieniem pod „i”', () => { const h = view('meals', BASE()); return /id="makro"[\s\S]{0,120}data-tip="makro"/.test(h) && /id="podtrening"[\s\S]{0,120}data-tip="podtrening"/.test(h); });
+tryc('po co: Makro na porcję i Pod trening z objaśnieniem pod „i”', () => { const h = viewF('meals', BASE()); return /id="makro"[\s\S]{0,120}data-tip="makro"/.test(h) && /id="podtrening"[\s\S]{0,120}data-tip="podtrening"/.test(h); });
 tryc('po co: przejście otwiera zagnieżdżone zwinięcia', () => { view('help', BASE()); click({ nav: 'day#fold_prognoza#wiecej,prognoza' }); const h = mainHtml(); return h.includes('data-fold="wiecej" open') && h.includes('data-fold="prognoza" open') && h.includes('id="fold_prognoza"'); });
 
 tryc('przyciski: ten sam rozmiar w zwiniętych sekcjach (box-sizing bez dziedziczenia przez details)', () => sysCss.includes('*,*::before,*::after{box-sizing:border-box}') && !sysCss.includes('box-sizing:inherit'));
@@ -720,7 +722,7 @@ tryc('oznaczenia: przekąska Przy IO do 20 g węglowodanów z białkiem albo tł
 tryc('oznaczenia: każde danie z tagiem Przy IO spełnia regułę', () => T.MEALS.filter((m) => m.t).every((m) => { const x = T.macros(m, 1, 1), io = T.mealTags(m, x).some((t) => t[0] === 'Przy IO'); if (!io) return true; return m.t === 'przekaska' ? x.c <= 20 && (x.p >= 10 || x.f >= 8) : x.p >= 20 && x.c <= 50; }));
 tryc('oznaczenia: 3 nowe słodkie śniadania Przy IO', () => ['s7', 's8', 's9'].every((id) => M(id) && M(id).t === 'sniadanie' && TG(id).includes('Słodkie') && TG(id).includes('Przy IO')));
 tryc('oznaczenia: soja tylko przy Hashimoto w profilu', () => { T.S().prof = { cond: {}, pill: '' }; const a = TG('k5').some((t) => /Soja/.test(t)); T.S().prof = { cond: { hashi: true }, pill: '' }; const b = TG('k5').some((t) => /Soja/.test(t)); T.S().prof = { cond: {}, pill: '' }; return !a && b; });
-tryc('oznaczenia: lista dań pokazuje znaczniki, rodzaj Na słodko i filtr Przy IO', () => { const S = T.S(); view('meals', BASE()); S.f.type = 'sniadanie'; S.f.kat = 'slodkie'; S.f.tags = { io: true }; const L = T.filtered(); const h = view('meals', {}); S.f.tags = {}; S.f.type = 'obiad'; delete S.f.kat; return L.length >= 5 && L.every((o) => TG(o.m.id).includes('Słodkie') && TG(o.m.id).includes('Przy IO')) && h.includes('id="oznaczenia"') && h.includes('data-ftag="io"') && els.mlist.innerHTML.includes('class="mtag"'); });
+tryc('oznaczenia: lista dań pokazuje znaczniki, rodzaj Na słodko i filtr Przy IO', () => { const S = T.S(); view('meals', BASE()); S.f.type = 'sniadanie'; S.f.kat = 'slodkie'; S.f.tags = { io: true }; const L = T.filtered(); const h = viewF('meals', {}); S.f.tags = {}; S.f.type = 'obiad'; delete S.f.kat; return L.length >= 5 && L.every((o) => TG(o.m.id).includes('Słodkie') && TG(o.m.id).includes('Przy IO')) && h.includes('id="oznaczenia"') && h.includes('data-ftag="io"') && els.mlist.innerHTML.includes('class="mtag"'); });
 tryc('oznaczenia: przepis poza regułą przy IO podpowiada zmianę porcji', () => { T.S().recipe = 's6'; const h = view('recipe', BASE({ prof: { cond: { io: true }, pill: '' } })); return h.includes('×0,75') && h.includes('60 g węglowodanów'); });
 tryc('oznaczenia: plan przy IO mówi, że słodkie śniadanie może zostać', () => planOf(view('health', BASE(PROF(['io'], '')))).includes('Słodkie śniadanie może zostać'));
 
@@ -734,9 +736,9 @@ tryc('dla mnie: zamiany przy IO trzymają rytm obiadów i rodzaj posiłku', () =
 tryc('dla mnie: plan dnia oznacza dania dopasowane do IO', () => { const h = view('meals', BASE(PROF(['io'], ''))); return T.planFor(new Date().getDay()).join() === T.PLAN[new Date().getDay()].join() || h.includes('dopasowane do IO'); });
 tryc('dla mnie: własny wybór wygrywa z dopasowaniem', () => { view('recipe', BASE({ ...PROF(['io'], ''), swaps: {} })); click({ cook: 'o9' }); return T.planIds().includes('o9'); });
 tryc('dla mnie: lista zakupów liczy dopasowany plan', () => { view('meals', BASE()); const a = T.shopLines().join(); view('meals', BASE(PROF(['io'], ''))); return T.shopLines().join() !== a; });
-tryc('dla mnie: Posiłki mają przełącznik Dla mnie, przy IO włączony i filtrujący', () => { const S = T.S(); const h = view('meals', BASE(PROF(['io'], ''))); S.f.type = 'all'; const L = T.filtered(); S.f.type = 'obiad'; return h.includes('data-forme') && L.length > 10 && L.every((o) => T.ioFit(o.m, o.x)); });
+tryc('dla mnie: Posiłki mają przełącznik Dla mnie, przy IO włączony i filtrujący', () => { const S = T.S(); const h = viewF('meals', BASE(PROF(['io'], ''))); S.f.type = 'all'; const L = T.filtered(); S.f.type = 'obiad'; return h.includes('data-forme') && L.length > 10 && L.every((o) => T.ioFit(o.m, o.x)); });
 tryc('dla mnie: wyłączenie pokazuje wszystkie dania', () => { const S = T.S(); view('meals', BASE(PROF(['io'], ''))); click({ forme: '1' }); S.f.type = 'all'; const n = T.filtered().length; S.f.type = 'obiad'; click({ forme: '1' }); return n >= 40; });
-tryc('dla mnie: profil bez zasad dla jedzenia mówi to wprost', () => view('meals', BASE(PROF(['lip', 'mig'], ''))).includes('nie zmienia doboru dań'));
+tryc('dla mnie: profil bez zasad dla jedzenia mówi to wprost', () => viewF('meals', BASE(PROF(['lip', 'mig'], ''))).includes('nie zmienia doboru dań'));
 tryc('razem: IO i migrena bez postu przerywanego', () => planOf(view('health', BASE(PROF(['io', 'mig'], '')))).includes('Bez postu przerywanego'));
 tryc('razem: IO i Hashimoto się nie wykluczają', () => planOf(view('health', BASE(PROF(['io', 'hashi'], '')))).includes('nie wykluczają'));
 tryc('razem: zdanie bez źródła usunięte (obrzęk przy Hashimoto i lipodemii)', () => !planOf(view('health', BASE(PROF(['lip', 'hashi'], '')))).includes('Obrzęk przy niedoczynności'));
@@ -866,7 +868,7 @@ tryc('start: Zapisz i sprawdź w Ustawieniach potwierdza wartości', () => { vie
 tryc('start: zapisane wcześniej dane bez znacznika traktowane jako ustawione', () => { const o = T.fixTouched({ kg: '90', cm: '180' }); return o.touched.kg && o.touched.goal; });
 // Rada 09.11.2026 (formy wprowadzania a WCAG 2.2): wartość suwaka z jednostką, Page Up/Down, gotowe wartości celu i kalorii
 const TA4 = { kg: true, cm: true, age: true, goal: true };
-tryc('suwaki filtrów: aria-valuetext z jednostką (WCAG 4.1.2)', () => { const h = view('meals', BASE({ f: { ...T.S().f, minP: 30, maxK: 1000, maxC: 50, portion: 1.2 } })); return h.includes('aria-valuetext="co najmniej 30 g białka"') && h.includes('aria-valuetext="kalorie bez limitu"') && h.includes('aria-valuetext="najwyżej 50 g węglowodanów"') && h.includes('aria-valuetext="porcja 1,2 ×"'); });
+tryc('suwaki filtrów: aria-valuetext z jednostką (WCAG 4.1.2)', () => { const h = viewF('meals', BASE({ f: { ...T.S().f, minP: 30, maxK: 1000, maxC: 50, portion: 1.2 } })); return h.includes('aria-valuetext="co najmniej 30 g białka"') && h.includes('aria-valuetext="kalorie bez limitu"') && h.includes('aria-valuetext="najwyżej 50 g węglowodanów"') && h.includes('aria-valuetext="porcja 1,2 ×"'); });
 tryc('suwaki filtrów: przesunięcie aktualizuje aria-valuetext', () => { view('meals', BASE()); const el = { dataset: { r: 'minP' }, value: '40', attrs: {}, setAttribute(k, v) { this.attrs[k] = v; }, getAttribute() { return null; } }; (lis.input || []).forEach((f) => f({ target: el })); return el.attrs['aria-valuetext'] === 'co najmniej 40 g białka'; });
 const key = (k, kk) => { const el = { dataset: { k: kk }, value: '' }; let p = false; (lis.keydown || []).forEach((f) => f({ key: k, target: el, preventDefault() { p = true; } })); return p; };
 tryc('suwaki: Page Up i Page Down zmieniają o krok zgrubny (wzrost co 5 cm, wiek co 5 lat; strzałki natywnie co 1)', () => { WP().reset(); view('set', BASE({ cm: '172', age: '40', touched: { ...TA4 } })); const R = (k) => T.rowSpecs('pf').find((x) => x.key === k), p = WP().pageStep; return p(R('cm'), 172, 1) === 175 && p(R('cm'), 175, -1) === 170 && p(R('age'), 40, 1) === 45 && R('cm').step === 1; });
@@ -983,7 +985,7 @@ const MOVED = [
 ];
 tryc('dlaczego: przeniesione teksty i źródła są w „Dlaczego?”, nie poza nim', () => {
   const gw = T.S().goalWay, md = T.S().mode;
-  const bad = MOVED.filter(([tab, o, t]) => { const h = view(tab, BASE(o)); return !whyIn(h).includes(t) || whyOut(h).includes(t); }).map(([tab, , t]) => tab + ': ' + t.slice(0, 50));
+  const bad = MOVED.filter(([tab, o, t]) => { const h = viewF(tab, BASE(o)); return !whyIn(h).includes(t) || whyOut(h).includes(t); }).map(([tab, , t]) => tab + ': ' + t.slice(0, 50));
   T.S().goalWay = gw; T.S().mode = md; // bez przecieku do kolejnych testów Ustawień
   if (bad.length) throw new Error(bad.join(' | '));
   return true;
@@ -1436,7 +1438,7 @@ tryc('pet: karta w Moim dniu ma pierwszą zapowiedź, ekran zwierzaka sekcję �
 // Jasne wybory (10.11.2026): każda grupa opcji ma nazwę, każda opcja mówi, czy jest wybrana, a etykieta zrozumiała bez zgadywania
 const allChoiceHtml = () => {
   const out = [];
-  for (const v of ['intro', 'meals', 'train', 'day', 'health', 'set', 'pet', 'knee', 'challenge']) out.push(view(v, BASE({ sex: 'K', lip: true, pet: null })));
+  for (const v of ['intro', 'meals', 'train', 'day', 'health', 'set', 'pet', 'knee', 'challenge']) out.push(viewF(v, BASE({ sex: 'K', lip: true, pet: null })));
   out.push(view('set', BASE({ pet: { ...PETA } })));
   for (const cat of ['bieznia', 'spinning']) out.push(view('train', BASE({ tr: { ...T.S().tr, cat } })));
   return out.join('\n');
@@ -1464,7 +1466,7 @@ tryc('jasne etykiety: bez samego „Auto”, „Region”, „Lekki”, „Zwykl
 });
 tryc('jasne etykiety: filtr produktów pokazuje stan w tekście (chcę, bez)', () => {
   const S0 = BASE(); const c = T.CHIPS[0]; S0.f = { ...T.S().f, chips: { [c]: 1, [T.CHIPS[1]]: -1 } };
-  const h = view('meals', S0);
+  const h = viewF('meals', S0);
   return h.includes(`${c} (chcę)`) && h.includes(`${T.CHIPS[1]} (bez)`) && h.includes(`aria-pressed="true"`);
 });
 tryc('jasne etykiety: tydzień cyklu „Tydzień 1” zamiast „1”, dni sesji: widoczny skrót i pełna nazwa dla czytnika (WCAG 2.5.3)', () => {
@@ -3863,10 +3865,7 @@ tryc('motyw A: karta od tła co najmniej 1,15 (jasny) i 1,2 (ciemny); obrys „M
 });
 // Przegląd motywu A, runda 2 (28.11.2026): zaznaczenie różni się od przycisku, panel wyniku nie świeci w ciemnym, nowa pamięć podręczna
 const cssRule = (sel) => { const i = sysCss.indexOf(sel + '{'); return i < 0 ? '' : sysCss.slice(i + sel.length + 1, sysCss.indexOf('}', i)); };
-tryc('motyw A: zaznaczony kafelek bez wypełnienia przycisku (tło --tint, obrys --green 2 px, pogrubienie)', () => {
-  const r = cssRule('.chip.inc,.seg button.on');
-  return /background:var\(--tint\)/.test(r) && /border-color:var\(--green\)/.test(r) && /inset 0 0 0 1px var\(--green\)/.test(r) && /font-weight:700/.test(r) && /color:var\(--ink\)/.test(r);
-});
+// Wzór zaznaczenia z 28.11 (tło --tint) zastąpiony przez W2 30.11.2026: testy „W2:” niżej
 tryc('motyw A: panel wyniku (.readout, .stan) w tokenie --hero; w ciemnym ciemny (do 2:1 od tła), tekst i opis 7:1 w obu motywach', () => {
   const b = themeBlocks(), bad = [];
   if (!/background:var\(--hero\)/.test(cssRule('.readout')) || !/background:var\(--hero\)/.test(cssRule('.stan'))) bad.push('panel nie używa --hero');
@@ -3878,13 +3877,8 @@ tryc('motyw A: panel wyniku (.readout, .stan) w tokenie --hero; w ciemnym ciemny
   if (bad.length) throw new Error(bad.join('; ')); return true;
 });
 tryc('motyw A: przycisk rozgrzewki zawija napis zamiast go ucinać', () => /white-space:normal/.test(cssRule('.warm-go .btn')));
-tryc('motyw A: nowa pamięć podręczna miara-v11 (poprawki AAA u wszystkich przy pierwszym otwarciu)', () => /const CACHE = 'miara-v11'/.test(fs.readFileSync(path.join(root, 'sw.js'), 'utf8')));
+tryc('motyw A: nowa pamięć podręczna miara-v12 (poprawki AAA u wszystkich przy pierwszym otwarciu)', () => /const CACHE = 'miara-v12'/.test(fs.readFileSync(path.join(root, 'sw.js'), 'utf8')));
 // Przegląd motywu A, runda 3 (28.11.2026): „Mam tylko” w tym samym wzorze zaznaczenia co kafelki (Z10: jeden wzór zamiast trzech), ramka kontrolki 3:1
-tryc('motyw A: „Mam tylko” zaznaczone jak kafelek (tło --tint, ramka i obrys --green), niezaznaczone z ramką --edge', () => {
-  const rule = (sel) => { const i = sysCss.indexOf(sel + '{'); return i < 0 ? '' : sysCss.slice(i + sel.length + 1, sysCss.indexOf('}', i)); };
-  const on = rule('.eqf button[aria-pressed="true"]'), off = rule('.eqf button');
-  return /background:var\(--tint\)/.test(on) && /border-color:var\(--green\)/.test(on) && /inset 0 0 0 1px var\(--green\)/.test(on) && /border:1px solid var\(--edge\)/.test(off);
-});
 // WCAG 2.1 AAA (29.11.2026): źródła zwinięte z linkami 44 px, objaśnienia skrótów, kontrast i interlinia
 tryc('AAA 2.5.5: źródła to zwijana lista, każdy link w osobnym wierszu', () => { const h = sandbox.srcHtml(['hall', 'glyc']); return /^<details class="srcl"/.test(h) && h.includes('<summary>Źródła (2)</summary>') && (h.match(/<li><a href="https:/g) || []).length === 2 && sandbox.srcHtml(['hall']).includes('<summary>Źródło</summary>') && sandbox.srcHtml([]) === ''; });
 tryc('AAA 2.5.5: link źródła ma co najmniej 44 px wysokości', () => /\.srcl a\{[^}]*min-height:44px/.test(sysCss) && /\.srcl summary\{[^}]*min-height:44px/.test(sysCss) && /\.srcone a\{[^}]*min-height:44px/.test(sysCss));
@@ -3896,12 +3890,6 @@ const PFD = (o) => ({ f: { ...JSON.parse(JSON.stringify(T.DEF().f)), ...o } });
 const KM = (id) => sandbox.katOf(T.MEALS.find((m) => m.id === id));
 tryc('Posiłki: każde danie ma rodzaj z głównego źródła białka (sałatka z szynką to Mięso), każdy rodzaj ma dania', () => { const K = T.KAT.map((x) => x[0]); return K.length === 7 && KM('k15') === 'mieso' && KM('o24') === 'drob' && T.MEALS.every((m) => K.includes(sandbox.katOf(m))) && KM('o1') === 'drob' && KM('o4') === 'ryba' && KM('o3') === 'roslinne' && KM('s2') === 'jajka' && KM('s4') === 'nabial' && KM('s1') === 'slodkie' && K.every((k) => T.MEALS.some((m) => sandbox.katOf(m) === k)); });
 tryc('Posiłki: filtr rodzaju zawęża listę, „Każdy rodzaj” pokazuje wszystkie', () => { const S = T.S(); view('meals', BASE(PFD({ type: 'obiad', kat: 'ryba' }))); const a = T.filtered(); S.f.kat = 'all'; const b = T.filtered(); return a.length > 0 && a.every((o) => sandbox.katOf(o.m) === 'ryba') && b.length > a.length; });
-tryc('Posiłki: pasek w jednej linii Pora, Rodzaj, Filtry z aria-expanded i aria-controls, grupy zwinięte', () => { view('meals', BASE(PFD({ kat: 'all' }))); click({ fui: 'close' }); const h = mainHtml(); return /class="fbar"/.test(h) && ['pora', 'kat', 'sh'].every((k) => new RegExp(`data-fui="${k}" aria-expanded="false" aria-controls="f_${k}"`).test(h) && new RegExp(`id="f_${k}"[^>]*hidden`).test(h)) && h.includes('Pora: <b>Obiad</b>') && h.includes('Rodzaj: <b>każdy</b>') && !h.includes('Filtry i sortowanie'); });
-tryc('Posiłki: bez wybranego rodzaju otwarta Pora; wybór pory zwija ją i otwiera Rodzaj; białko, potem forma zwija wszystko i zostaje zapamiętane', () => { const U = T.mealUi(); U.g = undefined; const S = T.S(); let h = view('meals', BASE(PFD({}))); const a = /id="f_pora"(?![^>]*hidden)/.test(h) && /data-fui="pora" aria-expanded="true"/.test(h); click({ type: 'kolacja' }); h = mainHtml(); const b = /id="f_pora"[^>]*hidden/.test(h) && /id="f_kat"(?![^>]*hidden)/.test(h) && h.includes('Pora: <b>Kolacja</b>'); click({ kat: 'nabial' }); const k0 = /id="f_kat"(?![^>]*hidden)/.test(mainHtml()); click({ fo: 'all' }); h = mainHtml(); const c = k0 && ['pora', 'kat', 'sh'].every((k) => new RegExp(`id="f_${k}"[^>]*hidden`).test(h)) && h.includes('Rodzaj: <b>Nabiał</b>') && S.f.kat === 'nabial'; U.g = undefined; h = view('meals'); return a && b && c && /id="f_pora"[^>]*hidden/.test(h); });
-tryc('Posiłki: Filtry otwierają arkusz, „Gotowe, zwiń filtry” zwija, ponowne dotknięcie przełącza grupę', () => { view('meals', BASE(PFD({ kat: 'all' }))); click({ fui: 'close' }); click({ fui: 'sh' }); let h = mainHtml(); const a = /id="f_sh"(?![^>]*hidden)/.test(h) && h.includes('data-fui="close"') && h.includes('Gotowe, zwiń filtry'); click({ fui: 'close' }); h = mainHtml(); const b = /id="f_sh"[^>]*hidden/.test(h); click({ fui: 'kat' }); click({ fui: 'kat' }); h = mainHtml(); return a && b && /id="f_kat"[^>]*hidden/.test(h); });
-tryc('Posiłki: kafelek rodzaju pokazuje liczbę kart po wyborze, pusty rodzaj ukryty', () => { const S = T.S(); view('meals', BASE(PFD({ kat: 'all', type: 'obiad' }))); const h = mainHtml(); S.f.kat = 'ryba'; const n = sandbox.famPick(T.filtered()).length; S.f.kat = 'all'; S.f.type = 'przekaska'; const hp = view('meals'); return n > 0 && new RegExp(`data-kat="ryba" aria-pressed="false">Ryba <small>${n}</small>`).test(h) && !hp.includes('data-kat="drob"'); });
-tryc('Posiłki: aktywne filtry jako pastylki z ✕ i nazwą „usuń filtr”; powyżej 3 dwie pastylki i „+N więcej”; ✕ usuwa filtr', () => { let h = view('meals', BASE(PFD({ kat: 'all', chips: { Ryba: -1 }, minP: 30 }))); const a = h.includes('data-fx="chip:Ryba"') && h.includes('aria-label="bez: Ryba, usuń filtr"') && h.includes('aria-label="białko ≥30 g, usuń filtr"') && h.includes('Filtry <b>(2)</b>') && !h.includes('więcej</button>'); h = view('meals', BASE(PFD({ kat: 'all', chips: { Ryba: -1, Jajka: 1 }, minP: 30, maxK: 500, sort: 't' }))); const b = (h.match(/data-fx="/g) || []).length === 2 && /data-fui="sh"[^>]*>\+3 więcej<\/button>/.test(h) && h.includes('Filtry <b>(5)</b>'); click({ fx: 'chip:Ryba' }); click({ fx: 'minP' }); click({ fx: 'sort' }); const S = T.S(); return a && b && S.f.chips.Ryba === undefined && S.f.minP === 0 && S.f.sort === 'p'; });
-tryc('Posiłki: objaśnienia pod „i” (przycisk z aria-expanded), bez akapitów „Po co:”; dotknięcie rozwija tekst', () => { view('meals', BASE(PFD({ kat: 'all' }))); click({ fui: 'sh' }); let h = mainHtml(); const ids = ['wybor', 'produkty', 'podtrening', 'makro']; const a = !h.includes('<p class="why">') && ids.every((k) => new RegExp(`class="tipb" data-tip="${k}" aria-expanded="false" aria-controls="tip_${k}"`).test(h) && new RegExp(`id="tip_${k}"[^>]*hidden`).test(h)); click({ tip: 'produkty' }); h = mainHtml(); const b = /data-tip="produkty" aria-expanded="true"/.test(h) && /id="tip_produkty"(?![^>]*hidden)[^>]*>[\s\S]{0,200}Dotknij raz: chcę/.test(h); click({ tip: 'produkty' }); return a && b && /id="tip_produkty"[^>]*hidden/.test(mainHtml()); });
 tryc('Posiłki: karta dania pokazuje rodzaj zamiast znacznika Słodkie; stary filtr Słodkie przechodzi w rodzaj Na słodko', () => { let h = view('meals', BASE(PFD({ kat: 'all', type: 'obiad' }))); const a = els.mlist.innerHTML.includes('<div class="meta">Drób, 15 min, z zapasu'); view('meals', BASE(PFD({ kat: 'all', type: 'sniadanie', tags: { sw: true } }))); h = els.mlist.innerHTML; const S = T.S(); const r = a && S.f.kat === 'slodkie' && !S.f.tags.sw && !/class="mtag[^"]*"[^>]*>Słodkie</.test(h) && h.includes('Na słodko, '); delete S.f.kat; return r; });
 // Punkt 3 (30.11.2026, makieta miara-posilki-filtry.html, menu C1+): 5 miejsc, „Dodaj” w środku, „Ja” = Zdrowie i Ustawienia, bez skróconych podpisów
 const NAVB = () => [...els.tabs.innerHTML.matchAll(/<button([^>]*)>([\s\S]*?)<\/button>/g)].map((m) => ({ a: m[1], l: (/<span class="l">([^<]*)<\/span>/.exec(m[2]) || [])[1] }));
@@ -3917,19 +3905,52 @@ tryc('Kolacje 1: 18 sałatek z planów, każda 405-520 kcal i co najmniej 20 g b
 tryc('Kolacje 1: nowe składniki granat, kuskus, suszone pomidory i szynka dojrzewająca ze źródłem (Frida 632, 169, 1918; CoFID 11-901)', () => ['granat', 'kuskus', 'suszone_pom', 'szynka_dojrz'].every((k) => T.ING[k] && T.ING[k].k > 0) && /Frida FoodID[^\n]*granat 632[^\n]*suszone_pom 169[^\n]*szynka_dojrz 1918/.test(code) && /CoFID 2021 Food Code[^\n]*kuskus 11-901/.test(code));
 tryc('Forma: każde danie ma pole fo z listy form albo puste (świadomie bez formy); 8 form', () => { const K = T.FORMY.map((x) => x[0]); return K.length === 8 && T.MEALS.every((m) => Object.prototype.hasOwnProperty.call(m, 'fo') && (m.fo === '' || K.includes(m.fo))); });
 tryc('Forma: przypisanie zgodne z przeglądem (sałatka z ciecierzycą i fetą to sałatka, pudding chia i muffinki bez formy, szakszuka w omletach)', () => FM('q5').fo === 'salatka' && FM('s18').fo === '' && FM('s5').fo === '' && FM('s24').fo === 'omlet' && FM('s30').fo === 'kanapka' && FM('o3').fo === 'jednogarnkowe' && FM('o1').fo === '');
-tryc('Forma: drugi rząd w Rodzaju tylko z formami, które mają co najmniej 5 dań przy porze; przy przekąsce rzędu nie ma', () => {
-  const U = T.mealUi(); U.g = 'kat'; const S = T.S();
-  let h = view('meals', BASE(PFD({ type: 'sniadanie', kat: 'all' }))); const sn = /role="group" aria-label="Forma dania"/.test(h) && /data-fo="owsianka"/.test(h) && /data-fo="omlet"/.test(h) && /data-fo="kanapka"/.test(h) && !/data-fo="koktajl"/.test(h) && /<h3[^>]*>Białko<\/h3>/.test(h) && /<h3[^>]*>Forma<\/h3>/.test(h);
-  S.f.type = 'kolacja'; U.g = 'kat'; h = view('meals'); const kol = /data-fo="salatka" aria-pressed="false">Sałatki <small>\d+<\/small>/.test(h) && !/data-fo="omlet"/.test(h);
-  S.f.type = 'przekaska'; U.g = 'kat'; h = view('meals'); const prz = !/aria-label="Forma dania"/.test(h) && !/<h3[^>]*>Forma<\/h3>/.test(h);
-  S.f.type = 'obiad'; return sn && kol && prz; });
-tryc('Forma: filtr formy zawęża listę, łączy się z białkiem, pasek pokazuje „Rodzaj: Ryba, Sałatki”', () => { const S = T.S(); view('meals', BASE(PFD({ type: 'kolacja', kat: 'ryba', fo: 'salatka' }))); const L = T.filtered(); const h = mainHtml(); S.f.fo = 'all'; const all = T.filtered(); delete S.f.fo; delete S.f.kat; return L.length > 0 && L.every((o) => o.m.fo === 'salatka' && sandbox.katOf(o.m) === 'ryba') && all.length > L.length && h.includes('Rodzaj: <b>Ryba, Sałatki</b>'); });
-tryc('Forma: wybór białka przy porze z rzędem formy zostawia grupę otwartą; wybór formy zwija grupę; przy przekąsce białko zwija od razu', () => {
-  const U = T.mealUi(); const S = T.S(); view('meals', BASE(PFD({ type: 'kolacja', kat: 'all' }))); U.g = 'kat'; view('meals');
-  click({ kat: 'ryba' }); let h = mainHtml(); const a = /id="f_kat"(?![^>]*hidden)/.test(h) && S.f.kat === 'ryba';
-  click({ fo: 'salatka' }); h = mainHtml(); const b = /id="f_kat"[^>]*hidden/.test(h) && S.f.fo === 'salatka';
-  S.f.type = 'przekaska'; delete S.f.fo; U.g = 'kat'; view('meals'); click({ kat: 'nabial' }); h = mainHtml(); const c = /id="f_kat"[^>]*hidden/.test(h);
-  delete S.f.kat; S.f.type = 'obiad'; return a && b && c; });
+tryc('Forma: filtr formy zawęża listę, łączy się z białkiem, pasek pokazuje „Forma: Sałatki”', () => { const S = T.S(); view('meals', BASE(PFD({ type: 'kolacja', kat: 'ryba', fo: 'salatka' }))); const L = T.filtered(); const h = mainHtml(); S.f.fo = 'all'; const all = T.filtered(); delete S.f.fo; delete S.f.kat; return L.length > 0 && L.every((o) => o.m.fo === 'salatka' && sandbox.katOf(o.m) === 'ryba') && all.length > L.length && h.includes('<span class="vh">Forma: </span>Sałatki'); });
+// Wzór zaznaczenia W2 (30.11.2026, makieta miara-zaznaczenie-filtry.html): wypełnienie w kolorze tekstu (--sel), jasny napis (--on-sel), znacznik ✓ i pogrubienie;
+// zieleń zostaje dla działań (przyciski główne, „Dodaj”), więc zaznaczenie nie wygląda jak przycisk (uwaga rady 30.11, WCAG 1.4.1)
+const ruleW = (sel) => { const i = sysCss.indexOf(sel + '{'); return i < 0 ? '' : sysCss.slice(i + sel.length + 1, sysCss.indexOf('}', i)); };
+tryc('W2: tokeny --sel i --on-sel w każdym motywie; napis 7:1, wypełnienie 3:1 do tła i powierzchni, inne niż zieleń działania', () => {
+  const b = themeBlocks(), bad = [];
+  for (const [n, x] of [['jasny', b.light], ['ciemny mq', b.darkMq], ['ciemny', b.dark]]) {
+    const s = tok(x, 'sel'), o = tok(x, 'on-sel'), g = tok(x, 'green');
+    if (!s || !o) { bad.push(n + ' brak tokenu'); continue; }
+    if (contrast(o, s) < 7) bad.push(`${n} on-sel/sel ${contrast(o, s).toFixed(2)}`);
+    for (const k of ['bg', 'surface']) if (contrast(s, tok(x, k)) < 3) bad.push(`${n} sel/${k} ${contrast(s, tok(x, k)).toFixed(2)}`);
+    if (s.toUpperCase() === String(g).toUpperCase()) bad.push(n + ' sel = green');
+  }
+  if (bad.length) throw new Error(bad.join('; ')); return true; });
+tryc('W2: kafelek, żeton „chcę”, „Mam tylko” i przełącznik długości zaznaczone wypełnieniem --sel z napisem --on-sel i pogrubieniem', () => ['.chip.inc,.seg button.on', '.eqf button[aria-pressed="true"]', '.warm-mode button[aria-pressed="true"]', '.vsel button[aria-pressed="true"]', '.doptile.on'].every((sel) => { const r = ruleW(sel); return /background:var\(--sel\)/.test(r) && /color:var\(--on-sel\)/.test(r) && /border-color:var\(--sel\)/.test(r) && /font-weight:700/.test(r); }));
+tryc('W2: znacznik ✓ w rogu zaznaczonego kafelka (bez zmiany rozmiaru i położenia napisu), z pustym tekstem dla czytnika; warianty dania z ✓ przed nazwą', () => /:is\(\.chip\.inc,\.seg button\.on,[^)]*\)::after\{content:"✓" \/ "";position:absolute;/.test(sysCss) && /\.vsel button::before\{content:"✓" \/ "";/.test(sysCss));
+tryc('W2: w menu bieżące miejsce w pastylce --sel z ikoną --on-sel; „Dodaj” zostaje zielony', () => /background:var\(--sel\)/.test(ruleW('nav.tabs button.on:not(.add) svg')) && /color:var\(--on-sel\)/.test(ruleW('nav.tabs button.on:not(.add) svg')) && /background:var\(--green\)/.test(ruleW('nav.tabs button.add svg')));
+// Pasek filtrów (30.11.2026, makieta miara-zaznaczenie-filtry.html): „Filtry (N)” i „Sortuj” przypięte, szybkie filtry przewijane, dotknięcie otwiera dolny arkusz
+const SH = () => (els.sheet || { innerHTML: '' }).innerHTML, FSHP = (o) => BASE(PFD(o));
+tryc('Pasek filtrów: Filtry i Sortuj przypięte, szybkie filtry Pora, Białko, Forma, Czas, Produkty otwierają arkusz; bez starego paska i pastylek', () => {
+  let h = view('meals', FSHP({ type: 'kolacja' }));
+  const a = /class="fbar2"/.test(h) && /class="fpin"/.test(h) && /class="fscr" role="group" aria-label="Szybkie filtry"/.test(h) && ['all', 'sort', 'pora', 'kat', 'fo', 'pace', 'prod'].every((k) => new RegExp(`data-fsh="${k}" aria-haspopup="dialog"`).test(h)) && !/data-fui=|data-fx=|Gotowe, zwiń filtry|class="fpills"/.test(h);
+  h = view('meals', FSHP({ type: 'przekaska' })); return a && !h.includes('data-fsh="fo"'); });
+tryc('Pasek filtrów: aktywny filtr pokazuje wartość i jest zaznaczony, „Filtry (N)” liczy aktywne, nad listą liczba dań i sortowanie', () => {
+  const h = view('meals', FSHP({ type: 'kolacja', kat: 'ryba', fo: 'salatka', minP: 30 })); const n = sandbox.famPick(T.filtered()).length;
+  const r = /class="on" data-fsh="kat"[^>]*><span class="vh">Białko: <\/span>Ryba</.test(h) && /class="on" data-fsh="fo"[^>]*><span class="vh">Forma: <\/span>Sałatki</.test(h) && /class="on" data-fsh="all"[^>]*>Filtry \(3\)</.test(h) && /class="" data-fsh="pace"[^>]*>Czas</.test(h) && h.includes(`<p class="fcnt"><b>${sandbox.danN(n)}</b>`) && h.includes('najwięcej białka na kcal');
+  delete T.S().f.kat; delete T.S().f.fo; return r; });
+tryc('Pasek filtrów: odmiana „danie, dania, dań”', () => ['1 danie', '3 dania', '5 dań', '12 dań', '22 dania', '0 dań'].join() === [1, 3, 5, 12, 22, 0].map(sandbox.danN).join());
+tryc('Arkusz filtra: dotknięcie otwiera okno z opcjami; wybór zostaje w arkuszu i zmienia „Pokaż N”; Wyczyść czyści; zamknięcie chowa arkusz', () => {
+  const S = T.S(); view('meals', FSHP({ type: 'kolacja' })); click({ fsh: 'kat' }); let s = SH();
+  const a = /role="dialog" aria-modal="true" aria-labelledby="fsh_t"/.test(s) && /id="fsh_t">Białko</.test(s) && /data-kat="ryba"/.test(s) && /data-fshclose="1"/.test(s);
+  click({ kat: 'ryba' }); s = SH(); const n = sandbox.famPick(T.filtered()).length; const b = S.f.kat === 'ryba' && /role="dialog"/.test(s) && s.includes(`Pokaż ${sandbox.danN(n)}`) && /data-kat="ryba" aria-pressed="true"/.test(s);
+  click({ fshclr: 'kat' }); const c = !S.f.kat || S.f.kat === 'all';
+  click({ fshclose: '1' }); return a && b && c && !/role="dialog"/.test(SH()); });
+tryc('Arkusz „Wszystkie filtry”: pora, białko, forma, czas, produkty, pod trening, makro i sortowanie, objaśnienia pod „i”; Wyczyść czyści wszystko poza porą', () => {
+  const S = T.S(); view('meals', FSHP({ type: 'obiad', kat: 'ryba', minP: 30, pace: 'quick', chips: { Ryż: -1 } })); click({ fsh: 'all' }); const s = SH();
+  const a = ['id="rytm"', 'id="oznaczenia"', 'id="podtrening"', 'id="makro"', 'data-tip="produkty"', 'data-tip="makro"', 'data-r="minP"', 'aria-label="Pora posiłku"', 'aria-label="Białko w daniu"', 'aria-label="Forma dania"', 'aria-label="Sortowanie przepisów"', 'data-fshclr="all"'].every((x) => s.includes(x));
+  click({ fshclr: 'all' }); const b = (!S.f.kat || S.f.kat === 'all') && S.f.minP === 0 && S.f.pace === 'all' && !Object.keys(S.f.chips).length && S.f.type === 'obiad';
+  click({ fshclose: '1' }); return a && b; });
+tryc('Arkusz: forma tylko przy porze z co najmniej 5 daniami (śniadanie: owsianki, omlety, kanapki; bez koktajli); kafelek białka z liczbą kart, pusty ukryty', () => {
+  const S = T.S(); view('meals', FSHP({ type: 'sniadanie' })); click({ fsh: 'all' }); let s = SH();
+  const a = /data-fo="owsianka"/.test(s) && /data-fo="omlet"/.test(s) && /data-fo="kanapka"/.test(s) && !/data-fo="koktajl"/.test(s); click({ fshclose: '1' });
+  S.f.type = 'obiad'; S.f.kat = 'ryba'; const n = sandbox.famPick(T.filtered()).length; delete S.f.kat; view('meals'); click({ fsh: 'kat' }); s = SH();
+  const b = new RegExp(`data-kat="ryba" aria-pressed="false">Ryba <small>${n}</small>`).test(s); click({ fshclose: '1' });
+  S.f.type = 'przekaska'; view('meals'); click({ fsh: 'all' }); s = SH(); const c = !s.includes('aria-label="Forma dania"') && !s.includes('data-kat="drob"'); click({ fshclose: '1' }); S.f.type = 'obiad'; return a && b && c; });
+tryc('Arkusz: link z objaśnienia albo przewodnika (fui:sh) otwiera „Wszystkie filtry” z sekcją', () => { view('meals', FSHP({})); click({ nav: 'meals#makro#fui:sh' }); const s = SH(); click({ fshclose: '1' }); return /id="fsh_t">Wszystkie filtry</.test(s) && s.includes('id="makro"'); });
 chain.then(() => {
   console.log(`WYNIK: ${ok} OK, ${bad} BLAD`);
   process.exit(bad ? 1 : 0);

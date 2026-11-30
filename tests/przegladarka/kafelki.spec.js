@@ -1,5 +1,5 @@
 // Kafelki wyboru zamiast pigułek (20.11.2026): .chips i .seg to siatka równych kolumn, kafelek 12 px, min. 48 px,
-// wybrany z jasnym tłem --tint, obrysem 2 px w zieleni i pogrubieniem (motyw A, 28.11.2026); przełączenie nie zmienia rozmiaru kafelka.
+// wybrany we wzorze W2 (30.11.2026: wypełnienie --sel, napis --on-sel, ✓, pogrubienie); przełączenie nie zmienia rozmiaru kafelka.
 const { test, expect } = require('@playwright/test');
 
 // Test sam ustawia szerokość i schemat kolorów, więc wystarczy jedna przeglądarka-projekt na silnik
@@ -89,7 +89,7 @@ test('kafelki: karta Dziś, wybór 4 gatunków zwierzaka, skala nóg i tydzień 
 });
 
 for (const w of [320, 390]) for (const scheme of ['light', 'dark']) {
-  test(`kafelki ${w}px ${scheme}: przełączenie wyboru nie zmienia rozmiaru, wybrany ma obrys inset i pogrubienie`, async ({ page }) => {
+  test(`kafelki ${w}px ${scheme}: przełączenie wyboru nie zmienia rozmiaru, wybrany wypełniony (W2) z ✓ i pogrubieniem`, async ({ page }) => {
     await open(page, '#demo-prosty', w, scheme);
     for (const sel of ['#lite [data-lite^="redz:"]', '#lite [data-lite^="feel:"]']) {
       const loc = page.locator(sel), n = await loc.count();
@@ -102,24 +102,24 @@ for (const w of [320, 390]) for (const scheme of ['light', 'dark']) {
         const after = await b2.boundingBox();
         expect(Math.abs(after.width - before.width), sel + i).toBeLessThanOrEqual(1);
         expect(Math.abs(after.height - before.height), sel + i).toBeLessThanOrEqual(1);
-        const st = await b2.evaluate((e) => { const s = getComputedStyle(e); return { on: e.getAttribute('aria-pressed'), bs: s.boxShadow, bw: parseFloat(s.borderTopWidth), fw: +s.fontWeight, bg: s.backgroundColor }; });
+        const st = await b2.evaluate((e) => { const s = getComputedStyle(e); return { on: e.getAttribute('aria-pressed'), bs: s.boxShadow, bw: parseFloat(s.borderTopWidth), fw: +s.fontWeight, bg: s.backgroundColor, sel: (() => { const d = document.createElement('i'); d.style.color = getComputedStyle(document.documentElement).getPropertyValue('--sel'); document.body.appendChild(d); const c = getComputedStyle(d).color; d.remove(); return c; })(), mk: getComputedStyle(e, '::after').content.includes('✓') }; });
         expect(st.on).toBe('true');
-        // Wybrany (przegląd motywu A, 28.11.2026): obrys w zieleni razem 2 px = ramka 1 px + cień wewnętrzny 1 px, bez zmiany rozmiaru
-        expect(st.bs, 'obrys wewnętrzny').toMatch(/inset/);
-        expect(st.bw + parseFloat((st.bs.match(/(\d+(?:\.\d+)?)px inset/) || [0, 0])[1]), 'obrys razem co najmniej 2 px').toBeGreaterThanOrEqual(2);
-        expect(st.fw).toBeGreaterThanOrEqual(600);
+        // Wybrany (W2, 30.11.2026): wypełnienie --sel, ✓ w rogu, pogrubienie, bez zmiany rozmiaru
+        expect(st.bg, 'wypełnienie --sel').toBe(st.sel);
+        expect(st.mk, 'znacznik ✓').toBe(true);
+        expect(st.fw).toBeGreaterThanOrEqual(700);
       }
     }
-    // Niewybrany: bez inset 2 px
-    const off = await page.locator('#lite [data-lite^="feel:"][aria-pressed="false"]').first().evaluate((e) => getComputedStyle(e).boxShadow);
-    expect(off).not.toMatch(/ 2px/);
+    // Niewybrany: bez ✓
+    const off = await page.locator('#lite [data-lite^="feel:"][aria-pressed="false"]').first().evaluate((e) => getComputedStyle(e, '::after').content);
+    expect(off).not.toContain('✓');
   });
 }
 
-// Strażnik wzoru zaznaczenia (przegląd motywu A, 29.11.2026): każdy widoczny wybrany przycisk (aria-pressed="true")
-// ma tło --tint i ramkę w zieleni, więc nowy element nie wprowadzi kolejnego wzoru i nie będzie wyglądał jak przycisk główny
+// Strażnik wzoru zaznaczenia (W2, 30.11.2026): każdy widoczny wybrany przycisk (aria-pressed="true") ma wypełnienie i ramkę --sel,
+// napis --on-sel i znacznik ✓ (nie sam kolor, WCAG 1.4.1), więc nowy element nie wprowadzi kolejnego wzoru i nie będzie wyglądał jak zielony przycisk główny
 for (const scheme of ['light', 'dark']) {
-  test(`jeden wzór zaznaczenia (${scheme}): wybrany ma tło --tint i ramkę --green na każdym ekranie`, async ({ page }) => {
+  test(`jeden wzór zaznaczenia (${scheme}): wybrany ma wypełnienie --sel, napis --on-sel i ✓ na każdym ekranie`, async ({ page }) => {
     const errors = await open(page, '#demo-start', 390, scheme);
     const bad = [];
     for (const v of ['day', 'meals', 'train', 'health', 'set', 'pet', 'intro', 'review', 'sos', 'mob', 'knee']) {
@@ -127,12 +127,12 @@ for (const scheme of ['light', 'dark']) {
       const found = await page.evaluate(() => {
         const cv = document.createElement('canvas').getContext('2d'), root = getComputedStyle(document.documentElement);
         const norm = (c) => { cv.fillStyle = '#000'; cv.fillStyle = c.trim(); return cv.fillStyle.toLowerCase(); };
-        const tint = norm(root.getPropertyValue('--tint')), green = norm(root.getPropertyValue('--green'));
+        const tint = norm(root.getPropertyValue('--sel')), green = norm(root.getPropertyValue('--sel')), on = norm(root.getPropertyValue('--on-sel'));
         const out = [];
         for (const el of document.querySelectorAll('#main [aria-pressed="true"]')) {
           const r = el.getBoundingClientRect(); if (!r.width || !r.height) continue;
-          const s = getComputedStyle(el), bg = norm(s.backgroundColor), bc = norm(s.borderTopColor);
-          if (bg !== tint || bc !== green) out.push(`${el.className || el.tagName}|${el.textContent.trim().slice(0, 16)}|tło ${bg}|ramka ${bc}`);
+          const s = getComputedStyle(el), bg = norm(s.backgroundColor), bc = norm(s.borderTopColor), fg = norm(s.color), mk = (getComputedStyle(el, '::before').content + getComputedStyle(el, '::after').content).includes('✓');
+          if (bg !== tint || bc !== green || fg !== on || !mk) out.push(`${el.className || el.tagName}|${el.textContent.trim().slice(0, 16)}|tło ${bg}|ramka ${bc}|napis ${fg}|✓ ${mk}`);
         }
         return out;
       });

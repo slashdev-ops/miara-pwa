@@ -1,5 +1,5 @@
 // Menu C1+ (30.11.2026, makieta miara-posilki-filtry.html): 5 miejsc z podpisem 13 px na każdej szerokości, wybór w pastylce
-// (tło --tint, obrys 2 px w zieleni, pogrubienie), „Dodaj” wypełniony w środku, „Ja” = Zdrowie i Ustawienia z przełącznikiem na górze ekranu.
+// (W2 od 30.11.2026: wypełnienie --sel, ikona --on-sel, pogrubienie), „Dodaj” wypełniony w środku, „Ja” = Zdrowie i Ustawienia z przełącznikiem na górze ekranu.
 const { test, expect } = require('@playwright/test');
 
 async function open(page, tab) {
@@ -25,7 +25,7 @@ test('5 miejsc, podpisy 13 px w całości, cele dotyku co najmniej 44 px, nic po
   }
 });
 
-test('aktywne miejsce: pastylka z obrysem 2 px i pogrubienie; „Dodaj” wypełniony', async ({ page }) => {
+test('aktywne miejsce: pastylka wypełniona (W2) i pogrubienie; „Dodaj” wypełniony zielenią, inaczej niż pastylka', async ({ page }) => {
   await open(page, 'train');
   const s = await page.evaluate(() => {
     const on = document.querySelector('nav.tabs button.on'), add = document.querySelector('nav.tabs [data-addsheet] svg'), cs = getComputedStyle(on.querySelector('svg'));
@@ -34,8 +34,7 @@ test('aktywne miejsce: pastylka z obrysem 2 px i pogrubienie; „Dodaj” wypeł
   expect(s.tab).toBe('train');
   expect(s.cur).toBe('page');
   expect(Number(s.fw)).toBeGreaterThanOrEqual(700);
-  expect(s.sh).toMatch(/inset/);
-  expect(s.sh).toMatch(/2px/);
+  expect(s.bg).not.toBe(s.addBg);
   expect(s.bg).not.toBe('rgba(0, 0, 0, 0)');
   expect(s.addBg).not.toBe('rgba(0, 0, 0, 0)');
 });
