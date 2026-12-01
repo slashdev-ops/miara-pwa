@@ -1853,13 +1853,14 @@ function dayPts(k){const h=(S.hab&&S.hab[k])||{},ents=S.days[k]||[];return HABIT
 function weekPts(){const d=new Date(),dow=(d.getDay()+6)%7;let s=0;for(let i=0;i<=dow;i++){const x=new Date(d);x.setDate(d.getDate()-i);s+=dayPts(keyOf(x))}return s}
 function level(p){let l=LEVELS[0];for(const x of LEVELS)if(p>=x[0])l=x;return l}
 // Wskazówki pierwszego wejścia: jedna na ekran, raz, do „Rozumiem”
-const TIPS={day:'Tu jest Twój dzień: co zrobić dziś i jak idzie. Naciśnij kartę zwierzaka, żeby zobaczyć postęp.',
-  meals:'Przy daniu, które jesz, naciśnij Zjem. Nie trzeba gotować wszystkiego z planu: zjedzone inaczej zapiszesz szybkim wpisem w Moim dniu.',
-  train:'Masz zegarek? Wpisz czas i kalorie z zegarka na górze. Bez zegarka wybierz niżej rodzaj treningu i czas.',
-  health:'Badania, suplementy i wiedza. Nic tu nie jest obowiązkowe, zajrzyj, gdy potrzebujesz.',
-  set:'Twoje dane liczą kalorie: sprawdź je i naciśnij Zapisz i sprawdź. Tu też włączysz wpisywanie raz dziennie.',
-  krok:'Odpowiedz na 5 pytań jednym dotknięciem. Miara pokaże możliwy łańcuch przyczyn i jeden mały krok na ten tydzień.',
-  pet:'Zwierzak rośnie z dni z wpisami. Nie umiera i nie cofa się w rozwoju, nawet po przerwie.'};
+// Z15 (plan wyglądu 01.12.2026): jedno zdanie, najwyżej 12 słów; szczegóły w Pomocy
+const TIPS={day:'Tu widzisz, ile zostało na dziś i co zrobić dalej.',
+  meals:'Przy daniu, które jesz, naciśnij Zjem.',
+  train:'Wpisz czas i kalorie z zegarka albo wybierz rodzaj treningu.',
+  health:'Nic tu nie jest obowiązkowe, zajrzyj, gdy potrzebujesz.',
+  set:'Sprawdź swoje dane i naciśnij Zapisz i sprawdź.',
+  krok:'Odpowiedz na 5 pytań, a Miara pokaże jeden mały krok.',
+  pet:'Zwierzak rośnie z dni z wpisami i nigdy się nie cofa.'};
 function tipHtml(tab){if(DEMO||S.focus||!TIPS[tab]||(S.tips||{})[tab]||(tab==='day'&&guideActive()))return '';return `<div class="tip panel" role="note"><p><b>Pierwszy raz tutaj?</b> ${TIPS[tab]}</p><button class="btn small" data-tipok="${tab}">Rozumiem</button></div>`}
 // Dzień aktywny: 30 pkt albo, w trybie raz dziennie, zapisany wpis dnia (posiłki oraz trening albo kroki)
 function onceDone(k){const e=S.days[k]||[];return e.some(x=>x.kind==='m')&&(e.some(x=>x.kind==='t')||num((S.meas[k]||{}).steps)>0)}
@@ -2138,10 +2139,12 @@ function guideSteps(){const g=S.guide||{},anyMeas=f=>Object.values(S.meas||{}).s
     {id:'move',label:'Dodaj ruch',hint:'Zapisz trening albo wpisz kroki w Pomiarach dnia.',btn:'Trening',act:'tab',arg:'train',done:anyDay('t')||anyMeas('steps')},
     {id:'seepet',label:'Poznaj zwierzaka',hint:'Zobacz, jak rośnie i co zdobywa.',btn:'Mój zwierzak',act:'tab',arg:'pet',done:!!g.seenPet}]}
 function guideActive(){return !S.lite&&!(S.guide||{}).hidden&&guideSteps().some(x=>!x.done)}
+// Z15a (plan wyglądu 01.12.2026, makieta wariant B): na wierzchu tylko następny krok z jednym przyciskiem; lista z podpowiedziami i Ukryj w zwiniętej sekcji
 function guideHtml(){if(!guideActive())return '';const st=guideSteps(),n=st.filter(x=>x.done).length,nx=st.find(x=>!x.done);
-  return `<div class="guide panel"><div class="guidehead"><h2>Pierwsze kroki</h2><span class="met">${n} z ${st.length}</span></div><div class="petbar"><i style="width:${Math.round(n/st.length*100)}%"></i></div>`
-    +st.map(x=>`<div class="step${x.done?' done':''}${x===nx?' next':''}"><span class="box">${x.done?'✓':''}</span><span class="lab">${x.label}${x.done?'':`<small class="hint">${x.hint}</small>`}</span>${x.done?'':`<button class="btn small${x===nx?'':' ghost'}" data-${x.act}="${x.arg}">${x.btn}</button>`}</div>`).join('')
-    +'<p style="text-align:right;margin:8px 0 0"><button class="btn ghost small" data-guidehide="1">Ukryj</button></p></div>'}
+  return `<div class="guide gnext"><span class="gtx">Następny krok: ${nx.label}</span><button class="btn small" data-${nx.act}="${nx.arg}">${nx.btn}</button></div>`
+    +`<details class="fold" data-fold="kroki"${OPEN_F.has('kroki')?' open':''}><summary>Pierwsze kroki: ${n} z ${st.length}</summary><div style="padding:0 16px 12px">`
+    +st.map(x=>`<div class="step${x.done?' done':''}${x===nx?' next':''}"><span class="box">${x.done?'✓':''}</span><span class="lab">${x.label}${x.done?'':`<small class="hint">${x.hint}</small>`}</span>${x.done||x===nx?'':`<button class="btn small ghost" data-${x.act}="${x.arg}">${x.btn}</button>`}</div>`).join('')
+    +'<p style="text-align:right;margin:8px 0 0"><button class="btn ghost small" data-guidehide="1">Ukryj</button></p></div></details>'}
 // Komunikat po akcji z następnym krokiem, dopóki trwają pierwsze kroki
 function guideAct(){if(!guideActive())return null;const nx=guideSteps().find(x=>!x.done);return {act:nx.act,arg:nx.arg,label:nx.btn}}
 function guideToast(base){if(!guideActive())return base;const nx=guideSteps().find(x=>!x.done);return `${base}. Dalej: ${nx.label.charAt(0).toLowerCase()+nx.label.slice(1)}.`}
@@ -2686,7 +2689,7 @@ function renderDay(){
   const sos='<p><button class="btn sos" data-tab="sos">Mam ochotę coś przekąsić</button></p>';
   const due=measDue();
   const gh=gutHtml(),sy=sygHtml(),gb=gh?sy+gh:'';
-  let h=(gh?'':sy)+guideHtml()+modePropHtml()+focusHtml()+painHtml()+(due?measHtml('top')+gb:'')+cardsHtml('day')+stanHtml()+celHtml()+razemHtml()+zdHtml()+krokCardHtml()+reviewPromptHtml()+petCardHtml()+sos+(due?measHtml('rest'):measHtml())+legHtml()+(due?'':gb)+kneeBannerHtml();
+  let h=dayResHtml()+(gh?'':sy)+guideHtml()+modePropHtml()+focusHtml()+painHtml()+(due?measHtml('top')+gb:'')+cardsHtml('day')+stanHtml()+celHtml()+razemHtml()+zdHtml()+krokCardHtml()+reviewPromptHtml()+petCardHtml()+sos+(due?measHtml('rest'):measHtml())+legHtml()+(due?'':gb)+kneeBannerHtml();
   let more=modeHtml()+`<h3 class="rh" style="margin:4px 4px 8px">Energia i białko dziś</h3><div class="panel" style="padding:8px 16px">${bar('Energia z posiłków',eat.k,target,'kcal')}${bar('Białko',eat.p,pT,'g')}<p class="small muted">Tłuszcz ${fmt(eat.f)} g, węglowodany ${fmt(eat.c)} g. Treningi dziś: ${fmt(net)} kcal netto.${tgtApx()?' Cel: '+tgtApx()+'.':''}</p></div>`;
   more+=fold('nawyki','Nawyki i punkty: '+fmt(dayPts(todayKey()))+' pkt dziś',habitsHtml(tr.length>0));
   more+=fold('prognoza','Prognoza i Twój priorytet',projHtml()+sexHtml());
@@ -2990,7 +2993,17 @@ function trainPlus(){if(measuredTdee())return 0;const R=rmr(),f=S.mode==='utrzym
 function dayEat(){return day().filter(e=>e.kind==='m').reduce((a,e)=>({k:a.k+(e.k||0),p:a.p+(e.p||0),f:a.f+(e.f||0),c:a.c+(e.c||0),b:a.b+(e.fib||0)}),{k:0,p:0,f:0,c:0,b:0})}
 function dayGoals(){const cm=carbMult(),por=num(S.f.portion)||1,pk=planIds().map(id=>macros(MEALS.find(m=>m.id===id),cm,por,dopOf(id)));
   return {k:targetKcal(),plus:trainPlus(),p:protTarget(),f:pk.reduce((a,x)=>a+x.f,0),c:pk.reduce((a,x)=>a+x.c,0),b:25}}
-function barHtml(){if(!['day','meals'].includes(S.tab)||S.lite)return '';
+// Wynik dnia na górze Mojego dnia (plan wyglądu W2, makieta wariant B): kcal zostało, 4 pierścienie do celu (cele jak w pasku: dayGoals), legenda z gramami.
+// Kolor tylko na pierścieniu i kropce, liczby w kolorze tekstu; dotknięcie Szczegóły otwiera arkusz „Dziś” jak makra w pasku.
+function dayResHtml(){const G=dayGoals(),E=dayEat(),g=Math.round(G.k),e=Math.round(E.k),over=e>g;
+  const M=[['Białko','p','mB'],['Tłuszcz','f','mT'],['Węglowodany','c','mW'],['Błonnik','b','mBl']],gl=k=>Math.max(0,Math.round(G[k]));
+  let svg=`<svg class="drings" viewBox="0 0 112 112" role="img" aria-label="${M.map(([n,k],i)=>`${i?n.toLowerCase():n} ${fmt(E[k])} z ${fmt(gl(k))} g`).join(', ')}">`;
+  M.forEach(([,k,c],i)=>{const r=50-i*10,ci=2*Math.PI*r,f=gl(k)>0?Math.min(1,E[k]/gl(k)):0;svg+=`<circle class="trk" cx="56" cy="56" r="${r}"/>`;
+    if(f>0)svg+=`<circle cx="56" cy="56" r="${r}" fill="none" stroke="var(--${c})" stroke-width="6" stroke-linecap="round" stroke-dasharray="${(ci*f).toFixed(1)} ${ci.toFixed(1)}" transform="rotate(-90 56 56)"/>`});
+  svg+='</svg>';
+  return `<section class="dres panel"><div class="dhead"><p class="dkc"><span class="dbig">${fmt(over?e:g-e)}</span> <span class="dsub">${over?'kcal zjedzone, cel dnia osiągnięty':'kcal zostało'}</span></p><button class="lnk" data-today="1">Szczegóły</button></div>`
+    +`<div class="dtop">${svg}<div class="dleg">${M.map(([n,k,c])=>`<span class="drow"><i style="background:var(--${c})"></i><span class="dlab">${n}</span><em><b>${fmt(E[k])}</b> / ${fmt(gl(k))}\u202fg</em></span>`).join('')}</div></div></section>`}
+function barHtml(){if(S.tab!=='meals'||S.lite)return '';
   const G=dayGoals(),E=dayEat(),g=Math.round(G.k),e=Math.round(E.k),over=e>g,left=g-e,k2=over||BAR_K2,plus=Math.round(G.plus),sn=S.seenNew||{},NW='<span class="nowe dbnew" aria-hidden="true">NOWE</span>';
   const pct=(a,b)=>b>0?Math.max(0,Math.min(100,a/b*100)):0,ln=x=>`<i class="trk"></i><i class="hl" style="right:calc(${(100-x).toFixed(0)}% - 2px)"></i>`;
   const pl=plus?`, cel wyższy o ${fmt(plus)} po treningu`:'',l1=`Zostaje ${fmt(left)} z ${fmt(g)} kcal${pl}`,l2=`Zjedzone ${fmt(e)} z ${fmt(g)} kcal${over?`, cel dnia osiągnięty, ${fmt(e-g)} kcal więcej niż cel`:''}${pl}`;
@@ -3010,7 +3023,7 @@ function todayHtml(){const G=dayGoals(),E=dayEat(),g=G.k,plus=G.plus,row=(a,b,s)
 // Pasek leży tuż nad zakładkami: ich wysokość zależy od czcionki systemu, więc mierzona przy rysowaniu i zmianie rozmiaru
 function navH(){if(typeof document==='undefined'||!document.documentElement||!document.documentElement.style)return;const n=document.getElementById('tabs');if(n&&n.offsetHeight)document.documentElement.style.setProperty('--navh',n.offsetHeight+'px')}
 if(typeof window!=='undefined'&&window.addEventListener)window.addEventListener('resize',navH);
-function todayClose(){if(!TODAY)return;TODAY=false;sheetPop();render();dopFocus('#dbar [data-today]')}
+function todayClose(){if(!TODAY)return;TODAY=false;sheetPop();render();dopFocus(S.tab==='day'?'#main [data-today]':'#dbar [data-today]')}
 function sheetFocus(){if(!SHEET||typeof document.querySelector!=='function')return;const f=document.querySelector('#sheet .sheetbox button');if(f&&f.focus)f.focus()}
 function addFocus(){if(typeof document.querySelector!=='function')return;const a=document.querySelector('nav.tabs [data-addsheet]');if(a&&a.focus)a.focus()}
 // Prosty widok: pola, których tam nie ma, nie wyglądają na zepsute; komunikat prowadzi do całej Miary

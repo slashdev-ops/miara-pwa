@@ -848,3 +848,22 @@ nav.tabs button.add svg{background:var(--green);color:var(--on-green);padding:2p
 .sheetbox .seg.fsl .lbl{justify-items:start;text-align:start}
 .fshf{position:sticky;bottom:calc(-16px - env(safe-area-inset-bottom,0px));display:flex;gap:8px;margin:12px -16px calc(-16px - env(safe-area-inset-bottom,0px));padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:1px solid var(--line)}
 .fshf .btn{flex:1;margin:0}
+/* Mój dzień przestronny, W2 (makieta wariant B): wynik dnia z pierścieniami, pasek następnego kroku; odstępy z rytmu Z16 (8, 16, 24, 40) */
+.dres{padding:16px 16px 24px;margin:16px 0 24px}
+.dhead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.dkc{margin:0;display:flex;align-items:baseline;flex-wrap:wrap;gap:0 8px;min-width:0}
+.dbig{font-family:var(--serif);font-weight:600;font-size:32px;line-height:1.1;font-variant-numeric:tabular-nums}
+.dsub{font-size:15px;color:var(--muted)}
+.dtop{display:flex;align-items:center;gap:16px;margin:8px 0 0}
+.drings{flex:none;width:96px;height:96px}
+.drings .trk{fill:none;stroke:var(--surface2);stroke-width:6}
+.dleg{display:grid;gap:4px;flex:1;min-width:0;font-size:13px}
+.drow{display:flex;align-items:center;flex-wrap:wrap;gap:0 8px;min-width:0}
+.drow i{width:10px;height:10px;border-radius:50%;flex:none}
+.drow em{margin-left:auto;font-style:normal;font-variant-numeric:tabular-nums;white-space:nowrap}
+.drow b{font-weight:600}
+/* Wąski ekran albo szeroki krój: mniejsze pierścienie, wartość legendy schodzi pod nazwę zamiast wychodzić poza kartę */
+@media (max-width:359px){.dtop{gap:8px}.drings{width:72px;height:72px}}
+.lnk{min-height:44px;min-width:44px;border:0;background:none;padding:0 4px;color:var(--ink);font-size:15px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.gnext{display:flex;align-items:center;justify-content:space-between;gap:16px;background:var(--tint);border-radius:var(--r);padding:8px 8px 8px 16px;margin:0 0 16px;min-height:56px;box-shadow:none}
+.gnext .gtx{font-size:15px}

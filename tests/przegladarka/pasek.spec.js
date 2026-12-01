@@ -25,7 +25,7 @@ test('pasek nad zakładkami, bez nachodzenia; cele dotyku 44 px; bez przewijania
 });
 
 test('kcal: przełączenie na zjedzone z celu nie przesuwa komórki (Z12); w Treningu paska nie ma', async ({ page }) => {
-  const errors = await open(page, 'day');
+  const errors = await open(page, 'meals');
   const k = page.locator('#dbar [data-k2]');
   const a = await k.boundingBox();
   await k.click();
@@ -39,7 +39,7 @@ test('kcal: przełączenie na zjedzone z celu nie przesuwa komórki (Z12); w Tre
 });
 
 test('makra otwierają „Dziś”; Wstecz zamyka i oddaje fokus', async ({ page }) => {
-  const errors = await open(page, 'day');
+  const errors = await open(page, 'meals');
   const url = page.url();
   await page.locator('#dbar .mcells').click();
   await expect(page.locator('#sheet [role="dialog"] h2')).toHaveText('Dziś');
