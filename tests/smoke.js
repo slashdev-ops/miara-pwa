@@ -272,12 +272,12 @@ tryc('P1-2: zmiana rodzaju istniejącego zwierzaka nie zmienia odznak', () => { 
 const lastE = () => { const d = T.S().days[T.todayKey()] || []; return d[d.length - 1]; }, nE = () => (T.S().days[T.todayKey()] || []).length;
 const HID = { hidden: true, dataOk: true, seenPet: true };
 tryc('P1-2z: trening z zegarka: kalorie z zegarka jako brutto, netto bez spoczynku', () => {
-  view('train', { ...CLEAN(), tr: { ...T.S().tr, wmin: '45', wk: '400' } }); click({ addwatch: '1' }); const e = lastE();
+  view('train', { ...CLEAN(), tr: { ...T.S().tr, min: '45', wk: '400' } }); click({ addwatch: '1' }); const e = lastE();
   return e && e.kind === 't' && e.label === 'Trening z zegarka' && e.min === 45 && e.gross === 400 && e.net > 0 && e.net < 400;
 });
-tryc('P1-2z: bez kalorii z zegarka nic nie dodaje', () => { view('train', { ...CLEAN(), tr: { ...T.S().tr, wmin: '45', wk: '' } }); click({ addwatch: '1' }); return nE() === 0; });
-tryc('P1-2z: kalorie poza zakresem odrzucone', () => { view('train', { ...CLEAN(), tr: { ...T.S().tr, wmin: '45', wk: '9000' } }); click({ addwatch: '1' }); return nE() === 0; });
-tryc('P1-2z: panel z zegarka jest nad szacunkiem z rodzaju', () => { const h = view('train', CLEAN()); return h.includes('data-addwatch') && h.indexOf('data-addwatch') < h.indexOf('data-addtrain'); });
+tryc('P1-2z: bez kalorii z zegarka nic nie dodaje', () => { view('train', { ...CLEAN(), tr: { ...T.S().tr, min: '45', wk: '' } }); click({ addwatch: '1' }); return nE() === 0; });
+tryc('P1-2z: kalorie poza zakresem odrzucone', () => { view('train', { ...CLEAN(), tr: { ...T.S().tr, min: '45', wk: '9000' } }); click({ addwatch: '1' }); return nE() === 0; });
+tryc('Trening B: kalorie z zegarka w zwiniętej sekcji pod szacunkiem, z tym samym czasem (bez osobnego pola minut)', () => { const h = view('train', CLEAN()); return h.includes('data-fold="zegarek"') && h.indexOf('data-addtrain') < h.indexOf('data-addwatch') && !h.includes('f_tr.wmin'); });
 tryc('P1-3: tryb raz dziennie: o 14:00 bez posiłku zwierzak nie czeka na wpis', () => { const s = st(mkCtx({ today: { sleep: 7, steps: 7000 }, once: true })); return s.mood !== 'hungry' && s.meters.food === 50; });
 tryc('P1-3: tryb raz dziennie: o 19:30 bez posiłku czeka na wpis', () => st(mkCtx({ now: '19:30', today: { sleep: 7, steps: 7000 }, once: true })).mood === 'hungry');
 tryc('P1-3: petCtx przekazuje tryb raz dziennie', () => { T.S().once = true; const r = T.petCtx().once === true; T.S().once = false; return r; });
@@ -554,7 +554,7 @@ tryc('układ: Dziś na górze, karty pod nim, potem Stan dziś, zwierzak niżej;
   return i('<h2>Dziś') > -1 && i('<h2>Dziś') < i('data-card=') && i('data-card=') < i('class="stan') && i('class="stan') < i('class="petcard') && /<details class="fold" id="fold_wiecej" data-fold="wiecej">/.test(h) && h.indexOf('data-fold="prognoza"') > i('data-fold="wiecej"');
 });
 
-tryc('układ Treningu: główne zadanie na górze, program kolana niżej jako przycisk konturowy', () => { const h = view('train', BASE()), k = h.indexOf('data-tab="knee"'); return k > h.indexOf('data-addtrain') && h.indexOf('data-addwatch') < h.indexOf('data-addtrain') && /<button class="btn ghost" data-tab="knee"/.test(h); });
+tryc('układ Treningu: główne zadanie na górze, program kolana niżej jako przycisk konturowy', () => { const h = view('train', BASE()), k = h.indexOf('data-tab="knee"'); return k > h.indexOf('data-addtrain') && h.indexOf('data-addtrain') < h.indexOf('data-addwatch') && /<button class="btn ghost" data-tab="knee"/.test(h); });
 
 // Zgłoszenie 06.11.2026: przewodnik, komunikaty do przeczytania i zamknięcia, pola bez klawiatury, Gotuję to dziś, dwa rytmy planu
 const NAVS = (h) => [...h.matchAll(/data-nav="([^"]+)"/g)].map((m) => m[1]);
@@ -585,7 +585,9 @@ tryc('pola: waga dnia zaczyna od ostatniego ważenia, potem krok (karta Dziś)',
 });
 tryc('pola: sen zaczyna od 7 h i idzie co 5 minut (krok dokładny suwaka)', () => { WP().reset(); view('day', BASE()); const R = wpS('s'), a = R.start.v; T.wpCommit({ s: WP().step(R, a, 1) }); return a === 420 && T.S().meas[dk(0)].sleep === '7:05'; });
 tryc('pola: Pomiary dnia mają przyciski przy wadze, krokach i śnie', () => { WP().reset(); const h = view('day', BASE()); return ['w', 's', 'k'].every((x) => h.includes(`data-wp="pm:${x}:-1"`) && h.includes(`data-wp="pm:${x}:1"`)); });
-tryc('trening: szybki wybór czasu 30, 45, 60, 90 min', () => { const h = view('train', BASE()); if (![30, 45, 60, 90].every((v) => h.includes(`data-setv="tr.wmin" data-v="${v}"`))) return false; click({ setv: 'tr.wmin', v: '45' }); return T.S().tr.wmin === '45'; });
+tryc('Trening B: czas suwakiem z punktami 30, 45, 60, 90, 120 min; przyciąganie ±2 min przy każdej prędkości, poza zasięgiem wartość dokładna', () => {
+  WP().reset(); const h = view('train', BASE()), R = T.rowSpecs('tr').find((x) => x.key === 'min'), W = sandbox.WPISY, tk = (h.match(/<div class="wp-ticks"[\s\S]*?<\/div>/) || [''])[0];
+  return [30, 45, 60, 90, 120].every((v) => tk.includes('>' + v + '<')) && W.snapBySpeed(47, 0, R) === 45 && W.snapBySpeed(43, 900, R) === 45 && W.snapBySpeed(48, 0, R) === 48 && W.snapBySpeed(62, 0, R) === 60 && W.snapBySpeed(100, 0, R) === 100; });
 tryc('przepis: po „Zjem, zapisz” danie z planu nie pokazuje „W planie na dziś”', () => { const S0 = BASE({ swaps: {}, days: {} }); view('recipe', S0); const id = T.planIds()[0]; T.S().recipe = id; const a = view('recipe'); click({ addmeal: id }); const b = view('recipe'); return a.includes('W planie na dziś') && ABL(b, 'meal:' + id) === '✓ Zjedzone · Cofnij' && !b.includes('W planie na dziś'); });
 tryc('gotuję: przepis ma przycisk Gotuję to dziś', () => { T.S().recipe = 'o10'; return view('recipe', BASE()).includes('data-cook="o10"'); });
 tryc('gotuję: danie trafia do planu dnia w miejsce posiłku tego samego rodzaju', () => { view('recipe', BASE({ swaps: {} })); click({ cook: 'o10' }); const ids = T.planIds(); return ids.includes('o10') && ids.filter((id) => T.MEALS.find((m) => m.id === id).t === 'obiad').length === 1; });
@@ -1216,7 +1218,7 @@ tryc('dopasuj: arkusz dodaje wpis historii (Z13), zapis go zdejmuje', () => { co
 // Od W3 (wariant H, 01.12.2026) pasek nad menu jest wynikiem dnia na górze Posiłków i Mojego dnia (sekcja .hres w #main); #dbar zostaje pusty
 const barH = () => { const m = mainHtml().match(/<section class="hres"[\s\S]*?<\/section>/); return m ? m[0] : ''; };
 const barDay = (o) => { const S = T.S(); S.adj = {}; S.ver = {}; S.seenNew = {}; delete sandbox.BAR_K2; return view('meals', Object.assign({ days: {} }, o || {})); };
-tryc('wynik H: na górze Posiłków i Mojego dnia, w Treningu go nie ma, pasek nad menu (#dbar) zawsze pusty', () => { barDay(); const a = barH().includes('data-k2') && mainHtml().indexOf('class="hres"') < 200; view('day', {}); const b = barH().includes('data-k2'); view('train', {}); return a && b && barH() === '' && (els.dbar || { innerHTML: '' }).innerHTML === ''; });
+tryc('wynik H: na górze Posiłków, Mojego dnia i Treningu (w Treningu z tygodniem, bez kcal), w Zdrowiu go nie ma, pasek nad menu (#dbar) zawsze pusty', () => { barDay(); const a = barH().includes('data-k2') && mainHtml().indexOf('class="hres"') < 200; view('day', {}); const b = barH().includes('data-k2'); view('train', {}); const c = barH().includes('class="hwk"') && !barH().includes('data-k2'); view('health', {}); return a && b && c && barH() === '' && (els.dbar || { innerHTML: '' }).innerHTML === ''; });
 tryc('pasek: K1 „Zostaje X z Y kcal” liczone z celu i zjedzonego', () => { barDay(); const g = Math.round(sandbox.targetKcal()); return barH().includes('aria-label="Zostaje ' + g.toLocaleString('pl-PL') + ' z ' + g.toLocaleString('pl-PL') + ' kcal'); });
 tryc('pasek: dotknięcie kcal pokazuje zjedzone z celu (K2), drugie wraca', () => { barDay(); click({ k2: '1' }); const a = /aria-pressed="true"[^>]*aria-label="Zjedzone|aria-label="Zjedzone[^"]*"[^>]*aria-pressed="true"/.test(barH()); click({ k2: '1' }); return a && barH().includes('aria-label="Zostaje'); });
 tryc('pasek: po przekroczeniu celu K2 sam, z „więcej niż cel”; kcal otwiera szczegóły zamiast przełączać', () => { const g = Math.round(sandbox.targetKcal()); barDay({ days: { [T.todayKey()]: [{ kind: 'm', id: 'x', label: 'Duży obiad', k: g + 200, p: 30, f: 30, c: 100, fib: 5 }] } }); const h = barH(); T.S().days = {}; return h.includes('więcej niż cel') && !h.includes('data-k2') && h.includes('data-today'); });
@@ -1643,7 +1645,7 @@ tryc('strażnik: każda funkcja w app.js, pet.js i zdarzenia.js ma unikalną naz
 const WB = (o) => BASE({ warm: { full: false }, ...o });
 const WDONE = (k) => ({ [k]: [{ kind: 't', label: 'Rozgrzewka', min: 6, gross: 0, net: 0, warm: 1 }] });
 const nWarm = (h) => (h.match(/data-warmex="/g) || []).length;
-tryc('Rozgrzewka 1: karta na górze Treningu także bez planu treningów', () => { const h = view('train', WB()); return h.includes('data-warm="card"') && h.indexOf('data-warm="card"') < h.indexOf('Trening z zegarka'); });
+tryc('Rozgrzewka 1: karta na górze Treningu także bez planu treningów', () => { const h = view('train', WB()); return h.includes('data-warm="card"') && h.indexOf('data-warm="card"') < h.indexOf('data-cat="silownia"'); });
 tryc('Rozgrzewka 2: domyślnie krótka (6 ćwiczeń), pełna 9, wybór zapisany w S', () => { const a = nWarm(view('train', WB())); click({ warmmode: 'full' }); const b = nWarm(view('train')); const full = T.S().warm.full === true; click({ warmmode: 'short' }); return a === 6 && b === 9 && full && nWarm(view('train')) === 6; });
 tryc('Rozgrzewka 3: każde ćwiczenie ma źródło z mapy (59, 60, 62) albo id z Mobilności', () => { const W = T.WARM(), M = T.MOB().map((x) => x.id), SRC = T.WARM_SRC(); return W.length === 9 && W.filter((x) => x.short).length === 6 && W.every((x) => (x.mob && M.includes(x.mob)) || (SRC[x.src] && [59, 60, 62].includes(SRC[x.src].map))); });
 tryc('Rozgrzewka 4: ukończenie zapisuje jedną sesję 0 kcal bez zmiany celu; pominięcie nic nie zapisuje', () => { view('train', WB()); const t0 = T.targetKcal(); click({ warmskip: '1' }); const sk = !(T.S().days[dk(0)] || []).length; click({ warmdone: '1' }); click({ warmdone: '1' }); const d = T.S().days[dk(0)] || []; click({ warmshow: '1' }); return sk && d.length === 1 && d[0].warm === 1 && d[0].gross === 0 && d[0].net === 0 && T.targetKcal() === t0; });
@@ -2989,18 +2991,18 @@ const dmy = (k) => k.slice(8, 10) + '.' + k.slice(5, 7) + '.' + k.slice(0, 4);
 const isBtn = (h, id) => new RegExp('<button class="wp-val[^"]*" id="' + id.replace('.', '\\.') + '"').test(h);
 const TRW = (o) => ({ ...T.S().tr, wmin: '', wk: '', min: '45', cat: 'silownia', ...o });
 const ZEG = (n, min, gross) => ({ [dk(n)]: [{ kind: 't', label: 'Trening z zegarka', min, gross, net: gross - 100, src: 'zegarek' }] });
-tryc('wiersze trening: czas szacunku z suwakiem 5-180 min co 1 (siatka 5 przy szybkim przesunięciu), czas i kalorie z zegarka bez suwaka; cele f_tr.* to przyciski wartości, bez gołych pól', () => {
+tryc('wiersze trening: czas z suwakiem od 5 min co 1 (siatka 5 przy szybkim przesunięciu), kalorie z zegarka bez suwaka; cele f_tr.* to przyciski wartości, bez gołych pól', () => {
   WP().reset(); const h = view('train', BASE({ tr: TRW() }));
-  return ['f_tr.min', 'f_tr.wmin', 'f_tr.wk'].every((id) => isBtn(h, id)) && /type="range" id="tr_rmin" min="5" max="180" step="1"/.test(h) && !h.includes('id="tr_rwmin"') && !h.includes('id="tr_rwk"')
-    && !h.includes('data-k="tr.min"') && !h.includes('data-k="tr.wk"') && !h.includes('data-k="tr.wmin"') && h.includes('data-addtrain="1"') && h.includes('data-addwatch="1"')
-    && ['min', 'wmin', 'wk'].every((k) => h.includes(`data-wp="pm:${k}:-1"`) && h.includes(`data-wp="pm:${k}:1"`)) && h.includes('aria-label="Kalorie z zegarka o 10 kcal więcej"');
+  return ['f_tr.min', 'f_tr.wk'].every((id) => isBtn(h, id)) && /type="range" id="tr_rmin" min="5" max="180" step="1"/.test(h) && !h.includes('f_tr.wmin') && !h.includes('id="tr_rwk"')
+    && !h.includes('data-k="tr.min"') && !h.includes('data-k="tr.wk"') && h.includes('data-addtrain="1"') && h.includes('data-addwatch="1"')
+    && ['min', 'wk'].every((k) => h.includes(`data-wp="pm:${k}:-1"`) && h.includes(`data-wp="pm:${k}:1"`)) && h.includes('aria-label="Kalorie z zegarka o 10 kcal więcej"');
 });
 tryc('wiersze trening: kalorie z zegarka startują od ostatniego treningu z zegarka wyszarzone z datą; wartość z wiersza trafia tylko do formularza, trening dopiero przyciskiem', () => {
   WP().reset(); const h = view('train', BASE({ tr: TRW(), days: ZEG(3, 50, 420) })), wk = RW('tr', 'wk');
   const a = /<button class="wp-val wp-y" id="f_tr\.wk"[^>]*>420 kcal</.test(h) && h.includes('ostatnio: ' + dmy(dk(3))) && wk.start.src === 'last' && wk.today == null;
   click({ addwatch: '1' }); const b = !(T.S().days[dk(0)] || []).length;
   wk.put(430); const c = T.S().tr.wk === '430' && !(T.S().days[dk(0)] || []).length;
-  RW('tr', 'wmin').put(55); click({ addwatch: '1' }); const e = (T.S().days[dk(0)] || []).at(-1) || {};
+  RW('tr', 'min').put(55); click({ addwatch: '1' }); const e = (T.S().days[dk(0)] || []).at(-1) || {};
   return a && b && c && e.gross === 430 && e.min === 55 && e.src === 'zegarek' && T.S().tr.wk === '';
 });
 tryc('wiersze trening: czas szacunku zapisuje S.tr.min; ostatnie kalorie z zegarka po Enter bez zmiany trafiają do formularza z komunikatem, samo wyjście z pola i typowe nigdy', () => {
@@ -3138,10 +3140,10 @@ tryc('bez ruchu: przełącznik still dla wszystkich; w Skupieniu zawsze bez ruch
 tryc('skupienie: PET.drop kasuje oczekującą reakcję', () => { sandbox.PET.react('weigh', 5); if (typeof sandbox.PET.drop !== 'function') return false; sandbox.PET.drop(); return sandbox.PET.flush() === false; });
 tryc('skupienie: sw.js i index.html znają skupienie.js przed app.js', () => /'\.\/skupienie\.js'/.test(fs.readFileSync(path.join(root, 'sw.js'), 'utf8')) && (() => { const h = fs.readFileSync(path.join(root, 'index.html'), 'utf8'); return h.indexOf('skupienie.js') > 0 && h.indexOf('skupienie.js') < h.indexOf('app.js'); })());
 // F1b planu ADHD (23.11.2026, zweryfikowana wersja): główna karta zakładki w Skupieniu, reszta w „Więcej na tym ekranie”; przejście do celu otwiera zwiniętą sekcję
-tryc('skupienie F1b: główna karta: Posiłki „Dziś według planu”, Trening „Trening z zegarka”, Zdrowie „Twój plan” albo bez profilu „Mój profil zdrowia”, inne bez zmian', () => {
+tryc('skupienie F1b: główna karta: Posiłki „Dziś według planu”, Trening „Jak ostatnio” (bez historii „Dodaj trening”), Zdrowie „Twój plan” albo bez profilu „Mój profil zdrowia”, inne bez zmian', () => {
   const m = vm.runInContext('skupMain', sandbox); view('health', BASE({ prof: { cond: {}, pill: '' } })); const noProf = m('health');
   view('health', BASE({ prof: { cond: { hashi: true }, pill: '' } })); const prof = m('health');
-  return m('meals') === 'Dziś według planu' && m('train') === 'Trening z zegarka' && noProf === 'Mój profil zdrowia' && prof === 'Twój plan' && m('set') === '' && m('day') === '';
+  return m('meals') === 'Dziś według planu' && (view('train', BASE({ days: {} })), m('train') === 'Dodaj trening') && (view('train', BASE({ days: { [dk(1)]: [{ kind: 't', label: 'Siłownia: plecy', min: 45, gross: 300, net: 250 }] } })), m('train') === 'Jak ostatnio') && noProf === 'Mój profil zdrowia' && prof === 'Twój plan' && m('set') === '' && m('day') === '';
 });
 tryc('skupienie F1b: SKUP.reveal otwiera wszystkie zamknięte sekcje nad celem przejścia', () => {
   const d1 = { tagName: 'DETAILS', open: false }, d2 = { tagName: 'DETAILS', open: false }, div = { tagName: 'DIV' };
@@ -3245,8 +3247,9 @@ tryc('poprawki: pusta waga z dawnych danych nie jest pokazywana jako 0 (wartoś�
   WP().reset(); const h = view('set', BASE({ kg: '', touched: { kg: true, cm: true, age: true, goal: true } })), R = RW('pf', 'kg');
   return R.today == null && R.start.v > 0 && !/id="f_kg"[^>]*>0,0 kg</.test(h) && /class="wp-val wp-y" id="f_kg"[^>]*>\d+,\d kg</.test(h);
 });
-tryc('poprawki: czas treningu ponad 180 min: wiersz pokazuje prawdziwą wartość, suwak stoi na końcu zakresu', () => {
-  WP().reset(); const h = view('train', BASE({ tr: TRW({ min: '240' }) })); return /id="f_tr\.min"[^>]*>240 min</.test(h) && /id="tr_rmin" min="5" max="180" step="1" value="180"/.test(h);
+tryc('Trening B: czas ponad 180 min: linia suwaka wydłuża się (wartość + 30, do pełnych 30 min), najwyżej 600 min', () => {
+  WP().reset(); const h = view('train', BASE({ tr: TRW({ min: '240' }) })); WP().reset(); const g = view('train', BASE({ tr: TRW({ min: '590' }) }));
+  return /id="f_tr\.min"[^>]*>240 min</.test(h) && /id="tr_rmin" min="5" max="270" step="1" value="240"/.test(h) && /id="tr_rmin" min="5" max="600" step="1" value="590"/.test(g);
 });
 tryc('poprawki: jeden podpis „Dotknij liczby, aby ją wpisać.” na ramkę zamiast w każdym wierszu', () => {
   WP().reset(); const h = view('day', BASE({ lite: false, meas: {} })), i = h.indexOf('data-fold="obwody"'), s = h.slice(i, h.indexOf('data-fold="tanita"'));
@@ -3813,10 +3816,41 @@ const bootSp = (st) => {
   vm.runInContext(code, sb); const first = q.find((x) => x[1] === 200); for (let n = 0; n < 6 && q.length; n++) q.shift()[0]();
   return { first: !!first, cls, gone: !!(E.splash && E.splash.removed), foc: E.__f };
 };
-tryc('ekran startowy: po 0,2 s nowa osoba przechodzi do powitania (znak rośnie i znika, fokus na nagłówku planszy); osoba po starcie do wyniku dnia na górze (W3)', () => {
+tryc('ekran startowy: po 0,2 s nowa osoba przechodzi do powitania (znak rośnie i znika, bez przenoszenia fokusu: zgłoszenie ramki 01.12); osoba po starcie do wyniku dnia na górze (W3)', () => {
   const a = bootSp(null), b = bootSp({ onb: true, lite: false });
-  return a.first && a.cls.includes('to-welcome') && a.gone && a.foc === 'wh' && b.first && b.cls.includes('to-day') && b.gone && b.foc !== 'wh';
+  return a.first && a.cls.includes('to-welcome') && a.gone && a.foc !== 'wh' && b.first && b.cls.includes('to-day') && b.gone && b.foc !== 'wh';
 });
+// Wynik H pierwszy na ekranie (01.12.2026): wskazówka „Pierwszy raz tutaj?” pod wynikiem, nie nad nim; opis obok liczby zawija się we własnej kolumnie
+tryc('wskazówka „Pierwszy raz tutaj?” stoi pod wynikiem H w Posiłkach, wynik jest pierwszy', () => { const h = view('meals', BASE({ tips: {} })), r = h.indexOf('<section class="hres"'), w = h.indexOf('Pierwszy raz tutaj?'); return r === 0 && w > r; });
+tryc('wynik H: liczba i opis w jednym wierszu (bez zawijania wiersza), opis zawija się we własnej kolumnie', () => /\.hkc\{(?![^}]*flex-wrap:wrap)[^}]*\}/.test(CSS9) && /\.hsub\{[^}]*min-width:0/.test(CSS9) && /\.hbig\{[^}]*flex:none/.test(CSS9));
+// Trening A + B (makieta miara-trening-nowoczesny.html, wybór 01.12.2026)
+const TRD = (o) => BASE({ tr: { ...T.S().tr, min: '45', cat: 'silownia', wk: '' }, ...o });
+tryc('Trening H: na górze minuty ruchu dziś i 7 słupków tygodnia z porównaniem do zeszłego; bez treningu spokojne zdanie', () => {
+  view('train', TRD({ days: { [dk(0)]: [{ kind: 't', label: 'Siłownia: plecy', min: 45, gross: 300, net: 250 }] } })); const a = barH();
+  view('train', TRD({ days: {} })); const b = barH();
+  return a.includes('<span class="hbig">45</span>') && a.includes('min ruchu dziś') && (a.match(/class="hwd/g) || []).length === 7 && /W tym tygodniu \d+ min, w zeszłym \d+ min/.test(a) && a.includes('data-trinfo="1"')
+    && b.includes('bez treningu, to też w porządku') && b.includes('<span class="hbig">Dziś</span>');
+});
+tryc('Trening A: „Zapisz jak ostatnio” zapisuje dziś kopię ostatniego treningu (czas, kcal, źródło); trzy inne ostatnie jako przyciski', () => {
+  const past = { [dk(1)]: [{ kind: 't', label: 'Pływanie: kraul, wolno lub umiarkowanie', min: 40, gross: 400, net: 320 }], [dk(3)]: [{ kind: 't', label: 'Trening z zegarka', min: 50, gross: 420, net: 330, src: 'zegarek' }] };
+  const h = view('train', TRD({ days: past })); click({ trrep: '0' }); const e = (T.S().days[dk(0)] || []).at(-1) || {};
+  view('train', TRD({ days: past })); click({ trrep: '1' }); const w = (T.S().days[dk(0)] || []).at(-1) || {};
+  return h.includes('Pływanie: kraul, wolno lub umiarkowanie, 40 min') && h.includes('data-trrep="1"') && e.min === 40 && e.net === 320 && e.label.startsWith('Pływanie') && w.src === 'zegarek' && w.gross === 420;
+});
+tryc('Trening A: bez historii brak „Jak ostatnio”, nagłówek „Dodaj trening”; rozgrzewka i mobilność nie są brane jako ostatni trening', () => {
+  const h = view('train', TRD({ days: { [dk(1)]: [{ kind: 't', label: 'Rozgrzewka', min: 8, gross: 0, net: 0, warm: true }] } }));
+  return !h.includes('data-trrep') && h.includes('<h2>Dodaj trening</h2>');
+});
+tryc('Trening B: 5 kafelków rodzaju z aria-pressed w grupie z nazwą, wybór zmienia rodzaj', () => {
+  const h = view('train', TRD()), g = (h.match(/<div class="trtiles" role="group" aria-label="Rodzaj treningu">[\s\S]*?<\/div>/) || [''])[0];
+  click({ cat: 'plywanie' }); return (g.match(/data-cat="/g) || []).length === 5 && g.includes('data-cat="silownia" aria-pressed="true"') && T.S().tr.cat === 'plywanie';
+});
+tryc('Trening: „i” w wyniku otwiera zwiniętą sekcję „Jak liczymy kalorie treningu” ze źródłem i uwagą o zegarku', () => { view('train', TRD()); click({ trinfo: '1' }); const h = mainHtml(); return /data-fold="trinfo" open/.test(h) && h.includes('Źródło wartości') && h.includes('błąd bywa większy niż 20%'); });
+// Wejście B (makieta miara-wejscie.html, wybór 01.12.2026): paski ekranu startowego lecą w paski makro wyniku H, paski się wypełniają,
+// liczba dolicza tylko przy pierwszym wejściu danego dnia, zwierzak się pojawia, reszta ekranu wchodzi warstwami; przy ograniczonym ruchu od razu
+tryc('wejście B: osoba wracająca: ekran startowy przechodzi w wynik (to-day i to-res), znika; nowa osoba bez zmian (powitanie)', () => { const a = bootSp(null), b = bootSp({ onb: true, lite: false }); return a.cls.includes('to-welcome') && !a.cls.includes('to-res') && b.cls.includes('to-res') && b.gone; });
+tryc('wejście B: doliczanie liczby tylko przy pierwszym wejściu danego dnia (zapisany dzień wejścia)', () => { const S = T.S(); delete S.inDay; const a = sandbox.entryFirstToday(), b = sandbox.entryFirstToday(); return a === true && b === false && S.inDay === T.todayKey(); });
+tryc('wejście B: style przelotu, wypełniania pasków, pojawienia zwierzaka i warstw; przy ograniczonym ruchu bez animacji', () => /@keyframes hgrow/.test(CSS9) && /\.hres\.grow \.hbar i\{[^}]*animation:hgrow/.test(CSS9) && /\.hres\.pop \.hpet\{[^}]*animation/.test(CSS9) && /body\.entering #main > :not\(\.hres\)/.test(CSS9) && /prefers-reduced-motion:reduce\)\{[^}]*\.hres\.grow \.hbar i/.test(CSS9));
 // U2c „Twoja sylwetka” w Ustawieniach (makieta v13, zaakceptowana 27.11.2026): ta sama postać co w ilustracjach ćwiczeń (silnik v33),
 // brzuch z talii do wzrostu, masa z wagi; ilustracja kierunku, nie prognoza
 tryc('U2c: silnik postaci w sylwetka.js, wczytany przed app.js i w pamięci service workera', () => {

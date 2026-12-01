@@ -1092,8 +1092,10 @@ function rwSay(o,v){const sr=document.getElementById('sr'),p=sr?String(sr.textCo
 // Reakcja Zdrowia i mięśnie jak po wyjściu z dawnego pola (petHealth z poprzednią wartością, muscleToast po FFM i wzroście)
 const rwHealth=path=>(s,prev)=>{petHealth(path,s,prev==null?'':String(prev));if(/\.ffm$/.test(path))muscleToast()};
 function lastWatch(){const ks=Object.keys(S.days||{}).sort().reverse();for(const k of ks){const e=(S.days[k]||[]).filter(x=>x&&x.kind==='t'&&x.src==='zegarek').at(-1);if(e&&num(e.gross)>0)return {min:num(e.min),gross:num(e.gross),date:fmtDate(k)}}return null}
+// Koniec linii suwaka czasu: 180 min albo wartość + 30, zaokrąglone w górę do 30 (po „+” za końcem linia się wydłuża), najwyżej 600
+function trMax(){const m=num((S.tr||{}).min);return Math.min(600,Math.max(180,Math.ceil((m+30)/30)*30))}
 function trRows(){const t=S.tr||{},w=lastWatch(),one=(key,id,label,unit,step,o)=>rwSpec(Object.assign({key,id,label,unit,step,path:'tr.'+key},o));
-  return [one('min','f_tr.min','Czas treningu','min',1,{coarse:5,range:[5,180],today:num(t.min)>0?num(t.min):null,def:STP0.min,x:{vt:v=>v+' minut'}}),
+  return [one('min','f_tr.min','Czas treningu','min',1,{coarse:5,range:[5,trMax()],today:num(t.min)>0?num(t.min):null,def:STP0.min,x:{vt:v=>v+' minut',snaps:[30,45,60,90,120],snapW:2}}),
     one('wmin','f_tr.wmin','Czas z zegarka','min',5,{last:w&&w.min>0?{v:w.min,date:w.date}:null,def:STP0.wmin,x:{confirmMsg:v=>'Wpisano jak ostatnio: '+v+' min'}}),
     one('wk','f_tr.wk','Kalorie z zegarka','kcal',10,{last:w?{v:w.gross,date:w.date}:null,def:STP0.wk,x:{confirmMsg:v=>'Wpisano jak ostatnio: '+WF.k(v)+' kcal'}}),
     // Bieżnia i spinning: wartości formularza szacunku (nachylenie 0 to wartość, nie brak)
@@ -1814,7 +1816,7 @@ function lastMeas(f,k){const ks=Object.keys(S.meas||{}).filter(x=>x<k&&String((S
 // Liczba z krokiem: zapis (82,5 albo 82; całkowite bez odstępów) i wyświetlanie (82,0; 1 530 z odstępem tysięcy)
 function numStep(v,st,disp){const r=Math.round(v*10)/10;return st<1?(disp?r.toFixed(1):String(r)).replace('.',','):disp?WF.k(v):String(Math.round(v))}
 function stpFmt(v,st){return numStep(v,st,false)}
-const LIM={kg:[35,250],goal:[35,250],w:[35,250],cm:[120,220],age:[16,90],steps:[0,60000],sleep:[0,16],waist:[30,200],hip:[30,200],thigh:[20,120],fat:[3,60],ffm:[25,120],ecw:[30,50],bmr:[900,3000],min:[1,300],wmin:[1,300],wk:[10,3000],speed:[1,20],grade:[0,25],watts:[20,500],wrist:[10,40],ankle:[10,40],vo2:[10,90],hrRest:[30,120],hrMax:[120,230]};
+const LIM={kg:[35,250],goal:[35,250],w:[35,250],cm:[120,220],age:[16,90],steps:[0,60000],sleep:[0,16],waist:[30,200],hip:[30,200],thigh:[20,120],fat:[3,60],ffm:[25,120],ecw:[30,50],bmr:[900,3000],min:[1,600],wmin:[1,600],wk:[10,3000],speed:[1,20],grade:[0,25],watts:[20,500],wrist:[10,40],ankle:[10,40],vo2:[10,90],hrRest:[30,120],hrMax:[120,230]};
 const INT_K=new Set(['steps','bmr','age','min','wmin','wk']);
 // Pola ca\u0142kowite: separator tysi\u0119cy spacj\u0105, kropk\u0105 albo przecinkiem (10 500, 10.500, 10,500), bez u\u0142amk\u00f3w;
 // czas treningu tak\u017ce jak w zegarku: 1:15 albo 1:15:30 (godziny:minuty[:sekundy]) zamieniany na minuty
@@ -2068,7 +2070,7 @@ function skupDayHtml(){const v=skupView();if(SKUP_UI.rest===v.k)return null;
     +`<p class="skup-act"><button class="btn ghost" data-skuplater="${id}">Później</button></p></section>`+skupDoneHtml(v)}
 // Po zmianie zadania: fokus na nagłówku nowej karty i jedno ogłoszenie w #sr (WCAG 2.4.3, 4.1.3); bez przewijania strony
 // F1b: tytuł głównej karty zakładki w Skupieniu; pusty = zakładka bez zmian (Ustawienia to lista wyborów przeglądana celowo)
-function skupMain(tab){return tab==='meals'?'Dziś według planu':tab==='train'?'Trening z zegarka':tab==='health'?(profSet()?'Twój plan':'Mój profil zdrowia'):''}
+function skupMain(tab){return tab==='meals'?'Dziś według planu':tab==='train'?(trRecent().length?'Jak ostatnio':'Dodaj trening'):tab==='health'?(profSet()?'Twój plan':'Mój profil zdrowia'):''}
 function skupAfter(){const t=SKUP_UI.say;if(!t||typeof document==='undefined'||!document.querySelector)return;SKUP_UI.say='';const sr=document.getElementById('sr');if(sr)sr.textContent=t;const h=document.getElementById('skup_h');if(h&&h.focus)h.focus({preventScroll:true})}
 // Podsumowanie po szybkim wpisie (plan łatwości 20.11.2026, zadanie 4): pełny dzień zwija kartę w miejscu do „✓ Zapisane na dziś”;
 // „Twój stan” rozwija się w miejscu, bez zmiany ekranu (WCAG 3.2.2). Same liczby, ten sam neutralny wygląd dla każdej wartości.
@@ -2594,11 +2596,27 @@ function renderMealList0(){
     </article>`}).join('')+(L.length>6?'</details>':'')+fold('mlinfo','Skąd te wartości','<p class="small muted">Wartości odżywcze orientacyjne, z typowych tabel składu. Gramatury produktów suchych (kasza, ryż, makaron, soczewica) przed ugotowaniem. Kasza i ryż z mikrofali: 1 część na 2 części wody, duża miska pod przykryciem, ok. 12-20 min na średniej mocy z mieszaniem; czas zależy od mikrofali, więc przy pierwszym razie sprawdź miękkość.</p>'+'<p class="small muted">Błonnik (Bł) z duńskiej bazy składu żywności Frida 6.1, hummus, bajgiel, tortilla i gotowany burak z brytyjskiej CoFID 2021 (brak w Fridzie); polskie tabele składu nie są dostępne jako otwarte dane. Mrożona mieszanka warzyw nie ma wartości błonnika w żadnej z tych tabel, dlatego przy daniach z nią jest znak +: błonnika jest co najmniej tyle. Oznaczenia „Źródło błonnika” (od 1,5 g na 100 kcal) i „Dużo błonnika” (od 3 g na 100 kcal) to progi z rozporządzenia UE, tu liczone na porcję.</p>'+'<p class="small muted">Błonnik rozpuszczalny (owies, strączki, siemię) spowalnia opróżnianie żołądka i zmniejsza skok cukru po posiłku; pokazało to badanie na 40 osobach po jednym posiłku. EFSA uznaje 25 g błonnika dziennie za ilość wystarczającą dla prawidłowej pracy jelit, a w metaanalizach największe zmniejszenie ryzyka chorób serca i cukrzycy typu 2 wiązało się z 25-29 g dziennie.</p>'+srcHtml(['frida','cofid','eu1924','fibGE','efsaFib','reynolds']));
 }
 
+// Trening A + B (makieta miara-trening-nowoczesny.html, wybór 01.12.2026): wynik H z tygodniem na górze, „Powtórz ostatni” jednym dotknięciem,
+// „Inny trening”: kafelki rodzajów, podtypy jak dotąd, czas suwakiem z punktami, szacunek na żywo; kcal z zegarka w tym samym kroku; objaśnienia pod „i”
+function trHist(){const out=[];Object.keys(S.days||{}).sort().reverse().forEach(k=>(S.days[k]||[]).slice().reverse().forEach(e=>{if(isMove(e)&&num(e.min)>0)out.push(e)}));return out}
+function trRecent(){const seen=new Set(),r=[];for(const e of trHist()){const id=e.label+'|'+num(e.min);if(seen.has(id))continue;seen.add(id);r.push(e);if(r.length>=4)break}return r}
+const trShort=l=>{const s=String(l||'').split(' (')[0];return s.length>44?s.slice(0,43)+'…':s};
+const TR_IC={silownia:'<path d="M4 9v6M7 7v10M17 7v10M20 9v6M7 12h10"/>',plywanie:'<path d="M3 17c2 0 2-1.5 4.5-1.5S10 17 12 17s2-1.5 4.5-1.5S19 17 21 17M14 6l3 4-5 3M10 9a2 2 0 1 0 0-.1"/>',
+  bieznia:'<path d="M14 5a2 2 0 1 0 0-.1M9 20l2.5-5 3 2V21M6 12l3-3h4l2 3 3 1"/>',spinning:'<circle cx="6" cy="17" r="3.5"/><circle cx="18" cy="17" r="3.5"/><path d="M6 17l4-8h5l3 8M10 9H8"/>',inne:'<circle cx="12" cy="12" r="8"/><path d="M8 12h8M12 8v8"/>'};
+function resTrainHtml(){const mk=mondayOf(new Date()),b=Date.parse(mk+'T12:00:00'),key=i=>keyOf(new Date(b+i*864e5)),mins=k=>(S.days[k]||[]).filter(isMove).reduce((a,e)=>a+num(e.min),0);
+  const D=['pn','wt','śr','cz','pt','so','nd'],W=D.map((_,i)=>mins(key(i))),prev=D.reduce((a,_,i)=>a+mins(key(i-7)),0),tot=W.reduce((a,x)=>a+x,0),ti=(new Date().getDay()+6)%7,td=W[ti],mx=Math.max(60,...W);
+  return `<section class="hres" id="hres"><div class="htop">${resPetHtml()}<p class="hkc htr"><span class="hbig">${td?fmt(td):'Dziś'}</span> <span class="hsub">${td?'min ruchu dziś':'bez treningu, to też w porządku'}</span></p></div>`
+    +`<button class="hinfo" data-trinfo="1" aria-label="Jak liczymy kalorie treningu"><span aria-hidden="true">i</span></button>`
+    +`<div class="hwk" role="img" aria-label="Minuty ruchu w tym tygodniu: ${D.map((d,i)=>`${d} ${W[i]}`).join(', ')}">${D.map((d,i)=>`<span class="hwd${i===ti?' on':''}"><span class="hwb"><i style="height:${Math.round(W[i]/mx*100)}%"></i></span>${d}</span>`).join('')}</div>`
+    +`<p class="hwn">W tym tygodniu ${fmt(tot)} min, w zeszłym ${fmt(prev)} min</p></section>`}
 function renderTrain(){
-  const t=S.tr;
-  let h=warmHtml()
-    +'<h2>Trening z zegarka</h2><div class="panel">'+rwHtml('tr',['wmin'])+'<div class="chips quick">'+[30,45,60,90].map(v=>`<button class="chip${String(t.wmin)===String(v)?' inc':''}" data-setv="tr.wmin" data-v="${v}" aria-pressed="${String(t.wmin)===String(v)}">${v} min</button>`).join('')+'</div>'+rwHtml('tr',['wk'])+RW_TIP+'<p>'+actHtml('watch','data-addwatch="1"',ACT_L.watch,false)+'</p></div>'
-    +'<p class="small muted">Zegarek też szacuje kalorie, zwykle z tętna, a błąd bywa większy niż 20%. Do bilansu liczy się netto: kalorie z zegarka minus spoczynek w tym czasie.</p><h2>Albo oszacuj z rodzaju treningu</h2>'+seg([['silownia','Siłownia'],['plywanie','Pływanie'],['bieznia','Bieżnia'],['spinning','Spinning'],['inne','Inne']],t.cat,'cat','scroll','Rodzaj treningu');
+  const t=S.tr,R=trRecent(),a=R[0];
+  let h=resHtml()+warmHtml();
+  if(a)h+=`<section class="panel trrep"><h2 class="trh">Jak ostatnio</h2><p class="trl"><b>${esc(trShort(a.label))}, ${fmt(num(a.min))} min</b> <span class="small muted">ok. ${fmt(num(a.net))} kcal netto</span></p>`
+    +`<p><button class="btn" data-trrep="0">Zapisz jak ostatnio</button></p>`
+    +(R.length>1?`<div class="chips" role="group" aria-label="Ostatnie treningi">${R.slice(1).map((e,i)=>`<button class="chip" data-trrep="${i+1}">${esc(trShort(e.label))}, ${fmt(num(e.min))} min</button>`).join('')}</div>`:'')+'</section>';
+  h+=`<h2>${a?'Inny trening':'Dodaj trening'}</h2><div class="trtiles" role="group" aria-label="Rodzaj treningu">`
+    +[['silownia','Siłownia'],['plywanie','Pływanie'],['bieznia','Bieżnia'],['spinning','Spinning'],['inne','Inne']].map(([k,n])=>`<button class="trtile${t.cat===k?' on':''}" data-cat="${k}" aria-pressed="${t.cat===k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TR_IC[k]}</svg>${n}</button>`).join('')+'</div>';
   if(t.cat==='bieznia'){
     h+=seg([['marsz','Marsz'],['bieg','Bieg']],t.bMode,'bmode','','Marsz czy bieg');
     h+='<div class="panel">'+rwHtml('tr',['speed','grade'])+RW_TIP+'</div>';
@@ -2608,16 +2626,15 @@ function renderTrain(){
     else h+=optList(SPIN,t.sClass,'sclass');
   }else{
     h+=optList(ACT[t.cat].opts,t.opt[t.cat],'opt');
-    if(ACT[t.cat].note)h+=`<p class="small muted">${ACT[t.cat].note}</p>`;
   }
-  const sp=spec(),m=Math.max(0,num(t.min)),km=kcal(sp,m);
-  h+='<div class="panel">'+rwHtml('tr',['min'])+RW_TIP+'</div>';
-  h+=`<section class="readout"><h3>${sp.label}</h3><div class="trio">`+[30,45,60].map(mm=>{const k=kcal(sp,mm);return `<div class="cell"><div class="min">${mm} min</div><div class="big">${fmt(k.gross)}</div><div class="sub">netto ${fmt(k.net)}</div></div>`}).join('')+
-    `</div><p class="unit">kcal brutto przy ${fmt1(kg())} kg${S.korekta?', z korektą na spoczynkowe zużycie energii':''}. Netto to część ponad spoczynek.</p>
-    <div class="custom"><span class="res">${fmt(m)} min: ${fmt(km.gross)} kcal, netto ${fmt(km.net)}</span>${actHtml('train','data-addtrain="1"',ACT_L.train,false)}</div></section>`;
+  const sp=spec(),m=Math.max(0,num(t.min)),km=kcal(sp,m),A=ACT[t.cat];
+  h+='<div class="panel trtime">'+rwHtml('tr',['min'])+'</div>';
+  h+=`<section class="readout trest"><h3>${sp.label}</h3><p class="trk"><span class="big">${fmt(km.net)}</span> kcal netto <span class="trg">brutto ${fmt(km.gross)}</span></p>${actHtml('train','data-addtrain="1"',ACT_L.train,false)}</section>`;
   if(sp.knee)h+=`<div class="note warn">Kolano: ${sp.knee}</div>`;
   if(sp.warn)h+=`<div class="note warn">${sp.warn}</div>`;
-  h+=`<p class="small muted">Źródło wartości: ${sp.src}${sp.met?`, MET ${fmt1(sp.met)}`:''}. Wynik jest szacunkiem dla przeciętnej osoby; rzeczywiste spalanie może różnić się o kilkadziesiąt procent.</p>`;
+  h+=`<details class="fold" data-fold="zegarek"${OPEN_F.has('zegarek')?' open':''}><summary>Mam kalorie z zegarka</summary><div class="panel" style="padding:0 16px 16px">${rwHtml('tr',['wk'])}<p class="small muted">Czas jak wyżej. Liczy się netto: kalorie z zegarka minus spoczynek w tym czasie.</p><p>${actHtml('watch','data-addwatch="1"',ACT_L.watch,false)}</p></div></details>`;
+  h+=`<details class="fold" data-fold="trinfo"${OPEN_F.has('trinfo')?' open':''}><summary>Jak liczymy kalorie treningu</summary><div style="padding:0 16px 16px"><p class="small muted">Źródło wartości: ${sp.src}${sp.met?`, MET ${fmt1(sp.met)}`:''}. Wynik jest szacunkiem dla przeciętnej osoby; rzeczywiste spalanie może różnić się o kilkadziesiąt procent.</p>`
+    +`<p class="small muted">Kcal brutto przy ${fmt1(kg())} kg${S.korekta?', z korektą na spoczynkowe zużycie energii':''}; netto to część ponad spoczynek.</p><p class="small muted">Zegarek też szacuje kalorie, zwykle z tętna, a błąd bywa większy niż 20%.</p>${A&&A.note?`<p class="small muted">${A.note}</p>`:''}</div></details>`;
   h+='<p><button class="btn ghost" data-tab="knee">Program kolana, 12 tygodni</button></p><p><button class="btn ghost" data-tab="mob">Mobilność, ok. 10 min</button></p>';
   document.getElementById('main').innerHTML=h;
   if(WARM_UI.focus){WARM_UI.focus=false;const wh=document.getElementById('warm_h');if(wh&&wh.focus)wh.focus()}
@@ -2751,11 +2768,30 @@ function tourPlace(){const w=document.getElementById('tour');if(!TOUR||!w||typeo
 // Po aktualizacji: raz komunikat o nowościach z „Pokaż” (samouczek tylko po nich); bez niego przy wyłączonych znakach NOWE i w prostym widoku
 // Ekran startowy (makieta „Pierwsze kroki”, zaakceptowana): znak z index.html stoi 0,2 s, potem do powitania rośnie i znika,
 // a do pełnego widoku pasek kolorów zjeżdża na miejsce paska dnia; przy ograniczonym ruchu znika od razu po 0,2 s
+// Wejście B (makieta miara-wejscie.html, wybór 01.12.2026): u osoby wracającej cztery paski ekranu startowego lecą dokładnie w paski makro wyniku H
+// (te same kolory i miejsce), paski makro wypełniają się do dzisiejszej wartości, liczba dolicza tylko przy pierwszym wejściu dnia, zwierzak się pojawia,
+// reszta ekranu wchodzi warstwami. Liczba w opisie przycisku jest zawsze prawdziwa (czytnik), doliczanie jest tylko obrazem. Ograniczony ruch: od razu.
+var ENTRY_ON=false; // var: render() bywa wołany przy starcie, zanim ta linia się wykona
+function entryEnd(){ENTRY_ON=false;const b=document.body;if(!b||!b.classList)return;b.classList.remove('entering','entered');if(typeof document.querySelectorAll==='function')document.querySelectorAll('#main > *').forEach(c=>{if(c.style)c.style.transitionDelay=''})}
+function entryFirstToday(){const k=todayKey();if(S.inDay===k)return false;S.inDay=k;save();return true}
+function entryCount(el,ms){if(!el||typeof requestAnimationFrame!=='function'||typeof performance==='undefined')return;const fin=el.textContent,n=parseInt(fin.replace(/\D/g,''),10);if(!(n>0))return;
+  const t0=performance.now(),f=t=>{const p=Math.min(1,(t-t0)/ms);el.textContent=p<1?fmt(Math.round(n*(1-(1-p)**3))):fin;if(p<1)requestAnimationFrame(f)};el.textContent='0';requestAnimationFrame(f)}
 function splashOut(){const sp=document.getElementById('splash');if(!sp||!sp.classList)return;const mm=typeof window!=='undefined'&&window.matchMedia,rm=!!(mm&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)||!!S.still;
-  // W3: pasek kolorów zjeżdża na wynik dnia H na górze Posiłków i Mojego dnia (dawniej na pasek nad menu)
-  const db=document.getElementById('hres'),toDay=S.tab!=='intro'&&['day','meals'].includes(S.tab)&&!S.lite,st=sp.querySelector&&sp.querySelector('.stripes');
-  if(toDay&&st&&db.getBoundingClientRect&&st.getBoundingClientRect&&sp.style&&sp.style.setProperty)sp.style.setProperty('--dy',(db.getBoundingClientRect().top-st.getBoundingClientRect().top+4)+'px');
-  setTimeout(()=>{sp.classList.add(toDay?'to-day':'to-welcome');setTimeout(()=>{sp.classList.add('gone');setTimeout(()=>{if(sp.remove)sp.remove();if(S.tab==='intro'){const h=document.getElementById('wh');if(h&&h.focus)h.focus({preventScroll:true})}},rm?0:250)},rm?0:400)},200)}
+  const db=document.getElementById('hres'),toDay=S.tab!=='intro'&&['day','meals'].includes(S.tab)&&!S.lite,st=sp.querySelector&&sp.querySelector('.stripes'),body=document.body&&document.body.classList?document.body:null;
+  const bars=toDay&&typeof document.querySelectorAll==='function'?[...document.querySelectorAll('#hres .hbar')]:[],first=toDay&&entryFirstToday(),anim=toDay&&!rm;
+  if(anim&&body){body.classList.add('entering');ENTRY_ON=true}
+  setTimeout(()=>{sp.classList.add(toDay?'to-day':'to-welcome');
+    if(toDay){sp.classList.add('to-res');
+      // przelot: najpierw zamrożenie pasków w miejscu (fixed), potem przejście do miejsca i szerokości pasków makro
+      const si=anim&&st&&st.querySelectorAll?[...st.querySelectorAll('i')]:[],A=si.map(x=>x.getBoundingClientRect&&x.getBoundingClientRect()),B=bars.map(x=>x.getBoundingClientRect());
+      si.forEach((x,i)=>{const a=A[i];if(!a||!B[i])return;Object.assign(x.style,{position:'fixed',left:a.left+'px',top:a.top+'px',width:a.width+'px',flex:'none'})});
+      if(si.length&&typeof requestAnimationFrame==='function')requestAnimationFrame(()=>requestAnimationFrame(()=>si.forEach((x,i)=>{const b=B[i];if(b)Object.assign(x.style,{left:b.left+'px',top:b.top+'px',width:b.width+'px'})})))}
+    setTimeout(()=>{sp.classList.add('gone');if(sp.remove)sp.remove();
+      // Bez przenoszenia fokusu przy pierwszym wejściu (zgłoszenie 01.12: ramka wokół nagłówka planszy po wejściu); czytnik czyta od początku strony (ukryty tytuł „Wprowadzenie”)
+      // przerysowanie w trakcie wejścia (dotknięcie, zmiana zakładki) kończy wejście: bez doliczania i wypełniania pod palcem
+      if(!anim||!ENTRY_ON)return;const h=document.getElementById('hres');if(h&&h.classList){h.classList.add('grow','pop');if(first)entryCount(h.querySelector&&h.querySelector('.hbig'),500)}
+      if(body){const ch=typeof document.querySelectorAll==='function'?[...document.querySelectorAll('#main > :not(.hres)')]:[];ch.forEach((c,i)=>{if(c.style)c.style.transitionDelay=Math.min(i,6)*60+'ms'});
+        if(!ENTRY_ON)return;body.classList.add('entered');body.classList.remove('entering');setTimeout(entryEnd,800)}},rm?0:500)},200)}
 function updToast(){if(!S.onb||S.lite||S.nowe===false||S.updToast||DEMO)return;const u=tourUnseen();if(!u.length)return;S.updToast=true;save();toast(nFun(u.length),{act:'tourstart',arg:'new',label:'Pokaż',ms:12000})}
 const NOWE_L=['Liczba kcal w pasku przełącza: zostaje albo zjedzone z celu.','Makra w pasku otwierają rachunek dnia.','Makra w karcie dania otwierają „Dopasuj danie”.','Dania mają warianty: jedna karta, kilka wersji.','„Mam tylko”: dania na sprzęt, który masz, i szybkie dania bez gotowania.','Ustawienia: wartości typowe w Polsce i „Plan na teraz”.','Powitanie w 3 planszach.'];
 function firstHtml(){return `<details class="fold" data-fold="pierwsze"${OPEN_F.has('pierwsze')?' open':''}><summary>Pierwsze kroki i co nowego</summary><div class="panel" style="padding:4px 16px 12px"><p><button class="btn ghost" data-intro="1">Pokaż powitanie</button></p><p><button class="btn ghost" data-tourstart="all">Przejdź samouczek</button></p><p><button class="btn ghost" data-tipsreset="1">Pokaż wskazówki ponownie</button></p><div class="field"><label for="nowe">Oznaczaj nowe funkcje znakiem NOWE</label><input type="checkbox" class="switch" id="nowe" data-k="nowe" ${S.nowe!==false?'checked':''}></div><h3>Co nowego</h3><ul>${NOWE_L.map(x=>'<li>'+x+'</li>').join('')}</ul></div></details>`}
@@ -2868,7 +2904,7 @@ const HELP=[
   ['Mój dzień','Zapisać ból głowy','Naciśnij Boli mnie głowa, potem zaznacz aurę i lek.','day#painrow'],
   ['Mój dzień','Zapisać obwody','Co 2 tygodnie: talia, biodra, udo.','day#m_waist#obwody'],
   ['Mój dzień','Poradzić sobie z ochotą na przekąskę','10 minut z podpowiedziami, bez oceniania.','sos'],
-  ['Trening','Dodać trening z zegarka','Czas wybierzesz jednym dotknięciem, kalorie przepisz z zegarka.','train#f_tr.wmin'],
+  ['Trening','Dodać trening z zegarka','Czas ustaw suwakiem, kalorie przepisz w „Mam kalorie z zegarka”.','train#f_tr.min'],
   ['Zdrowie','Przygotować listę na wizytę','Objawy i pytania do skopiowania dla lekarza.','visit'],
   ['Ustawienia','Zmienić wagę, wzrost, wiek albo cel','Twoje dane. Na końcu naciśnij Zapisz i sprawdź.','set#dane'],
   ['Ustawienia','Wpisywać raz dziennie','Jeden wieczorny wpis zamiast kilku w ciągu dnia.','set#wpisy'],
@@ -2903,7 +2939,7 @@ function tileFit(root){if(!root||typeof root.querySelectorAll!=='function'||type
 // Po załadowaniu czcionek szerokość słów jest inna: kolumny kafelków liczone ponownie
 if(typeof document!=='undefined'&&document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>tileFit(document.getElementById('main'))).catch(()=>{});
 if(typeof window!=='undefined'&&window.addEventListener){window.addEventListener('resize',()=>{tileFit(document.getElementById('main'));if(TOUR)tourPlace()});document.addEventListener('toggle',()=>tileFit(document.getElementById('main')),true)}
-function render(){if(typeof document!=='undefined'&&document.body&&document.body.classList)document.body.classList.toggle('hrestop',['day','meals'].includes(S.tab)&&!S.lite&&S.onb);if(S.tab!=='day'){LITE_UI.focus='';LITE_UI.say=''}if(S.tab!=='labs')LAB_KEEP=null;if(typeof document!=='undefined'&&document.documentElement&&document.documentElement.dataset){document.documentElement.dataset.pm=S.pmLeft?'l':'r';document.documentElement.dataset.still=(S.still||S.focus)?'1':'';document.documentElement.dataset.nowe=S.nowe===false?'0':''}if(S.focus&&typeof PET!=='undefined'&&PET.drop)PET.drop();startSync();renderTabs();{if(S.tab!=='meals')FSH=null;const sh=document.getElementById('sheet');if(sh)sh.innerHTML=SHEET?sheetHtml():DOP?dopHtml():TODAY?todayHtml():FSH?fshHtml():'';const db=document.getElementById('dbar');if(db){const bh=barHtml();db.innerHTML=bh;if(document.body&&document.body.classList)document.body.classList.toggle('hasbar',!!bh);navH()}}({help:renderHelp,meals:renderMeals,train:renderTrain,day:renderDay,set:renderSet,sos:renderSos,health:renderHealth,labs:renderLabs,visit:renderVisit,intro:renderIntro,review:renderReview,krok:renderKrok,import:renderImport,recipe:renderRecipe,knee:renderKnee,mob:renderMob,impact:renderImpact,challenge:renderChallenge,pet:renderPet}[S.tab]||renderDay)();{const t=tipHtml(S.tab),el=document.getElementById('main');if(t)el.innerHTML=t+el.innerHTML;if(S.tab==='health'||S.tab==='set')el.innerHTML=jaSw()+el.innerHTML}if(DEMO)document.getElementById('main').insertAdjacentHTML('afterbegin','<div class="note demo">'+(DEMO_N?`<details class="demochk" data-fold="demochk"${OPEN_F.has('demochk')?' open':''}><summary><b>Scenariusz: ${SCEN[DEMO_N].t}</b></summary><p class="small">Sprawdź: ${SCEN[DEMO_N].chk} Nic się nie zapisuje.</p></details>`:'<span><b>Tryb pokazowy</b>, nic się nie zapisuje</span>')+'<button class="btn ghost small" data-demoexit="1">Wyjdź</button></div>');if(S.focus){const mt=skupMain(S.tab);if(mt)SKUP.fold(document.getElementById('main'),mt,'skupmore-'+S.tab,OPEN_F.has('skupmore-'+S.tab),'Więcej na tym ekranie')}if(typeof WPISY!=='undefined')WPISY.mount(document.getElementById('main'),{done:id=>{save();renderKeep((id&&document.getElementById(id))||document.activeElement);liteAfter()},say:t=>{const sr=document.getElementById('sr');if(sr)sr.textContent=t}});tileLabels(document.getElementById('main'));tileLabels(document.getElementById('sheet'));{const mn=document.getElementById('main');if(mn&&typeof mn.insertAdjacentHTML==='function'){const g=skrotyHtml(mn.textContent);if(g)mn.insertAdjacentHTML('beforeend',g)}}{const tw=document.getElementById('tour');if(tw){tw.innerHTML=TOUR?tourHtml():'';if(tw.classList&&tw.classList.toggle)tw.classList.toggle('on',!!TOUR);if(TOUR)tourPlace()}}if(S.tab==='set')silDraw();if(FSH&&FSH_FOC&&typeof document!=='undefined'&&document.querySelector){const b=document.querySelector('#sheet '+FSH_FOC);FSH_FOC='';if(b&&b.focus)b.focus()}PET.flush()}
+function render(){if(typeof document!=='undefined'&&document.body&&document.body.classList){/* przerysowanie w trakcie wejścia kończy wejście: nowa treść bez przenikania */if(ENTRY_ON)entryEnd();document.body.classList.toggle('hrestop',(['day','meals','train'].includes(S.tab)&&!S.lite&&S.onb)||S.tab==='intro');}if(S.tab!=='day'){LITE_UI.focus='';LITE_UI.say=''}if(S.tab!=='labs')LAB_KEEP=null;if(typeof document!=='undefined'&&document.documentElement&&document.documentElement.dataset){document.documentElement.dataset.pm=S.pmLeft?'l':'r';document.documentElement.dataset.still=(S.still||S.focus)?'1':'';document.documentElement.dataset.nowe=S.nowe===false?'0':''}if(S.focus&&typeof PET!=='undefined'&&PET.drop)PET.drop();startSync();renderTabs();{if(S.tab!=='meals')FSH=null;const sh=document.getElementById('sheet');if(sh)sh.innerHTML=SHEET?sheetHtml():DOP?dopHtml():TODAY?todayHtml():FSH?fshHtml():'';const db=document.getElementById('dbar');if(db){const bh=barHtml();db.innerHTML=bh;if(document.body&&document.body.classList)document.body.classList.toggle('hasbar',!!bh);navH()}}({help:renderHelp,meals:renderMeals,train:renderTrain,day:renderDay,set:renderSet,sos:renderSos,health:renderHealth,labs:renderLabs,visit:renderVisit,intro:renderIntro,review:renderReview,krok:renderKrok,import:renderImport,recipe:renderRecipe,knee:renderKnee,mob:renderMob,impact:renderImpact,challenge:renderChallenge,pet:renderPet}[S.tab]||renderDay)();{const t=tipHtml(S.tab),el=document.getElementById('main');if(t){const H=el.innerHTML,e=H.indexOf('<section class="hres"')===0?H.indexOf('</section>')+10:0;el.innerHTML=H.slice(0,e)+t+H.slice(e)}if(S.tab==='health'||S.tab==='set')el.innerHTML=jaSw()+el.innerHTML}if(DEMO)document.getElementById('main').insertAdjacentHTML('afterbegin','<div class="note demo">'+(DEMO_N?`<details class="demochk" data-fold="demochk"${OPEN_F.has('demochk')?' open':''}><summary><b>Scenariusz: ${SCEN[DEMO_N].t}</b></summary><p class="small">Sprawdź: ${SCEN[DEMO_N].chk} Nic się nie zapisuje.</p></details>`:'<span><b>Tryb pokazowy</b>, nic się nie zapisuje</span>')+'<button class="btn ghost small" data-demoexit="1">Wyjdź</button></div>');if(S.focus){const mt=skupMain(S.tab);if(mt)SKUP.fold(document.getElementById('main'),mt,'skupmore-'+S.tab,OPEN_F.has('skupmore-'+S.tab),'Więcej na tym ekranie')}if(typeof WPISY!=='undefined')WPISY.mount(document.getElementById('main'),{done:id=>{save();renderKeep((id&&document.getElementById(id))||document.activeElement);liteAfter()},say:t=>{const sr=document.getElementById('sr');if(sr)sr.textContent=t}});tileLabels(document.getElementById('main'));tileLabels(document.getElementById('sheet'));{const mn=document.getElementById('main');if(mn&&typeof mn.insertAdjacentHTML==='function'){const g=skrotyHtml(mn.textContent);if(g)mn.insertAdjacentHTML('beforeend',g)}}{const tw=document.getElementById('tour');if(tw){tw.innerHTML=TOUR?tourHtml():'';if(tw.classList&&tw.classList.toggle)tw.classList.toggle('on',!!TOUR);if(TOUR)tourPlace()}}if(S.tab==='set')silDraw();if(FSH&&FSH_FOC&&typeof document!=='undefined'&&document.querySelector){const b=document.querySelector('#sheet '+FSH_FOC);FSH_FOC='';if(b&&b.focus)b.focus()}PET.flush()}
 // Komunikat: czas z długości tekstu, 3-12 s, wydłużany albo wyłączany w Ustawieniach (WCAG 2.2.1); zawsze z zamknięciem.
 // Drugi argument: liczba (najkrótszy czas w ms) albo {act,arg,label} (przycisk przejścia), {focus} (pole do pokazania)
 function toastMs(t){const m={std:1,long:2,stay:0}[S.toastLen];return (m==null?1:m)*Math.min(12000,Math.max(3000,1500+String(t).length*60))}
@@ -3003,7 +3039,7 @@ const HICO=['<path d="M12 3c-3.6 0-6.5 5.4-6.5 9.8a6.5 6.5 0 0 0 13 0C18.5 8.4 1
 function hico(i){const [n,,c]=HMAC[i];return `<svg class="hico" viewBox="0 0 24 24" fill="color-mix(in srgb, var(--${c}) 22%, transparent)" stroke="var(--${c})" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="${n}">${HICO[i]}</svg>`}
 function resPetHtml(){if(!S.pet)return `<button class="hpet" data-petpick="1" aria-label="Wybierz towarzysza">${PET.svg('gaska','egg','ok',null,false,eggCrack()).replace('role="img"','aria-hidden="true"')}</button>`;
   const st=petState(),nm=PET.nameOf(S.pet);return `<button class="hpet" data-petpat="1" aria-label="Pogłaszcz: ${esc(nm)}">${PET.svg(S.pet.kind,st.stage,st.mood,st.acc).replace('role="img"','aria-hidden="true"')}</button>`}
-function resHtml(){if(!['day','meals'].includes(S.tab)||S.lite)return '';
+function resHtml(){if(S.tab==='train')return S.lite?'':resTrainHtml();if(!['day','meals'].includes(S.tab)||S.lite)return '';
   const G=dayGoals(),E=dayEat(),g=Math.round(G.k),e=Math.round(E.k),over=e>g,left=g-e,k2=over||BAR_K2,plus=Math.round(G.plus),sn=S.seenNew||{},NW='<span class="nowe dbnew" aria-hidden="true">NOWE</span>';
   const pl=plus?`, cel wyższy o ${fmt(plus)} po treningu`:'',l1=`Zostaje ${fmt(left)} z ${fmt(g)} kcal${pl}`,l2=`Zjedzone ${fmt(e)} z ${fmt(g)} kcal${over?`, cel dnia osiągnięty, ${fmt(e-g)} kcal więcej niż cel`:''}${pl}`;
   const sub=over?'kcal zjedzone, cel dnia osiągnięty':k2?`z ${fmt(g)} kcal zjedzone`:'kcal zostało',tr=plus?`<span class="hpl">${DUMB}+${fmt(plus)}</span>`:'';
@@ -3081,6 +3117,7 @@ document.addEventListener('click',e=>{
   if(d.eqf){const no=new Set(S.f.noeq||[]);if(no.has(d.eqf))no.delete(d.eqf);else no.add(d.eqf);S.f.noeq=[...no];S.seenNew=Object.assign({},S.seenNew,{eq:true});save();render();dopFocus(`[data-eqf="${d.eqf}"]`);return}
   if(d.k2){BAR_K2=!BAR_K2;S.seenNew=Object.assign({},S.seenNew,{kcal:true});save();render();dopFocus('#main .hres [data-k2]');return}
   if(d.petpat){PET.react('pat');PET.flush();return}
+  if(d.trinfo){OPEN_F.add('trinfo');render();const q=document.querySelector('#main [data-fold="trinfo"] summary');if(q){if(q.scrollIntoView)q.scrollIntoView({block:'center'});q.focus()}return}
   if(d.today&&!TODAY){TODAY_F=b.classList&&b.classList.contains('hkc')?'.hkc':b.classList&&b.classList.contains('hmac')?'.hmac':'.hinfo';S.seenNew=Object.assign({},S.seenNew,{mac:true});save();TODAY=true;sheetPush();render();dopFocus('#td_t');return}
   if(TODAY&&d.todayclose){todayClose();return}
   if(DOP){if(d.dopclose){dopClose();return}if(d.dopsave){dopSave();return}if(d.dopkeep){DOP.keep=!DOP.keep;dopUpd();return}
@@ -3119,10 +3156,11 @@ document.addEventListener('click',e=>{
   else if(d.bmode){S.tr.bMode=d.bmode;if(d.bmode==='bieg'&&num(S.tr.speed)<8)S.tr.speed='8';if(d.bmode==='marsz'&&num(S.tr.speed)>6.5)S.tr.speed='5'}
   else if(d.smode){S.tr.sMode=d.smode}
   else if(d.sclass){S.tr.sClass=d.sclass}
-  else if(d.addwatch){const m=num(S.tr.wmin),w=num(S.tr.wk);if(!(m>=1&&m<=300)){toast('Wpisz czas w minutach',{focus:'f_tr.wmin'});return}if(!(w>=10&&w<=3000)){toast('Wpisz kalorie z zegarka, od 10 do 3000',{focus:'f_tr.wk'});return}const e={kind:'t',label:'Trening z zegarka',min:m,gross:w,net:Math.max(0,Math.round(w-baseH()*m/60)),src:'zegarek'},wk=S.tr.wk;day().push(e);S.tr.wk='';PET.react('train');actDay('watch',todayKey(),[e],at,()=>{S.tr.wk=wk});actGuide('Dodano do dnia');return}
+  else if(d.addwatch){const m=num(S.tr.min),w=num(S.tr.wk);if(!(m>=1&&m<=600)){toast('Wpisz czas w minutach',{focus:'f_tr.min'});return}if(!(w>=10&&w<=3000)){toast('Wpisz kalorie z zegarka, od 10 do 3000',{focus:'f_tr.wk'});return}const e={kind:'t',label:'Trening z zegarka',min:m,gross:w,net:Math.max(0,Math.round(w-baseH()*m/60)),src:'zegarek'},wk=S.tr.wk;day().push(e);S.tr.wk='';PET.react('train');actDay('watch',todayKey(),[e],at,()=>{S.tr.wk=wk});actGuide('Dodano do dnia');return}
   else if(d.dayplan){const lg=new Set(day().filter(e=>e.kind==='m').map(e=>e.id)),es=planIds().filter(id=>!lg.has(id)&&lg.add(id)).map(id=>{const m=MEALS.find(x=>x.id===id),x=macros(m,carbMult(),num(S.f.portion)||1);return {kind:'m',id,label:m.n,k:x.k,p:x.p,f:x.f,c:x.c,...FIBE(x),plan:true}});es.forEach(e=>day().push(e));const n=es.length;
     if(!n){toast('Plan na dziś jest już zapisany');return}PET.react('meal');actDay('plan',todayKey(),es,at);actGuide(`Dodano ${n} ${n===1?'posiłek':'posiłki'} z planu, wartości szacunkowe`);return}
   else if(d.dayother){OPEN_F.add('szybki')}
+  else if(d.trrep){const x=trRecent()[+d.trrep];if(!x)return;const e={kind:'t',label:x.label,min:num(x.min),gross:num(x.gross),net:num(x.net)};if(x.src)e.src=x.src;day().push(e);PET.react('train');actDay('train',todayKey(),[e],at);actGuide('Dodano do dnia');return}
   else if(d.addtrain){const sp=spec(),m=num(S.tr.min);if(m<=0){toast('Wpisz czas w minutach');return}const k=kcal(sp,m),e={kind:'t',label:sp.label,min:m,gross:k.gross,net:k.net};day().push(e);PET.react('train');actDay('train',todayKey(),[e],at);actGuide('Dodano do dnia');return}
   else if(d.del!=null){undoable('Usunięto wpis');day().splice(+d.del,1)}
   else if(d.delurge!=null){const k=todayKey(),L=(S.urges||{})[k]||[],i=+d.delurge;if(L[i]){undoable('Usunięto ochotę');L.splice(i,1);if(!L.length)delete S.urges[k]}}

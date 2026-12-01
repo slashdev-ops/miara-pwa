@@ -33,7 +33,7 @@ for (const tab of ['meals', 'day']) {
   });
 }
 
-test('kcal: przełączenie na zjedzone z celu nie przesuwa liczby (Z12); w Treningu wyniku nie ma, tytuł widoczny', async ({ page }) => {
+test('kcal: przełączenie na zjedzone z celu nie przesuwa liczby (Z12); w Zdrowiu wyniku nie ma, tytuł widoczny', async ({ page }) => {
   const errors = await open(page, 'meals');
   await page.evaluate(() => { BAR_K2 = false; render(); });
   const k = page.locator('#main .hres [data-k2]');
@@ -44,7 +44,7 @@ test('kcal: przełączenie na zjedzone z celu nie przesuwa liczby (Z12); w Treni
   const c = await page.locator('#main .hres [data-k2]').boundingBox();
   expect(Math.abs(c.x - a.x)).toBeLessThanOrEqual(1);
   expect(Math.abs(c.y - a.y)).toBeLessThanOrEqual(1);
-  await page.evaluate(() => { S.tab = 'train'; render(); });
+  await page.evaluate(() => { S.tab = 'health'; render(); });
   await expect(page.locator('#main .hres')).toHaveCount(0);
   expect((await page.locator('header h1').boundingBox()).height).toBeGreaterThan(20);
   expect(errors).toEqual([]);
@@ -90,5 +90,31 @@ test('zwierzak: dotknięcie to pogłaskanie (serduszko, zdanie dla czytnika), na
   await expect(page.locator('#main .hres .petfx')).toHaveCount(1);
   await expect(page.locator('#sr')).toHaveText(/cieszy/);
   expect(await page.evaluate(() => document.querySelector('#main .hres .pet').getAttribute('class').replace(/ react-pat/, ''))).toBe(mood.replace(/ react-pat/, ''));
+  expect(errors).toEqual([]);
+});
+
+test('wynik H przy 320 px: długi opis („zjedzone z celu”) zostaje obok liczby, nie spada pod nią', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  const errors = await open(page, 'meals');
+  await page.evaluate(() => { BAR_K2 = true; render(); });
+  const r = await page.evaluate(() => { const b = document.querySelector('#main .hres .hbig').getBoundingClientRect(), s = document.querySelector('#main .hres .hsub').getBoundingClientRect(); return { dl: s.left - b.right, dt: Math.abs(s.top - b.top) }; });
+  expect(r.dl).toBeGreaterThanOrEqual(0);
+  expect(r.dt).toBeLessThanOrEqual(16);
+  expect(errors).toEqual([]);
+});
+
+test('Trening: wynik z tygodniem na górze, „Zapisz jak ostatnio” jednym dotknięciem, kafelki 44 px, suwak z punktami bez przewijania w poziomie', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  const errors = await open(page, 'train');
+  await page.evaluate(() => { const y = new Date(Date.now() - 864e5), k = y.getFullYear() + '-' + String(y.getMonth() + 1).padStart(2, '0') + '-' + String(y.getDate()).padStart(2, '0');
+    S.days[k] = [...(S.days[k] || []), { kind: 't', label: 'Pływanie: kraul, wolno lub umiarkowanie', min: 40, gross: 400, net: 320 }]; S.days[todayKey()] = []; render(); window.scrollTo(0, 0); });
+  await expect(page.locator('#main .hres .hwd')).toHaveCount(7);
+  expect(await page.evaluate(() => document.querySelector('#main > :not(.note.demo)') === document.querySelector('#main .hres'))).toBe(true);
+  for (const b of await page.locator('#main .trtile, #main [data-trrep]').all()) { const r = await b.boundingBox(); expect(r.height).toBeGreaterThanOrEqual(44); expect(r.width).toBeGreaterThanOrEqual(44); }
+  await page.locator('[data-trrep="0"]').click();
+  await expect.poll(() => page.evaluate(() => (S.days[todayKey()] || []).filter((e) => e.kind === 't').length)).toBe(1);
+  await expect(page.locator('#main .hres .hbig')).toHaveText('40');
+  await expect(page.locator('#main .wp-ticks span')).toHaveCount(5);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
   expect(errors).toEqual([]);
 });
