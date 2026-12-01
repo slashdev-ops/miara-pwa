@@ -30,6 +30,9 @@
   // Wpis z klawiatury zostaje sposobem na dokładną wartość.
   function snapBySpeed(v, speed, R) {
     const f = R.step, c = R.coarse || f, G = R.range || R.lim, th = R.fastPx != null ? R.fastPx : 300;
+    // Punkty typowych wartości (np. 30, 45, 60, 90 min treningu): w odległości snapW wartość przyciąga się do punktu, przy każdej prędkości
+    const sn = R.snaps && R.snaps.find((p) => Math.abs(p - v) <= (R.snapW || 0));
+    if (sn != null) return clamp(sn, G[0], G[1]);
     if (c > f && Math.abs(speed) > th) return clamp(Math.round(v / c) * c, G[0], G[1]);
     return clamp(rnd(Math.round(v / f) * f, f), G[0], G[1]);
   }
@@ -160,6 +163,7 @@
       + (mode === 'commit' ? '<button class="wp-chg" data-wp="chg:' + R.key + '" aria-label="Zmień: ' + R.label.toLowerCase() + '">Zmień</button>' : '') + '</span></span>'
       + '<span class="wp-hint" id="' + I.h + '">' + v.hint + '</span><span class="wp-sub" id="' + I.d + '">' + v.sub + '</span></div>'
       + (G ? '<input class="wp-range" type="range" id="' + I.r + '" min="' + G[0] + '" max="' + G[1] + '" step="' + R.step + '" value="' + clamp(v.cur, G[0], G[1]) + '" aria-labelledby="' + I.l + '"' + (mode === 'immediate' ? ' aria-describedby="' + I.h + ' ' + I.d + (R.ends ? ' ' + I.n : '') + '"' : '') + ' aria-valuetext="' + v.vt + '" data-wpr="' + R.key + '"' + (v.show ? ' disabled' : '') + '>' : '')
+      + (G && R.snaps ? '<div class="wp-ticks" aria-hidden="true">' + R.snaps.filter((p) => p >= G[0] && p <= G[1]).map((p) => '<span style="--f:' + ((p - G[0]) / (G[1] - G[0])).toFixed(4) + '">' + p + '</span>').join('') + '</div>' : '')
       + '<p class="wp-err" id="' + I.e + '">' + (s.err[R.key] ? '<span role="alert">' + s.err[R.key] + '</span>' : '') + '</p>'
       + (R.ends ? '<span class="wp-sr" id="' + I.n + '">' + R.ends.join(', ') + '</span><div class="wp-ends" aria-hidden="true"><span>' + R.ends[0] + '</span><span>' + R.ends[1] + '</span></div>' : '')
       + (R.extra ? '<div class="wp-x" id="' + I.x + '">' + R.extra(v.cur, { saved: v.x.saved && !v.x.changed, open: !!s.ext[R.key] }) + '</div>' : '') + '</div>';

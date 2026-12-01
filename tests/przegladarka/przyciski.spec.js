@@ -80,7 +80,7 @@ test('przyciski: Trening „Dodaj do dnia” → „✓ Zapisano · Cofnij” �
   const btn = page.locator('[data-addtrain="1"]');
   await cycle(page, btn, ['Dodaj do dnia', '✓ Zapisano · Cofnij', 'Dodaj kolejny'], { count: () => page.evaluate(() => (S.days[todayKey()] || []).filter((e) => e.kind === 't').length), badge: true });
   // zegarek: ten sam automat; nowy zapis kończy okno „Dodaj do dnia”
-  await page.evaluate(() => { S.tr.wmin = '45'; S.tr.wk = '400'; render(); });
+  await page.evaluate(() => { S.tr.min = '45'; S.tr.wk = '400'; OPEN_F.add('zegarek'); render(); }); // Trening B: zegarek w zwiniętej sekcji, czas z suwaka
   const w = page.locator('[data-addwatch="1"]');
   await w.scrollIntoViewIfNeeded();
   await expect(label(w)).toHaveText('Dodaj trening z zegarka');

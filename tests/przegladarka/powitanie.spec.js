@@ -93,20 +93,22 @@ test('W2 po aktualizacji: komunikat „N nowe funkcje” z Pokaż prowadzi tylko
 
 // Ekran startowy 0,2 s (makieta „Pierwsze kroki”): znika po przejściu, nie zasłania ekranu i nie przechwytuje dotyku
 for (const w of [320, 390]) {
-  test(`ekran startowy ${w}px: znak widoczny na starcie, znika po przejściu (ok. 0,85 s); nowa osoba ma fokus na nagłówku planszy`, async ({ page }) => {
+  test(`ekran startowy ${w}px: znak widoczny na starcie, znika po przejściu (ok. 0,85 s); nowa osoba bez ramki fokusu po wejściu (zgłoszenie 01.12)`, async ({ page }) => {
     const errors = [];
     page.on('pageerror', (e) => errors.push('strona: ' + e.message));
     await page.setViewportSize({ width: w, height: 760 });
     await page.goto('/index.html');
     await page.evaluate(() => localStorage.clear());
     await page.reload();
-    expect(await page.evaluate(() => getComputedStyle(document.getElementById('splash')).pointerEvents)).toBe('none');
+    // ekran startowy nie przechwytuje dotyku; przy obciążeniu bywa już usunięty (znika po ok. 0,7 s), wtedy też nic nie blokuje
+    expect(await page.evaluate(() => { const sp = document.getElementById('splash'); return sp ? getComputedStyle(sp).pointerEvents : 'none'; })).toBe('none');
     await expect(page.locator('#splash')).toHaveCount(0, { timeout: 2500 });
-    await expect(page.locator('#wh')).toBeFocused();
+    await expect(page.locator('#wh')).toBeVisible();
+    expect(await page.evaluate(() => [...document.querySelectorAll('#main *')].filter((e) => e.matches(':focus-visible')).length)).toBe(0);
     await page.evaluate(() => { S.onb = true; S.lite = false; S.wel = null; save(); });
     await page.reload();
     await expect(page.locator('#splash')).toHaveCount(0, { timeout: 2500 });
-    await expect(page.locator('#dbar .kcell')).toBeVisible();
+    await expect(page.locator('#main .hres .hkc')).toBeVisible();
     expect(errors).toEqual([]);
   });
 }

@@ -29,7 +29,7 @@ const measure = (page) => page.evaluate(() => [...document.querySelectorAll('#ma
 const noHScroll = (page) => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
 
 const GROUPS = [
-  ['trening', async (page) => page.evaluate(() => { S.tab = 'train'; SHEET = false; render(); }), ['Czas z zegarka', 'Kalorie z zegarka', 'Czas treningu']],
+  ['trening', async (page) => page.evaluate(() => { S.tab = 'train'; SHEET = false; OPEN_F.add('zegarek'); render(); }), ['Czas treningu', 'Kalorie z zegarka']], // Trening B: jeden czas, zegarek w zwiniętej sekcji
   ['pomiary', async (page) => page.evaluate(() => { S.tab = 'day'; S.lite = false; SHEET = false; OPEN_F.add('obwody'); OPEN_F.add('tanita'); OPEN_F.add('sprawnosc'); render(); }),
     ['Talia', 'Biodra', 'Udo', 'Nadgarstek', 'Kostka', /^Tłuszcz \(/, /^FFM \(/, /^ECW\/TBW \(/, /^BMR \(/, 'VO2max (zegarek)', 'Tętno spoczynkowe', 'Tętno maksymalne (jeśli zmierzone)']], // skład ciała: nazwa urządzenia tylko w wersji prywatnej
   ['ustawienia', async (page) => page.evaluate(() => { S.tab = 'set'; SHEET = false; render(); }), ['Waga', 'Talia', 'Waga docelowa']],
@@ -97,25 +97,24 @@ test('pomiary: wartość startowa zamknięta bez zmiany (Escape i wyjście z pol
   expect(errors).toEqual([]);
 });
 
-test('trening: kalorie z zegarka z ostatniego treningu wyszarzone, + wpisuje do formularza, trening dodaje dopiero przycisk; czas szacunku z suwaka przelicza wynik', async ({ page }) => {
+test('trening: kalorie z zegarka z ostatniego treningu wyszarzone, + wpisuje do formularza, trening dodaje dopiero przycisk; czas z suwaka liczy zegarek i przelicza wynik', async ({ page }) => {
   const errors = await open(page, 390, 'dark');
-  await page.evaluate(() => { const k = nAgo(2); S.days[k] = [...(S.days[k] || []), { kind: 't', label: 'Trening z zegarka', min: 50, gross: 420, net: 300, src: 'zegarek' }]; S.tr.wk = ''; S.tr.wmin = ''; S.tr.min = '45'; S.tab = 'train'; SHEET = false; render(); });
+  await page.evaluate(() => { const k = nAgo(2); S.days[k] = [...(S.days[k] || []), { kind: 't', label: 'Trening z zegarka', min: 50, gross: 420, net: 300, src: 'zegarek' }]; S.tr.wk = ''; S.tr.min = '45'; OPEN_F.add('zegarek'); S.tab = 'train'; SHEET = false; render(); });
   const n0 = await page.evaluate(() => day().length);
   await expect(page.locator('[id="f_tr.wk"]')).toHaveText('420 kcal');
   await expect(page.locator('[id="f_tr.wk"]')).toHaveClass(/wp-y/);
   await page.locator('[data-wps="tr"][data-wpk="wk"] [data-wp="pm:wk:1"]').click();
   expect(await page.evaluate(() => [S.tr.wk, day().length])).toEqual(['430', n0]);
-  await page.locator('[data-setv="tr.wmin"][data-v="60"]').click();
+  await page.evaluate(() => { S.tr.min = '60'; render(); }); // Trening B: czas z suwaka liczy też zegarek
   await page.locator('[data-addwatch="1"]').click();
   expect(await page.evaluate(() => { const e = day().at(-1); return [day().length, e.gross, e.min, e.src, S.tr.wk]; })).toEqual([n0 + 1, 430, 60, 'zegarek', '']);
   await page.evaluate(() => { S.tab = 'train'; render(); });
-  const res = page.locator('.readout .res');
+  const res = page.locator('.trest .trk');
   const before = await res.textContent();
   await page.locator('#tr_rmin').focus();
   await page.keyboard.press('ArrowRight');
-  await expect.poll(() => page.evaluate(() => S.tr.min)).toBe('46'); // strzałka: krok dokładny 1 min (suwaki z krokiem zależnym od prędkości)
+  await expect.poll(() => page.evaluate(() => S.tr.min)).toBe('61'); // strzałka: krok dokładny 1 min od wspólnego czasu 60 (suwaki z krokiem zależnym od prędkości)
   await expect(res).not.toHaveText(before);
-  await expect(res).toContainText('46 min');
   expect(errors).toEqual([]);
 });
 
