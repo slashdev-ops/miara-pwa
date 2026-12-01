@@ -106,7 +106,7 @@ for (const w of [320, 390]) {
     await page.evaluate(() => { S.onb = true; S.lite = false; S.wel = null; save(); });
     await page.reload();
     await expect(page.locator('#splash')).toHaveCount(0, { timeout: 2500 });
-    await expect(page.locator('#dbar .kcell')).toBeVisible();
+    await expect(page.locator('#main .hres .hkc')).toBeVisible();
     expect(errors).toEqual([]);
   });
 }

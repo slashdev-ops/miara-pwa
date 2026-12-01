@@ -23,39 +23,39 @@ const firstViewWords = (page, above) => page.evaluate((above) => {
 }, above);
 
 for (const [who, guide] of [['nowa osoba', { hidden: false, dataOk: false, seenPet: false }], ['osoba wracająca', { hidden: true, dataOk: true, seenPet: true }]]) {
-  test(`Mój dzień (${who}): nad listą „Dziś” do 35 słów, wynik z pierścieniami widoczny, bez paska nad menu i bez przewijania w poziomie`, async ({ page }) => {
+  test(`Mój dzień (${who}): nad listą „Dziś” do 35 słów, wynik H widoczny, bez paska nad menu i bez przewijania w poziomie`, async ({ page }) => {
     const errors = await open(page, guide);
-    const card = page.locator('#main .dres');
+    const card = page.locator('#main .hres');
     await expect(card).toBeVisible();
     const b = await card.boundingBox(), vh = page.viewportSize().height;
     expect(b.y + b.height).toBeLessThanOrEqual(vh);
-    await expect(page.locator('#main .drings circle.trk')).toHaveCount(4);
+    await expect(page.locator('#main .hres .hbar')).toHaveCount(4);
     expect(await page.evaluate(() => (document.getElementById('dbar') || { innerHTML: '' }).innerHTML)).toBe('');
     const n = await firstViewWords(page, true), all = await firstViewWords(page, false);
     expect(n, `słowa nad listą „Dziś”: ${n}`).toBeLessThanOrEqual(35);
     // Cały pierwszy widok: dziś do 60 (lista „Dziś” z podpowiedziami), cel Z14 40 po etapie W5
     expect(all, `słowa w pierwszym widoku: ${all}`).toBeLessThanOrEqual(60);
     if (who === 'nowa osoba') { const r = await page.locator('#main .gnext .btn').boundingBox(); expect(r.height).toBeGreaterThanOrEqual(44); }
-    const s = await page.locator('#main .dres [data-today]').boundingBox(); expect(s.height).toBeGreaterThanOrEqual(44); expect(s.width).toBeGreaterThanOrEqual(44);
+    const s = await page.locator('#main .hres .hinfo').boundingBox(); expect(s.height).toBeGreaterThanOrEqual(44); expect(s.width).toBeGreaterThanOrEqual(44);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
     expect(errors).toEqual([]);
   });
 }
 
-test('Mój dzień: Szczegóły w karcie wyniku otwierają arkusz „Dziś”, zamknięcie wraca na Szczegóły', async ({ page }) => {
+test('Mój dzień: „i” w wyniku otwiera arkusz „Dziś”, zamknięcie wraca na „i”', async ({ page }) => {
   const errors = await open(page, { hidden: true, dataOk: true, seenPet: true });
-  await page.locator('#main .dres [data-today]').click();
+  await page.locator('#main .hres .hinfo').click();
   await expect(page.locator('[role="dialog"]')).toBeVisible();
   await page.locator('[data-todayclose]').last().click();
   await expect(page.locator('[role="dialog"]')).toHaveCount(0);
-  expect(await page.evaluate(() => document.activeElement && document.activeElement.matches('#main .dres [data-today]'))).toBe(true);
+  expect(await page.evaluate(() => document.activeElement && document.activeElement.matches('#main .hres .hinfo'))).toBe(true);
   expect(errors).toEqual([]);
 });
 
-test('Mój dzień: karta wyniku bez przewijania w poziomie przy szerokim kroju (Verdana, odstęp liter .05em)', async ({ page }) => {
+test('Mój dzień: wynik H bez przewijania w poziomie przy szerokim kroju (Verdana, odstęp liter .05em)', async ({ page }) => {
   const errors = await open(page, { hidden: true, dataOk: true, seenPet: true });
   await page.addStyleTag({ content: '*{font-family:"Verdana","DejaVu Sans",sans-serif!important;letter-spacing:.05em!important}' });
-  const over = await page.evaluate(() => { const c = document.querySelector('#main .dres').getBoundingClientRect(); return [...document.querySelectorAll('#main .dres *')].filter((e) => e.getBoundingClientRect().right > c.right + 0.5).length; });
+  const over = await page.evaluate(() => { const c = document.querySelector('#main .hres').getBoundingClientRect(); return [...document.querySelectorAll('#main .hres *')].filter((e) => e.getBoundingClientRect().right > c.right + 0.5).length; });
   expect(over).toBe(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
   expect(errors).toEqual([]);

@@ -307,7 +307,7 @@ var PET = (function () {
   // Tryb skupienia: oczekująca reakcja przepada (bez przerywania, WCAG 2.2.4)
   function drop() { pending = null; }
   // Napisy reakcji: każdy z własnym id, usuwany dokładnie ten wstawiony (szybkie kolejne reakcje się nie mieszają)
-  const TAG = { note: 'Zanotowane', rest: 'Odpocznij dziś', series: '♥ ♥ ♥' }, SAY = { series: 'Serduszka: pomiar w zalecanym terminie', urge: 'Zapisane' };
+  const TAG = { note: 'Zanotowane', rest: 'Odpocznij dziś', series: '♥ ♥ ♥', pat: '♥' }, SAY = { series: 'Serduszka: pomiar w zalecanym terminie', urge: 'Zapisane', pat: 'Zwierzak się cieszy' };
   // Napis stały (tag, still) wraca po przerysowaniu widoku, dopóki nie minie jego czas (bez ponownego wejścia)
   let fxN = 0, FX = null;
   // Czytnik ekranu: tekst przez istniejący region na żywo #sr (wstawiony razem z treścią role=status bywa pomijany); napis na karcie ukryty dla czytnika
@@ -320,7 +320,7 @@ var PET = (function () {
   }
   function reshow(now) {
     if (!FX || (now ? now.getTime() : Date.now()) >= FX.until || document.getElementById(FX.id)) return;
-    const el = document.querySelector('#main .pet'), host = el && el.closest('.petcard, .petstage');
+    const el = document.querySelector('#main .pet'), host = el && el.closest('.petcard, .petstage, .hpet');
     if (host) host.insertAdjacentHTML('beforeend', `<span class="petfx${FX.cls} again" id="${FX.id}" aria-hidden="true">${FX.html}</span>`);
   }
   function flush(now) {
@@ -328,14 +328,14 @@ var PET = (function () {
     if ((now ? now.getTime() : Date.now()) - pending.t > 10 * 60000) { pending = null; return false; }
     const el = document.querySelector('#main .pet');
     if (!el) return false;
-    const { type, pts } = pending, cls = 'react-' + type, host = el.closest('.petcard, .petstage');
+    const { type, pts } = pending, cls = 'react-' + type, host = el.closest('.petcard, .petstage, .hpet');
     pending = null;
     // Ograniczenie ruchu: krótki napis bez animacji zamiast ruchu postaci
     const still = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (!still) { el.classList.add(cls); setTimeout(() => el.classList.remove(cls), type === 'rest' ? 2400 : 1600); }
     if (!host) return true;
     // Reakcje Zdrowia (note, rest, series): napis bez punktów; nie zmieniają punktów, serii ani nastroju
-    if (TAG[type]) fxAdd(host, TAG[type], ' tag' + (still ? ' still' : '') + (type === 'series' ? ' hearts' : ''), 4000, true, SAY[type] || TAG[type]);
+    if (TAG[type]) fxAdd(host, TAG[type], ' tag' + (still ? ' still' : '') + (type === 'series' || type === 'pat' ? ' hearts' : ''), 4000, true, SAY[type] || TAG[type]);
     else if (type === 'habit' || type === 'urge') fxAdd(host, still ? (type === 'urge' ? 'Zapisane' : '+' + (pts || 0) + ' pkt') : (type === 'urge' ? '♥' : '+' + (pts || 0)), still ? ' still' : '', still ? 2500 : 1500, still, type === 'urge' ? SAY.urge : '+' + (pts || 0) + ' pkt');
     else if (still) fxAdd(host, 'Zanotowane', ' still', 2500, true, 'Zanotowane');
     return true;

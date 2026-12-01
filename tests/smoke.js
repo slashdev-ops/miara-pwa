@@ -1213,9 +1213,10 @@ tryc('dopasuj: Escape zamyka arkusz bez zapisu', () => { const id = dopOpen(), S
 tryc('dopasuj: arkusz dodaje wpis historii (Z13), zapis go zdejmuje', () => { const H = []; sandbox.history = { state: null, pushState(st) { H.push(st); this.state = st; }, back() { H.pop(); this.state = H.length ? H[H.length - 1] : null; } };
   try { dopOpen(); const a = H.length === 1; click({ dopsave: '1' }); return a && H.length === 0; } finally { delete sandbox.history; T.S().adj = {}; } });
 // P2 Pasek nad menu (krok 9c, makieta „Pierwsze kroki”, akcent: kreska pod wartością): kcal (K1, podgląd K2, po przekroczeniu K2), dodatek po treningu, makra do celu, arkusz „Dziś”
-const barH = () => (els.dbar || { innerHTML: '' }).innerHTML;
+// Od W3 (wariant H, 01.12.2026) pasek nad menu jest wynikiem dnia na górze Posiłków i Mojego dnia (sekcja .hres w #main); #dbar zostaje pusty
+const barH = () => { const m = mainHtml().match(/<section class="hres"[\s\S]*?<\/section>/); return m ? m[0] : ''; };
 const barDay = (o) => { const S = T.S(); S.adj = {}; S.ver = {}; S.seenNew = {}; delete sandbox.BAR_K2; return view('meals', Object.assign({ days: {} }, o || {})); };
-tryc('pasek: w Posiłkach jest, w Moim dniu (wynik w karcie, Z10) i w Treningu nie ma', () => { barDay(); const a = barH().includes('data-k2'); view('day', {}); const b = barH() === ''; view('train', {}); return a && b && barH() === ''; });
+tryc('wynik H: na górze Posiłków i Mojego dnia, w Treningu go nie ma, pasek nad menu (#dbar) zawsze pusty', () => { barDay(); const a = barH().includes('data-k2') && mainHtml().indexOf('class="hres"') < 200; view('day', {}); const b = barH().includes('data-k2'); view('train', {}); return a && b && barH() === '' && (els.dbar || { innerHTML: '' }).innerHTML === ''; });
 tryc('pasek: K1 „Zostaje X z Y kcal” liczone z celu i zjedzonego', () => { barDay(); const g = Math.round(sandbox.targetKcal()); return barH().includes('aria-label="Zostaje ' + g.toLocaleString('pl-PL') + ' z ' + g.toLocaleString('pl-PL') + ' kcal'); });
 tryc('pasek: dotknięcie kcal pokazuje zjedzone z celu (K2), drugie wraca', () => { barDay(); click({ k2: '1' }); const a = /aria-pressed="true"[^>]*aria-label="Zjedzone|aria-label="Zjedzone[^"]*"[^>]*aria-pressed="true"/.test(barH()); click({ k2: '1' }); return a && barH().includes('aria-label="Zostaje'); });
 tryc('pasek: po przekroczeniu celu K2 sam, z „więcej niż cel”; kcal otwiera szczegóły zamiast przełączać', () => { const g = Math.round(sandbox.targetKcal()); barDay({ days: { [T.todayKey()]: [{ kind: 'm', id: 'x', label: 'Duży obiad', k: g + 200, p: 30, f: 30, c: 100, fib: 5 }] } }); const h = barH(); T.S().days = {}; return h.includes('więcej niż cel') && !h.includes('data-k2') && h.includes('data-today'); });
@@ -3378,7 +3379,8 @@ tryc('wiersze: jedna funkcja liczby z krokiem dla zapisu i wyświetlania (82,5 /
 // Krok 9a (26.11.2026): makra W6 z paletą A′ w przepisie i na liście propozycji (plan ekranów §12, wiersz 9a; Z3, Z9, Z11)
 const CSS9 = fs.readFileSync(path.join(root, 'app.css'), 'utf8');
 const MAC9 = /class="mml"><span aria-hidden="true"><span class="mc" style="--c:var\(--mB\)">B\u00a0<b>\d+<\/b><\/span><span class="mc" style="--c:var\(--mT\)">T\u00a0<b>\d+<\/b><\/span><span class="mc" style="--c:var\(--mW\)">W\u00a0<b>\d+<\/b><\/span><span class="mc" style="--c:var\(--mBl\)">Bł\u00a0<b>\d+\+?<\/b>\u00a0g<\/span><\/span><span class="sr">białko \d+ g, tłuszcz \d+ g, węglowodany \d+ g, błonnik (co najmniej )?\d+ g<\/span><\/span>/;
-tryc('9a: tokeny palety A′ w jasnym i w obu ciemnych blokach, odcień --fm 26% i 22%', () => /--mB:#187A52;\s*--mT:#97660F;\s*--mW:#4F5FB5;\s*--mBl:#C2477E;\s*--fm:26%/.test(CSS9) && (CSS9.match(/--mB:#35A574;\s*--mT:#BE872C;\s*--mW:#6F7DDB;\s*--mBl:#CF6AAA;\s*--fm:22%/g) || []).length === 2);
+tryc('9a: tokeny palety A′ w jasnym, w obu ciemnych blokach makro palety Grafit (W3, 01.12.2026), odcień --fm 26% i 22%', () => /--mB:#187A52;\s*--mT:#97660F;\s*--mW:#4F5FB5;\s*--mBl:#C2477E;\s*--fm:26%/.test(CSS9) && (CSS9.match(/--mB:#4FC28D;\s*--mT:#DBA746;\s*--mW:#919CF2;\s*--mBl:#E27FBB;\s*--fm:22%/g) || []).length === 2);
+tryc('W3 Grafit: oba ciemne bloki mają tło #111315, kartę #22272B, tekst #F1F0EB i zieleń działania #A9D8C0', () => ['--bg:#111315', '--surface:#22272B', '--ink:#F1F0EB', '--green:#A9D8C0', '--surface2:#30353A'].every((t) => (CSS9.split(t).length - 1) === 2) && !CSS9.includes('--bg:#0D1210'));
 tryc('9a: lista propozycji: makra W6 (litera, liczba, „g” raz po błonniku) i pełne słowa dla czytnika', () => { FIBF(); view('meals', BASE()); const h = els.mlist.innerHTML; return (h.match(new RegExp(MAC9.source, 'g')) || []).length >= 3 && !/class="p">B /.test(h); });
 tryc('9a: przepis: makra W6 i pełne słowa dla czytnika', () => { const h = view('recipe', BASE({ recipe: 'o4' })); return MAC9.test(h) && !/class="p">B /.test(h); });
 tryc('9a: brak danych błonnika składnika: „Bł 6+ g” i „co najmniej” dla czytnika', () => { const h = view('recipe', BASE({ recipe: 'o1' })); return /Bł\u00a0<b>\d+\+<\/b>\u00a0g/.test(h) && /błonnik co najmniej \d+ g/.test(h); });
@@ -3811,7 +3813,7 @@ const bootSp = (st) => {
   vm.runInContext(code, sb); const first = q.find((x) => x[1] === 200); for (let n = 0; n < 6 && q.length; n++) q.shift()[0]();
   return { first: !!first, cls, gone: !!(E.splash && E.splash.removed), foc: E.__f };
 };
-tryc('ekran startowy: po 0,2 s nowa osoba przechodzi do powitania (znak rośnie i znika, fokus na nagłówku planszy); osoba po starcie do paska dnia', () => {
+tryc('ekran startowy: po 0,2 s nowa osoba przechodzi do powitania (znak rośnie i znika, fokus na nagłówku planszy); osoba po starcie do wyniku dnia na górze (W3)', () => {
   const a = bootSp(null), b = bootSp({ onb: true, lite: false });
   return a.first && a.cls.includes('to-welcome') && a.gone && a.foc === 'wh' && b.first && b.cls.includes('to-day') && b.gone && b.foc !== 'wh';
 });
@@ -3924,25 +3926,42 @@ tryc('Obiady 1: przy obiedzie co najmniej 42 dania, w tym co najmniej 9 z ryb i 
 // Dzień przestronny, etap W2 planu wyglądu (01.12.2026, makieta miara-moj-dzien-przestronny.html, wariant B): wynik dnia z pierścieniami na górze,
 // pasek nad menu tylko w Posiłkach (Z10), Pierwsze kroki jako pasek następnego kroku (Z15a), wskazówki w jednym zdaniu (Z15)
 const DZ = () => BASE({ days: { [T.todayKey()]: [{ kind: 'm', id: 'x', label: 'Owsianka', k: 430, p: 30, f: 12, c: 50, fib: 6 }] } });
-tryc('Dzień przestronny: na górze karta wyniku „kcal zostało” z 4 pierścieniami (białko, tłuszcz, węglowodany, błonnik) i legendą z gramami do celu', () => {
-  const h = view('day', DZ()), i = h.indexOf('class="dres'), G = sandbox.dayGoals(), left = Math.round(G.k) - 430;
-  const svg = (h.match(/<svg class="drings"[\s\S]*?<\/svg>/) || [''])[0];
-  return i >= 0 && i < 400 && h.includes('>' + ((x) => Math.round(x).toLocaleString('pl-PL'))(left) + '<') && h.includes('kcal zostało') && (svg.match(/<circle/g) || []).length === 8
-    && ['--mB', '--mT', '--mW', '--mBl'].every((c) => svg.includes('var(' + c + ')')) && /role="img" aria-label="Białko 30 z \d+ g, tłuszcz 12 z \d+ g, węglowodany 50 z \d+ g, błonnik 6 z 25 g"/.test(svg)
-    && ['Białko', 'Tłuszcz', 'Węglowodany', 'Błonnik'].every((x) => h.includes('<span class="dlab">' + x)) && h.includes('data-today="1"');
+// W3 wariant H (makieta miara-rytm-odstepow.html, wybór 01.12.2026): wynik zamiast tytułu, zwierzak, 4 paski makro (ikony albo nazwy), „i” w prawym górnym rogu
+// przełącznik zostało / zjedzone (BAR_K2) bywa włączony przez wcześniejsze testy paska: wynik czytany w stanie „zostało”
+const HS = () => { if (/data-k2="1" aria-pressed="true"/.test(barH())) click({ k2: '1' }); return barH(); };
+tryc('W3 H: Mój dzień zaczyna się wynikiem: „kcal zostało” jako przycisk, 4 paski makro w kolorach --mB/--mT/--mW/--mBl z gramami, bez pierścieni', () => {
+  const h = view('day', DZ()), x = HS(), G = sandbox.dayGoals(), left = Math.round(G.k) - 430;
+  return h.indexOf('class="hres"') >= 0 && h.indexOf('class="hres"') < 200 && x.includes('>' + ((v) => Math.round(v).toLocaleString('pl-PL'))(left) + '<') && x.includes('kcal zostało')
+    && ['--mB', '--mT', '--mW', '--mBl'].every((c) => x.includes('var(' + c + ')')) && (x.match(/class="hbar"/g) || []).length === 4 && !h.includes('drings') && !h.includes('class="dres');
 });
-tryc('Dzień przestronny: po przekroczeniu celu karta pokazuje zjedzone i „cel dnia osiągnięty”, pusty dzień ma pierścienie bez wypełnienia', () => {
-  const g = Math.round(sandbox.targetKcal()), h = view('day', BASE({ days: { [T.todayKey()]: [{ kind: 'm', id: 'x', label: 'Duży obiad', k: g + 200, p: 40, f: 30, c: 200, fib: 10 }] } }));
-  const e = view('day', BASE({ days: {} })), svg = (e.match(/<svg class="drings"[\s\S]*?<\/svg>/) || [''])[0];
-  return h.includes('>' + ((x) => Math.round(x).toLocaleString('pl-PL'))(g + 200) + '<') && h.includes('cel dnia osiągnięty') && (svg.match(/<circle/g) || []).length === 4;
+tryc('W3 H: osoba wracająca widzi ikony makro z nazwą dla czytnika, nowa osoba (Pierwsze kroki) pełne nazwy', () => {
+  view('day', DZ()); const a = HS(); view('day', NEWU()); const b = HS();
+  return (a.match(/<svg class="hico"/g) || []).length === 4 && ['Białko', 'Tłuszcz', 'Węglowodany', 'Błonnik'].every((n) => a.includes('aria-label="' + n + '"')) && !a.includes('class="hnm"')
+    && ['Białko', 'Tłuszcz', 'Węglowodany', 'Błonnik'].every((n) => b.includes('<span class="hnm">' + n + '</span>'));
 });
-tryc('Dzień przestronny: pasek nad menu tylko w Posiłkach, w Moim dniu wynik jest w karcie (Z10)', () => { view('day', DZ()); const a = barH(); view('meals', DZ()); return a === '' && barH().includes('data-k2'); });
+tryc('W3 H: „i” w rogu otwiera arkusz „Dziś”, w arkuszu objaśnienie ikon i przycisk Pomocy (tytuł z Pomocą jest tylko dla czytnika)', () => {
+  view('day', DZ()); const x = HS(); click({ today: '1' }); const sh = sheetH(); click({ todayclose: '1' });
+  return /<button class="hinfo" data-today="1" aria-label="Szczegóły wyniku dnia"/.test(x) && sh.includes('data-tab="help"') && (sh.match(/<svg class="hico"/g) || []).length === 4;
+});
+tryc('W3 H: zwierzak w wyniku jest przyciskiem (pogłaskanie); bez zwierzaka jajko prowadzi do wyboru towarzysza', () => {
+  view('day', DZ()); const a = HS(); view('day', NEWU()); const b = HS();
+  return /<button class="hpet" data-petpat="1" aria-label="Pogłaszcz[^"]*"/.test(a) && a.includes('class="pet ') && /<button class="hpet" data-petpick="1"/.test(b);
+});
+tryc('W3 H: nastrój zwierzaka w wyniku nie zależy od kalorii (ten sam przy 430 kcal i ponad celem)', () => {
+  const g = Math.round(sandbox.targetKcal()), m = (x) => (x.match(/class="pet (pet-[a-z]+)/) || [])[1];
+  view('day', DZ()); const a = m(HS()); view('day', BASE({ days: { [T.todayKey()]: [{ kind: 'm', id: 'x', label: 'Owsianka', k: g + 600, p: 30, f: 12, c: 50, fib: 6 }] } })); const b = m(HS());
+  return !!a && a === b;
+});
+tryc('W3 H: po przekroczeniu celu liczba to zjedzone z „cel dnia osiągnięty”, a dotknięcie otwiera szczegóły', () => {
+  const g = Math.round(sandbox.targetKcal()); view('day', BASE({ days: { [T.todayKey()]: [{ kind: 'm', id: 'x', label: 'Duży obiad', k: g + 200, p: 40, f: 30, c: 200, fib: 10 }] } })); const x = HS();
+  return x.includes('>' + ((v) => Math.round(v).toLocaleString('pl-PL'))(g + 200) + '<') && x.includes('cel dnia osiągnięty') && /class="hkc"[^>]*data-today="1"/.test(x);
+});
 tryc('Dzień przestronny: Pierwsze kroki jako pasek „Następny krok” z jednym przyciskiem, pełna lista w zwiniętej sekcji', () => {
   const h = view('day', NEWU()), fi = h.indexOf('data-fold="kroki"'), top = h.slice(0, fi), fold = h.slice(fi, h.indexOf('</details>', fi));
   return fi > 0 && top.includes('Następny krok: Sprawdź swoje dane') && (top.match(/data-tab="set"/g) || []).length === 1 && !top.includes('class="hint"')
     && T.guideSteps().every((x) => fold.includes(x.label)) && fold.includes('data-guidehide') && fold.includes('Pierwsze kroki: 0 z 6');
 });
-tryc('Dzień przestronny: karta wyniku jest nad paskiem następnego kroku', () => { const h = view('day', NEWU()); return h.indexOf('class="dres') >= 0 && h.indexOf('class="dres') < h.indexOf('Następny krok:'); });
+tryc('Dzień przestronny: wynik H jest nad paskiem następnego kroku', () => { const h = view('day', NEWU()); return h.indexOf('class="hres"') >= 0 && h.indexOf('class="hres"') < h.indexOf('Następny krok:'); });
 tryc('Dzień przestronny: wskazówki „Pierwszy raz tutaj?” mają po jednym zdaniu, najwyżej 12 słów', () => Object.values(T.TIPS()).every((x) => (x.match(/[\p{L}\p{N}]+/gu) || []).length <= 12 && (x.match(/[.!?](\s|$)/g) || []).length === 1));
 // Wzór zaznaczenia W2 (30.11.2026, makieta miara-zaznaczenie-filtry.html): wypełnienie w kolorze tekstu (--sel), jasny napis (--on-sel), znacznik ✓ i pogrubienie;
 // zieleń zostaje dla działań (przyciski główne, „Dodaj”), więc zaznaczenie nie wygląda jak przycisk (uwaga rady 30.11, WCAG 1.4.1)

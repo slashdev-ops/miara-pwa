@@ -26,12 +26,12 @@
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
-    --bg:#0D1210; --surface:#1D2622; --surface2:#28322D; --ink:#EDEBE5; --muted:#BFC2B9; --line:#323B36; --field:#7C8178; --edge:#6E7B72; --accent:#90CDB2; --on-accent:#0F1A15; --blob1:rgb(127 196 166 / .07); --blob2:rgb(240 138 93 / .06); --blob3:rgb(127 196 166 / .03);
-    --green:#90CDB2; --on-green:#0F1A15; --on-green-muted:#1F3A2E; --tint:#22302A; --sel:#EDEBE5; --on-sel:#0D1210; --hero:#1F3A2F; --on-hero:#EDEBE5; --on-hero-muted:#C9D6CE; --brass:#E2AE55; --brass-ink:#E8B866; --clay:#E69F85;
+    --bg:#111315; --surface:#22272B; --surface2:#30353A; --ink:#F1F0EB; --muted:#C6C8C3; --line:#363B40; --field:#7C8178; --edge:#7A8085; --accent:#A9D8C0; --on-accent:#0D1913; --blob1:rgb(127 196 166 / .07); --blob2:rgb(240 138 93 / .06); --blob3:rgb(127 196 166 / .03);
+    --green:#A9D8C0; --on-green:#0D1913; --on-green-muted:#1F3A2E; --tint:#202A26; --sel:#F1F0EB; --on-sel:#111315; --hero:#1F3A2F; --on-hero:#EDEBE5; --on-hero-muted:#C9D6CE; --brass:#E2AE55; --brass-ink:#F0C47A; --clay:#ECAC96;
     --warn-ink:#F2C77E; --warn-bg:#3A2C14;
     --shadow:0 1px 2px rgba(0,0,0,.35);
     --p:#7FC4A6; --f:#E2AE55; --c:#93A0EE; --duck:#CDB04A;
-    --mB:#35A574;--mT:#BE872C;--mW:#6F7DDB;--mBl:#CF6AAA;--fm:22%;
+    --mB:#4FC28D;--mT:#DBA746;--mW:#919CF2;--mBl:#E27FBB;--fm:22%;
     --zw-eye:#1E1714; --zw-hi:#FFFFFF; --zw-blush:#E07C7C; --zw-mouth:#8A3434; --zw-heart:#F06A82; --zw-nose:#D06B78; --zw-pink:#E89C9C; --zw-shadow:rgb(0 0 0 / .5); --zw-beak:#E08A36; --zw-beak-ln:#A05518;
     --zw-goose-hi:#F4F0E8; --zw-goose:#E2DCD0; --zw-goose-sh:#B9AF9C; --zw-goose-ln:#8E826C; --zw-duck-hi:#F0DE86; --zw-duck-sh:#B8902A; --zw-duck-ln:#8C6A14;
     --zw-capy-hi:#BE9472; --zw-capy:#A27852; --zw-capy-sh:#7C573A; --zw-capy-ln:#5A3B22; --zw-capy-mz:#86603E; --zw-cat-hi:#F2C391; --zw-cat:#DE9E60; --zw-cat-sh:#BF7840; --zw-cat-ln:#8E4E22;
@@ -40,12 +40,12 @@
   }
 }
 :root[data-theme="dark"]{
-    --bg:#0D1210; --surface:#1D2622; --surface2:#28322D; --ink:#EDEBE5; --muted:#BFC2B9; --line:#323B36; --field:#7C8178; --edge:#6E7B72; --accent:#90CDB2; --on-accent:#0F1A15; --blob1:rgb(127 196 166 / .07); --blob2:rgb(240 138 93 / .06); --blob3:rgb(127 196 166 / .03);
-    --green:#90CDB2; --on-green:#0F1A15; --on-green-muted:#1F3A2E; --tint:#22302A; --sel:#EDEBE5; --on-sel:#0D1210; --hero:#1F3A2F; --on-hero:#EDEBE5; --on-hero-muted:#C9D6CE; --brass:#E2AE55; --brass-ink:#E8B866; --clay:#E69F85;
+    --bg:#111315; --surface:#22272B; --surface2:#30353A; --ink:#F1F0EB; --muted:#C6C8C3; --line:#363B40; --field:#7C8178; --edge:#7A8085; --accent:#A9D8C0; --on-accent:#0D1913; --blob1:rgb(127 196 166 / .07); --blob2:rgb(240 138 93 / .06); --blob3:rgb(127 196 166 / .03);
+    --green:#A9D8C0; --on-green:#0D1913; --on-green-muted:#1F3A2E; --tint:#202A26; --sel:#F1F0EB; --on-sel:#111315; --hero:#1F3A2F; --on-hero:#EDEBE5; --on-hero-muted:#C9D6CE; --brass:#E2AE55; --brass-ink:#F0C47A; --clay:#ECAC96;
     --warn-ink:#F2C77E; --warn-bg:#3A2C14;
     --shadow:0 1px 2px rgba(0,0,0,.35);
     --p:#7FC4A6; --f:#E2AE55; --c:#93A0EE; --duck:#CDB04A;
-    --mB:#35A574;--mT:#BE872C;--mW:#6F7DDB;--mBl:#CF6AAA;--fm:22%;
+    --mB:#4FC28D;--mT:#DBA746;--mW:#919CF2;--mBl:#E27FBB;--fm:22%;
     --zw-eye:#1E1714; --zw-hi:#FFFFFF; --zw-blush:#E07C7C; --zw-mouth:#8A3434; --zw-heart:#F06A82; --zw-nose:#D06B78; --zw-pink:#E89C9C; --zw-shadow:rgb(0 0 0 / .5); --zw-beak:#E08A36; --zw-beak-ln:#A05518;
     --zw-goose-hi:#F4F0E8; --zw-goose:#E2DCD0; --zw-goose-sh:#B9AF9C; --zw-goose-ln:#8E826C; --zw-duck-hi:#F0DE86; --zw-duck-sh:#B8902A; --zw-duck-ln:#8C6A14;
     --zw-capy-hi:#BE9472; --zw-capy:#A27852; --zw-capy-sh:#7C573A; --zw-capy-ln:#5A3B22; --zw-capy-mz:#86603E; --zw-cat-hi:#F2C391; --zw-cat:#DE9E60; --zw-cat-sh:#BF7840; --zw-cat-ln:#8E4E22;
@@ -867,3 +867,37 @@ nav.tabs button.add svg{background:var(--green);color:var(--on-green);padding:2p
 .lnk{min-height:44px;min-width:44px;border:0;background:none;padding:0 4px;color:var(--ink);font-size:15px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .gnext{display:flex;align-items:center;justify-content:space-between;gap:16px;background:var(--tint);border-radius:var(--r);padding:8px 8px 8px 16px;margin:0 0 16px;min-height:56px;box-shadow:none}
 .gnext .gtx{font-size:15px}
+
+/* W3 wariant H (01.12.2026): wynik dnia zamiast tytułu na górze Posiłków i Mojego dnia; paleta ciemna Grafit w tokenach wyżej */
+body.hrestop header{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;padding:0}
+.hres{position:relative;background:var(--surface);margin:0 -16px 16px;padding:calc(8px + env(safe-area-inset-top,0px)) 16px 16px;border-radius:var(--r)}
+.htop{display:flex;align-items:flex-start;gap:16px;padding-right:40px}
+.hpet{border:0;background:none;padding:0;width:56px;height:56px;flex:none;position:relative;border-radius:50%;touch-action:manipulation}
+.hpet .pet{width:56px;height:56px}
+.hkc{border:0;background:none;color:var(--ink);font:inherit;text-align:left;padding:0;min-height:44px;display:flex;align-items:baseline;flex-wrap:wrap;gap:0 8px;position:relative;min-width:0}
+.hbig{font-family:var(--serif);font-weight:600;font-size:32px;line-height:1.1}
+.hsub{font-size:15px;color:var(--muted)}
+.hpl{display:inline-flex;align-items:center;gap:2px;font-size:13px;color:var(--muted)}
+.hinfo{position:absolute;top:env(safe-area-inset-top,0px);right:0;width:44px;height:44px;border:0;background:none;padding:0;display:grid;place-items:center;color:var(--ink)}
+.hinfo span{width:24px;height:24px;border-radius:50%;border:2px solid var(--edge);display:grid;place-items:center;font:italic 700 13px/1 var(--serif)}
+.hmac{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;width:100%;margin-top:8px;border:0;background:none;color:var(--ink);font:inherit;font-size:13px;text-align:left;padding:0;min-height:44px}
+.hmac.hn{grid-template-columns:1fr 1fr;gap:8px 16px}
+.hm{display:grid;gap:8px;min-width:0}
+.hnm{color:var(--muted)}
+.hv{white-space:nowrap}
+.hv b{font-weight:600}
+.hico{width:18px;height:18px;vertical-align:-4px}
+.hbar{height:8px;border-radius:var(--pill);background:var(--surface2);overflow:hidden;display:block}
+.hbar i{display:block;height:100%;border-radius:var(--pill)}
+.hres .dbnew{position:static;align-self:center}
+.hmac .dbnew{grid-column:1/-1;justify-self:end;order:-1}
+.tdhelp{margin:16px 0 0}
+.tdg .hico{margin-right:4px}
+.pet.react-pat .figure{animation:zwhop .6s ease-out}
+/* Reakcje zwierzaka w wyniku H: napis kotwiczony do lewej (zwierzak stoi przy lewej krawędzi), etykieta pod zwierzakiem nad paskami makro */
+.hpet .petfx{left:0;transform:none;z-index:3;animation-name:hpetup}
+.hpet .petfx.tag{top:auto;bottom:-16px;animation-name:hpetin}
+.hpet .petfx.still,.hpet .petfx.again{animation:none;transform:none}
+@keyframes hpetup{from{opacity:1;transform:none}to{opacity:0;transform:translateY(-40px)}}
+@keyframes hpetin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.hpet .petfx{animation:none;transform:none}}

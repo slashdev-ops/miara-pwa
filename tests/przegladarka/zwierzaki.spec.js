@@ -77,8 +77,8 @@ test('zwierzaki: postać oddycha, a przy ograniczeniu ruchu nie ma animacji; rea
     expect(await anims(p2), k).toBe(0);
   }
   await p2.evaluate(() => { PET.react('weigh'); render(); });
-  await expect(p2.locator('#main .petcard .petfx')).toHaveText('Zanotowane');
-  await expect(p2.locator('#main .pet')).not.toHaveClass(/react-weigh/);
+  await expect(p2.locator('#main .hres .petfx')).toHaveText('Zanotowane');
+  await expect(p2.locator('#main .hres .pet')).not.toHaveClass(/react-weigh/);
   expect(await p2.evaluate(() => getComputedStyle(document.querySelector('#main .petfx')).animationName)).toBe('none');
   expect(errors).toEqual([]);
 });
@@ -102,20 +102,20 @@ for (const scheme of ['light', 'dark']) {
     await page.keyboard.type('52,4');
     await page.keyboard.press('Enter');
     await toDay(page);
-    await expect(page.locator('#main .petcard .petfx')).toHaveText('Zanotowane');
+    await expect(page.locator('#main .hres .petfx')).toHaveText('Zanotowane');
     await shot(page, `react-zanotowane-${scheme}.png`);
     await page.locator('#m_waist').click();
     await page.keyboard.type('81');
     await page.keyboard.press('Enter');
     await toDay(page);
-    await expect(page.locator('#main .petcard .petfx.hearts')).toBeVisible();
-    await expect(page.locator('#main .petcard .petfx.hearts')).toContainText('♥');
+    await expect(page.locator('#main .hres .petfx.hearts')).toBeVisible();
+    await expect(page.locator('#main .hres .petfx.hearts')).toContainText('♥');
     await shot(page, `react-serduszka-${scheme}.png`);
     await page.getByRole('button', { name: 'Boli mnie głowa' }).click();
-    await expect(page.locator('#main .petcard .petfx')).toHaveText('Odpocznij dziś');
+    await expect(page.locator('#main .hres .petfx')).toHaveText('Odpocznij dziś');
     await shot(page, `react-odpocznij-${scheme}.png`);
     await expect(page.locator('#sr')).toHaveText('Odpocznij dziś'); // ogłoszenie przez istniejący region na żywo
-    await expect(page.locator('#main .petcard .petfx')).toHaveAttribute('aria-hidden', 'true');
+    await expect(page.locator('#main .hres .petfx')).toHaveAttribute('aria-hidden', 'true');
     expect(await noHScroll(page)).toBe(true);
     expect(errors).toEqual([]);
   });
@@ -126,8 +126,8 @@ test('reakcje Zdrowia: w trybie dyskretnym „Boli mnie głowa” bez napisu „
   await toDay(page);
   await page.getByRole('button', { name: 'Boli mnie głowa' }).click();
   await page.waitForTimeout(300);
-  await expect(page.locator('#main .petcard .petfx')).toHaveCount(0);
-  await expect(page.locator('#main .petcard')).not.toContainText('Odpocznij dziś');
+  await expect(page.locator('#main .hres .petfx')).toHaveCount(0);
+  await expect(page.locator('#main .hres')).not.toContainText('Odpocznij dziś');
   expect(errors).toEqual([]);
 });
 
@@ -136,7 +136,7 @@ test('reakcje Zdrowia: „rest” nie zmienia punktów dnia ani serii', async ({
   await toDay(page);
   const before = await page.evaluate(() => { S.pain[todayKey()] = { aura: false, med: false }; const c = petCtx(); const r = [c.dayPts(todayKey()), c.streak()]; delete S.pain[todayKey()]; render(); return r; });
   await page.getByRole('button', { name: 'Boli mnie głowa' }).click();
-  await expect(page.locator('#main .petcard .petfx')).toHaveText('Odpocznij dziś');
+  await expect(page.locator('#main .hres .petfx')).toHaveText('Odpocznij dziś');
   const after = await page.evaluate(() => { const c = petCtx(); return [c.dayPts(todayKey()), c.streak()]; });
   expect(after).toEqual(before);
   expect(errors).toEqual([]);
