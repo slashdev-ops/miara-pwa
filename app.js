@@ -3134,8 +3134,9 @@ function splashOut(){const sp=document.getElementById('splash');if(!sp||!sp.clas
   const db=document.getElementById('hres'),toDay=S.tab!=='intro'&&['day','meals'].includes(S.tab)&&!S.lite,st=sp.querySelector&&sp.querySelector('.stripes'),body=document.body&&document.body.classList?document.body:null;
   const bars=toDay&&typeof document.querySelectorAll==='function'?[...document.querySelectorAll('#hres .hbar')]:[],first=toDay&&entryFirstToday(),anim=toDay&&!rm;
   if(anim&&body){body.classList.add('entering');ENTRY_ON=true}
-  setTimeout(()=>{sp.classList.add(toDay?'to-day':'to-welcome');
-    if(toDay){sp.classList.add('to-res');
+  setTimeout(()=>{// przerysowanie przed przelotem (np. szybkie stuknięcie zakładki) kończy wejście: wtedy zwykłe przenikanie, bez lotu do pasków, których już nie ma
+    const go=toDay&&(!anim||!body||ENTRY_ON);sp.classList.add(go?'to-day':'to-welcome');
+    if(go){sp.classList.add('to-res');
       // przelot: najpierw zamrożenie pasków w miejscu (fixed), potem przejście do miejsca i szerokości pasków makro
       const si=anim&&st&&st.querySelectorAll?[...st.querySelectorAll('i')]:[],A=si.map(x=>x.getBoundingClientRect&&x.getBoundingClientRect()),B=bars.map(x=>x.getBoundingClientRect());
       si.forEach((x,i)=>{const a=A[i];if(!a||!B[i])return;Object.assign(x.style,{position:'fixed',left:a.left+'px',top:a.top+'px',width:a.width+'px',flex:'none'})});
