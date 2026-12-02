@@ -594,17 +594,37 @@ const ORD={
   kurczak:{n:'Kurczak po koreańsku',opts:[3,4,5,6,8,10],def:5,lab:x=>`${x} ${plN(x,'kawałek','kawałki','kawałków')}`,per:{k:148,p:6.5,f:8.2,c:12},ref:'fdcChicken',
     tip:'Bazy składu żywności nie mają kurczaka po koreańsku: wartości z najbliższego dania, kurczaka smażonego w glazurze (kawałek ok. 50 g).'},
   tofu:{n:'Tofu',opts:[['0.7','mała porcja'],['1','zwykła porcja'],['1.3','duża porcja']],def:'1',per:{k:322,p:14.4,f:23.5,c:16.4},ref:'fdcTofu',
-    tip:'Wartości dla tofu z warzywami w sosie sojowym (porcja ok. 350 g) z bazy USDA.'}};
+    tip:'Wartości dla tofu z warzywami w sosie sojowym (porcja ok. 350 g) z bazy USDA.'},
+  // 02.12.2026: typowe dania z dostawy z FNDDS 2021-2023 (USDA, zbiór 2024-10-31); wartość „per” = porcja z bazy (gramy w opisie).
+  // Wielkość porcji restauracyjnej (mała, zwykła, duża) to założenie aplikacji, stąd przedział ±30%.
+  ramen:{n:'Ramen',opts:[['1','mała','mała miska (ok. 250 g)'],['2','zwykła','zwykła miska (ok. 500 g)'],['2.5','duża','duża miska (ok. 600 g)']],def:'2',per:{k:311,p:17.5,f:11.2,c:34.3},ref:'fdcRamen',
+    tip:'Wartości dla ramenu z mięsem i jajkiem (szklanka ok. 245 g) z bazy USDA; wielkość miski to założenie aplikacji.'},
+  pizza:{n:'Pizza',opts:[2,3,4,6,8],def:4,lab:x=>`${x} ${plN(x,'kawałek','kawałki','kawałków')}`,per:{k:229,p:9.8,f:8.3,c:28.6},ref:'fdcPizza',
+    tip:'Wartości dla pizzy z serem z restauracji (kawałek średniej pizzy ok. 86 g, 1/8 pizzy ok. 30 cm) z bazy USDA; dodatki na pizzy zmieniają wynik.'},
+  kebab:{n:'Kebab',opts:[['1','zwykły','zwykły (ok. 200 g)'],['1.5','duży','duży (ok. 300 g)'],['2','podwójny','podwójny (ok. 400 g)']],def:'1',per:{k:368,p:22.4,f:13.5,c:37.6},ref:'fdcGyro',
+    tip:'Bazy składu żywności nie mają kebabu: wartości z najbliższego dania, gyrosa w picie (ok. 200 g) z bazy USDA.'},
+  burger:{n:'Burger',opts:[1,2,3],def:1,lab:x=>`${x} ${plN(x,'burger','burgery','burgerów')}`,per:{k:418,p:25.4,f:20.9,c:30},ref:'fdcBurger',
+    tip:'Wartości dla hamburgera z bułką z jednym średnim kotletem (ok. 145 g) z bazy USDA; większe burgery z serem i sosem mają więcej.'},
+  padthai:{n:'Pad thai',opts:[['1','mała','mała porcja (ok. 200 g)'],['1.5','zwykła','zwykła porcja (ok. 300 g)'],['2','duża','duża porcja (ok. 400 g)']],def:'1.5',per:{k:308,p:16.3,f:15,c:28.8},ref:'fdcPadThai',
+    tip:'Wartości dla pad thai z kurczakiem (szklanka ok. 200 g) z bazy USDA; wielkość porcji to założenie aplikacji.'},
+  pierogi:{n:'Pierogi',opts:[5,8,10,12,15],def:8,lab:x=>`${x} szt.`,per:{k:78,p:2.1,f:2.5,c:11.8},ref:'fdcPierogi',
+    tip:'Wartości dla pierogów (sztuka ok. 40 g) z bazy USDA; okrasa i smażenie dodają tłuszczu.'},
+  curry:{n:'Curry z ryżem',opts:[['1.5','mała','mała porcja (ok. 300 g)'],['2','zwykła','zwykła porcja (ok. 400 g)'],['2.5','duża','duża porcja (ok. 500 g)']],def:'2',per:{k:232,p:9.9,f:8,c:30.2},ref:'fdcCurry',
+    tip:'Wartości dla curry z kurczakiem i ryżem (szklanka ok. 200 g) z bazy USDA; wielkość porcji to założenie aplikacji.'}};
+// Danie z porcjami opisanymi słowami (tofu, ramen, kebab…): wybór zapisany jako tekst mnożnika; [mnożnik, krótko na przycisku (Z18), opis z gramami]
+const ordWords=dk=>Array.isArray(ORD[dk].opts[0]);
+function ordOpt(dk,q){const d=ORD[dk];return d.opts.find(x=>x[0]===q)||d.opts.find(x=>x[0]===String(d.def))}
 const ORD_ADD=[['ryz','ryż',{k:258,p:5.3,f:0.6,c:56},'ryżem','fdcRice'],['fry','frytki',{k:468,p:5.1,f:22.1,c:62.2},'frytkami','fdcFries'],['sal','coleslaw',{k:239,p:1.3,f:17.7,c:18.5},'coleslawem','fdcSlaw']];
 function ordDish(){const o=S.ord||{};return ORD[o.dish]?o.dish:'sushi'}
-function ordQty(){const o=S.ord||{},dk=ordDish();return dk==='tofu'?String(o.tofu||'1'):(+o[dk]||ORD[dk].def)}
+function ordQty(){const o=S.ord||{},dk=ordDish();return ordWords(dk)?String(o[dk]||ORD[dk].def):(+o[dk]||ORD[dk].def)}
 function ordCalc(){const o=S.ord||{},dk=ordDish(),d=ORD[dk],q=num(ordQty()),per=dk==='sushi'&&o.alt?d.alt.per:d.per,t={k:per.k*q,p:per.p*q,f:per.f*q,c:per.c*q};
   ORD_ADD.forEach(([id,,v])=>{if((o.add||{})[id]){t.k+=v.k;t.p+=v.p;t.f+=v.f;t.c+=v.c}});return t}
 function ordLabel(){const o=S.ord||{},dk=ordDish(),d=ORD[dk],q=ordQty(),ad=ORD_ADD.filter(([id])=>(o.add||{})[id]).map(x=>x[3]);
-  return `${d.n}, ${dk==='tofu'?d.opts.find(x=>x[0]===q)[1]:d.lab(q)}${dk==='sushi'&&o.alt?', nigiri':''}${ad.length?', z '+ad.join(', '):''}`}
+  return `${d.n}, ${ordWords(dk)?(o=>o[2]||o[1])(ordOpt(dk,q)):d.lab(q)}${dk==='sushi'&&o.alt?', nigiri':''}${ad.length?', z '+ad.join(', '):''}`}
 function orderHtml(){const o=S.ord||{},dk=ordDish(),d=ORD[dk],q=String(ordQty()),t=ordCalc();
   return `<details class="fold" id="zamowione" data-fold="zamowione"${OPEN_F.has('zamowione')?' open':''}><summary>Zamówione jedzenie</summary><div style="padding:0 16px">`+tipH('h3','zamowione','Jak to liczymy','zamówione jedzenie',whyBody('zamowione'))+(o.dish?`<p class="small muted">Zapamiętane z ostatniego razu: ${esc(ordLabel())}.</p>`:'')+'<div class="panel" style="padding:12px 16px">'+seg(Object.entries(ORD).map(([k,v])=>[k,v.n]),dk,'orddish','scroll')
     +'<div class="chips">'+d.opts.map(x=>{const [v,l]=Array.isArray(x)?x:[String(x),d.lab(x)];return `<button class="chip${v===q?' inc':''}" data-ordn="${v}" aria-pressed="${v===q}">${l}</button>`}).join('')+'</div>'
+    +(ordWords(dk)&&ordOpt(dk,q)[2]?`<p class="ordpor">${ordOpt(dk,q)[2]}</p>`:'')
     +(d.alt?`<div class="chips"><button class="chip${o.alt?' inc':''}" data-ordalt="1" aria-pressed="${!!o.alt}">${d.alt.lab}</button></div>`:'')
     +'<p class="small" style="margin:8px 0 4px">Dodatki</p><div class="chips">'+ORD_ADD.map(([id,n])=>`<button class="chip${(o.add||{})[id]?' inc':''}" data-ordadd="${id}" aria-pressed="${!!(o.add||{})[id]}">${n}</button>`).join('')+'</div>'
     +`<p><b>ok. ${fmt(t.k)} kcal (${fmt(t.k*0.7)}-${fmt(t.k*1.3)})</b>, białko ${fmt(t.p)} g</p><p class="ordtip">${d.tip}</p>${srcHtml([dk==='sushi'&&o.alt?d.alt.ref:d.ref,...ORD_ADD.filter(([id])=>(o.add||{})[id]).map(x=>x[4])])}<p>${actHtml('ord','data-ordsave="1"',ACT_L.ord,false)}</p></div></div></details>`}
@@ -2455,6 +2475,13 @@ const SRC={
   fdcRice:['https://fdc.nal.usda.gov/food-details/2708408/nutrients','USDA: ryż'],
   fdcFries:['https://fdc.nal.usda.gov/food-details/2709461/nutrients','USDA: frytki'],
   fdcSlaw:['https://fdc.nal.usda.gov/food-details/2709814/nutrients','USDA: coleslaw'],
+  fdcRamen:['https://fdc.nal.usda.gov/food-details/2709158/nutrients','USDA: ramen z mięsem i jajkiem'],
+  fdcPizza:['https://fdc.nal.usda.gov/food-details/2708614/nutrients','USDA: pizza z serem z restauracji'],
+  fdcGyro:['https://fdc.nal.usda.gov/food-details/2706962/nutrients','USDA: gyros w picie'],
+  fdcBurger:['https://fdc.nal.usda.gov/food-details/2706929/nutrients','USDA: hamburger'],
+  fdcPadThai:['https://fdc.nal.usda.gov/food-details/2708806/nutrients','USDA: pad thai z kurczakiem'],
+  fdcPierogi:['https://fdc.nal.usda.gov/food-details/2708720/nutrients','USDA: pierogi'],
+  fdcCurry:['https://fdc.nal.usda.gov/food-details/2706438/nutrients','USDA: curry z kurczakiem i ryżem'],
   schutz:['https://pubmed.ncbi.nlm.nih.gov/12080449/','Schutz 2002 (FFMI)'],
   gallagher:['https://pubmed.ncbi.nlm.nih.gov/10966886/','Gallagher 2000 (tłuszcz %)'],
   bmimort:['https://pmc.ncbi.nlm.nih.gov/articles/PMC4995441/','Lancet 2016: BMI a śmiertelność'],
@@ -3729,7 +3756,7 @@ else if(d.krokrep){kStart(S.krok.step);toast('Powtarzasz krok od tego tygodnia')
   else if(d.setv){setPath(d.setv,d.v)}
   else if(d.pace){S.f.pace=d.pace}
   else if(d.orddish){S.ord=S.ord||{add:{}};S.ord.dish=d.orddish}
-  else if(d.ordn){S.ord=S.ord||{add:{}};const dk=ordDish();S.ord[dk]=dk==='tofu'?d.ordn:+d.ordn}
+  else if(d.ordn){S.ord=S.ord||{add:{}};const dk=ordDish();S.ord[dk]=ordWords(dk)?d.ordn:+d.ordn}
   else if(d.ordalt){S.ord.alt=!S.ord.alt}
   else if(d.ordadd){S.ord.add=S.ord.add||{};S.ord.add[d.ordadd]=!S.ord.add[d.ordadd]}
   else if(d.ordsave){const t=ordCalc(),e={kind:'m',id:'zam_'+ordDish(),label:ordLabel()+' (zamówione)',k:Math.round(t.k),p:Math.round(t.p),f:Math.round(t.f),c:Math.round(t.c),ord:1};day().push(e);PET.react('meal');actDay('ord',selKey(),[e],at);actGuide('Zapisano zamówione');return}

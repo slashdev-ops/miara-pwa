@@ -752,7 +752,7 @@ tryc('scenariusz połączenia: IO, migrena i Hashimoto', () => { const s = T.sce
 
 // Polecenie 08.11.2026: Zamówione; chipy snu, „jak wczoraj” przy krokach
 const ORDB = (o) => BASE({ ord: { dish: 'kurczak', sushi: 12, kurczak: 5, tofu: '1', alt: false, add: {}, ...o } });
-tryc('zamówione: Posiłki mają sekcję z trzema daniami', () => { const h = view('meals', ORDB()); return h.includes('id="zamowione"') && ['sushi', 'kurczak', 'tofu'].every((d) => h.includes(`data-orddish="${d}"`)); });
+tryc('zamówione: Posiłki mają sekcję z daniami (sushi, kurczak, tofu)', () => { const h = view('meals', ORDB()); return h.includes('id="zamowione"') && ['sushi', 'kurczak', 'tofu'].every((d) => h.includes(`data-orddish="${d}"`)); });
 tryc('zamówione: kurczak 5 kawałków z ryżem to 998 kcal (USDA)', () => { view('meals', ORDB({ add: { ryz: true } })); const c = T.ordCalc(); return Math.round(c.k) === 998 && Math.round(c.p) === 38; });
 tryc('zamówione: sushi 16 maki to 448 kcal, nigiri 560 (USDA)', () => { view('meals', ORDB({ dish: 'sushi', sushi: 16 })); const a = T.ordCalc().k; view('meals', ORDB({ dish: 'sushi', sushi: 16, alt: true })); return Math.round(a) === 448 && Math.round(T.ordCalc().k) === 560; });
 tryc('zamówione: tofu duża porcja ×1,3 (USDA)', () => { view('meals', ORDB({ dish: 'tofu', tofu: '1.3' })); return Math.round(T.ordCalc().k) === 419; });
@@ -761,6 +761,19 @@ tryc('zamówione: zapis dodaje posiłek do dnia z etykietą', () => { view('meal
 tryc('zamówione: wybór zostaje zapamiętany', () => { view('meals', ORDB()); click({ orddish: 'sushi' }); click({ ordn: '16' }); return T.S().ord.dish === 'sushi' && T.S().ord.sushi === 16; });
 tryc('zamówione: zapamiętany wybór widać jako etykietę, bez zapisu jej nie ma', () => { const a = view('meals', ORDB()); const b = view('meals', BASE({ ord: undefined })); return a.includes('Zapamiętane z ostatniego razu:') && !b.includes('Zapamiętane z ostatniego razu'); });
 tryc('zamówione: każde danie ma zdanie dietetyka', () => ['sushi', 'kurczak', 'tofu'].every((d) => /class="why"|class="small muted"/.test(view('meals', ORDB({ dish: d }))) && view('meals', ORDB({ dish: d })).includes('class="ordtip"')));
+// 02.12.2026: typowe dania z dostawy (w tym ramen) z FNDDS 2021-2023 (USDA, zbiór 2024-10-31), porcje jak w bazie; wielkość porcji restauracyjnej to założenie aplikacji
+const ORD_NEW = ['ramen', 'pizza', 'kebab', 'burger', 'padthai', 'pierogi', 'curry'];
+tryc('zamówione: nowe dania w wyborze, w tym ramen', () => { const h = view('meals', ORDB()); return ORD_NEW.every((d) => h.includes(`data-orddish="${d}"`)) && h.includes('>Ramen<'); });
+tryc('zamówione: domyślne porcje nowych dań (USDA): ramen 622, pizza 4 kawałki 916, kebab 368, burger 418, pad thai 462, pierogi 8 szt. 624, curry z ryżem 464 kcal', () => {
+  const want = { ramen: 622, pizza: 916, kebab: 368, burger: 418, padthai: 462, pierogi: 624, curry: 464 };
+  return ORD_NEW.every((d) => { view('meals', BASE({ ord: { dish: d, add: {} } })); return Math.round(T.ordCalc().k) === want[d]; });
+});
+tryc('zamówione: ramen duża miska ×2,5 i zapis z etykietą porcji', () => {
+  view('meals', BASE({ days: {}, ord: { dish: 'ramen', add: {} } })); click({ ordn: '2.5' }); const k = Math.round(T.ordCalc().k); T.S().days = {}; click({ ordsave: '1' }); const e = lastE();
+  const h = view('meals', {});
+  return T.S().ord.ramen === '2.5' && k === 778 && e && e.label.startsWith('Ramen, duża miska (ok. 600 g)') && e.ord === 1 && h.includes('data-ordn="2.5" aria-pressed="true">duża<') && h.includes('<p class="ordpor">duża miska (ok. 600 g)</p>');
+});
+tryc('zamówione: każde danie ma źródło USDA w spisie źródeł i zdanie o podstawie wartości', () => Object.values(T.ORD).every((d) => { const r = T.SRC[d.ref]; return r && /^https:\/\/fdc\.nal\.usda\.gov\/food-details\/\d+\/nutrients$/.test(r[0]) && d.tip && d.tip.length > 20; }));
 tryc('zamówione: szybki wpis prowadzi do Zamówione', () => view('day', BASE()).includes('data-nav="meals#zamowione#zamowione"'));
 tryc('zamówione: bez nazw lokali', () => !/chingu|kfc|sushi\s*master/i.test(code));
 tryc('sen: suwak 3-12 h co 5 minut (siatka 15 minut przy szybkim przesunięciu) ustawia sen', () => { WP().reset(); const h = view('day', BASE()); if (!/id="wp_rs" min="180" max="720" step="5"/.test(h)) return false; wpD().s = 450; const o = wpSet(wpD()); T.wpCommit(o.vals, o); return T.S().meas[dk(0)].sleep === '7:30' && !T.measCp(T.S().meas[dk(0)], 'sleep'); });
