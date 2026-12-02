@@ -1,6 +1,6 @@
 // Wariant D „Kompozycja” w Moim dniu (makieta miara-plasko.html, wybór 02.12.2026): jedno tło, bez kart i pasów sekcji,
 // nagłówki sekcji małymi wersalikami (prawdziwe h2), wynik dnia bez karty z poświatą, „Stan dziś” bez zielonego pasa,
-// ostrzeżenia z kreską zamiast bloku tła, „Boli mnie głowa” jako wiersz listy. Trening od 02.12.2026; Zdrowie i Ustawienia bez zmian (wdrażanie ekran po ekranie).
+// ostrzeżenia z kreską zamiast bloku tła, „Boli mnie głowa” jako wiersz listy. Trening i Zdrowie od 02.12.2026; Ustawienia bez zmian (wdrażanie ekran po ekranie).
 const { test, expect } = require('@playwright/test');
 
 async function open(page, tab, scheme) {
@@ -71,10 +71,23 @@ for (const scheme of ['dark', 'light']) {
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
     expect(errors).toEqual([]);
   });
+  test(`Zdrowie D (${scheme}): jedno tło bez kart sekcji, nagłówki wersalikami przy jednej krawędzi, bez przewijania w poziomie`, async ({ page }) => {
+    const errors = await open(page, 'health', scheme);
+    await page.evaluate(() => document.querySelectorAll('#main details.fold').forEach((d) => { d.open = true; }));
+    expect(await surfaces(page)).toEqual([]);
+    const h = await page.evaluate(() => [...document.querySelectorAll('#main h2')].filter((x) => x.getBoundingClientRect().height).map((x) => { const s = getComputedStyle(x); return [s.fontSize, s.textTransform, Math.round(x.getBoundingClientRect().left)]; }));
+    expect(h.length).toBeGreaterThan(0);
+    h.forEach(([fs, tt]) => { expect(fs).toBe('12px'); expect(tt).toBe('uppercase'); });
+    const lefts = h.map((x) => x[2]);
+    expect(Math.max(...lefts) - Math.min(...lefts)).toBeLessThanOrEqual(1);
+    expect(Math.min(...lefts)).toBeGreaterThanOrEqual(16);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+    expect(errors).toEqual([]);
+  });
 }
 
-test('wariant D tylko w Moim dniu, Posiłkach i Treningu: Zdrowie zachowuje dotychczasowe panele (wdrażanie ekran po ekranie)', async ({ page }) => {
-  const errors = await open(page, 'health', 'dark');
+test('wariant D w Moim dniu, Posiłkach, Treningu i Zdrowiu: Ustawienia zachowują dotychczasowe panele (wdrażanie ekran po ekranie)', async ({ page }) => {
+  const errors = await open(page, 'set', 'dark');
   expect((await surfaces(page)).length).toBeGreaterThan(0);
   expect(errors).toEqual([]);
 });
