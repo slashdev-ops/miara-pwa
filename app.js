@@ -3429,7 +3429,7 @@ function hico(i){const [n,,c]=HMAC[i];return `<svg class="hico" viewBox="0 0 24 
 function resPetHtml(){if(!S.pet)return `<button class="hpet" data-petpick="1" aria-label="Wybierz towarzysza">${PET.svg('gaska','egg','ok',null,false,eggCrack()).replace('role="img"','aria-hidden="true"')}</button>`;
   const st=petState(),nm=PET.nameOf(S.pet);return `<button class="hpet" data-petpat="1" aria-label="Pogłaszcz: ${esc(nm)}">${PET.svg(S.pet.kind,st.stage,st.mood,st.acc).replace('role="img"','aria-hidden="true"')}</button>`}
 function resHtml(){if(S.tab==='train')return S.lite?'':resTrainHtml();if(!['day','meals'].includes(S.tab)||S.lite)return '';
-  const G=dayGoals(),E=dayEat(),g=Math.round(G.k),e=Math.round(E.k),over=e>g,left=g-e,k2=over||BAR_K2,plus=Math.round(G.plus),sn=S.seenNew||{},NW='<span class="nowe dbnew" aria-hidden="true">NOWE</span>';
+  const G=dayGoals(),E=dayEat(),g=Math.round(G.k),e=Math.round(E.k),over=e>g,left=g-e,k2=over||BAR_K2,plus=Math.round(G.plus),sn=pastOn()?{kcal:1,mac:1}:S.seenNew||{},NW='<span class="nowe dbnew" aria-hidden="true">NOWE</span>';
   const pl=plus?`, cel wyższy o ${fmt(plus)} po treningu`:'',l1=`Zostaje ${fmt(left)} z ${fmt(g)} kcal${pl}`,l2=`Zjedzone ${fmt(e)} z ${fmt(g)} kcal${over?`, cel dnia osiągnięty, ${fmt(e-g)} kcal więcej niż cel`:''}${pl}`;
   const sub=over?'kcal zjedzone, cel dnia osiągnięty':k2?`z ${fmt(g)} kcal zjedzone`:'kcal zostało',tr=plus?`<span class="hpl">${DUMB}+${fmt(plus)}</span>`:'';
   const kin=`<span class="hbig">${fmt(k2?e:left)}</span> <span class="hsub">${sub}</span>${tr}${sn.kcal?'':NW}`;
@@ -3441,7 +3441,7 @@ function resHtml(){if(S.tab==='train')return S.lite?'':resTrainHtml();if(!['day'
   const ml=HMAC.map(([n,k],i)=>`${i?n.toLowerCase():n} ${fmt(E[k])} z ${fmt(G[k])} g`).join(', ');
   return `<section class="hres" id="hres">${dzHtml()}<div class="htop">${resPetHtml()}${kc}</div><button class="hinfo" data-today="1" aria-label="Szczegóły wyniku dnia"><span aria-hidden="true">i</span></button>`
     +`<button class="hmac${names?' hn':''}" data-today="1" aria-label="${ml}. Pokaż rachunek dnia">${mc}${sn.mac?'':NW}</button></section>`}
-// W4: przycisk z datą nad wynikiem; „▾” mówi, że otwiera wybór dnia
+// W4: przycisk z datą nad wynikiem; „▾” mówi, że otwiera wybór dnia. W innym dniu bez znaczków „NOWE” (uwaga na uzupełnianiu, decyzja 02.12.2026)
 function dzHtml(){const k=selKey();return `<p class="hdz"><button class="hdzb" data-cal="1" aria-haspopup="dialog">${pastOn()?esc(dShort(k)):'Dziś, '+esc(dShort(k))} <span aria-hidden="true">▾</span></button></p>`}
 function pastHtml(){return `<div class="dpast"><span>Uzupełniasz: ${esc(dShort(selKey()))}</span><button class="btn ghost small" data-dsel="${todayKey()}">Wróć do dziś</button></div>`}
 const plMeal=n=>n===1?'posiłek':n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?'posiłki':'posiłków';

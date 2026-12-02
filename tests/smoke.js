@@ -4230,6 +4230,10 @@ tryc('W4: Usuń wpis w arkuszu usuwa posiłek z wybranego dnia i daje „Cofnij�
   const ok = S.days[dk(3)].length === 1 && S.days[dk(3)][0].label === 'Zupa' && !!T.undo() && !sandbox.MEDIT;
   W4R(); return ok;
 });
+tryc('W4: znaczek „NOWE” w karcie wyniku tylko dziś, w trybie innego dnia ukryty', () => {
+  const a = W4V('day', { seenNew: {} }); sandbox.DSEL = dk(3); const b = view('day', {}), c = view('meals', {});
+  W4R(); return a.includes('dbnew') && !b.includes('dbnew') && !c.includes('dbnew');
+});
 tryc('W4: przycisk daty, dni w arkuszu i wiersz wpisu mają co najmniej 44 px', () => /\.hdzb\{[^}]*min-height:44px/.test(CSS9) && /\.wk button\{[^}]*min-height:48px/.test(CSS9) && /\.mon button\{[^}]*min-height:44px/.test(CSS9) && /\.entry\.ment\{[^}]*min-height:52px/.test(CSS9));
 chain.then(() => {
   console.log(`WYNIK: ${ok} OK, ${bad} BLAD`);
