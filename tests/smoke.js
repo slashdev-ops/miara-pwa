@@ -4250,9 +4250,9 @@ tryc('W4: znaczek „NOWE” w karcie wyniku tylko dziś, w trybie innego dnia u
 tryc('W4: przycisk daty, dni w arkuszu i wiersz wpisu mają co najmniej 44 px', () => /\.hdzb\{[^}]*min-height:44px/.test(CSS9) && /\.wk button\{[^}]*min-height:48px/.test(CSS9) && /\.mon button\{[^}]*min-height:44px/.test(CSS9) && /\.entry\.ment\{[^}]*min-height:52px/.test(CSS9));
 // Styl D „Kompozycja” w Treningu (makieta miara-plasko.html, wdrażanie ekran po ekranie, polecenie 02.12.2026):
 // te same reguły co w Moim dniu i Posiłkach, karty Treningu (rozgrzewka, joga, stoper, Jak ostatnio, wynik treningu) jako sekcje z linią, bez tła
-tryc('styl D: reguły Kompozycji obejmują Trening, Zdrowie i Ustawienia (jedno tło, nagłówki wersalikami, poświata wyniku)', () => {
-  const sel = ':root:is([data-tab="day"],[data-tab="meals"],[data-tab="train"],[data-tab="health"],[data-tab="set"])';
-  return CSS9.split(sel + ' #main h2{').length === 2 && CSS9.includes(sel + ' #main .hres::before{') && !CSS9.includes(':root:is([data-tab="day"],[data-tab="meals"],[data-tab="train"],[data-tab="health"]) #main')
+tryc('styl D: reguły Kompozycji obejmują Trening, Zdrowie, Ustawienia i Pomoc (jedno tło, nagłówki wersalikami, poświata wyniku)', () => {
+  const sel = ':root:is([data-tab="day"],[data-tab="meals"],[data-tab="train"],[data-tab="health"],[data-tab="set"],[data-tab="help"])';
+  return CSS9.split(sel + ' #main h2{').length === 2 && CSS9.includes(sel + ' #main .hres::before{') && !CSS9.includes(':root:is([data-tab="day"],[data-tab="meals"],[data-tab="train"],[data-tab="health"],[data-tab="set"]) #main')
     && /:root:is\(\[data-tab="meals"\],\[data-tab="health"\]\) #main article\.meal\{border:0;border-top:1px solid var\(--line\);border-radius:0\}/.test(CSS9);
 });
 tryc('styl D w Treningu: karty rozgrzewki, jogi, stopera i Jak ostatnio bez tła, z linią u góry; wynik treningu bez bloku koloru, przycisk zwykły', () =>
