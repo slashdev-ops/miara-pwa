@@ -1021,3 +1021,8 @@ body.entered #main > *{transition:opacity .32s ease}
 .medticks{display:flex;justify-content:space-between;font-size:12px;line-height:18px;margin:0 0 12px}
 .medres{margin:0 0 16px;font-size:15px;line-height:22px;font-variant-numeric:tabular-nums}
 .medrow{display:flex;gap:8px}.medrow .btn{flex:1 1 0;min-width:0}
+/* T2 wariant B (02.12.2026): zasada z Huangdi Neijing jedną linią przy funkcji; oryginał pismem chińskim, „i” z prawej (Z18: bez zawijania) */
+.zas{display:flex;align-items:center;gap:8px;margin:4px 0 0;font-size:13px;line-height:20px;min-height:44px}
+.zas .zo{flex:none;font-family:"Noto Serif TC","Songti TC","PMingLiU","MingLiU",serif;font-size:15px;letter-spacing:.04em}
+.zas .zt{min-width:0}
+.zas .tipb{margin-left:auto}
