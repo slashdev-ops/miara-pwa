@@ -54,7 +54,8 @@ test('karta: 320 px bez poziomego przewijania, cele co najmniej 44 px, kolory z 
   const errors = await open(page, { w: 320 });
   const o = await page.evaluate(() => {
     const card = document.querySelector('#wp_card'), ctl = [...card.querySelectorAll('button, input')].filter((e) => e.getClientRects().length).map((e) => ({ t: e.getAttribute('aria-label') || e.textContent || e.id, h: e.getBoundingClientRect().height, w: e.getBoundingClientRect().width }));
-    const bg = getComputedStyle(card).backgroundColor.match(/\d+(\.\d+)?/g).slice(0, 3).map(Number), fg = getComputedStyle(document.querySelector('#m_sleep')).color.match(/\d+(\.\d+)?/g).slice(0, 3).map(Number);
+    // Mój dzień D (02.12.2026): karta bez własnego tła, wtedy liczy się tło strony
+    const cb = getComputedStyle(card).backgroundColor, bg = (cb === 'rgba(0, 0, 0, 0)' ? getComputedStyle(document.body).backgroundColor : cb).match(/\d+(\.\d+)?/g).slice(0, 3).map(Number), fg = getComputedStyle(document.querySelector('#m_sleep')).color.match(/\d+(\.\d+)?/g).slice(0, 3).map(Number);
     return { sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth, r: card.getBoundingClientRect().right, ctl, bg: bg.reduce((a, b) => a + b, 0) / 3, fg: fg.reduce((a, b) => a + b, 0) / 3 };
   });
   expect(o.sw).toBeLessThanOrEqual(o.cw);

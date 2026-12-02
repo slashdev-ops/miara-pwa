@@ -7,7 +7,7 @@ async function trening(page, opts) {
   await page.goto('/index.html#demo-pokaz');
   await page.waitForFunction(() => typeof render === 'function' && typeof S === 'object');
   await page.evaluate(() => { SHEET = false; S.lite = false; S.guide = { hidden: true, dataOk: true, seenPet: true }; S.warm = { full: false };
-    (S.days[todayKey()] || []).splice(0); WARM_UI.skip = ''; WARM_UI.step = null; S.tab = 'train'; render(); });
+    (S.days[todayKey()] || []).splice(0); WARM_UI.skip = ''; WARM_UI.step = null; WARM_UI.open = true; S.tab = 'train'; render(); });
 }
 const anims = (page, sel) => page.evaluate((s) => [...document.querySelectorAll(s)].flatMap((e) => e.getAnimations({ subtree: true })).filter((a) => a.playState === 'running').length, sel);
 

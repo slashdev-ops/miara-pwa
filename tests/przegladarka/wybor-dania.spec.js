@@ -75,11 +75,11 @@ test('Wstecz zamyka arkusz filtrów i zostaje w Posiłkach; Tab nie wychodzi z a
   expect(await page.evaluate(() => S.tab)).toBe('meals');
 });
 
-test('forma: przy kolacji przycisk „Forma” w pasku, przy przekąsce go nie ma; „Wszystkie filtry” ma suwaki makro', async ({ page }) => {
+test('forma: przy kolacji i przy przekąsce (od Przekąsek 1 i 3: Kanapki, Koktajle) przycisk „Forma” w pasku; „Wszystkie filtry” ma suwaki makro', async ({ page }) => {
   await posilki(page, { type: 'kolacja' });
   await expect(page.locator('.fbar2 [data-fsh="fo"]')).toBeVisible();
   await posilki(page, { type: 'przekaska' });
-  await expect(page.locator('.fbar2 [data-fsh="fo"]')).toHaveCount(0);
+  await expect(page.locator('.fbar2 [data-fsh="fo"]')).toBeVisible();
   await page.locator('.fbar2 [data-fsh="all"]').click();
   await expect(page.locator('#sheet #makro')).toBeAttached();
   await expect(page.locator('#sheet [data-r="minP"]')).toBeAttached();

@@ -9,6 +9,13 @@
 // Frida FoodID (P4d, odczyt 27.11.2026): ser_zolty 161 (ser półtwardy 45% tł. w s.m., najbliższy goudzie; Frida bez goudy).
 // Frida FoodID (Kolacje 1, plik FCDB_6.1_Dataset.xlsx, odczyt 30.11.2026): granat 632 (surowy), suszone_pom 169 (suszone, nie w oleju), szynka_dojrz 1918 (szynka suszona typu serrano).
 // CoFID 2021 Food Code (Kolacje 1, brak w Fridzie): kuskus 11-901 (suchy); błonnik AOAC.
+// Frida FoodID (Obiady 2, plik FCDB_6.1_Dataset.xlsx, odczyt 02.12.2026): szynka_ind 729 (pierś indyka gotowana lub wędzona, w plastrach), kukurydza 1164 (ziarna z puszki), parmezan 309 (ser twardy 32% tł. w s.m.), baklazan 69 (surowy); węglowodany przyswajalne.
+// CoFID 2021 Food Code (Obiady 2, brak w Fridzie, plik McCance_Widdowsons_Composition_of_Foods_Integrated_Dataset_2021..xlsx, odczyt 02.12.2026): halloumi 12-496; błonnik AOAC.
+// USDA SR Legacy (FoodData Central, Obiady 2, brak w Fridzie i w CoFID w postaci przed gotowaniem, odczyt 02.12.2026): tortellini 172094 (z serem, świeże z lodówki, przed gotowaniem; węglowodany przyswajalne = z różnicy 47,0 minus błonnik 1,9).
+// Frida FoodID (Obiady 3, plik FCDB_6.1_Dataset.xlsx, odczyt 02.12.2026): krewetki 1548 (krewetki tygrysie z hodowli, surowe, mrożone), pstrag 713 (surowy), wolowina 1611 (surowa), por 824 (surowy), dynia 366 (surowa), pomarancza 70 (surowa), salata 591 (surowa); węglowodany przyswajalne.
+// Frida FoodID (Przekąski 1, plik FCDB_6.1_Dataset.xlsx, odczyt 02.12.2026): pestki_dyni 1507 (suszone), pesto_pom 1959 (pesto rosso); węglowodany przyswajalne.
+// Frida FoodID (Przekąski 2, plik FCDB_6.1_Dataset.xlsx, odczyt 02.12.2026): truskawki 1 (surowe), wisnie 1854 (surowe), sliwki 1852 (surowe), manna 1311 (semolina); węglowodany przyswajalne.
+// Frida FoodID (Przekąski 3, plik FCDB_6.1_Dataset.xlsx, odczyt 02.12.2026): ananas 1855 (surowy); węglowodany przyswajalne.
 // s = krótka nazwa przy daniu, g = co składnik wnosi (reguła aplikacji): p/c/f = makro z największą liczbą gramów na 100 g, v = warzywa i owoce (do 100 kcal).
 const ING={
   kurczak_piers:{n:'Pierś z kurczaka',k:110,p:23,f:1.5,c:0,fib:0,chip:'Kurczak',s:'kurczak',g:'p'},
@@ -85,7 +92,27 @@ const ING={
   granat:{n:'Granat (pestki)',k:67.2,p:0.9,f:0.3,c:13.2,fib:4,s:'granat',g:'v'},
   kuskus:{n:'Kuskus (suchy)',k:364,p:12,f:2.1,c:79.2,fib:3.7,chip:'Kasza',s:'kuskus',g:'c'},
   suszone_pom:{n:'Pomidory suszone (nie w oleju)',k:281.6,p:14.1,f:3,c:43.5,fib:12.3,s:'suszone pomidory',g:'c'},
-  szynka_dojrz:{n:'Szynka dojrzewająca (suszona)',k:265.3,p:31.1,f:15.1,c:1.4,fib:0,s:'szynka dojrzewająca',g:'p'}
+  szynka_dojrz:{n:'Szynka dojrzewająca (suszona)',k:265.3,p:31.1,f:15.1,c:1.4,fib:0,s:'szynka dojrzewająca',g:'p'},
+  tortellini:{n:'Tortellini z serem (świeże, przed gotowaniem)',k:307,p:13.5,f:7.2,c:45.1,fib:1.9,chip:'Makaron',s:'tortellini',g:'c'},
+  szynka_ind:{n:'Szynka z piersi indyka (plastry)',k:107.1,p:21,f:1.8,c:1.7,fib:0,chip:'Indyk',s:'szynka z indyka',g:'p'},
+  kukurydza:{n:'Kukurydza konserwowa (odsączona)',k:101.3,p:3.1,f:1.1,c:18.5,fib:2.5,s:'kukurydza',g:'c'},
+  parmezan:{n:'Parmezan',k:359.7,p:33.6,f:24.4,c:1.5,fib:0,s:'parmezan',g:'p'},
+  baklazan:{n:'Bakłażan',k:17.3,p:0.9,f:0,c:2.3,fib:2.2,s:'bakłażan',g:'v'},
+  halloumi:{n:'Halloumi',k:313,p:23.9,f:23.5,c:1.7,fib:0,s:'halloumi',g:'p'},
+  krewetki:{n:'Krewetki (surowe, mrożone)',k:68.2,p:15.7,f:0.6,c:0,fib:0,chip:'Ryba',s:'krewetki',g:'p'},
+  pstrag:{n:'Pstrąg',k:130.3,p:18.3,f:6.4,c:0,fib:0,chip:'Ryba',s:'pstrąg',g:'p'},
+  wolowina:{n:'Wołowina mielona (5-10% tł.)',k:163.5,p:19.5,f:9.5,c:0,fib:0,s:'wołowina',g:'p'},
+  por:{n:'Por',k:34.9,p:2,f:0.2,c:4.7,fib:3.2,s:'por',g:'v'},
+  dynia:{n:'Dynia',k:17.9,p:0.6,f:0.1,c:3.1,fib:1.1,s:'dynia',g:'v'},
+  pomarancza:{n:'Pomarańcza',k:48.6,p:0.9,f:0.1,c:9.3,fib:2,s:'pomarańcza',g:'v'},
+  salata:{n:'Sałata liściowa',k:15.4,p:1.4,f:0.2,c:1.5,fib:1.3,s:'sałata',g:'v'},
+  pestki_dyni:{n:'Pestki dyni',k:567.8,p:30.8,f:45.9,c:3.3,fib:9.4,s:'pestki dyni',g:'f'},
+  pesto_pom:{n:'Pesto pomidorowe',k:371.7,p:3.8,f:37,c:4.5,fib:2.7,s:'pesto pomidorowe',g:'f'},
+  truskawki:{n:'Truskawki',k:38.5,p:0.7,f:0.6,c:6.9,fib:1.5,s:'truskawki',g:'v'},
+  wisnie:{n:'Wiśnie',k:60.9,p:1,f:0,c:13.6,fib:1.2,s:'wiśnie',g:'v'},
+  sliwki:{n:'Śliwki',k:46.1,p:0.3,f:0,c:10.2,fib:2,s:'śliwki',g:'v'},
+  manna:{n:'Kasza manna (sucha)',k:353,p:9.4,f:1.2,c:74.8,fib:2.7,chip:'Kasza',s:'kasza manna',g:'c'},
+  ananas:{n:'Ananas',k:46.4,p:0.1,f:0.1,c:10.7,fib:1.3,s:'ananas',g:'v'}
 };
 
 // ---------- Dane: posiłki. Trzeci element 1 = źródło węglowodanów, skalowane pod trening ----------
@@ -127,8 +154,8 @@ const MEALS=[
   {id:'o19',t:'obiad',fo:'',n:'Kurczak z papryką, cukinią i kaszą gryczaną',min:20,ing:[['kurczak_piers',150],['papryka',150],['cukinia',150],['kasza_gr',40,1],['oliwa',8]],how:'Kurczaka i warzywa w kostce wymieszać z oliwą i przyprawami, piec 18 min w 220°C. Kasza z mikrofali albo z zapasu.'},
   {id:'o20',t:'obiad',fo:'salatka',n:'Sałatka z tuńczykiem, fasolą i chlebem żytnim',min:10,ing:[['tunczyk',120],['fasola',100],['pomidor',150],['ogorek',100],['chleb',40,1],['oliwa',8]],how:'Fasolę z puszki opłukać, wymieszać z tuńczykiem, pomidorem, ogórkiem i oliwą z cytryną. Chleb obok.'},
   {id:'o21',t:'obiad',fo:'',n:'Dorsz z batatami i brokułem',min:30,ing:[['dorsz',200],['bataty',150,1],['brokul',200],['oliwa',8]],how:'Bataty w kostce piec 15 min w 200°C, dołożyć dorsza z oliwą i ziołami, piec kolejne 15 min. Brokuł w mikrofali z 2 łyżkami wody, 4 min.'},
-  {id:'s7',fam:'placuszki',vn:'Pieczone twarogowe z jabłkiem',sw:1,t:'sniadanie',fo:'',n:'Pieczone placuszki twarogowe z jabłkiem i cynamonem',min:20,ing:[['twarog',150],['jajko',60],['platki',30,1],['jablko',100]],how:'Twaróg, jajko i płatki rozgnieść widelcem, dodać starte jabłko i cynamon. Łyżką nakładać małe placki na blachę z papierem do pieczenia, piec 15 min w 190°C. Słodycz daje jabłko, bez cukru.'},
-  {id:'s8',sw:1,t:'sniadanie',fo:'',n:'Twarożek waniliowy z owocami i orzechami',min:3,ing:[['twarog',200],['owoce',150],['orzechy',10]],how:'Twaróg rozetrzeć z łyżką mleka i kilkoma kroplami aromatu waniliowego, na wierzch owoce i posiekane orzechy. Bez cukru: słodycz dają owoce.'},
+  {id:'s7',fam:'placuszki',vn:'Pieczone twarogowe z jabłkiem',sw:1,t:'sniadanie',fo:'',n:'Pieczone placuszki twarogowe z jabłkiem i cynamonem',min:20,ing:[['twarog',150],['jajko',60],['platki',30,1],['jablko',100]],how:'Twaróg, jajko i płatki rozgnieść widelcem, dodać starte jabłko i cynamon. Łyżką nakładać małe placki na blachę z papierem do pieczenia, piec 15 min w 190°C. Słodycz daje jabłko.'},
+  {id:'s8',sw:1,t:'sniadanie',fo:'',n:'Twarożek waniliowy z owocami i orzechami',min:3,ing:[['twarog',200],['owoce',150],['orzechy',10]],how:'Twaróg rozetrzeć z łyżką mleka i kilkoma kroplami aromatu waniliowego, na wierzch owoce i posiekane orzechy. Słodycz dają owoce.'},
   {id:'s9',fam:'nocna',vn:'Z jabłkiem i cynamonem',sw:1,t:'sniadanie',fo:'owsianka',n:'Owsianka nocna z jabłkiem i cynamonem',min:5,ing:[['platki',40,1],['skyr',150],['mleko',100],['jablko',100],['orzechy',10]],how:'Wieczorem wymieszać w słoiku płatki, skyr, mleko i starte jabłko z cynamonem, rano posypać orzechami. Na zimno albo 1 min w mikrofali.'},
   {id:'p6',sw:1,t:'przekaska',fo:'koktajl',n:'Koktajl ze skyru, owoców i płatków',min:3,ing:[['skyr',200],['owoce',100],['platki',20,1]],how:'Zmiksować blenderem z odrobiną wody.'},
   {id:'s10',fam:'nocna',vn:'Mango z kokosem',sw:1,t:'sniadanie',fo:'owsianka',n:'Nocna owsianka mango z kokosem',min:5,ing:[['platki',50,1],['skyr',150],['mleko',120],['mango',100],['wiorki',8]],how:'Płatki, skyr i mleko na noc do lodówki, rano mango i wiórki.'},
@@ -242,6 +269,76 @@ const MEALS=[
   {id:'o40',t:'obiad',fo:'makaron',n:'Makaron ze szpinakiem i twarogiem',min:20,ing:[['makaron',70,1],['szpinak',150],['twarog',120],['oliwa',5],['cebula',40]],how:'Makaron z garnka, cebula i szpinak na patelni, twaróg z czosnkiem, wymieszać z makaronem.'},
   {id:'o41',t:'obiad',fo:'jednogarnkowe',n:'Curry z ciecierzycą, batatem i szpinakiem',min:30,ing:[['ciecierzyca',150],['bataty',160,1],['szpinak',100],['pom_puszka',150],['skyr',100],['cebula',40],['oliwa',5]],how:'Cebula z curry w garnku, batat i pomidory 15 min, ciecierzyca i szpinak, skyr na wierzch.'},
   {id:'o42',t:'obiad',fo:'',n:'Grzybowa zapiekanka ziemniaczana',min:45,ing:[['ziemniaki',250,1],['pieczarki',250],['jajko',60],['ser_zolty',20],['jogurt',80],['cebula',50]],how:'Pieczarki z cebulą na patelni, z ziemniakami w plastrach w naczyniu, jogurt z jajkiem, ser, 30 min w 200°C.'},
+  // Obiady 2 (02.12.2026): makarony, tortellini, orzo i kasze z planów, gramatury własne pod cel około 450-500 kcal; sałatka z tortellini z przepisu właściciela (pół przepisu, sos z jogurtu zamiast majonezu)
+  {id:'o43',t:'obiad',fo:'salatka',n:'Sałatka z tortellini, szynką i warzywami',min:20,ing:[['tortellini',70,1],['szynka_ind',60],['rukola',60],['kukurydza',70],['ogorek',100],['papryka',70],['jogurt',40]],how:'Tortellini z garnka, ostudzone; z szynką, ogórkiem, papryką, kukurydzą, rukolą i sosem jogurtowym z czosnkiem.'},
+  {id:'o44',t:'obiad',fo:'makaron',n:'Tortellini z pieczarkami i szpinakiem',min:20,ing:[['tortellini',90,1],['pieczarki',150],['szpinak',100],['twarog',80],['mleko',50],['parmezan',5]],how:'Tortellini z garnka, pieczarki na patelni, szpinak do zwiędnięcia, sos z twarogu i mleka, parmezan na wierzch.'},
+  {id:'o45',t:'obiad',fo:'makaron',n:'Lasagne z patelni',min:30,ing:[['makaron',60,1],['indyk_miel',100],['pom_puszka',200],['cebula',50],['mozzarella',25]],how:'Mięso z cebulą na patelni, pomidory i połamany makaron duszone 15 min, mozzarella na wierzch.'},
+  {id:'o46',t:'obiad',fo:'makaron',n:'Makaron z pieczoną papryką i suszonymi pomidorami',min:35,ing:[['makaron',65,1],['papryka',200],['suszone_pom',20],['twarog',90],['oliwa',3]],how:'Papryka 20 min w 200°C, makaron z garnka, papryka z suszonymi pomidorami i twarogiem.'},
+  {id:'o47',t:'obiad',fo:'makaron',n:'Makaron po toskańsku z kurczakiem i szpinakiem',min:25,ing:[['makaron',65,1],['kurczak_piers',120],['szpinak',80],['suszone_pom',15],['mleko',100],['parmezan',10]],how:'Makaron z garnka, kurczak na patelni, mleko z parmezanem, szpinak i suszone pomidory.'},
+  {id:'o48',t:'obiad',fo:'makaron',n:'Łazanki z kapustą i indykiem',min:30,ing:[['makaron',65,1],['kapusta',250],['indyk_piers',120],['cebula',50],['oliwa',5]],how:'Kapusta z cebulą duszona na patelni, indyk w kostce, makaron z garnka.'},
+  {id:'o49',t:'obiad',fo:'makaron',n:'Makaron arrabbiata z kurczakiem',min:20,ing:[['makaron',70,1],['kurczak_piers',120],['pom_puszka',200],['oliwa',5]],how:'Makaron z garnka, kurczak na patelni, pomidory z czosnkiem i chili 8 min.'},
+  {id:'o50',t:'obiad',fo:'makaron',n:'Serowa zapiekanka makaronowa z brokułem',min:40,ing:[['makaron',65,1],['brokul',150],['twarog',80],['mleko',100],['ser_zolty',20]],how:'Makaron i brokuł z garnka, twaróg z mlekiem, ser na wierzch, 20 min w 200°C.'},
+  {id:'o51',t:'obiad',fo:'jednogarnkowe',n:'Jednogarnkowe orzo z suszonymi pomidorami i kurczakiem',min:25,ing:[['makaron',65,1],['kurczak_piers',110],['suszone_pom',20],['szpinak',60],['cebula',40],['oliwa',4]],how:'Kurczak z cebulą w garnku, orzo i suszone pomidory z wodą 10 min, szpinak na koniec.'},
+  {id:'o52',t:'obiad',fo:'',n:'Kasza jęczmienna z kurczakiem, szpinakiem i fetą',min:30,ing:[['kasza_jecz',60,1],['kurczak_piers',120],['szpinak',100],['feta',25],['oliwa',4]],how:'Kasza z garnka, kurczak na patelni, szpinak do zwiędnięcia, feta na wierzch.'},
+  {id:'o53',t:'obiad',fo:'',n:'Klopsiki z indyka z kaszą jęczmienną',min:35,ing:[['indyk_miel',130],['kasza_jecz',55,1],['pom_puszka',150],['cebula',30],['marchew',100]],how:'Klopsiki duszone w pomidorach 15 min, kasza z garnka, surówka z marchewki.'},
+  {id:'o54',t:'obiad',fo:'',n:'Kuskus z pieczonymi warzywami i mozzarellą',min:35,ing:[['kuskus',50,1],['cukinia',150],['papryka',150],['baklazan',100],['mozzarella',60],['skyr',80],['oliwa',3]],how:'Warzywa 25 min w 200°C, kuskus zalany wrzątkiem, mozzarella i sos ze skyru z ziołami.'},
+  {id:'o55',t:'obiad',fo:'',n:'Kremowe orzo z warzywami i grillowanym halloumi',min:25,ing:[['makaron',60,1],['halloumi',60],['cukinia',150],['papryka',100],['jogurt',60]],how:'Orzo z garnka, warzywa i halloumi na patelni, jogurt poza ogniem.'},
+  // Obiady 3 (02.12.2026): obiady z planów z ryżem, ziemniakami i batatami (ryby, krewetki, drób, wołowina, jajka), gramatury własne pod cel około 450-500 kcal
+  {id:'o56',t:'obiad',fo:'',n:'Pomidorowe risotto z kurczakiem',min:35,ing:[['ryz',60,1],['kurczak_piers',120],['pom_puszka',200],['cebula',40],['parmezan',10],['oliwa',4]],how:'Kurczak i cebula w garnku, ryż z pomidorami i wodą 25 min, parmezan na koniec.'},
+  {id:'o57',t:'obiad',fo:'',n:'Risotto pomidorowe z krewetkami i czosnkiem',min:35,ing:[['ryz',60,1],['krewetki',150],['pom_puszka',200],['cebula',40],['parmezan',10],['oliwa',5]],how:'Ryż z cebulą, pomidorami i wodą w garnku 25 min, krewetki z czosnkiem i chili na koniec.'},
+  {id:'o58',t:'obiad',fo:'',n:'Kurczak tikka masala z ryżem',min:30,ing:[['kurczak_piers',130],['jogurt',100],['pom_puszka',150],['cebula',40],['oliwa',5],['ryz',55,1]],how:'Ryż z garnka, kurczak z cebulą i przyprawą na patelni, pomidory 10 min, jogurt poza ogniem.'},
+  {id:'o59',t:'obiad',fo:'jednogarnkowe',n:'Curry z kurczakiem, ciecierzycą, dynią i szpinakiem',min:35,ing:[['kurczak_piers',100],['ciecierzyca',80],['dynia',150],['szpinak',60],['pom_puszka',100],['oliwa',4],['ryz',45,1]],how:'Ryż z garnka, kurczak z curry w garnku, dynia z pomidorami 15 min, ciecierzyca i szpinak.'},
+  {id:'o60',t:'obiad',fo:'',n:'Kurczak pomarańczowo-imbirowy z ryżem',min:30,ing:[['kurczak_piers',130],['pomarancza',120],['brokul',120],['ryz',60,1],['oliwa',5]],how:'Ryż z garnka, kurczak na patelni z imbirem, sok i kawałki pomarańczy, brokuł.'},
+  {id:'o61',t:'obiad',fo:'',n:'Dorsz w sosie porowo-koperkowym z ziemniakami',min:30,ing:[['dorsz',180],['por',120],['jogurt',80],['ziemniaki',280,1],['oliwa',5]],how:'Ziemniaki z garnka, por na patelni, dorsz w porze 8 min, jogurt z koperkiem poza ogniem.'},
+  {id:'o62',t:'obiad',fo:'',n:'Łosoś z kapustą i batatami',min:35,ing:[['losos',110],['kapusta',200],['bataty',220,1],['oliwa',3]],how:'Bataty 25 min w 200°C, łosoś na ostatnie 12 min, kapusta duszona na patelni.'},
+  {id:'o63',t:'obiad',fo:'',n:'Cukinia faszerowana wołowiną i ryżem',min:45,ing:[['cukinia',300],['wolowina',110],['ryz',45,1],['pom_puszka',100],['mozzarella',20]],how:'Ryż z garnka, mięso z pomidorami na patelni, w połówkach cukinii z mozzarellą 25 min w 200°C.'},
+  {id:'o64',t:'obiad',fo:'',n:'Bataty po meksykańsku z indykiem i fasolą',min:40,ing:[['bataty',220,1],['indyk_miel',100],['fasola',80],['kukurydza',40],['pom_puszka',100],['jogurt',40]],how:'Bataty 30 min w 200°C, mięso z fasolą, kukurydzą i pomidorami na patelni, jogurt na wierzch.'},
+  {id:'o65',t:'obiad',fo:'',n:'Pulpety w sosie grzybowym z buraczkami',min:35,ing:[['indyk_miel',120],['pieczarki',150],['jogurt',60],['ziemniaki',220,1],['burak',120]],how:'Ziemniaki z garnka, pulpety duszone z pieczarkami na patelni, jogurt poza ogniem, buraczki obok.'},
+  {id:'o66',t:'obiad',fo:'',n:'Jajka w sosie musztardowym z puree ziemniaczanym',min:30,ing:[['jajko',150],['mleko',120],['skyr',50],['ziemniaki',250,1],['ogorek',100]],how:'Jajka na twardo z garnka, sos z mleka, skyru i musztardy, puree z ziemniaków, ogórek obok.'},
+  {id:'o67',t:'obiad',fo:'',n:'Grillowany pstrąg z batatami i sałatką',min:35,ing:[['pstrag',160],['bataty',220,1],['salata',80],['pomidor',100],['oliwa',5]],how:'Bataty 25 min w 200°C, pstrąg na patelni grillowej, sałata z pomidorem i oliwą.'},
+  {id:'o68',t:'obiad',fo:'',n:'Indyk w sosie mlecznym z kaszą jęczmienną i surówką',min:35,ing:[['indyk_piers',130],['mleko',120],['kasza_jecz',55,1],['marchew',100],['jablko',50]],how:'Kasza z garnka, indyk na patelni duszony w mleku, surówka z marchewki i jabłka.'},
+  // Przekąski 1 (02.12.2026): wytrawne przekąski z planów (kanapki, tortille), gramatury własne pod cel około 350 kcal (315-400 kcal, co najmniej 15 g białka)
+  {id:'p7',t:'przekaska',fo:'kanapka',n:'Kanapka z tuńczykiem i awokado',min:5,ing:[['chleb',80,1],['tunczyk',80],['awokado',50],['pomidor',60]],how:'Chleb z rozgniecionym awokado, tuńczyk i pomidor.'},
+  {id:'p8',t:'przekaska',fo:'kanapka',n:'Bułka z łososiem, rukolą i pestkami dyni',min:5,ing:[['ciabatta',65,1],['serek_wiejski',50],['losos_wedz',60],['rukola',20],['pestki_dyni',10]],how:'Pieczywo z serkiem, wędzony łosoś, rukola i pestki dyni.'},
+  {id:'p9',t:'przekaska',fo:'kanapka',n:'Kanapka z kurczakiem po śródziemnomorsku',min:15,ing:[['chleb',80,1],['kurczak_piers',80],['pomidor',60],['feta',20],['rukola',15]],how:'Kurczak z patelni z oregano, na chlebie z pomidorem, fetą i rukolą.'},
+  {id:'p10',t:'przekaska',fo:'kanapka',n:'Grzanki z tzatziki i łososiem',min:10,ing:[['chleb',80,1],['jogurt',80],['ogorek',60],['losos_wedz',60]],how:'Chleb zrumieniony na patelni, tzatziki z jogurtu i ogórka, wędzony łosoś.'},
+  {id:'p11',t:'przekaska',fo:'',n:'Tortilla po grecku',min:15,ing:[['tortilla',60,1],['kurczak_piers',80],['feta',20],['ogorek',50],['pomidor',50],['jogurt',30]],how:'Kurczak z patelni w tortilli z fetą, ogórkiem, pomidorem i jogurtem.'},
+  {id:'p12',t:'przekaska',fo:'kanapka',n:'Kanapki z pastą z wędzonego łososia i ogórka',min:5,ing:[['chleb',80,1],['losos_wedz',50],['twarog',60],['ogorek',60]],how:'Pasta z łososia i twarogu na chlebie, ogórek w plastrach.'},
+  {id:'p13',t:'przekaska',fo:'kanapka',n:'Ciabatta z serkiem wiejskim i łososiem',min:5,ing:[['ciabatta',70,1],['serek_wiejski',100],['losos_wedz',40]],how:'Ciabatta z odsączonym serkiem wiejskim i wędzonym łososiem.'},
+  {id:'p14',t:'przekaska',fo:'',n:'Zawijasy z tortilli z szynką i twarożkiem',min:10,ing:[['tortilla',60,1],['szynka_ind',50],['twarog',60],['papryka',50],['salata',20]],how:'Tortilla z twarożkiem, szynką, papryką i sałatą, zwinięta i pokrojona w plastry.'},
+  {id:'p15',t:'przekaska',fo:'kanapka',n:'Kanapka z pastą z tuńczyka i jajka',min:15,ing:[['chleb',80,1],['tunczyk',60],['jajko',60],['jogurt',20],['ogorek',40]],how:'Jajko z garnka, pasta z tuńczyka, jajka i jogurtu na chlebie, ogórek.'},
+  {id:'p16',t:'przekaska',fo:'',n:'Serek wiejski z warzywami we włoskim stylu',min:5,ing:[['serek_wiejski',150],['pomidorki',100],['ogorek',80],['oliwa',3],['chleb',60,1]],how:'Serek wiejski z pomidorkami, ogórkiem, bazylią i oliwą, chleb obok.'},
+  {id:'p17',t:'przekaska',fo:'kanapka',n:'Bagietka z pesto pomidorowym i twarogiem',min:5,ing:[['ciabatta',70,1],['pesto_pom',10],['twarog',80],['pomidor',60]],how:'Pieczywo z pesto pomidorowym, twarogiem i pomidorem.'},
+  {id:'p18',t:'przekaska',fo:'',n:'Wrap z mozzarellą, pomidorkami i rukolą',min:5,ing:[['tortilla',60,1],['mozzarella',50],['pomidorki',80],['rukola',20]],how:'Tortilla z mozzarellą, pomidorkami i rukolą, zwinięta.'},
+  {id:'p19',t:'przekaska',fo:'',n:'Burrito z kurczakiem i fasolą',min:15,ing:[['tortilla',60,1],['kurczak_piers',70],['fasola',60],['papryka',50],['jogurt',30]],how:'Kurczak z papryką na patelni, z fasolą w tortilli, jogurt.'},
+  // Przekąski 2 (02.12.2026): słodkie przekąski z planów (skyr, twaróg, kasze na mleku, omlety), słodycz tylko z owoców; cel około 350 kcal
+  {id:'p20',sw:1,t:'przekaska',fo:'',n:'Jogurt z ciepłymi wiśniami i prażonymi płatkami',min:10,ing:[['skyr',220],['wisnie',120],['platki',35,1]],how:'Wiśnie podgrzane w garnku, płatki uprażone na patelni, na skyrze.'},
+  {id:'p21',sw:1,t:'przekaska',fo:'',n:'Mini serniczki z patelni z owocami',min:15,ing:[['twarog',120],['jajko',60],['platki',20,1],['owoce',80]],how:'Twaróg z jajkiem i zmielonymi płatkami, małe placki z patelni, owoce na wierzch.'},
+  {id:'p22',sw:1,t:'przekaska',fo:'',n:'Skyrnik bananowy',min:35,ing:[['skyr',200],['jajko',60],['banan',80],['platki',20,1]],how:'Skyr z jajkiem i bananem na spodzie z płatków, 25 min w 170°C.'},
+  {id:'p23',sw:1,t:'przekaska',fo:'',n:'Truskawkowe kluski twarogowe',min:20,ing:[['twarog',120],['platki',35,1],['jajko',30],['truskawki',120]],how:'Kluski z twarogu, jajka i zmielonych płatków z garnka, truskawki rozgniecione na sos.'},
+  {id:'p24',sw:1,t:'przekaska',fo:'',n:'Cynamonowy skyr z jabłkiem i orzechami',min:5,ing:[['skyr',200],['jablko',120],['orzechy',15],['platki',20,1]],how:'Skyr z cynamonem, jabłko w kostce, płatki i orzechy.'},
+  {id:'p25',sw:1,t:'przekaska',fo:'',n:'Kasza manna z prażonymi jabłkami',min:15,ing:[['manna',40,1],['mleko',200],['jablko',150],['skyr',100]],how:'Kasza manna na mleku w garnku, jabłka prażone na patelni z cynamonem, skyr.'},
+  {id:'p26',sw:1,t:'przekaska',fo:'',n:'Jabłka prażone z płatkami owsianymi',min:15,ing:[['jablko',200],['platki',35,1],['skyr',150]],how:'Jabłka z cynamonem i płatkami prażone na patelni, skyr.'},
+  {id:'p27',sw:1,t:'przekaska',fo:'',n:'Ryż na słodko z truskawkami',min:35,ing:[['ryz',40,1],['mleko',200],['truskawki',150],['skyr',100]],how:'Ryż gotowany w mleku w garnku, skyr i truskawki.'},
+  {id:'p28',sw:1,t:'przekaska',fo:'',n:'Pudding ryżowy z mango',min:35,ing:[['ryz',40,1],['mleko',200],['mango',100],['skyr',100]],how:'Ryż gotowany w mleku w garnku z wanilią, skyr i mango.'},
+  {id:'p29',sw:1,t:'przekaska',fo:'',n:'Owsianka ze śliwkami i orzechami',min:10,ing:[['platki',35,1],['mleko',180],['sliwki',100],['orzechy',10],['skyr',80]],how:'Płatki na mleku w garnku, śliwki, orzechy i skyr.'},
+  {id:'p30',sw:1,t:'przekaska',fo:'',n:'Parfait borówkowe',min:5,ing:[['skyr',200],['borowki',120],['platki',30,1],['orzechy',10]],how:'Warstwy skyru, borówek i płatków w szklance, orzechy na wierzch.'},
+  {id:'p31',sw:1,t:'przekaska',fo:'omlet',n:'Omlet jak szarlotka',min:15,ing:[['jajko',120],['platki',30,1],['jablko',150],['skyr',50]],how:'Jabłko z cynamonem na patelni, zalane jajkami z płatkami, skyr na wierzch.'},
+  {id:'p32',sw:1,t:'przekaska',fo:'omlet',n:'Piernikowy omlet z gruszką',min:15,ing:[['jajko',120],['platki',25,1],['gruszka',150],['skyr',50]],how:'Jajka z płatkami i przyprawą do piernika na patelni, gruszka i skyr.'},
+  // Przekąski 3 (02.12.2026): koktajle, nocne owsianki i puddingi chia z planów, słodycz tylko z owoców; cel około 350 kcal
+  {id:'p33',sw:1,t:'przekaska',fo:'koktajl',n:'Borówkowo-waniliowy koktajl',min:5,ing:[['skyr',250],['borowki',120],['platki',25,1],['mleko',50]],how:'Skyr, borówki, płatki, mleko i wanilia zmiksowane blenderem.'},
+  {id:'p34',sw:1,t:'przekaska',fo:'koktajl',n:'Ananasowy koktajl z mango',min:5,ing:[['skyr',200],['ananas',100],['mango',100],['platki',25,1],['mleko',100]],how:'Skyr, ananas, mango, płatki i mleko zmiksowane blenderem.'},
+  {id:'p35',sw:1,t:'przekaska',fo:'koktajl',n:'Koktajl malinowo-bananowy',min:5,ing:[['skyr',200],['maliny',100],['banan',80],['platki',25,1]],how:'Skyr, maliny, banan i płatki zmiksowane blenderem z wodą.'},
+  {id:'p36',sw:1,t:'przekaska',fo:'koktajl',n:'Leśny koktajl',min:5,ing:[['skyr',200],['owoce',150],['platki',25,1],['mleko',100]],how:'Skyr, owoce leśne, płatki i mleko zmiksowane blenderem.'},
+  {id:'p37',sw:1,t:'przekaska',fo:'koktajl',n:'Smoothie pomarańczowo-mango',min:5,ing:[['skyr',200],['pomarancza',150],['mango',80],['platki',25,1]],how:'Skyr, pomarańcza, mango i płatki zmiksowane blenderem.'},
+  {id:'p38',sw:1,t:'przekaska',fo:'koktajl',n:'Koktajl banan-wiśnia',min:5,ing:[['skyr',220],['banan',80],['wisnie',100],['platki',20,1]],how:'Skyr, banan, wiśnie i płatki zmiksowane blenderem z wodą.'},
+  {id:'p39',sw:1,t:'przekaska',fo:'koktajl',n:'Koktajl z kiwi i skyrem',min:5,ing:[['skyr',220],['kiwi',150],['banan',50],['platki',20,1]],how:'Skyr, kiwi, banan i płatki zmiksowane blenderem z wodą.'},
+  {id:'p40',sw:1,t:'przekaska',fo:'koktajl',n:'Korzenne smoothie z jabłkiem i cynamonem',min:5,ing:[['skyr',200],['jablko',150],['platki',25,1],['mleko',100]],how:'Skyr, jabłko, płatki, mleko i cynamon zmiksowane blenderem.'},
+  {id:'p41',sw:1,t:'przekaska',fo:'koktajl',n:'Koktajl bananowo-gruszkowy z orzechami',min:5,ing:[['skyr',200],['banan',70],['gruszka',100],['orzechy',10],['platki',15,1]],how:'Skyr, banan, gruszka, orzechy i płatki zmiksowane blenderem z wodą.'},
+  {id:'p42',sw:1,t:'przekaska',fo:'owsianka',n:'Nocna owsianka z jagodami i malinami',min:5,ing:[['platki',40,1],['mleko',120],['skyr',150],['owoce',60],['maliny',60]],how:'Płatki z mlekiem i skyrem na noc w lodówce, rano owoce.'},
+  {id:'p43',sw:1,t:'przekaska',fo:'owsianka',n:'Nocna owsianka z borówkami i kakao',min:5,ing:[['platki',40,1],['mleko',120],['skyr',150],['borowki',100],['kakao',5]],how:'Płatki z mlekiem, skyrem i kakao na noc w lodówce, rano borówki.'},
+  {id:'p44',sw:1,t:'przekaska',fo:'',n:'Pudding chia z korzennym jabłkiem',min:5,ing:[['chia',20],['mleko',200],['jablko',120],['platki',20,1],['skyr',80]],how:'Chia i płatki w mleku na noc w lodówce, jabłko z cynamonem, skyr.'},
+  {id:'p45',sw:1,t:'przekaska',fo:'',n:'Kremowo-truskawkowe chia',min:5,ing:[['chia',20],['mleko',150],['skyr',150],['truskawki',150],['platki',15,1]],how:'Chia i płatki w mleku na noc, skyr i truskawki rozgniecione na wierzch.'},
 ];
 
 // ---------- Dane: aktywności. MET z Compendium; "niesprawdzone" = wartość nie weryfikowana ze źródłem ----------
@@ -1188,8 +1285,8 @@ const STEPS={
   o19:['Kurczaka, paprykę i cukinię pokrój w kostkę, wymieszaj z oliwą, solą, papryką i czosnkiem.','Rozłóż na blasze z papierem, piecz 18 min w 220°C.',GROATS],
   o20:['Fasolę z puszki przepłucz na sicie.','Wymieszaj z tuńczykiem, pokrojonym pomidorem i ogórkiem, oliwą, sokiem z cytryny i pieprzem.','Chleb żytni podaj obok.'],
   o21:['Bataty pokrój w kostkę, wymieszaj z połową oliwy, piecz 15 min w 200°C.','Dołóż dorsza skropionego resztą oliwy, z ziołami i solą, piecz kolejne 15 min.','Brokuł w misce z 2 łyżkami wody, mikrofala pod przykryciem 4 min.'],
-  s7:['Twaróg, jajko i płatki rozgnieć widelcem w misce.','Dodaj starte jabłko i cynamon, wymieszaj.','Łyżką nałóż 6-8 małych placków na blachę z papierem do pieczenia.','Piecz 15 min w 190°C. Słodycz daje jabłko, bez cukru.'],
-  s8:['Twaróg rozetrzyj widelcem z łyżką mleka i kilkoma kroplami aromatu waniliowego.','Na wierzch wyłóż owoce, mrożone rozmroź 1 min w mikrofali.','Posyp posiekanymi orzechami. Bez cukru: słodycz dają owoce.'],
+  s7:['Twaróg, jajko i płatki rozgnieć widelcem w misce.','Dodaj starte jabłko i cynamon, wymieszaj.','Łyżką nałóż 6-8 małych placków na blachę z papierem do pieczenia.','Piecz 15 min w 190°C. Słodycz daje jabłko.'],
+  s8:['Twaróg rozetrzyj widelcem z łyżką mleka i kilkoma kroplami aromatu waniliowego.','Na wierzch wyłóż owoce, mrożone rozmroź 1 min w mikrofali.','Posyp posiekanymi orzechami. Słodycz dają owoce.'],
   s9:['Wieczorem wymieszaj w słoiku płatki, skyr, mleko, starte jabłko i cynamon.','Zamknij i wstaw do lodówki na noc.','Rano posyp orzechami. Jedz na zimno albo podgrzej 1 min w mikrofali.'],
   s6:['Kaszę przelej wrzątkiem na sicie, to usuwa gorycz.','Z mlekiem do dużej miski, mikrofala 8-10 min, mieszaj co 2 min.','Dodaj starte jabłko, cynamon i skyr.'],
   k1:['Twaróg rozgnieć ze szczypiorkiem i solą.','Rzodkiewkę pokrój w plasterki.','Podaj z chlebem.'],
@@ -1310,7 +1407,72 @@ const STEPS={
   o39:['Ryż ugotuj w garnku według opakowania.','Tofu w kostce zrumień na patelni z oliwą, odłóż.','Na tej samej patelni podsmaż brokuł, marchew i paprykę 6 min, ułóż w misce z ryżem i tofu.'],
   o40:['Makaron ugotuj według opakowania.','Cebulę podsmaż na patelni z oliwą, dodaj szpinak do zwiędnięcia i czosnek.','Wymieszaj z makaronem i rozgniecionym twarogiem, dopraw pieprzem.'],
   o41:['Cebulę podsmaż w garnku z oliwą i przyprawą curry.','Dodaj batata w kostce i pomidory, gotuj 15 min.','Dodaj ciecierzycę i szpinak na 3 min, podaj ze skyrem.'],
-  o42:['Ziemniaki pokrój w cienkie plastry, pieczarki z cebulą podsmaż na patelni.','Ułóż warstwami w naczyniu, zalej jogurtem roztrzepanym z jajkiem, posyp serem.','Zapiekaj 30 min w 200°C.']
+  o42:['Ziemniaki pokrój w cienkie plastry, pieczarki z cebulą podsmaż na patelni.','Ułóż warstwami w naczyniu, zalej jogurtem roztrzepanym z jajkiem, posyp serem.','Zapiekaj 30 min w 200°C.'],
+  o43:['Tortellini ugotuj w garnku według opakowania, odcedź i ostudź.','Jogurt wymieszaj z przeciśniętym ząbkiem czosnku, solą i pieprzem.','Szynkę, ogórek i paprykę pokrój w kostkę, wymieszaj z kukurydzą, posiekaną rukolą, tortellini i sosem.'],
+  o44:['Tortellini ugotuj w garnku według opakowania.','Pieczarki w plasterkach podsmaż na suchej patelni 5 min, dodaj szpinak do zwiędnięcia.','Twaróg rozgnieć z mlekiem i czosnkiem, wmieszaj na patelnię z tortellini, podgrzej 1 min i posyp startym parmezanem.'],
+  o45:['Cebulę i mięso zrumień na patelni.','Dodaj pomidory, połamane płaty makaronu i 150 ml wody, duś pod przykryciem 15 min, mieszając.','Połóż mozzarellę w plastrach, przykryj na 2 min, aż się roztopi.'],
+  o46:['Paprykę w paskach skrop oliwą i piecz 20 min w 200°C.','Makaron ugotuj w garnku według opakowania.','Wymieszaj makaron z papryką, posiekanymi suszonymi pomidorami i rozgniecionym twarogiem.'],
+  o47:['Makaron ugotuj w garnku według opakowania.','Kurczaka w kawałkach zrumień na patelni, dodaj czosnek i posiekane suszone pomidory.','Wlej mleko, wsyp parmezan i szpinak, gotuj 3 min, wymieszaj z makaronem.'],
+  o48:['Makaron ugotuj w garnku według opakowania.','Indyka w kostce zrumień na patelni z oliwą, dodaj cebulę i poszatkowaną kapustę.','Duś pod przykryciem 15 min, dopraw pieprzem i kminkiem, wymieszaj z makaronem.'],
+  o49:['Makaron ugotuj w garnku według opakowania.','Kurczaka w kawałkach zrumień na patelni z oliwą, dodaj czosnek i płatki chili.','Wlej pomidory, duś 8 min i wymieszaj z makaronem.'],
+  o50:['Makaron ugotuj w garnku, na ostatnie 3 min wrzuć różyczki brokułu.','Twaróg rozgnieć z mlekiem i pieprzem, wymieszaj z makaronem i brokułem w naczyniu.','Posyp startym serem i zapiekaj 20 min w 200°C.'],
+  o51:['Kurczaka w kostce i cebulę zrumień w garnku z oliwą.','Wsyp drobny makaron (orzo), posiekane suszone pomidory i wlej 250 ml wody, gotuj 10 min, mieszając.','Dodaj szpinak i gotuj jeszcze 1 min.'],
+  o52:['Kaszę ugotuj w garnku według opakowania.','Kurczaka w kawałkach zrumień na patelni z oliwą, dodaj czosnek i szpinak do zwiędnięcia.','Wymieszaj z kaszą, posyp pokruszoną fetą.'],
+  o53:['Kaszę ugotuj w garnku według opakowania.','Mięso wymieszaj z drobno startą cebulą, uformuj klopsiki, zrumień na patelni.','Wlej pomidory, duś 15 min pod przykryciem; marchew zetrzyj na surówkę.'],
+  o54:['Cukinię, paprykę i bakłażana w kostce wymieszaj z oliwą, piecz 25 min w 200°C.','Kuskus zalej wrzątkiem 1:1,5 i przykryj na 5 min.','Wymieszaj kuskus z warzywami, połóż porwaną mozzarellę, polej skyrem z bazylią i czosnkiem.'],
+  o55:['Drobny makaron (orzo) ugotuj w garnku według opakowania.','Cukinię i paprykę podsmaż na patelni 6 min, wymieszaj z makaronem i jogurtem poza ogniem.','Halloumi w plastrach zrumień na suchej patelni po 2 min z każdej strony, połóż na wierzch.'],
+  o56:['Kurczaka w kostce i cebulę podsmaż w garnku z oliwą.','Dodaj ryż, pomidory i 250 ml wody, gotuj na małym ogniu 25 min, mieszając i dolewając wody.','Wmieszaj starty parmezan.'],
+  o57:['Cebulę podsmaż w garnku z oliwą, dodaj ryż, pomidory i 250 ml wody.','Gotuj na małym ogniu 25 min, mieszając i dolewając wody.','Dodaj rozmrożone krewetki, czosnek i płatki chili, gotuj 4 min, wmieszaj parmezan.'],
+  o58:['Ryż ugotuj w garnku według opakowania.','Kurczaka w kawałkach zrumień na patelni z oliwą, cebulą i przyprawą garam masala.','Wlej pomidory i duś 10 min, zdejmij z ognia i wmieszaj jogurt.'],
+  o59:['Ryż ugotuj w garnku według opakowania.','Kurczaka w kawałkach podsmaż w drugim garnku z oliwą i przyprawą curry.','Dodaj dynię w kostce i pomidory, gotuj 15 min, potem ciecierzycę i szpinak na 3 min.'],
+  o60:['Ryż ugotuj w garnku, na ostatnie 4 min dorzuć różyczki brokułu.','Kurczaka w kawałkach zrumień na patelni z oliwą i startym imbirem.','Dodaj sok wyciśnięty z połowy pomarańczy i kawałki drugiej połowy, duś 3 min, podaj z ryżem i brokułem.'],
+  o61:['Ziemniaki ugotuj w garnku.','Por w półplasterkach podsmaż na patelni z oliwą 5 min, połóż dorsza, duś pod przykryciem 8 min.','Zdejmij z ognia, wmieszaj jogurt z koperkiem, podaj z ziemniakami.'],
+  o62:['Bataty w kostce piecz 25 min w 200°C, po 13 min dołóż łososia.','Kapustę poszatkuj i duś na patelni z oliwą i odrobiną wody 10 min.','Podaj łososia z batatami i kapustą, skrop sokiem z cytryny.'],
+  o63:['Ryż ugotuj w garnku według opakowania.','Mięso zrumień na patelni, dodaj pomidory i ryż, dopraw oregano.','Cukinię przekrój wzdłuż, wydrąż, napełnij farszem, posyp mozzarellą i piecz 25 min w 200°C.'],
+  o64:['Bataty przekrój wzdłuż i piecz 30 min w 200°C.','Mięso zrumień na patelni, dodaj fasolę, kukurydzę, pomidory, kmin i paprykę, duś 8 min.','Nałóż farsz na bataty, na wierzch jogurt.'],
+  o65:['Ziemniaki ugotuj w garnku.','Z mięsa uformuj pulpety, zrumień na patelni, dodaj pieczarki w plasterkach i 100 ml wody, duś 12 min.','Zdejmij z ognia, wmieszaj jogurt, podaj z ziemniakami i startymi burakami.'],
+  o66:['Ziemniaki ugotuj w garnku i utłucz z połową mleka; jajka gotuj w drugim garnku 9 min.','Resztę mleka podgrzej w małym garnku z łyżeczką musztardy, zdejmij z ognia i wmieszaj skyr.','Polej sosem przekrojone jajka, podaj z puree i ogórkiem.'],
+  o67:['Bataty w kostce piecz 25 min w 200°C.','Pstrąga smaż na patelni grillowej po 4 min z każdej strony.','Sałatę i pomidor wymieszaj z oliwą, podaj z rybą i batatami.'],
+  o68:['Kaszę ugotuj w garnku według opakowania.','Indyka w kawałkach zrumień na patelni, wlej mleko i duś 10 min, aż sos zgęstnieje.','Marchew i jabłko zetrzyj na surówkę.'],
+  p7:['Awokado rozgnieć widelcem z solą i pieprzem, posmaruj chleb.','Połóż odsączonego tuńczyka i plastry pomidora.'],
+  p8:['Bułkę przekrój, posmaruj odsączonym serkiem wiejskim.','Połóż łososia i rukolę, posyp pestkami dyni.'],
+  p9:['Kurczaka w plastrach usmaż na patelni z oregano po 3 min z każdej strony.','Na chlebie ułóż rukolę, pomidor, kurczaka i pokruszoną fetę.'],
+  p10:['Chleb zrumień na suchej patelni po 2 min z każdej strony.','Ogórek zetrzyj, odciśnij, wymieszaj z jogurtem, czosnkiem i koperkiem.','Posmaruj grzanki tzatziki i połóż łososia.'],
+  p11:['Kurczaka w paskach usmaż na patelni z oregano 6 min.','Tortillę posmaruj jogurtem, ułóż kurczaka, ogórek, pomidor i pokruszoną fetę, zwiń.'],
+  p12:['Łososia posiekaj i rozgnieć widelcem z twarogiem i koperkiem.','Posmaruj chleb, połóż plastry ogórka.'],
+  p13:['Ciabattę przekrój, posmaruj odsączonym serkiem wiejskim.','Połóż łososia, dopraw pieprzem i koperkiem.'],
+  p14:['Twaróg rozgnieć z pieprzem i szczypiorkiem, posmaruj tortillę.','Ułóż sałatę, szynkę i paprykę w paskach, ciasno zwiń i pokrój w plastry.'],
+  p15:['Jajko ugotuj w garnku na twardo 9 min, ostudź.','Rozgnieć z tuńczykiem i jogurtem, posmaruj chleb, połóż ogórek.'],
+  p16:['Pomidorki przekrój, ogórek pokrój w kostkę.','Wymieszaj z serkiem, oliwą, bazylią i oregano, podaj z chlebem.'],
+  p17:['Pieczywo przekrój, posmaruj cienko pesto.','Połóż rozgnieciony twaróg i plastry pomidora, dopraw pieprzem.'],
+  p18:['Na tortilli ułóż rukolę, plastry mozzarelli i przekrojone pomidorki.','Dopraw pieprzem i bazylią, ciasno zwiń.'],
+  p19:['Kurczaka w paskach i paprykę usmaż na patelni z kminem 6 min, dodaj fasolę na 2 min.','Tortillę posmaruj jogurtem, nałóż farsz i zwiń.'],
+  p20:['Płatki upraż na suchej patelni 3 min, mieszając.','Wiśnie bez pestek podgrzej w małym garnku 3 min.','Na skyr wyłóż ciepłe wiśnie i płatki.'],
+  p21:['Twaróg rozgnieć z jajkiem i zmielonymi płatkami.','Nakładaj łyżką na rozgrzaną patelnię, smaż po 3 min z każdej strony.','Podaj z rozmrożonymi owocami.'],
+  p22:['Banana rozgnieć, wymieszaj ze skyrem i jajkiem.','Płatki wysyp na dno małego naczynia, wylej masę.','Piecz 25 min w 170°C, ostudź.'],
+  p23:['Twaróg zmiel z jajkiem i zmielonymi płatkami, uformuj wałek i pokrój na kluski.','Gotuj w garnku w osolonej wodzie 3 min od wypłynięcia.','Truskawki rozgnieć widelcem i polej kluski.'],
+  p24:['Skyr wymieszaj z cynamonem.','Dodaj jabłko w kostce, płatki i posiekane orzechy.'],
+  p25:['Mleko zagotuj w garnku, wsyp kaszę, gotuj 3 min, mieszając.','Jabłko w kostce praż na patelni z cynamonem i łyżką wody 5 min.','Kaszę wymieszaj ze skyrem, na wierzch jabłka.'],
+  p26:['Jabłka w kostce praż na patelni z cynamonem i łyżką wody 5 min.','Dodaj płatki i praż jeszcze 3 min, mieszając.','Podaj ciepłe na skyrze.'],
+  p27:['Ryż gotuj w garnku w mleku na małym ogniu 30 min, mieszając.','Ostudź, wymieszaj ze skyrem, na wierzch truskawki.'],
+  p28:['Ryż gotuj w garnku w mleku z wanilią na małym ogniu 30 min, mieszając.','Ostudź, wymieszaj ze skyrem, na wierzch mango w kostce.'],
+  p29:['Płatki gotuj w garnku w mleku 4 min.','Dodaj śliwki w kawałkach i cynamon, gotuj 1 min.','Podaj ze skyrem i posiekanymi orzechami.'],
+  p30:['W szklance układaj warstwy skyru, borówek i płatków.','Na wierzch posiekane orzechy.'],
+  p31:['Jabłko w plasterkach podsmaż na patelni z cynamonem 3 min.','Jajka roztrzep ze zmielonymi płatkami, zalej jabłka, smaż pod przykryciem 5 min.','Podaj ze skyrem.'],
+  p32:['Jajka roztrzep ze zmielonymi płatkami i przyprawą do piernika.','Wylej na patelnię, smaż pod przykryciem 5 min.','Podaj z gruszką w plasterkach i skyrem.'],
+  p33:['Wszystkie składniki z wanilią włóż do blendera.','Zmiksuj na gładko.'],
+  p34:['Owoce pokrój, włóż do blendera ze skyrem, płatkami i mlekiem.','Zmiksuj na gładko.'],
+  p35:['Wszystkie składniki włóż do blendera z 50 ml wody.','Zmiksuj na gładko.'],
+  p36:['Wszystkie składniki włóż do blendera.','Zmiksuj na gładko.'],
+  p37:['Pomarańczę obierz, owoce pokrój i włóż do blendera ze skyrem i płatkami.','Zmiksuj na gładko.'],
+  p38:['Wiśnie bez pestek, banan i płatki włóż do blendera ze skyrem i 50 ml wody.','Zmiksuj na gładko.'],
+  p39:['Kiwi obierz, włóż do blendera z bananem, skyrem, płatkami i 50 ml wody.','Zmiksuj na gładko.'],
+  p40:['Jabłko pokrój, włóż do blendera ze skyrem, płatkami, mlekiem, cynamonem i imbirem.','Zmiksuj na gładko.'],
+  p41:['Owoce pokrój, włóż do blendera z orzechami, płatkami, skyrem i 50 ml wody.','Zmiksuj na gładko.'],
+  p42:['Płatki wymieszaj z mlekiem i skyrem w słoiku, odstaw na noc do lodówki.','Rano dodaj owoce leśne i maliny.'],
+  p43:['Płatki wymieszaj z mlekiem, skyrem i kakao w słoiku, odstaw na noc do lodówki.','Rano dodaj borówki.'],
+  p44:['Chia i płatki wymieszaj z mlekiem w słoiku, po 10 min jeszcze raz zamieszaj i odstaw na noc do lodówki.','Rano dodaj skyr i jabłko w kostce z cynamonem i goździkami.'],
+  p45:['Chia i płatki wymieszaj z mlekiem w słoiku, po 10 min zamieszaj i odstaw na noc do lodówki.','Rano wymieszaj ze skyrem, na wierzch rozgniecione truskawki.']
 };
 function eqOf(m){const s=(STEPS[m.id]||[m.how]).join(' '),e=[];if(/patelni|garnk|płyt/i.test(s))e.push('płyta');if(/°C/.test(s))e.push('piekarnik');if(/mikrofal/i.test(s))e.push('mikrofala');if(/blender/i.test(s))e.push('blender');return e.length?e:['bez gotowania']}
 function hhm(id,g){const r=Math.round(g/5)*5,half=v=>Math.round(v*2)/2,f=n=>String(n).replace('.',','),pl=(n,a,b)=>n===1?a:b;if(id==='jajko'){const n=Math.max(1,half(g/60));return `${f(n)} szt. (${r} g)`}if(id==='oliwa'){const n=Math.max(0.5,half(g/10));return `${f(n)} ${pl(n,'łyżka','łyżki')} (${r} g)`}if(id==='chleb'){const n=Math.max(0.5,half(g/40));return `${f(n)} ${pl(n,'kromka','kromki')} (${r} g)`}return `${r} g`}
@@ -1419,22 +1581,27 @@ function warmTimer(on){if(WARM_UI.timer){clearInterval(WARM_UI.timer);WARM_UI.ti
   WARM_UI.timer=setInterval(()=>{if(WARM_UI.left>0)WARM_UI.left--;const t=document.getElementById('warm_t');if(t)t.textContent=warmSec(WARM_UI.left);
     if(!WARM_UI.left){clearInterval(WARM_UI.timer);WARM_UI.timer=0;const L=warmList(),nx=L[WARM_UI.step+1],sr=document.getElementById('sr');if(sr)sr.textContent='Koniec ćwiczenia. '+(nx?'Następne: '+nx.n:'To ostatnie ćwiczenie.')}},1000)}
 function warmStepHtml(){const L=warmList(),i=Math.min(WARM_UI.step,L.length-1),x=L[i],last=i===L.length-1,nx=L[i+1];
-  return `<section class="warm warm-step" data-warm="step"><p class="warm-n">Rozgrzewka · ${i+1} z ${L.length}</p><div class="warm-prog" aria-hidden="true"><i style="width:${Math.round((i+1)*100/L.length)}%"></i></div>`
+  return `<section class="warm warm-step" data-warm="step"><p class="warm-n">Rozgrzewka · ${i+1} z ${L.length}</p>${i===0?WARM_WARN:''}<div class="warm-prog" aria-hidden="true"><i style="width:${Math.round((i+1)*100/L.length)}%"></i></div>`
     +`<div class="warm-big${WARM_UI.paused?' paused':''}">${warmFig(x.fig,true,x.n)}</div><h2 id="warm_h" tabindex="-1">${esc(x.n)}</h2><p class="warm-d">${esc(x.dose)}</p><p>${esc(x.how)}</p>`
     +(x.sec?`<p class="warm-timer"><span id="warm_t">${warmSec(WARM_UI.left!=null?WARM_UI.left:x.sec)}</span> <span class="small muted">zostało</span></p>`:'')
     +`<div class="warm-ctl"><button class="btn ghost" data-warmprev="1"${i?'':' disabled'}>Wstecz</button><button class="btn ghost" data-warmpause="1" aria-pressed="${WARM_UI.paused}">Zatrzymaj ruch</button>`
     +(last?'<button class="btn" data-warmdone="1">Zakończ</button>':'<button class="btn" data-warmnext="1">Dalej</button>')+'</div>'
     +`<p class="small muted">${nx?'Dalej: '+esc(nx.n)+'.':'To ostatnie ćwiczenie.'} <span id="warm_lock"${WARM_UI.locked?'':' hidden'}>Ekran nie gaśnie w trakcie rozgrzewki.</span></p><p><button class="linkbtn small" data-warmexit="1">Przerwij rozgrzewkę</button></p></section>`}
+// Ostrzeżenie przy rozejściu mięśni brzucha: w rozwiniętej liście i na pierwszym kroku „krok po kroku” (lista bywa zwinięta)
+const WARM_WARN='<p class="warm-warn"><b>Bez brzuszków.</b> Przy rozejściu mięśni brzucha unikaj ćwiczeń, przy których brzuch uwypukla się do przodu, np. brzuszków; wstawaj z leżenia przez bok. Plan ćwiczeń przy rozejściu ustala fizjoterapeuta.</p>';
 function warmHtml(){const k=todayKey();if(WARM_UI.step!=null)return warmStepHtml();
   if(warmDone(k))return '<section class="warm warm-line" data-warm="card"><span>Rozgrzewka zrobiona</span><button class="btn ghost small" data-warmagain="1">Powtórz</button></section>';
   if(WARM_UI.skip===k)return '<section class="warm warm-line" data-warm="card"><span>Rozgrzewka pominięta dziś</span><button class="btn ghost small" data-warmshow="1">Pokaż</button></section>';
-  const full=!!(S.warm||{}).full,L=warmList();let h=`<section class="warm" data-warm="card"><h2>Rozgrzewka</h2><p class="small muted warm-meta">ok. ${full?10:6} min · ${L.length} ćwiczeń</p>`
+  const full=!!(S.warm||{}).full,L=warmList();
+  // Zwinięta do jednej linii (prośba 01.12.2026): Pokaż rozwija listę, długość, uwagi i „Pomiń dziś”; Zaczynam od razu prowadzi krok po kroku
+  if(!WARM_UI.open)return `<section class="warm warm-line warm-c" data-warm="card" aria-label="Rozgrzewka"><span>Rozgrzewka <span class="small muted warm-meta">· ok. ${full?10:6} min</span></span><span class="warm-lb"><button class="btn ghost small" data-warmopen="1" aria-expanded="false">Pokaż</button><button class="btn small" data-warmgo="1">Zaczynam</button></span></section>`;
+  let h=`<section class="warm" data-warm="card"><h2>Rozgrzewka</h2><button class="btn ghost small warm-zw" data-warmopen="0" aria-expanded="true">Zwiń</button><p class="small muted warm-meta">ok. ${full?10:6} min · ${L.length} ćwiczeń</p>`
     +`<div class="warm-mode" role="group" aria-label="Długość rozgrzewki"><button data-warmmode="short" aria-pressed="${!full}">Krótka, 6 min</button><button data-warmmode="full" aria-pressed="${full}">Pełna, 10 min</button></div>`
     +'<p class="small muted">Przed treningiem. Ruch bez bólu; jeśli coś boli, pomiń to ćwiczenie.</p>';
   let p=0;L.forEach(x=>{if(x.part!==p){p=x.part;h+=`<h3 class="warm-part">${p}. ${WARM_PART[p]}</h3>`}const s=WARM_SRC[x.src];
     h+=`<div class="warm-ex" data-warmex="${x.id}">${warmFig(x.fig,false,x.n)}<div><b>${esc(x.n)}</b><p class="warm-d">${esc(x.dose)}</p><p class="small">${esc(x.how)}</p><p class="small muted srcone">Źródło: <a href="${s.u}" target="_blank" rel="noopener">${esc(s.t)}</a></p></div></div>`});
   if(!full)h+='<p class="small muted">W pełnej dochodzą: przechylenie miednicy, kołysanie kolan, rozciąganie przodu biodra.</p>';
-  h+='<p class="warm-warn"><b>Bez brzuszków.</b> Przy rozejściu mięśni brzucha unikaj ćwiczeń, przy których brzuch uwypukla się do przodu, np. brzuszków; wstawaj z leżenia przez bok. Plan ćwiczeń przy rozejściu ustala fizjoterapeuta.</p>'
+  h+=WARM_WARN
     +fold('warmlim','Czego Miara nie obiecuje','<ul class="small"><li>Nie ma badania, które pokazuje, że te ćwiczenia korygują przodopochylenie miednicy; zestaw rozgrzewa i uczy ustawienia miednicy.</li><li>Ćwiczenia brzucha po porodzie zmniejszają odstęp między mięśniami w niewielkim stopniu, a pewność dowodów jest niska.</li><li>W ciąży albo niedługo po porodzie zapytaj najpierw o ruch.</li></ul>')
     +'<div class="warm-go"><button class="btn ghost" data-warmskip="1">Pomiń dziś</button><button class="btn" data-warmgo="1">Zaczynam rozgrzewkę</button></div></section>';
   return h}
@@ -1937,7 +2104,7 @@ function chipsOf(m){return new Set(m.ing.map(x=>ING[x[0]].chip).filter(Boolean))
 // Rodzaj dania (makieta miara-posilki-filtry.html, 29.11.2026): z głównego źródła białka w składnikach. Mięso i ryba przed oznaczeniem „Słodkie”,
 // potem grupa z największą ilością białka (jajka, nabiał, reszta = roślinne). Reguła aplikacji
 const KAT=[['drob','Drób'],['mieso','Mięso'],['ryba','Ryba'],['jajka','Jajka'],['nabial','Nabiał'],['roslinne','Roślinne'],['slodkie','Na słodko']];
-const KAT_G={kurczak_piers:'drob',kurczak_udko:'drob',indyk_piers:'drob',indyk_miel:'drob',dorsz:'ryba',losos:'ryba',losos_wedz:'ryba',makrela:'ryba',tunczyk:'ryba',jajko:'jajka',twarog:'nabial',skyr:'nabial',jogurt:'nabial',mleko:'nabial',serek_wiejski:'nabial',feta:'nabial',mozzarella:'nabial',ser_zolty:'nabial',szynka_dojrz:'mieso'};
+const KAT_G={kurczak_piers:'drob',kurczak_udko:'drob',indyk_piers:'drob',indyk_miel:'drob',dorsz:'ryba',losos:'ryba',losos_wedz:'ryba',makrela:'ryba',tunczyk:'ryba',jajko:'jajka',twarog:'nabial',skyr:'nabial',jogurt:'nabial',mleko:'nabial',serek_wiejski:'nabial',feta:'nabial',mozzarella:'nabial',ser_zolty:'nabial',szynka_dojrz:'mieso',szynka_ind:'drob',parmezan:'nabial',halloumi:'nabial',krewetki:'ryba',pstrag:'ryba',wolowina:'mieso'};
 function katOf(m){const p={drob:0,mieso:0,ryba:0,jajka:0,nabial:0,roslinne:0};m.ing.forEach(([k,g])=>{p[KAT_G[k]||'roslinne']+=g*ING[k].p/100});
   if(p.drob+p.mieso+p.ryba>0)return ['drob','mieso','ryba'].reduce((b,k)=>p[k]>p[b]?k:b,'drob');if(m.sw)return 'slodkie';return ['jajka','nabial','roslinne'].reduce((b,k)=>p[k]>p[b]?k:b,'jajka')}
 // Forma dania (makieta miara-posilki-forma.html, 30.11.2026): zapisana przy daniu (pole fo, '' = świadomie bez formy), nie zgadywana z nazwy.
@@ -2288,6 +2455,7 @@ const SRC={
   reicks:['https://pubmed.ncbi.nlm.nih.gov/28958671/','Reicks 2018 (nauka gotowania)'],
   frida:['https://doi.org/10.11583/DTU.32312844','Duńska baza składu żywności Frida 6.1 (DTU)'],
   cofid:['https://www.gov.uk/government/publications/composition-of-foods-integrated-dataset-cofid','CoFID 2021 (McCance i Widdowson)'],
+  fdcTortellini:['https://fdc.nal.usda.gov/food-details/172094/nutrients','USDA: tortellini z serem (przed gotowaniem)'],
   ehisPl:['https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/hlth_ehis_bm1u','Eurostat EHIS 2019: BMI w Polsce według płci, wieku i miejsca zamieszkania'],
   who2020:['https://pubmed.ncbi.nlm.nih.gov/33239350/','Bull i in. 2020: wytyczne WHO dotyczące aktywności fizycznej'],
   vissers:['https://pubmed.ncbi.nlm.nih.gov/23409182/','Vissers i in. 2013: trening tlenowy a tłuszcz trzewny (metaanaliza)'],
@@ -2939,7 +3107,7 @@ function tileFit(root){if(!root||typeof root.querySelectorAll!=='function'||type
 // Po załadowaniu czcionek szerokość słów jest inna: kolumny kafelków liczone ponownie
 if(typeof document!=='undefined'&&document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>tileFit(document.getElementById('main'))).catch(()=>{});
 if(typeof window!=='undefined'&&window.addEventListener){window.addEventListener('resize',()=>{tileFit(document.getElementById('main'));if(TOUR)tourPlace()});document.addEventListener('toggle',()=>tileFit(document.getElementById('main')),true)}
-function render(){if(typeof document!=='undefined'&&document.body&&document.body.classList){/* przerysowanie w trakcie wejścia kończy wejście: nowa treść bez przenikania */if(ENTRY_ON)entryEnd();document.body.classList.toggle('hrestop',(['day','meals','train'].includes(S.tab)&&!S.lite&&S.onb)||S.tab==='intro');}if(S.tab!=='day'){LITE_UI.focus='';LITE_UI.say=''}if(S.tab!=='labs')LAB_KEEP=null;if(typeof document!=='undefined'&&document.documentElement&&document.documentElement.dataset){document.documentElement.dataset.pm=S.pmLeft?'l':'r';document.documentElement.dataset.still=(S.still||S.focus)?'1':'';document.documentElement.dataset.nowe=S.nowe===false?'0':''}if(S.focus&&typeof PET!=='undefined'&&PET.drop)PET.drop();startSync();renderTabs();{if(S.tab!=='meals')FSH=null;const sh=document.getElementById('sheet');if(sh)sh.innerHTML=SHEET?sheetHtml():DOP?dopHtml():TODAY?todayHtml():FSH?fshHtml():'';const db=document.getElementById('dbar');if(db){const bh=barHtml();db.innerHTML=bh;if(document.body&&document.body.classList)document.body.classList.toggle('hasbar',!!bh);navH()}}({help:renderHelp,meals:renderMeals,train:renderTrain,day:renderDay,set:renderSet,sos:renderSos,health:renderHealth,labs:renderLabs,visit:renderVisit,intro:renderIntro,review:renderReview,krok:renderKrok,import:renderImport,recipe:renderRecipe,knee:renderKnee,mob:renderMob,impact:renderImpact,challenge:renderChallenge,pet:renderPet}[S.tab]||renderDay)();{const t=tipHtml(S.tab),el=document.getElementById('main');if(t){const H=el.innerHTML,e=H.indexOf('<section class="hres"')===0?H.indexOf('</section>')+10:0;el.innerHTML=H.slice(0,e)+t+H.slice(e)}if(S.tab==='health'||S.tab==='set')el.innerHTML=jaSw()+el.innerHTML}if(DEMO)document.getElementById('main').insertAdjacentHTML('afterbegin','<div class="note demo">'+(DEMO_N?`<details class="demochk" data-fold="demochk"${OPEN_F.has('demochk')?' open':''}><summary><b>Scenariusz: ${SCEN[DEMO_N].t}</b></summary><p class="small">Sprawdź: ${SCEN[DEMO_N].chk} Nic się nie zapisuje.</p></details>`:'<span><b>Tryb pokazowy</b>, nic się nie zapisuje</span>')+'<button class="btn ghost small" data-demoexit="1">Wyjdź</button></div>');if(S.focus){const mt=skupMain(S.tab);if(mt)SKUP.fold(document.getElementById('main'),mt,'skupmore-'+S.tab,OPEN_F.has('skupmore-'+S.tab),'Więcej na tym ekranie')}if(typeof WPISY!=='undefined')WPISY.mount(document.getElementById('main'),{done:id=>{save();renderKeep((id&&document.getElementById(id))||document.activeElement);liteAfter()},say:t=>{const sr=document.getElementById('sr');if(sr)sr.textContent=t}});tileLabels(document.getElementById('main'));tileLabels(document.getElementById('sheet'));{const mn=document.getElementById('main');if(mn&&typeof mn.insertAdjacentHTML==='function'){const g=skrotyHtml(mn.textContent);if(g)mn.insertAdjacentHTML('beforeend',g)}}{const tw=document.getElementById('tour');if(tw){tw.innerHTML=TOUR?tourHtml():'';if(tw.classList&&tw.classList.toggle)tw.classList.toggle('on',!!TOUR);if(TOUR)tourPlace()}}if(S.tab==='set')silDraw();if(FSH&&FSH_FOC&&typeof document!=='undefined'&&document.querySelector){const b=document.querySelector('#sheet '+FSH_FOC);FSH_FOC='';if(b&&b.focus)b.focus()}PET.flush()}
+function render(){if(typeof document!=='undefined'&&document.body&&document.body.classList){/* przerysowanie w trakcie wejścia kończy wejście: nowa treść bez przenikania */if(ENTRY_ON)entryEnd();document.body.classList.toggle('hrestop',(['day','meals','train'].includes(S.tab)&&!S.lite&&S.onb)||S.tab==='intro');}if(S.tab!=='day'){LITE_UI.focus='';LITE_UI.say=''}if(S.tab!=='labs')LAB_KEEP=null;if(typeof document!=='undefined'&&document.documentElement&&document.documentElement.dataset){document.documentElement.dataset.pm=S.pmLeft?'l':'r';document.documentElement.dataset.tab=S.tab||'';document.documentElement.dataset.still=(S.still||S.focus)?'1':'';document.documentElement.dataset.nowe=S.nowe===false?'0':''}if(S.focus&&typeof PET!=='undefined'&&PET.drop)PET.drop();startSync();renderTabs();{if(S.tab!=='meals')FSH=null;const sh=document.getElementById('sheet');if(sh)sh.innerHTML=SHEET?sheetHtml():DOP?dopHtml():TODAY?todayHtml():FSH?fshHtml():'';const db=document.getElementById('dbar');if(db){const bh=barHtml();db.innerHTML=bh;if(document.body&&document.body.classList)document.body.classList.toggle('hasbar',!!bh);navH()}}({help:renderHelp,meals:renderMeals,train:renderTrain,day:renderDay,set:renderSet,sos:renderSos,health:renderHealth,labs:renderLabs,visit:renderVisit,intro:renderIntro,review:renderReview,krok:renderKrok,import:renderImport,recipe:renderRecipe,knee:renderKnee,mob:renderMob,impact:renderImpact,challenge:renderChallenge,pet:renderPet}[S.tab]||renderDay)();{const t=tipHtml(S.tab),el=document.getElementById('main');if(t){const H=el.innerHTML,e=H.indexOf('<section class="hres"')===0?H.indexOf('</section>')+10:0;el.innerHTML=H.slice(0,e)+t+H.slice(e)}if(S.tab==='health'||S.tab==='set')el.innerHTML=jaSw()+el.innerHTML}if(DEMO)document.getElementById('main').insertAdjacentHTML('afterbegin','<div class="note demo">'+(DEMO_N?`<details class="demochk" data-fold="demochk"${OPEN_F.has('demochk')?' open':''}><summary><b>Scenariusz: ${SCEN[DEMO_N].t}</b></summary><p class="small">Sprawdź: ${SCEN[DEMO_N].chk} Nic się nie zapisuje.</p></details>`:'<span><b>Tryb pokazowy</b>, nic się nie zapisuje</span>')+'<button class="btn ghost small" data-demoexit="1">Wyjdź</button></div>');if(S.focus){const mt=skupMain(S.tab);if(mt)SKUP.fold(document.getElementById('main'),mt,'skupmore-'+S.tab,OPEN_F.has('skupmore-'+S.tab),'Więcej na tym ekranie')}if(typeof WPISY!=='undefined')WPISY.mount(document.getElementById('main'),{done:id=>{save();renderKeep((id&&document.getElementById(id))||document.activeElement);liteAfter()},say:t=>{const sr=document.getElementById('sr');if(sr)sr.textContent=t}});tileLabels(document.getElementById('main'));tileLabels(document.getElementById('sheet'));{const mn=document.getElementById('main');if(mn&&typeof mn.insertAdjacentHTML==='function'){const g=skrotyHtml(mn.textContent);if(g)mn.insertAdjacentHTML('beforeend',g)}}{const tw=document.getElementById('tour');if(tw){tw.innerHTML=TOUR?tourHtml():'';if(tw.classList&&tw.classList.toggle)tw.classList.toggle('on',!!TOUR);if(TOUR)tourPlace()}}if(S.tab==='set')silDraw();if(FSH&&FSH_FOC&&typeof document!=='undefined'&&document.querySelector){const b=document.querySelector('#sheet '+FSH_FOC);FSH_FOC='';if(b&&b.focus)b.focus()}PET.flush()}
 // Komunikat: czas z długości tekstu, 3-12 s, wydłużany albo wyłączany w Ustawieniach (WCAG 2.2.1); zawsze z zamknięciem.
 // Drugi argument: liczba (najkrótszy czas w ms) albo {act,arg,label} (przycisk przejścia), {focus} (pole do pokazania)
 function toastMs(t){const m={std:1,long:2,stay:0}[S.toastLen];return (m==null?1:m)*Math.min(12000,Math.max(3000,1500+String(t).length*60))}
@@ -3249,6 +3417,7 @@ else if(d.krokrep){kStart(S.krok.step);toast('Powtarzasz krok od tego tygodnia')
   else if(d.warmmode){S.warm=S.warm||{};S.warm.full=d.warmmode==='full'}
   else if(d.warmskip){WARM_UI.skip=todayKey()}
   else if(d.warmshow){WARM_UI.skip=''}
+  else if(d.warmopen){WARM_UI.open=d.warmopen==='1';render();const f=document.querySelector('#main [data-warm="card"] [data-warmopen]');if(f&&f.focus)f.focus({preventScroll:true});return}
   else if(d.warmgo||d.warmagain){WARM_UI.step=0;WARM_UI.paused=false;WARM_UI.focus=true;at.own=true;warmLock(true);warmTimer(true)}
   else if(d.warmnext||d.warmprev){WARM_UI.step=Math.max(0,Math.min(warmList().length-1,WARM_UI.step+(d.warmnext?1:-1)));WARM_UI.focus=true;at.own=true;warmTimer(true)}
   else if(d.warmpause){WARM_UI.paused=!WARM_UI.paused}
