@@ -2777,9 +2777,195 @@ function resTrainHtml(){const mk=mondayOf(new Date()),b=Date.parse(mk+'T12:00:00
     +`<button class="hinfo" data-trinfo="1" aria-label="Jak liczymy kalorie treningu"><span aria-hidden="true">i</span></button>`
     +`<div class="hwk" role="img" aria-label="Minuty ruchu w tym tygodniu: ${D.map((d,i)=>`${d} ${W[i]}`).join(', ')}">${D.map((d,i)=>`<span class="hwd${i===ti?' on':''}"><span class="hwb"><i style="height:${Math.round(W[i]/mx*100)}%"></i></span>${d}</span>`).join('')}</div>`
     +`<p class="hwn">W tym tygodniu ${fmt(tot)} min, w zeszłym ${fmt(prev)} min</p></section>`}
+// ---------- Joga i rozciąganie w Treningu (makieta miara-joga.html, 02.12.2026) ----------
+// Pozycje: Health and Wellbeing Queensland „Yoga for beginners” (liczba oddechów) i NHS (rozciąganie po ćwiczeniach 15-20 s, ćwiczenia gibkości).
+// Czas: 5 s na oddech to reguła aplikacji (źródło podaje oddechy, nie sekundy; mapa powiązań 80). Rysunki: silnik postaci z „Twojej sylwetki” (sylwetka.js).
+// Sesja zapisuje minuty ruchu bez kcal (brak sprawdzonej wartości MET dla jogi). Bez deski i brzuszków (NHS po porodzie); poziom 1 bez stania na jednej nodze.
+// Postać z przodu (wersja 2, 02.12.2026): wymiary z ANSUR II (mediany z publicznych plików
+// https://www.openlab.psu.edu/ansur2/, 4082 mężczyzn i 1986 kobiet, odczyt 02.12.2026), w skali silnika sylwetki:
+// 0,929 jednostki na cm (długość ramienia i przedramienia silnika = ANSUR II), kobieta w skali wzrostu mężczyzny (jak NOTCH w sylwetka.js).
+// Obwody kończyn zamienione na szerokość z przodu: obwód / π (ramię i przedramię bez napięcia: × 0,9).
+// P: hd przechylenie głowy, turn obrót głowy (-1..1, strzałka), bend skłon tułowia w bok (wokół grzebienia biodrowego),
+// aL/aR odwiedzenie ramienia (0 w dół, 90 poziomo, 180 w górę), eL/eR zgięcie łokcia, lL/lR odwiedzenie uda, kL/kR zgięcie kolana,
+// turn bez arrow: tylko kierunek spojrzenia (np. wojownik II patrzy nad przednią dłoń); fL/fR stopa (0 palcami do widza, 1 bokiem na zewnątrz), hy wysokość stawów biodrowych (stopy na 181).
+var YANS = {
+  m: { stature: 175.5, troch: 89.9, acrom: 143.9, cerv: 151.7, ilio: 106.1, omph: 105.5, crotch: 84.5, biac: 41.5, bidelt: 50.9, chest: 28.9, waist: 32.5, hip: 34.4,
+    head: 15.4, neckC: 39.5, thighC: 62.4, calfC: 39.2, bicC: 35.7, foreC: 31.0, wristC: 17.6, ankleC: 22.8, footB: 10.2, footL: 27.1, handB: 8.8, handL: 19.3 },
+  k: { stature: 162.6, troch: 84.4, acrom: 133.2, cerv: 139.3, ilio: 99.3, omph: 97.8, crotch: 78.0, biac: 36.5, bidelt: 45.0, chest: 26.8, waist: 29.8, hip: 35.3,
+    head: 14.7, neckC: 32.8, thighC: 61.3, calfC: 37.2, bicC: 30.4, foreC: 26.3, wristC: 15.4, ankleC: 21.5, footB: 9.3, footL: 24.6, handB: 7.8, handL: 18.0 } };
+function yogaFront(P, fig) {
+  const A = YANS[fig], s = 0.929 * (fig === 'k' ? 175.5 / 162.6 : 1), u = (cm) => cm * s, rC = (c, k) => u(c / Math.PI / 2) * (k || 1);
+  const R = Math.PI / 180, S = (a) => Math.sin(a * R), C = (a) => Math.cos(a * R), f = (n) => n.toFixed(1);
+  const cx = 110, hy = P.hy || 97.5, FL = 181, b = P.bend || 0, TH = 37.9, SH = 38.8, UA = 30, FA = 24.8;
+  const W = { sh: u(A.biac / 2), chest: u(A.chest / 2), waist: u(A.waist / 2), hip: u(A.hip / 2), head: u(A.head / 2), neck: rC(A.neckC),
+    thigh: rC(A.thighC), knee: rC(A.calfC) * 0.86, calf: rC(A.calfC), ankle: rC(A.ankleC), ua: rC(A.bicC, 0.9), fa: rC(A.foreC, 0.9), wrist: rC(A.wristC),
+    handL: u(A.handL), handB: u(A.handB / 2), footB: u(A.footB / 2), footL: u(A.footL) };
+  const Y = (cm) => hy - u(cm - A.troch); // wysokość punktu anatomicznego nad stawem biodrowym
+  const yTop = Y(A.stature), yCerv = Y(A.cerv), yChin = yCerv - 1, yShd = Y(A.acrom), yWaist = Y(A.omph), yIlio = Y(A.ilio), yCrotch = Y(A.crotch);
+  const piv = [cx, yIlio + 4], rot = (p, a, o) => { const d = [p[0] - o[0], p[1] - o[1]]; return [o[0] + d[0] * C(a) - d[1] * S(a), o[1] + d[0] * S(a) + d[1] * C(a)]; };
+  // skłon w bok jak kręgosłup: miednica zostaje, kąt narasta od grzebienia biodrowego przez SPH jednostek (odcinek lędźwiowy), wyżej tułów idzie prosto pod pełnym kątem
+  const SPH = 16, up = (x, y) => { const h = piv[1] - y; if (!b || h <= 0) return [cx + x, y]; const br = b * R, th = br * Math.min(h, SPH) / SPH;
+    let sx = SPH / br * (1 - Math.cos(th)), sy = SPH / br * Math.sin(th); if (h > SPH) { sx += (h - SPH) * Math.sin(br); sy += (h - SPH) * Math.cos(br); }
+    return [piv[0] + sx + x * Math.cos(th), piv[1] - sy + x * Math.sin(th)]; };
+  // gładki zamknięty kształt przez punkty (Catmull-Rom -> Bézier)
+  const path = (p, open) => { const n = p.length, g = (i) => p[open ? Math.max(0, Math.min(n - 1, i)) : (i + n) % n]; let d = `M${f(p[0][0])} ${f(p[0][1])}`;
+    for (let i = 0; i < (open ? n - 1 : n); i++) { const p0 = g(i - 1), p1 = g(i), p2 = g(i + 1), p3 = g(i + 2);
+      d += `C${f(p1[0] + (p2[0] - p0[0]) / 6)} ${f(p1[1] + (p2[1] - p0[1]) / 6)} ${f(p2[0] - (p3[0] - p1[0]) / 6)} ${f(p2[1] - (p3[1] - p1[1]) / 6)} ${f(p2[0])} ${f(p2[1])}`; }
+    return d + (open ? '' : 'Z'); };
+  // kończyna: punkty osi i półszerokości, normalne uśrednione w stawach, zaokrąglone końce
+  const limb = (J, Wd, flat) => { const L = [], Rr = [];
+    J.forEach((p, i) => { const a = J[Math.max(0, i - 1)], c = J[Math.min(J.length - 1, i + 1)], dx = c[0] - a[0], dy = c[1] - a[1], l = Math.hypot(dx, dy) || 1, n = [-dy / l, dx / l];
+      L.push([p[0] + n[0] * Wd[i], p[1] + n[1] * Wd[i]]); Rr.push([p[0] - n[0] * Wd[i], p[1] - n[1] * Wd[i]]); });
+    const e = J.length - 1, dE = [J[e][0] - J[e - 1][0], J[e][1] - J[e - 1][1]], lE = Math.hypot(...dE), d0 = [J[1][0] - J[0][0], J[1][1] - J[0][1]], l0 = Math.hypot(...d0);
+    const tip = [J[e][0] + dE[0] / lE * Wd[e] * 0.8, J[e][1] + dE[1] / lE * Wd[e] * 0.8], tail = [J[0][0] - d0[0] / l0 * Wd[0] * 0.6, J[0][1] - d0[1] / l0 * Wd[0] * 0.6];
+    if (flat === 'end') { const h = (a, c) => [lerp(a, c, 0.5)]; return path([...L, ...h(L[e], Rr[e]), ...Rr.reverse(), tail]); } // rękaw: zaokrąglona główka, prosty dół
+    if (flat) { const h = (a, c) => [lerp(a, c, 0.5)]; return path([...L, ...h(L[e], Rr[e]), ...Rr.reverse(), ...h(Rr[Rr.length - 1], L[0])]); } // ubranie: proste brzegi
+    return path([...L, tip, ...Rr.reverse(), tail]); };
+  const seg = (a, ang, len, side) => [a[0] + side * S(ang) * len, a[1] + C(ang) * len];
+  const lerp = (a, c, t) => [a[0] + (c[0] - a[0]) * t, a[1] + (c[1] - a[1]) * t];
+  // nogi: staw biodrowy tak, by udo dotykało szerokości bioder; kolano nad kostką przy zgięciu (podudzie wraca do pionu)
+  // siad (P.sit): udo skierowane do widza, w rzucie z przodu skrócone do 14% długości; podudzie pionowo, stopy płasko
+  const leg = (side, ab, kn) => { const h = [cx + side * (W.hip - W.thigh), hy], k = seg(h, ab, P.sit ? TH * 0.14 : TH, side), a = seg(k, ab - kn, SH, side);
+    return { h, k, a, d: limb([h, lerp(h, k, 0.45), k, lerp(k, a, 0.3), a], [W.thigh, W.thigh * 0.8, W.knee, W.calf, W.ankle]) }; };
+  const Lg = leg(-1, P.lL || 2, P.sit ? (P.lL || 2) : (P.kL || 0)), Rg = leg(1, P.lR || 2, P.sit ? (P.lR || 2) : (P.kR || 0));
+  const lift = Math.max(Lg.a[1], Rg.a[1]) - (FL - u(7.3)); // stopy na macie: cała postać w dół albo w górę o różnicę
+  const foot = (a, side, ft) => { const x = a[0], y = a[1], dir = side, hX = x - dir * (W.footB * (1 - ft) + 5 * ft), tX = x + dir * (W.footB * (1 - ft) + (W.footL - 5) * ft);
+    const yb = y + u(7.3); return path([[x - dir * W.ankle, y - 1], [hX - dir * 0.6, yb - 3.2], [hX, yb - 0.6], [tX - dir * 1.2, yb], [tX, yb - 2.2], [lerp([x + dir * W.ankle, y], [tX, yb - 2.6], 0.5)[0], y + 1.6 + 2.2 * ft], [x + dir * W.ankle, y - 1]]); };
+  // tułów (skóra): szyja, mięsień czworoboczny do barku, pacha, talia, grzebień biodrowy, biodro, krocze
+  const yNotch = yCerv + (fig === 'm' ? 7.41 : 6.65);
+  const torsoPts = (sd) => [up(sd * W.neck, yChin + 3), up(sd * W.neck * 1.05, yCerv + 2), up(sd * (W.sh - 4), yShd - 1.6), up(sd * (W.sh + 1), yShd + 1.5), up(sd * W.chest * 1.04, yShd + 13),
+    up(sd * W.waist * 0.97, yWaist - 6), up(sd * W.waist, yWaist), up(sd * W.hip * 0.97, yIlio + 4)];
+  // szerokość tułowia na wysokości y (te same punkty co kontur skóry): ubranie przylega do ciała, bez wałka nad biodrami
+  const TK = [[yShd + 13, W.chest * 1.04], [yWaist - 6, W.waist * 0.97], [yWaist, W.waist], [yIlio + 4, W.hip * 0.97], [hy, W.hip]].sort((p, q) => p[0] - q[0]);
+  const tw = (y) => { if (y <= TK[0][0]) return TK[0][1]; for (let i = 1; i < TK.length; i++) if (y <= TK[i][0]) { const [y0, w0] = TK[i - 1], [y1, w1] = TK[i]; return w0 + (w1 - w0) * (y - y0) / (y1 - y0 || 1); } return TK[TK.length - 1][1]; };
+  const torso = path([...torsoPts(-1), [cx - W.hip, hy], [cx - 2, yCrotch], [cx + 2, yCrotch], [cx + W.hip, hy], ...torsoPts(1).reverse()]);
+  // ręce: staw ramienny pod wyrostkiem barkowym; mięsień naramienny = szerokość ramienia przy barku
+  const arm = (side, ab, el) => { const s0 = up(side * (W.sh - 2.2), yShd + 2.6), a = ab - side * b, e = seg(s0, a, UA, side), w = seg(e, a - el, FA, side), dh = [w[0] - e[0], w[1] - e[1]], lh = Math.hypot(...dh), v = [dh[0] / lh, dh[1] / lh], n = [-v[1] * side, v[0] * side];
+    const hp = (t, o) => [w[0] + v[0] * W.handL * t + n[0] * o, w[1] + v[1] * W.handL * t + n[1] * o];
+    const hand = path([hp(0, W.wrist), hp(0.3, W.handB * 1.02), hp(0.55, W.handB * 0.95), hp(0.86, W.handB * 0.7), hp(1, 0), hp(0.86, -W.handB * 0.6), hp(0.52, -W.handB * 0.95),
+      hp(0.42, -W.handB * 1.25), hp(0.2, -W.handB * 1.05), hp(0, -W.wrist)]); // kciuk po stronie przyśrodkowej
+    return { s0, e, w, d: limb([s0, lerp(s0, e, 0.4), e, lerp(e, w, 0.25), w], [W.ua * 1.12, W.ua, W.ua * 0.72, W.fa, W.wrist]), hand, sleeve: limb([s0, lerp(s0, e, 0.2), lerp(s0, e, 0.4)], [W.ua * 1.2, W.ua * 1.12, W.ua * 1.08], 'end') }; };
+  const aL = arm(-1, P.aL == null ? 7 : P.aL, P.eL || 6), aR = arm(1, P.aR == null ? 7 : P.aR, P.eR || 6);
+  // odzież: mężczyzna koszulka do grzebienia biodrowego z krótkimi rękawami; kobieta top do linii pod biustem z szerokimi ramiączkami; szorty do 74% uda (jak w silniku)
+  const m = fig === 'm', yShort = yIlio + 3, yHem = m ? yShort + 3 : yShd + 21, hemS = (y0, y1, n) => Array.from({ length: n + 1 }, (_, i) => y0 + (y1 - y0) * i / n);
+  const sdC = (sd) => [up(sd * W.neck * 1.25, yCerv + 3.2), up(sd * (W.sh - 1), yShd), up(sd * (W.sh + 0.6), yShd + 2), ...hemS(yShd + 13, yHem, 4).map((y) => up(sd * (tw(y) + 0.5), y))];
+  const cR = sdC(1), cL = sdC(-1).reverse(), neckline = m ? [up(-W.neck * 0.9, yNotch - 2), up(0, yNotch + 0.6), up(W.neck * 0.9, yNotch - 2)] : [up(-W.neck * 1.1, yNotch + 1), up(0, yNotch + 5.5), up(W.neck * 1.1, yNotch + 1)];
+  const top = path([...cL, ...neckline, ...cR], true) + 'Z'; // boki gładko, dolny brzeg prosty (bez przestrzału w rogach)
+  const thW = (t) => t <= 0.45 ? W.thigh + (W.thigh * 0.8 - W.thigh) * t / 0.45 : W.thigh * 0.8 + (W.knee - W.thigh * 0.8) * (t - 0.45) / 0.55;
+  const sleeveLeg = (G) => { const e = P.sit ? 0.98 : 0.74; return limb([lerp(G.h, G.k, 0.04), lerp(G.h, G.k, 0.45), lerp(G.h, G.k, e)], [thW(0.04) + 0.4, thW(0.45) + 0.6, (P.sit ? W.thigh * 0.8 : thW(e)) + 0.6], true); }; // siad: nogawka zakrywa skrócone udo
+  const pS = (sd) => hemS(yShort, hy, 3).map((y) => [cx + sd * (tw(y) + 0.4), y]), pelvis = P.sit ? path([...pS(-1), [cx - W.hip - 0.4, hy + 4.4]], true) + `L${f(cx + W.hip + 0.4)} ${f(hy + 4.4)}` + path([...pS(1).reverse()], true).replace(/^M/, 'L') + 'Z' // siad z przodu: nogawki kończą się poziomo nad kolanami, krok niewidoczny
+    : path([...pS(-1), [cx - 3, yCrotch + 3], [cx + 3, yCrotch + 3], ...pS(1).reverse()], true) + 'Z'; // pas na grzebieniu biodrowym, przy osi skłonu
+  // głowa: oczy w połowie wysokości głowy, rozstaw źrenic ok. 6 jednostek, nos w połowie między oczami a brodą, usta w 1/3 od nosa; uszy od brwi do nosa
+  const hb = b + (P.hd || 0), nb = up(0, yCerv + 1), hTop = yTop, hH = yChin - hTop, hc0 = [cx, (hTop + yChin) / 2], hc = rot(up(0, hc0[1]), P.hd || 0, nb), t = P.turn || 0;
+  const H = (x, y) => rot([hc[0] + x, hc[1] + y], hb, hc), hw = W.head, hh = hH / 2, eyeY = 0, noseY = hh * 0.45, mouthY = hh * 0.68, ex = 3.1, sh = t * 3.2;
+  const headD = path([H(0, -hh), H(hw * 0.86, -hh * 0.72), H(hw, -hh * 0.1), H(hw * 0.92, hh * 0.38), H(hw * 0.62, hh * 0.82), H(0, hh), H(-hw * 0.62, hh * 0.82), H(-hw * 0.92, hh * 0.38), H(-hw, -hh * 0.1), H(-hw * 0.86, -hh * 0.72)]);
+  const ear = (sd) => path([H(sd * (hw - 0.6 - Math.abs(t) * 1.2 * (sd === Math.sign(t) ? 1 : -0.4)), -1.8), H(sd * (hw + 1.6), -1.6), H(sd * (hw + 1.4), noseY), H(sd * (hw - 0.4), noseY + 0.6)]);
+  const neckD = path([up(-W.neck, yCerv + 3), rot(up(-W.neck * 0.92, yChin - 2), P.hd || 0, nb), rot(up(W.neck * 0.92, yChin - 2), P.hd || 0, nb), up(W.neck, yCerv + 3)]);
+  const hair = m ? path([H(-hw - 0.3, -1.5), H(-hw * 0.98, -hh * 0.6), H(-hw * 0.5, -hh - 0.7), H(hw * 0.3, -hh - 0.8), H(hw * 0.95, -hh * 0.66), H(hw + 0.3, -1.5), H(hw * 0.8, -hh * 0.42), H(sh + 2, -hh * 0.62), H(-hw * 0.75, -hh * 0.44)])
+    : path([H(-hw - 0.8, 1), H(-hw - 0.6, -hh * 0.62), H(-hw * 0.45, -hh - 1.6), H(hw * 0.45, -hh - 1.6), H(hw + 0.6, -hh * 0.62), H(hw + 0.8, 1), H(hw * 0.86, -hh * 0.36), H(sh + 0.8, -hh * 0.74), H(-hw * 0.86, -hh * 0.36)]);
+  const ln = (p, w, c) => `<path d="${path(p, true)}" fill="none" stroke="${c || 'var(--fl)'}" stroke-width="${w}" stroke-linecap="round"/>`;
+  const face = `<circle cx="${f(H(-ex + sh, eyeY)[0])}" cy="${f(H(-ex + sh, eyeY)[1])}" r="0.95" fill="var(--inkS)"/><circle cx="${f(H(ex + sh, eyeY)[0])}" cy="${f(H(ex + sh, eyeY)[1])}" r="0.95" fill="var(--inkS)"/>`
+    + ln([H(-ex - 1.8 + sh, -2.6), H(-ex + sh, -3.2), H(-ex + 1.6 + sh, -2.8)], m ? 1.1 : 0.8) + ln([H(ex - 1.6 + sh, -2.8), H(ex + sh, -3.2), H(ex + 1.8 + sh, -2.6)], m ? 1.1 : 0.8)
+    + ln([H(sh * 1.25 - 0.2, 0.6), H(sh * 1.25 + 0.5 * Math.sign(sh || 1), noseY - 0.4), H(sh * 1.25 - 1, noseY + 0.3)], 0.8)
+    + ln([H(-2 + sh, mouthY - 0.2), H(sh, mouthY + 0.7), H(2 + sh, mouthY - 0.2)], 0.9);
+  const arr = t && P.arrow ? `<g class="yarr">${ln([H(-12, -hh - 4), H(0, -hh - 9), H(12, -hh - 4)], 2.2, 'var(--ink)')}${ln([H(12 * Math.sign(t) - 5.5 * Math.sign(t), -hh - 6.5), H(12 * Math.sign(t), -hh - 4), H(12 * Math.sign(t) - 1.5 * Math.sign(t), -hh - 10)], 2.2, 'var(--ink)')}</g>` : '';
+  // warstwy jak w silniku: najpierw grube obrysy grupy, potem wypełnienia (połączone sylwetki bez linii w stawach)
+  const grp = (shapes) => shapes.map(([d]) => `<path d="${d}" fill="var(--fl)" stroke="var(--fl)" stroke-width="3.4" stroke-linejoin="round"/>`).join('') + shapes.map(([d, c]) => `<path d="${d}" fill="${c}"/>`).join('');
+  const P0 = 'var(--paper)', fL = P.fL == null ? 0 : P.fL, fR = P.fR == null ? 0 : P.fR;
+  const sc = P.sc || 1, g = `<g transform="translate(${f(cx * (1 - sc))} ${f(FL * (1 - sc) - lift * sc)}) scale(${sc})">`
+    + (P.sit ? (() => { const w = W.hip + 6, y0 = hy + 2, d = `M${f(cx - w)} ${f(y0)}h${f(2 * w)}v4h${f(-2 * w)}Z M${f(cx - w + 2)} ${f(y0 + 4)}h3.4V${f(FL + lift)}h-3.4Z M${f(cx + w - 5.4)} ${f(y0 + 4)}h3.4V${f(FL + lift)}h-3.4Z`;
+        return `<path d="${d}" fill="var(--koFar)" stroke="var(--fl)" stroke-width="2" stroke-linejoin="round"/>`; })() : '') // stołek za nogami
+    + grp([[Lg.d, P0], [Rg.d, P0], [foot(Lg.a, -1, fL), P0], [foot(Rg.a, 1, fR), P0]])
+    + grp([[torso, P0], [neckD, P0]])
+    + grp([[pelvis, 'var(--clothF)'], [sleeveLeg(Lg), 'var(--clothF)'], [sleeveLeg(Rg), 'var(--clothF)']]) + ln([[cx - tw(yShort + 2) + 0.8, yShort + 2], [cx + tw(yShort + 2) - 0.8, yShort + 2]], 0.8)
+    + grp([[top, 'var(--cloth)']]) + ln(neckline, 1.3)
+    + (() => { const tipX = (A) => A.w[0], cross = (A, sd) => sd * (tipX(A) - cx) < 0, one = (A) => grp([[A.d, P0], [A.hand, P0]]) + (m ? grp([[A.sleeve, 'var(--cloth)']]) : '');
+      // ręka, która przechodzi przez środek ciała, leży przed drugą: osobna warstwa na wierzchu z własnym obrysem
+      return cross(aL, -1) ? one(aR) + one(aL) : one(aL) + one(aR); })()
+    + grp([[ear(-1), P0], [ear(1), P0], [headD, P0]]) + `<path d="${hair}" fill="var(--koHair)" stroke="var(--fl)" stroke-width="1.6" stroke-linejoin="round"/>` + face + arr + '</g>';
+  return `<rect x="-60" y="${FL}" width="340" height="7" rx="3.5" fill="var(--mat)"/><g class="yfr">${g}</g>`;
+}
+var YOGA=(function(){const LY={rot:-90},F=(hx,hy,my,p)=>({hx,hy,my,p}),ST=181,LYF=(p)=>F(128,156.8,167,Object.assign({},LY,p));
+  const fig={sit:F(98,166,176,{tor:4,thN:108,knN:150,ftN:0,thF:104,knF:146,ftF:0,shN:36,elN:30,shF:32,elF:34}),
+    cow:F(100,135,176,{tor:90,hd:-110,lord:1,belly:0.8,thN:0,knN:90,ftN:-90,thF:0,knF:90,ftF:-90,shN:42,elN:0,shF:40,elF:0}),
+    dog:F(86,104,176,{tor:128,hd:-24,thN:-38,knN:0,ftN:40,thF:-38,knF:0,ftF:40,shN:60,elN:0,shF:58,elF:0}),
+    lunge:F(96,133,176,{thF:80,knF:82,ftF:90,thN:-6,knN:84,ftN:-90,shN:34,elN:10,shF:38,elF:8}),
+    hook:LYF({thN:45,knN:100,thF:45,knF:100,ftN:0,ftF:0,shN:-2,elN:0,shF:-2,elF:0}),
+    baby:LYF({thN:135,knN:120,thF:130,knF:120,ftN:60,ftF:60,shN:110,elN:40,shF:105,elF:45}),
+    sav:LYF({thN:0,knN:0,thF:0,knF:0,ftN:0,ftF:0,shN:-6,elN:0,shF:-6,elF:0}),
+    hams:LYF({thN:90,knN:0,ftN:180,thF:45,knF:100,ftF:0,shN:80,elN:20,shF:80,elF:20}),
+    thigh:LYF({thN:0,knN:0,ftN:0,thF:12,knF:125,ftF:-60,shN:-6,elN:0,shF:-35,elF:60}),
+    calf:F(98,99,ST,{tor:18,hd:-8,thF:22,knF:28,ftF:90,thN:-24,knN:0,ftN:70,shN:78,elN:8,shF:74,elF:8}),
+    fneckr:{fr:1,p:{sit:1,lL:4,lR:4,turn:1,arrow:1}},fneckt:{fr:1,p:{sit:1,lL:4,lR:4,hd:-24,aL:-18,eL:112}},fside:{fr:1,p:{bend:16,lL:5,lR:5,aL:6,aR:10}},
+    fwar:{fr:1,p:{hy:118,sc:0.9,lL:38,lR:58,kR:58,aL:90,aR:90,eL:0,eR:0,fR:1,fL:0.35,turn:0.7}},frev:{fr:1,p:{hy:118,sc:0.9,bend:-16,hd:-8,lL:38,lR:58,kR:58,aL:14,aR:172,eL:4,eR:6,fR:1,fL:0.35}},fsidea:{fr:1,p:{hy:118,sc:0.9,bend:52,lL:38,lR:58,kR:58,aL:176,eL:0,aR:45,eR:-65,fR:1,fL:0.35}}};
+  const src={qld:{u:'https://hw.qld.gov.au/blog/workout/yoga-for-beginners',t:'Health and Wellbeing Queensland, joga dla początkujących'},
+    nhsS:{u:'https://www.nhs.uk/live-well/exercise/how-to-stretch-after-exercising/',t:'NHS, rozciąganie po ćwiczeniach'},
+    nhsF:{u:'https://www.nhs.uk/live-well/exercise/flexibility-exercises/',t:'NHS, ćwiczenia gibkości'}};
+  const P=(n,how,src,f)=>({n,how,src,fig:f});
+  const pose={ground:P('Spokojny oddech','Połóż się albo usiądź wygodnie. Rozluźnij ciało i spokojnie oddychaj.','qld','sit'),
+    catcow:P('Koci grzbiet i krowa','Na dłoniach i kolanach: nadgarstki pod barkami, kolana pod biodrami. Na wdechu plecy w dół, na wydechu w górę. Przy wrażliwych kolanach koc pod kolana.','qld','cow'),
+    dog:P('Pies z głową w dół','Z klęku podpartego rozłóż szeroko palce, dociśnij dłonie do maty i unieś biodra.','qld','dog'),
+    twist:P('Otwarty skręt','Stopa między dłonie, tylne kolano na macie; potem druga strona.','qld','lunge'),
+    war2:P('Wojownik II','Stopa między dłonie, palce do przodu, ręce szeroko. Przednie kolano nad kostką, wzrok nad przednią dłonią. Krótszy krok albo przy ścianie.','qld','fwar'),
+    rev:P('Odwrócony wojownik','Z wojownika II przednia dłoń wnętrzem do góry i ręka w górę, tylna dłoń na tylną nogę; lekko odchyl się do tyłu.','qld','frev'),
+    side:P('Kąt boczny','Z wojownika II tylna dłoń na biodro, przedni łokieć na przednie udo, tułów w stronę przedniej nogi. Potem tylna ręka nad głowę, ramię przy uchu: jedna linia od tylnej stopy do dłoni.','qld','fsidea'),
+    rtwist:P('Skręt w leżeniu','Na plecach, kolana ugięte, stopy płasko; kolana powoli na bok, potem na drugi.','qld','hook'),
+    baby:P('Szczęśliwe dziecko','Na plecach przyciągnij kolana do klatki, dłonie między kolanami.','qld','baby'),
+    sav:P('Odpoczynek na plecach','Wyprostuj nogi, ręce wzdłuż ciała, lekko od tułowia. Odpoczywaj.','qld','sav'),
+    butt:P('Pośladek','Na plecach kolana do klatki, prawa noga na lewe udo, przyciągnij lewą nogę do klatki. Potem druga strona.','nhsS','baby'),
+    hams:P('Tył uda','Na plecach unieś nogę, chwyć ją pod kolanem i przyciągnij, noga prosta. Potem druga.','nhsS','hams'),
+    inner:P('Wewnętrzna strona uda','Usiądź, stopy podeszwami do siebie, powoli opuszczaj kolana w stronę podłogi.','nhsS','sit'),
+    calf:P('Łydka','Dłonie o ścianę albo oparcie krzesła, tylna noga prosta, pięta do podłogi. Potem druga noga.','nhsS','calf'),
+    thigh:P('Przód uda','Na boku chwyć stopę górnej nogi i przyciągnij piętę do pośladka, kolana razem. Potem druga strona.','nhsS','thigh'),
+    neckr:P('Obrót głowy','Usiądź prosto, barki w dół, patrz przed siebie. Powoli obróć głowę do barku, jak daleko jest wygodnie, przytrzymaj 5 s i wróć; 3 razy na stronę.','nhsF','fneckr'),
+    neckt:P('Skłon głowy w bok','Usiądź prosto, patrz przed siebie. Prawą dłonią przytrzymaj lewy bark i powoli przechyl głowę w prawo; 5 s, 3 razy na stronę.','nhsF','fneckt'),
+    sideb:P('Skłon w bok','Stań prosto, stopy na szerokość bioder, ręce wzdłuż ciała. Przesuń rękę wzdłuż boku w dół, jak daleko jest wygodnie; 2 s, 3 razy na stronę.','nhsF','fside')};
+  const B=5,br=(id)=>({ground:10,catcow:5,dog:5,twist:4,war2:4,rev:4,side:4,rtwist:4,baby:4,sav:60})[id]*B,q=(ids)=>ids.map(id=>[id,br(id)]),rep=(b,n)=>Array.from({length:n},()=>b).flat();
+  // kolejność jak w źródle QLD: pies i skręty (z psem pomiędzy), wojownicy na prawą, pies, wojownicy na lewą; poziom 1 najpierw w klęku, potem na plecach
+  const K1=['catcow','catcow','twist','twist'],L1=['rtwist','rtwist','baby'],B2=['dog','twist','dog','twist','dog','war2','rev','side','dog','war2','rev','side'];
+  const prog={j1:{n:'Joga, poziom 1: łagodna',d:'bez wojowników i bez stania na jednej nodze',seq:q(['ground',...rep(K1,6),...rep(L1,6),'ground','sav'])},
+    j2:{n:'Joga, poziom 2: spokojny przepływ',d:'sekwencja na obie strony',seq:q(['ground','catcow','catcow',...rep(B2,4),'rtwist','rtwist','baby','sav'])},
+    j3:{n:'Joga, poziom 3: pełny przepływ',d:'dłuższy przepływ na obie strony',seq:q(['ground','catcow','catcow',...rep(B2,5),'rtwist','rtwist','baby','sav'])},
+    rpo:{n:'Rozciąganie po treningu',d:'po 20 s na każdą stronę',seq:[['butt',20],['butt',20],['hams',20],['hams',20],['inner',20],['calf',20],['calf',20],['thigh',20],['thigh',20]]},
+    rsz:{n:'Szybkie rozciąganie',d:'szyja, boki i łydki',seq:[['neckr',30],['neckt',30],['sideb',20],['calf',30]]}};
+  return {fig,src,pose,prog};
+})();
+const YOGA_UI={open:false,prog:'j1',mu:'tlo',run:false,i:0,left:0,paused:false};let YOGA_T=0,YOGA_AC=null,YOGA_SND=[];
+const ymin=(k)=>Math.round(YOGA.prog[k].seq.reduce((a,[,s])=>a+s,0)/60);
+function yogaSound(on){if(!on){YOGA_SND.forEach(n=>{try{n.stop()}catch(_){}});YOGA_SND=[];return}
+  const AC=typeof window!=='undefined'&&(window.AudioContext||window.webkitAudioContext);if(!AC)return;try{YOGA_AC=YOGA_AC||new AC();const g=YOGA_AC.createGain();g.gain.value=0.04;g.connect(YOGA_AC.destination);
+  [196,293.66].forEach(f=>{const o=YOGA_AC.createOscillator();o.type='sine';o.frequency.value=f;o.connect(g);o.start();YOGA_SND.push(o)});
+  const l=YOGA_AC.createOscillator(),lg=YOGA_AC.createGain();l.frequency.value=0.1;lg.gain.value=0.02;l.connect(lg);lg.connect(g.gain);l.start();YOGA_SND.push(l)}catch(_){}}
+function yogaChime(){if(!YOGA_AC||YOGA_UI.mu!=='tlo')return;try{const o=YOGA_AC.createOscillator(),g=YOGA_AC.createGain();o.frequency.value=784;g.gain.setValueAtTime(0.06,YOGA_AC.currentTime);g.gain.exponentialRampToValueAtTime(0.0001,YOGA_AC.currentTime+1.6);o.connect(g);g.connect(YOGA_AC.destination);o.start();o.stop(YOGA_AC.currentTime+1.7)}catch(_){}}
+function yogaHtml(){if(YOGA_UI.run)return yogaStepHtml();
+  if(!YOGA_UI.open)return '<section class="yoga yoga-c" aria-label="Joga i rozciąganie"><span>Joga i rozciąganie <span class="small muted">· 2-30 min</span></span><button class="btn ghost small" data-yopen="1" aria-expanded="false">Pokaż</button></section>';
+  const P=YOGA.prog;return `<section class="yoga" data-yoga="card"><h2>Joga i rozciąganie</h2><button class="btn ghost small warm-zw" data-yopen="0" aria-expanded="true">Zwiń</button>`
+    +Object.keys(P).map(k=>`<button class="ylv" data-yprog="${k}" aria-pressed="${YOGA_UI.prog===k}"><span><b>${P[k].n}</b><span class="small muted">${P[k].d}</span></span><span class="yt">${ymin(k)} min</span></button>`).join('')
+    +`<div class="yseg" role="group" aria-label="Dźwięk">${[['tlo','Tło'],['wlasna','Moja muzyka'],['cisza','Cisza']].map(([k,n])=>`<button data-ymu="${k}" aria-pressed="${YOGA_UI.mu===k}">${n}</button>`).join('')}</div>`
+    +(YOGA_UI.mu==='wlasna'?'<p class="small muted">Włącz muzykę w swojej aplikacji, potem wróć tutaj.</p>':'')
+    +'<p class="note warn"><b>Kolano i brzuch.</b> Przy wrażliwych kolanach koc pod kolana; poziom 1 bez stania na jednej nodze. Bez deski i brzuszków. Ból: przerwij.</p>'
+    +'<p><button class="btn" data-ygo="1">Zaczynam</button></p></section>'}
+function yogaStepHtml(){const pr=YOGA.prog[YOGA_UI.prog],[id,sec]=pr.seq[YOGA_UI.i],p=YOGA.pose[id],s=YOGA.src[p.src],tot=pr.seq.reduce((a,[,x])=>a+x,0),done=pr.seq.slice(0,YOGA_UI.i).reduce((a,[,x])=>a+x,0)+(sec-YOGA_UI.left),last=YOGA_UI.i===pr.seq.length-1,C=2*Math.PI*52;
+  return `<section class="yoga yoga-step" data-yoga="step"><div class="yprog" aria-hidden="true"><i style="width:${(done/tot*100).toFixed(1)}%"></i></div><p class="small muted">${esc(pr.n)} · ${YOGA_UI.i+1} z ${pr.seq.length} · zostało ${Math.ceil((tot-done)/60)} min</p>`
+    +`<svg class="yfig" id="yfig" data-k="yf" viewBox="0 0 220 200" role="img" aria-label="${esc(p.n)}"></svg><h2 id="yoga_h" tabindex="-1">${esc(p.n)}</h2><p>${esc(p.how)}</p>`
+    +`<div class="yrw"><svg class="yring" viewBox="0 0 120 120" aria-hidden="true"><circle class="tr" cx="60" cy="60" r="52"/><circle class="pr" id="yoga_r" cx="60" cy="60" r="52" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C*(1-YOGA_UI.left/sec)).toFixed(1)}" transform="rotate(-90 60 60)"/></svg><p class="ytm" id="yoga_t">${warmSec(YOGA_UI.left)}</p></div>`
+    +`<div class="warm-ctl"><button class="btn ghost" data-yprev="1"${YOGA_UI.i?'':' disabled'}>Wstecz</button><button class="btn ghost" data-ypause="1" aria-pressed="${YOGA_UI.paused}">Pauza</button>${last?'<button class="btn" data-ynext="1">Zakończ</button>':'<button class="btn" data-ynext="1">Dalej</button>'}</div>`
+    +`<p class="small muted srcone">Źródło: <a href="${s.u}" target="_blank" rel="noopener">${esc(s.t)}</a></p><p><button class="linkbtn small" data-yexit="1">Przerwij</button></p></section>`}
+// Rysunek pozycji silnikiem postaci (jak „Twoja sylwetka”): poza nieruchoma, mata pod postacią
+function yogaDraw(){if(typeof document==='undefined'||typeof window==='undefined'||!window.SYL||!YOGA_UI.run)return;const svg=document.getElementById('yfig');if(!svg||!svg.setAttribute)return;
+  const pr=YOGA.prog[YOGA_UI.prog],f=YOGA.fig[YOGA.pose[pr.seq[YOGA_UI.i][0]].fig];if(f.fr){svg.innerHTML=yogaFront(f.p,S.sex==='M'?'m':'k');return}const P=window.SYL.P(f.p),ex={id:'yf',plain:true,hx:f.hx,hy:f.hy,ground:()=>`<rect x="-60" y="${f.my}" width="340" height="7" rx="3.5" fill="var(--mat)"/>`,keys:[{at:0,p:P},{at:1,p:null}],period:1};
+  try{window.SYL.drawRaw(svg,P,ex,S.sex==='M'?'m':'k')}catch(_){}}
+function yogaTick(){if(!YOGA_UI.run||YOGA_UI.paused)return;YOGA_UI.left=Math.max(0,YOGA_UI.left-1);
+  const pr=YOGA.prog[YOGA_UI.prog],sec=pr.seq[YOGA_UI.i][1],t=typeof document!=='undefined'&&document.getElementById('yoga_t'),r=typeof document!=='undefined'&&document.getElementById('yoga_r');
+  if(t)t.textContent=warmSec(YOGA_UI.left);if(r&&r.setAttribute)r.setAttribute('stroke-dashoffset',(2*Math.PI*52*(1-YOGA_UI.left/sec)).toFixed(1));
+  if(YOGA_UI.left===0&&YOGA_UI.i<pr.seq.length-1){yogaGo(YOGA_UI.i+1);const sr=document.getElementById('sr');if(sr)sr.textContent='Następna pozycja: '+YOGA.pose[pr.seq[YOGA_UI.i][0]].n}}
+function yogaGo(i){YOGA_UI.i=i;YOGA_UI.left=YOGA.prog[YOGA_UI.prog].seq[i][1];yogaChime();render()}
+function yogaStop(){YOGA_UI.run=false;YOGA_UI.paused=false;clearInterval(YOGA_T);yogaSound(false)}
 function renderTrain(){
   const t=S.tr,R=trRecent(),a=R[0];
   let h=resHtml()+warmHtml();
+  if(YOGA_UI.run){document.getElementById('main').innerHTML=resHtml()+yogaHtml();yogaDraw();return}
+  h+=yogaHtml();
   if(a)h+=`<section class="panel trrep"><h2 class="trh">Jak ostatnio</h2><p class="trl"><b>${esc(trShort(a.label))}, ${fmt(num(a.min))} min</b> <span class="small muted">ok. ${fmt(num(a.net))} kcal netto</span></p>`
     +`<p><button class="btn" data-trrep="0">Zapisz jak ostatnio</button></p>`
     +(R.length>1?`<div class="chips" role="group" aria-label="Ostatnie treningi">${R.slice(1).map((e,i)=>`<button class="chip" data-trrep="${i+1}">${esc(trShort(e.label))}, ${fmt(num(e.min))} min</button>`).join('')}</div>`:'')+'</section>';
@@ -3417,6 +3603,15 @@ else if(d.krokrep){kStart(S.krok.step);toast('Powtarzasz krok od tego tygodnia')
   else if(d.warmmode){S.warm=S.warm||{};S.warm.full=d.warmmode==='full'}
   else if(d.warmskip){WARM_UI.skip=todayKey()}
   else if(d.warmshow){WARM_UI.skip=''}
+  else if(d.yopen){YOGA_UI.open=d.yopen==='1';render();const f=document.querySelector('#main .yoga [data-yopen]');if(f&&f.focus)f.focus({preventScroll:true});return}
+  else if(d.yprog){YOGA_UI.prog=d.yprog;render();dopFocus(`#main [data-yprog="${d.yprog}"]`);return}
+  else if(d.ymu){YOGA_UI.mu=d.ymu;render();dopFocus(`#main [data-ymu="${d.ymu}"]`);return}
+  else if(d.ygo){YOGA_UI.run=true;YOGA_UI.paused=false;if(YOGA_UI.mu==='tlo')yogaSound(true);clearInterval(YOGA_T);YOGA_T=setInterval(yogaTick,1000);yogaGo(0);const h=document.getElementById('yoga_h');if(h&&h.focus)h.focus({preventScroll:true});return}
+  else if(d.ypause){YOGA_UI.paused=!YOGA_UI.paused;render();dopFocus('#main [data-ypause]');return}
+  else if(d.yprev){yogaGo(Math.max(0,YOGA_UI.i-1));dopFocus('#yoga_h');return}
+  else if(d.ynext){const pr=YOGA.prog[YOGA_UI.prog];if(YOGA_UI.i<pr.seq.length-1){yogaGo(YOGA_UI.i+1);dopFocus('#yoga_h');return}
+    const e={kind:'t',label:pr.n,min:ymin(YOGA_UI.prog),gross:0,net:0,yoga:1};yogaStop();day().push(e);PET.react('train');actDay('train',todayKey(),[e],at);actGuide('Dodano do dnia');return}
+  else if(d.yexit){yogaStop();render();dopFocus('#main .yoga [data-yopen], #main [data-ygo]');return}
   else if(d.warmopen){WARM_UI.open=d.warmopen==='1';render();const f=document.querySelector('#main [data-warm="card"] [data-warmopen]');if(f&&f.focus)f.focus({preventScroll:true});return}
   else if(d.warmgo||d.warmagain){WARM_UI.step=0;WARM_UI.paused=false;WARM_UI.focus=true;at.own=true;warmLock(true);warmTimer(true)}
   else if(d.warmnext||d.warmprev){WARM_UI.step=Math.max(0,Math.min(warmList().length-1,WARM_UI.step+(d.warmnext?1:-1)));WARM_UI.focus=true;at.own=true;warmTimer(true)}
