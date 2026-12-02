@@ -361,12 +361,16 @@ const ACT={
     {id:'rekr',n:'Pływanie rekreacyjne',met:6.0,src:'Compendium 2011, niesprawdzone'},
     {id:'aqua',n:'Aqua aerobik',met:5.5,src:'Compendium 2011, niesprawdzone'}
   ]},
-  inne:{label:'Inne',opts:[
+  // Tai chi i qigong (rada 2026-12-02_medycyna-chinska.md, mapa 82): MET z Compendium 2024 s. 19; dowody: ciśnienie (PMID 32171586), równowaga i upadki u starszych (PMID 36223875)
+  inne:{label:'Inne',note:'Tai chi i qigong: w badaniach obniżały ciśnienie u osób z nadciśnieniem i poprawiały równowagę oraz zmniejszały liczbę upadków u osób starszych; masy mięśni nie zwiększały.',opts:[
     {id:'nordic',n:'Nordic walking',met:4.8,src:'Compendium 2011, niesprawdzone'},
     {id:'orbitrek',n:'Orbitrek, umiarkowanie',met:5.0,src:'Compendium 2011, niesprawdzone'},
     {id:'wioslarz',n:'Ergometr wioślarski, ok. 100 W',met:7.0,src:'Compendium 2011, kod 02072'},
     {id:'obwod_mc',n:'Obwód z masą ciała',met:6.0,src:SRC_2024+', kod 02032'},
-    {id:'joga',n:'Joga hatha',met:2.3,src:SRC_2024+', kod 02150'}
+    {id:'joga',n:'Joga hatha',met:2.3,src:SRC_2024+', kod 02150'},
+    {id:'taichi',n:'Tai chi, qigong',met:3.3,src:SRC_2024+', kod 15670'},
+    {id:'taichi_s',n:'Tai chi, qigong na siedząco',met:1.5,src:SRC_2024+', kod 15672'},
+    {id:'taichi_y',n:'Tai chi chuan, styl Yang',met:6.0,src:SRC_2024+', kod 15674'}
   ]}
 };
 const SPIN=[
@@ -803,6 +807,10 @@ const SUPP=[
     kiedy:'Dla leku z samym siarczanem chondroityny ChPL podaje: przed posiłkiem, w trakcie lub po nim; jeśli inny lek podrażnił wcześniej żołądek, po posiłku.',nie:SUPP_BRAK,
     w:SUPP_AK+'glukozamina i siarczan chondroityny mogą zwiększać wskaźnik INR (ChPL warfaryny), a NCCIH wiąże je z większym ryzykiem krwawienia. Glukozamina może u części osób podnosić poziom cukru we krwi (NCCIH).',
     src:['s_chplChon','s_chplWarf','s_nccihGlu']},
+  // Mieszanki ziołowe (rada 2026-12-02_medycyna-chinska.md, mapa 83): ostrzeżenie, nie zalecenie; bez nazw ziół i produktów
+  {id:'ziola',n:'Mieszanki ziołowe (np. z medycyny chińskiej)',v:'Może szkodzić',typ:'suplement',pora:'brak',
+    e:'W 9-letnim badaniu z Tajwanu zioła i suplementy wywołały 22% polekowych uszkodzeń wątroby, częściej ciężkich niż po lekach. Rośliny z kwasem arystolochiowym uszkadzają nerki; mimo zakazów nadal zdarzają się w mieszankach.',
+    w:'Powiedz lekarzowi o każdej mieszance ziół, zwłaszcza gdy bierzesz leki albo masz chorobę wątroby lub nerek. Ziół nie traktuj jako zamiennika leczenia.',kiedy:SUPP_BRAK,nie:SUPP_LEK,src:['s_hili','s_aan']},
   {id:'kasztanowiec',n:'Wyciąg z kasztanowca z ruszczykiem (i bromelainą)',typ:'suplement',pora:'brak',kiedy:SUPP_BRAK,nie:SUPP_BRAK,src:[]},
   {id:'osseina',n:'Kompleks osseina-hydroksyapatyt',typ:'lek',pora:'brak',kiedy:'ChPL: tabletki połykać, popijając niewielką ilością wody; pory ani związku z posiłkiem ChPL nie podaje. '+SUPP_LEK,
     nie:'ChPL: produkty z żelazem i cynkiem, lewotyroksyna, tetracykliny, bisfosfoniany i chinolony: odstęp co najmniej 2 godzin. Z witaminą D: ChPL zaleca ścisłe sprawdzanie stężenia wapnia w surowicy i w moczu. '+SUPP_LEK,src:['s_chplOss']},
@@ -2383,6 +2391,8 @@ const SRC={
   s_issnBa:['https://www.ebi.ac.uk/europepmc/webservices/rest/PMC4501114/fullTextXML','Stanowisko ISSN: beta-alanina (2015)'],
   s_cytr:['https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:41900522%20AND%20SRC:MED&resultType=core&format=json','Badanie: cytrulina przed treningiem (PMID 41900522)'],
   s_nhsOth:['https://www.nhs.uk/conditions/vitamins-and-minerals/others/','NHS: inne witaminy i minerały'],
+  s_hili:['https://pubmed.ncbi.nlm.nih.gov/34382132/','Uszkodzenia wątroby po ziołach i suplementach (Tajwan, 2021)'],
+  s_aan:['https://pubmed.ncbi.nlm.nih.gov/28146082/','Nefropatia po kwasie arystolochiowym (przegląd, 2017)'],
   s_nhsFe:['https://www.nhs.uk/medicines/ferrous-sulfate/how-and-when-to-take-ferrous-sulfate/','NHS: siarczan żelaza'],
   // Wyjątek od zasady bez nazw handlowych (decyzja 17.11.2026): jedyne działające źródło NHS o łusce babki jajowatej; nazwa jest tylko w adresie i nie dotyczy listy preparatów właściciela
   s_nhsIspT:['https://www.nhs.uk/medicines/fybogel-ispaghula-husk/taking-fybogel-with-other-medicines-and-herbal-supplements','NHS: łuska babki jajowatej i inne leki'],
