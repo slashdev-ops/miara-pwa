@@ -20,8 +20,10 @@ test('stoper: Start liczy czas co sekundę, Stop pyta o rodzaj, kafelek dodaje t
   await expect(page.locator('#sw_t')).toHaveText('0:00');
   await page.clock.runFor(3 * 60000 + 2000);
   await expect(page.locator('#sw_t')).toHaveText('3:02');
-  const ins = await page.evaluate(() => { const s = document.querySelector('.trsw').getBoundingClientRect(), t = document.getElementById('sw_t').getBoundingClientRect(); return [t.left - s.left, s.right - document.querySelector('.trsw [data-swstop]').getBoundingClientRect().right]; });
-  expect(Math.min(...ins)).toBeGreaterThanOrEqual(16); // tekst i przycisk z marginesem od brzegu karty jak „Jak ostatnio”
+  // Styl D w Treningu (02.12.2026): bez karty; czas i przycisk przy tej samej krawędzi treści co nagłówek sekcji, przycisk w obrębie treści
+  const al = await page.evaluate(() => { const t = document.getElementById('sw_t').getBoundingClientRect(), h = [...document.querySelectorAll('#main h2')].find((x) => x.getBoundingClientRect().height).getBoundingClientRect(), m = document.getElementById('main').getBoundingClientRect(), b = document.querySelector('.trsw [data-swstop]').getBoundingClientRect(); return [Math.abs(t.left - h.left), m.right - b.right]; });
+  expect(al[0]).toBeLessThanOrEqual(1);
+  expect(al[1]).toBeGreaterThanOrEqual(0);
   for (const b of await page.locator('#main .trsw button').all()) { const r = await b.boundingBox(); expect(r.height).toBeGreaterThanOrEqual(44); }
   await page.locator('#main [data-swstop]').click();
   await expect(page.locator('#main .trsw h2')).toContainText('3 min');

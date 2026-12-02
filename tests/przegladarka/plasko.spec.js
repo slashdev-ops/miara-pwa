@@ -1,6 +1,6 @@
 // Wariant D „Kompozycja” w Moim dniu (makieta miara-plasko.html, wybór 02.12.2026): jedno tło, bez kart i pasów sekcji,
 // nagłówki sekcji małymi wersalikami (prawdziwe h2), wynik dnia bez karty z poświatą, „Stan dziś” bez zielonego pasa,
-// ostrzeżenia z kreską zamiast bloku tła, „Boli mnie głowa” jako wiersz listy. Inne zakładki bez zmian (wdrażanie ekran po ekranie).
+// ostrzeżenia z kreską zamiast bloku tła, „Boli mnie głowa” jako wiersz listy. Trening od 02.12.2026; Zdrowie i Ustawienia bez zmian (wdrażanie ekran po ekranie).
 const { test, expect } = require('@playwright/test');
 
 async function open(page, tab, scheme) {
@@ -51,9 +51,29 @@ for (const scheme of ['dark', 'light']) {
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
     expect(errors).toEqual([]);
   });
+  test(`Trening D (${scheme}): jedno tło, rozgrzewka, joga, stoper i wynik treningu bez kart, nagłówki wersalikami, bez przewijania w poziomie`, async ({ page }) => {
+    const errors = await open(page, 'train', scheme);
+    expect(await surfaces(page)).toEqual([]);
+    const h = await page.evaluate(() => [...document.querySelectorAll('#main h2')].filter((x) => x.getBoundingClientRect().height).map((x) => { const s = getComputedStyle(x); return [s.fontSize, s.textTransform]; }));
+    expect(h.length).toBeGreaterThan(0);
+    h.forEach(([fs, tt]) => { expect(fs).toBe('12px'); expect(tt).toBe('uppercase'); });
+    for (const sel of ['#main .hres', '#main .readout', '#main .trsw', '#main .yoga', '#main .warm']) {
+      const el = page.locator(sel).first();
+      if (await el.count()) expect(await el.evaluate((e) => getComputedStyle(e).backgroundColor)).toBe('rgba(0, 0, 0, 0)');
+    }
+    // nagłówki sekcji (Jak ostatnio, Inny trening) przy tej samej krawędzi treści, żadna sekcja nie przylega do brzegu ekranu
+    const lefts = await page.evaluate(() => [...document.querySelectorAll('#main h2')].filter((x) => x.getBoundingClientRect().height).map((x) => Math.round(x.getBoundingClientRect().left)));
+    expect(lefts.length).toBeGreaterThan(1);
+    expect(Math.max(...lefts) - Math.min(...lefts)).toBeLessThanOrEqual(1);
+    expect(Math.min(...lefts)).toBeGreaterThanOrEqual(16);
+    const ink = await page.evaluate(() => getComputedStyle(document.body).color);
+    expect(await page.locator('#main .readout .big').evaluate((e) => getComputedStyle(e).color)).toBe(ink);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+    expect(errors).toEqual([]);
+  });
 }
 
-test('wariant D tylko w Moim dniu i Posiłkach: Zdrowie zachowuje dotychczasowe panele (wdrażanie ekran po ekranie)', async ({ page }) => {
+test('wariant D tylko w Moim dniu, Posiłkach i Treningu: Zdrowie zachowuje dotychczasowe panele (wdrażanie ekran po ekranie)', async ({ page }) => {
   const errors = await open(page, 'health', 'dark');
   expect((await surfaces(page)).length).toBeGreaterThan(0);
   expect(errors).toEqual([]);

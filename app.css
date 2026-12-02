@@ -943,20 +943,28 @@ body.entered #main > *{transition:opacity .32s ease}
 .warm-meta{font-weight:400}
 .warm{position:relative}
 .warm-zw{position:absolute;top:8px;right:8px}
-/* Wariant D „Kompozycja” w Moim dniu i Posiłkach (makieta miara-plasko.html, wybór 02.12.2026): jedno tło, bez kart i pasów sekcji;
-   hierarchię niosą nagłówki małymi wersalikami, duże liczby i linie; inne zakładki przejdą osobno (ekran po ekranie) */
-:root:is([data-tab="day"],[data-tab="meals"]) #main :is(.panel,details.fold,.note:not(.demo),.stan,.wp-card,.wp-band,.hres,article.meal){background:transparent;box-shadow:none}
-:root:is([data-tab="day"],[data-tab="meals"]) #main .stan{color:var(--ink);padding:0 16px}
-:root:is([data-tab="day"],[data-tab="meals"]) #main .stan :is(.stan-lab,.stan-src,.stan-val small){color:var(--muted)}
-:root:is([data-tab="day"],[data-tab="meals"]) #main .stan .stan-row{border-top-color:var(--line)}
-:root:is([data-tab="day"],[data-tab="meals"]) #main .hres::before{content:"";position:absolute;inset:0 0 -24px;border-radius:var(--r);background:radial-gradient(120% 90% at 20% 0%,color-mix(in srgb,var(--green) 14%,transparent),transparent 70%);pointer-events:none}
-:root:is([data-tab="day"],[data-tab="meals"]) #main .hres>:not(.hinfo){position:relative}
-:root:is([data-tab="day"],[data-tab="meals"]) #main h2{font-family:inherit;font-size:12px;line-height:18px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:600;margin:40px 0 8px;padding-left:0}
-:root:is([data-tab="day"],[data-tab="meals"]) #main h2::before{display:none}
-:root:is([data-tab="day"],[data-tab="meals"]) #main .note.warn{color:var(--ink);border-left:2px solid var(--mT);border-radius:0;padding:0 0 0 16px}
-:root:is([data-tab="day"],[data-tab="meals"]) #main p.painrow{display:grid;margin:0}
-:root:is([data-tab="day"],[data-tab="meals"]) #main p.painrow .btn{display:flex;align-items:center;width:100%;min-height:56px;border:0;border-top:1px solid var(--line);border-radius:0;background:transparent;box-shadow:none;outline-offset:-3px;color:var(--ink);justify-content:flex-start;text-align:left;font-weight:400;padding:0 8px;gap:16px}
-:root:is([data-tab="day"],[data-tab="meals"]) #main p.painrow .btn::before{content:"+" / "";width:24px;text-align:center;color:var(--muted);font-size:20px}
+/* Wariant D „Kompozycja” w Moim dniu, Posiłkach i Treningu (makieta miara-plasko.html, wybór 02.12.2026; Trening 02.12.2026): jedno tło, bez kart i pasów sekcji;
+   hierarchię niosą nagłówki małymi wersalikami, duże liczby i linie; Zdrowie i Ustawienia przejdą osobno (ekran po ekranie) */
+:root:is([data-tab="day"],[data-tab="meals"],[data-tab="train"]) #main :is(.panel,details.fold,.note:not(.demo),.stan,.wp-card,.wp-band,.hres,article.meal){background:transparent;box-shadow:none}
+:root:is([data-tab="day"],[data-tab="meals"],[data-tab="train"]) #main .stan{color:var(--ink);padding:0 16px}
+:root:is([data-tab="day"],[data-tab="meals"],[data-tab="train"]) #main .stan :is(.stan-lab,.stan-src,.stan-val small){color:var(--muted)}
+:root:is([data-tab="day"],[data-tab="meals"],[data-tab="train"]) #main .stan .stan-row{border-top-color:var(--line)}
+:root:is([data-tab="day"],[data-tab="meals"],[data-tab="train"]) #main .hres::before{content:"";position:absolute;inset:0 0 -24px;border-radius:var(--r);background:radial-gradient(120% 90% at 20% 0%,color-mix(in srgb,var(--green) 14%,transparent),transparent 70%);pointer-events:none}
+:root:is([data-tab="day"],[data-tab="meals"],[data-tab="train"]) #main .hres>:not(.hinfo){position:relative}
+:root:is([data-tab="day"],[data-tab="meals"],[data-tab="train"]) #main h2{font-family:inherit;font-size:12px;line-height:18px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:600;margin:40px 0 8px;padding-left:0}
+:root:is([data-tab="day"],[data-tab="meals"],[data-tab="train"]) #main h2::before{display:none}
+:root:is([data-tab="day"],[data-tab="meals"],[data-tab="train"]) #main .note.warn{color:var(--ink);border-left:2px solid var(--mT);border-radius:0;padding:0 0 0 16px}
+:root:is([data-tab="day"],[data-tab="meals"],[data-tab="train"]) #main p.painrow{display:grid;margin:0}
+:root:is([data-tab="day"],[data-tab="meals"],[data-tab="train"]) #main p.painrow .btn{display:flex;align-items:center;width:100%;min-height:56px;border:0;border-top:1px solid var(--line);border-radius:0;background:transparent;box-shadow:none;outline-offset:-3px;color:var(--ink);justify-content:flex-start;text-align:left;font-weight:400;padding:0 8px;gap:16px}
+:root:is([data-tab="day"],[data-tab="meals"],[data-tab="train"]) #main p.painrow .btn::before{content:"+" / "";width:24px;text-align:center;color:var(--muted);font-size:20px}
+/* Trening D: rozgrzewka, joga, stoper i „Jak ostatnio” to sekcje z linią u góry (bez tła i zaokrągleń, tekst przy krawędzi treści);
+   wynik treningu bez bloku koloru: liczba w kolorze tekstu, przycisk zapisu jak każdy główny przycisk */
+:root[data-tab="train"] #main :is(.warm,.yoga,.trsw,.trrep){background:transparent;box-shadow:none;border-top:1px solid var(--line);border-radius:0}
+/* rozgrzewka i joga bez ujemnych marginesów: tekst przy krawędzi treści; stoper i „Jak ostatnio” to panele z ujemnym marginesem, więc zostają z odstępem 16 px */
+:root[data-tab="train"] #main :is(.warm,.yoga){padding-left:0;padding-right:0}
+:root[data-tab="train"] #main .readout{background:transparent;color:var(--ink);border-top:1px solid var(--line);border-radius:0;padding:16px 0}
+:root[data-tab="train"] #main .readout :is(h3,.unit){opacity:1}
+:root[data-tab="train"] #main .readout .btn:not(.ghost):not(.small):not(.sos){background:var(--accent);color:var(--on-accent)}
 /* Posiłki D: karta dania to wiersz z cienką linią u góry, bez zaokrągleń i bez wcięcia od krawędzi */
 :root[data-tab="meals"] #main article.meal{border:0;border-top:1px solid var(--line);border-radius:0}
 /* Joga i rozciąganie (02.12.2026): sekcja w jednej linii jak rozgrzewka, programy jako wiersze, dźwięk w jednym wierszu (Z18), sesja z rysunkiem silnika sylwetki */
