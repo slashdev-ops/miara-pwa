@@ -2947,16 +2947,32 @@ function yogaTick(){if(!YOGA_UI.run||YOGA_UI.paused)return;YOGA_UI.left=Math.max
   if(YOGA_UI.left===0&&YOGA_UI.i<pr.seq.length-1){yogaGo(YOGA_UI.i+1);const sr=document.getElementById('sr');if(sr)sr.textContent='Następna pozycja: '+YOGA.pose[pr.seq[YOGA_UI.i][0]].n}}
 function yogaGo(i){YOGA_UI.i=i;YOGA_UI.left=YOGA.prog[YOGA_UI.prog].seq[i][1];yogaChime();render()}
 function yogaStop(){YOGA_UI.run=false;YOGA_UI.paused=false;clearInterval(YOGA_T);yogaSound(false)}
+// Stoper w Treningu (makieta miara-trening-nowoczesny.html, model C, 02.12.2026): czas startu zapisany w S.sw.t0, więc liczy się także po zamknięciu aplikacji;
+// Stop pyta o rodzaj jednym dotknięciem; po 4 h pytanie, czy trening trwa (reguła aplikacji, mapa powiązań 81), „Tak” odkłada je o kolejne 4 h
+const TR_CATS=[['silownia','Siłownia'],['plywanie','Pływanie'],['bieznia','Bieżnia'],['spinning','Spinning'],['inne','Inne']],SW_ASK=240;let SW_T=0;
+function swSec(){return S.sw?Math.max(0,Math.floor((Date.now()-S.sw.t0)/1000)):0}
+function swFmt(s){const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=String(s%60).padStart(2,'0');return h?`${h}:${String(m).padStart(2,'0')}:${x}`:`${m}:${x}`}
+function swAsk(){return !!S.sw&&(Date.now()-(S.sw.ok||S.sw.t0))/60000>=SW_ASK}
+function swHtml(){
+  if(S.swEnd)return `<section class="panel trsw"><h2 class="trh">Co to był za trening? ${fmt(S.swEnd.min)} min</h2><div class="trtiles" role="group" aria-label="Rodzaj treningu ze stopera">`
+    +TR_CATS.map(([k,n])=>`<button class="trtile" data-swadd="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TR_IC[k]}</svg>${n}</button>`).join('')
+    +'</div><p><button class="btn ghost" data-swno="1">Anuluj</button></p></section>';
+  if(S.sw&&swAsk()){const m=Math.floor(swSec()/60);return `<section class="panel trsw"><p><b>Stoper działa od ${Math.floor(m/60)} h ${m%60} min.</b> Trening nadal trwa?</p><div class="swrow"><button class="btn" data-swok="1">Tak, trwa</button><button class="btn ghost" data-swoff="1">Nie, zakończ</button></div></section>`}
+  if(S.sw)return `<section class="panel trsw"><p class="swt" id="sw_t" role="timer" aria-label="Czas treningu">${swFmt(swSec())}</p><p><button class="btn" data-swstop="1">Stop</button></p><p class="small muted">Możesz zamknąć aplikację, czas liczy się dalej.</p></section>`;
+  return '<p class="trsw"><button class="btn ghost" data-swgo="1">Stoper: start treningu</button></p>';
+}
+function swTick(){clearInterval(SW_T);SW_T=0;if(!S.sw||swAsk())return;SW_T=setInterval(()=>{const el=document.getElementById('sw_t');if(!el||!S.sw){clearInterval(SW_T);SW_T=0;return}if(swAsk()){render();return}el.textContent=swFmt(swSec())},1000)}
+function trAddNow(at){const sp=spec(),m=num(S.tr.min);if(m<=0){toast('Wpisz czas w minutach');return}const k=kcal(sp,m),e={kind:'t',label:sp.label,min:m,gross:k.gross,net:k.net};day().push(e);PET.react('train');actDay('train',todayKey(),[e],at);actGuide('Dodano do dnia')}
 function renderTrain(){
   const t=S.tr,R=trRecent(),a=R[0];
   let h=resHtml()+warmHtml();
   if(YOGA_UI.run){document.getElementById('main').innerHTML=resHtml()+yogaHtml();yogaDraw();return}
-  h+=yogaHtml();
+  h+=yogaHtml()+swHtml();
   if(a)h+=`<section class="panel trrep"><h2 class="trh">Jak ostatnio</h2><p class="trl"><b>${esc(trShort(a.label))}, ${fmt(num(a.min))} min</b> <span class="small muted">ok. ${fmt(num(a.net))} kcal netto</span></p>`
     +`<p><button class="btn" data-trrep="0">Zapisz jak ostatnio</button></p>`
     +(R.length>1?`<div class="chips" role="group" aria-label="Ostatnie treningi">${R.slice(1).map((e,i)=>`<button class="chip" data-trrep="${i+1}">${esc(trShort(e.label))}, ${fmt(num(e.min))} min</button>`).join('')}</div>`:'')+'</section>';
   h+=`<h2>${a?'Inny trening':'Dodaj trening'}</h2><div class="trtiles" role="group" aria-label="Rodzaj treningu">`
-    +[['silownia','Siłownia'],['plywanie','Pływanie'],['bieznia','Bieżnia'],['spinning','Spinning'],['inne','Inne']].map(([k,n])=>`<button class="trtile${t.cat===k?' on':''}" data-cat="${k}" aria-pressed="${t.cat===k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TR_IC[k]}</svg>${n}</button>`).join('')+'</div>';
+    +TR_CATS.map(([k,n])=>`<button class="trtile${t.cat===k?' on':''}" data-cat="${k}" aria-pressed="${t.cat===k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TR_IC[k]}</svg>${n}</button>`).join('')+'</div>';
   if(t.cat==='bieznia'){
     h+=seg([['marsz','Marsz'],['bieg','Bieg']],t.bMode,'bmode','','Marsz czy bieg');
     h+='<div class="panel">'+rwHtml('tr',['speed','grade'])+RW_TIP+'</div>';
@@ -2977,6 +2993,7 @@ function renderTrain(){
     +`<p class="small muted">Kcal brutto przy ${fmt1(kg())} kg${S.korekta?', z korektą na spoczynkowe zużycie energii':''}; netto to część ponad spoczynek.</p><p class="small muted">Zegarek też szacuje kalorie, zwykle z tętna, a błąd bywa większy niż 20%.</p>${A&&A.note?`<p class="small muted">${A.note}</p>`:''}</div></details>`;
   h+='<p><button class="btn ghost" data-tab="knee">Program kolana, 12 tygodni</button></p><p><button class="btn ghost" data-tab="mob">Mobilność, ok. 10 min</button></p>';
   document.getElementById('main').innerHTML=h;
+  swTick();
   if(WARM_UI.focus){WARM_UI.focus=false;const wh=document.getElementById('warm_h');if(wh&&wh.focus)wh.focus()}
 }
 
@@ -3501,7 +3518,7 @@ document.addEventListener('click',e=>{
     if(!n){toast('Plan na dziś jest już zapisany');return}PET.react('meal');actDay('plan',todayKey(),es,at);actGuide(`Dodano ${n} ${n===1?'posiłek':'posiłki'} z planu, wartości szacunkowe`);return}
   else if(d.dayother){OPEN_F.add('szybki')}
   else if(d.trrep){const x=trRecent()[+d.trrep];if(!x)return;const e={kind:'t',label:x.label,min:num(x.min),gross:num(x.gross),net:num(x.net)};if(x.src)e.src=x.src;day().push(e);PET.react('train');actDay('train',todayKey(),[e],at);actGuide('Dodano do dnia');return}
-  else if(d.addtrain){const sp=spec(),m=num(S.tr.min);if(m<=0){toast('Wpisz czas w minutach');return}const k=kcal(sp,m),e={kind:'t',label:sp.label,min:m,gross:k.gross,net:k.net};day().push(e);PET.react('train');actDay('train',todayKey(),[e],at);actGuide('Dodano do dnia');return}
+  else if(d.addtrain){trAddNow(at);return}
   else if(d.del!=null){undoable('Usunięto wpis');day().splice(+d.del,1)}
   else if(d.delurge!=null){const k=todayKey(),L=(S.urges||{})[k]||[],i=+d.delurge;if(L[i]){undoable('Usunięto ochotę');L.splice(i,1);if(!L.length)delete S.urges[k]}}
   else if(d.clear){undoable('Wyczyszczono wpisy z dziś');S.days[todayKey()]=[]}
@@ -3598,6 +3615,12 @@ else if(d.krokrep){kStart(S.krok.step);toast('Powtarzasz krok od tego tygodnia')
   else if(d.ynext){const pr=YOGA.prog[YOGA_UI.prog];if(YOGA_UI.i<pr.seq.length-1){yogaGo(YOGA_UI.i+1);dopFocus('#yoga_h');return}
     const e={kind:'t',label:pr.n,min:ymin(YOGA_UI.prog),gross:0,net:0,yoga:1};yogaStop();day().push(e);PET.react('train');actDay('train',todayKey(),[e],at);actGuide('Dodano do dnia');return}
   else if(d.yexit){yogaStop();render();dopFocus('#main .yoga [data-yopen], #main [data-ygo]');return}
+  else if(d.swgo){S.sw={t0:Date.now()}}
+  else if(d.swstop){const m=Math.max(1,Math.round(swSec()/60));S.sw=null;S.swEnd={min:m}}
+  else if(d.swadd){const m=S.swEnd&&S.swEnd.min;if(!m)return;S.tr.cat=d.swadd;S.tr.min=String(m);S.swEnd=null;trAddNow(at);return}
+  else if(d.swno){undoable('Odrzucono czas ze stopera');S.swEnd=null}
+  else if(d.swok){if(S.sw)S.sw.ok=Date.now()}
+  else if(d.swoff){S.sw=null;save();render();toast('Stoper zatrzymany. Ustaw czas treningu na suwaku',{focus:'f_tr.min'});return}
   else if(d.warmopen){WARM_UI.open=d.warmopen==='1';render();const f=document.querySelector('#main [data-warm="card"] [data-warmopen]');if(f&&f.focus)f.focus({preventScroll:true});return}
   else if(d.warmgo||d.warmagain){WARM_UI.step=0;WARM_UI.paused=false;WARM_UI.focus=true;at.own=true;warmLock(true);warmTimer(true)}
   else if(d.warmnext||d.warmprev){WARM_UI.step=Math.max(0,Math.min(warmList().length-1,WARM_UI.step+(d.warmnext?1:-1)));WARM_UI.focus=true;at.own=true;warmTimer(true)}

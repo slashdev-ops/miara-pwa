@@ -4128,6 +4128,33 @@ tryc('filtry: każdy test czytający arkusz filtrów (viewF, allChoiceHtml) ma p
   if (bad.length) throw new Error(bad.join(' | '));
   return true;
 });
+// Stoper w Treningu (makieta miara-trening-nowoczesny.html, model C, 02.12.2026): Start zapisuje czas startu w S (liczy się po zamknięciu aplikacji),
+// Stop pyta o rodzaj jednym dotknięciem i dodaje trening z policzonymi minutami; po 4 h pytanie, czy trening trwa (reguła aplikacji, mapa powiązań 81)
+const SWV = (o) => view('train', BASE({ days: {}, ...o }));
+tryc('stoper: bez stopera jedna linia ze Start; Start zapisuje czas startu w S i zapisuje stan', () => {
+  const a = SWV({ sw: null }); click({ swgo: '1' }); const S = T.S(), b = mainHtml();
+  return a.includes('data-swgo="1"') && !a.includes('data-swstop') && S.sw && Math.abs(S.sw.t0 - Date.now()) < 5000 && b.includes('data-swstop="1"') && b.includes('id="sw_t"') && b.includes('Możesz zamknąć aplikację');
+});
+tryc('stoper: czas liczony od zapisanego startu (po ponownym otwarciu 47 min = 47:00), format godzin powyżej 60 min', () => {
+  const a = SWV({ sw: { t0: Date.now() - 47 * 60000 - 500 } }), b = SWV({ sw: { t0: Date.now() - (75 * 60 + 5) * 1000 } });
+  return a.includes('>47:00<') && b.includes('>1:15:05<');
+});
+tryc('stoper: Stop pyta o rodzaj (kafelki z minutami), kafelek dodaje trening z tymi minutami i kcal, stoper znika', () => {
+  SWV({ sw: { t0: Date.now() - 47 * 60000 - 20000 } }); click({ swstop: '1' }); const S = T.S(), q = mainHtml();
+  const ask = !S.sw && S.swEnd && S.swEnd.min === 47 && q.includes('Co to był za trening? 47 min') && q.includes('data-swadd="plywanie"');
+  click({ swadd: 'plywanie' }); const e = (S.days[dk(0)] || []).at(-1) || {}, h = mainHtml();
+  return ask && e.kind === 't' && e.min === 47 && e.gross > 0 && S.tr.cat === 'plywanie' && !S.swEnd && !h.includes('Co to był za trening');
+});
+tryc('stoper: Stop poniżej minuty daje 1 min; Anuluj po Stop nic nie dodaje', () => {
+  SWV({ sw: { t0: Date.now() - 20000 } }); click({ swstop: '1' }); const S = T.S(), m = S.swEnd && S.swEnd.min; click({ swno: '1' });
+  return m === 1 && !S.swEnd && (S.days[dk(0)] || []).length === 0;
+});
+tryc('stoper: po 4 h pytanie, czy trening trwa; „Trwa” odkłada pytanie o kolejne 4 h, „Nie, zakończ” zatrzymuje bez zapisu i prowadzi do suwaka czasu', () => {
+  const a = SWV({ sw: { t0: Date.now() - 245 * 60000 } }), b = SWV({ sw: { t0: Date.now() - 200 * 60000 } });
+  click({ swok: '1' }); const S = T.S(), c = mainHtml(); SWV({ sw: { t0: Date.now() - 245 * 60000 } }); click({ swoff: '1' }); const S2 = T.S();
+  return a.includes('Stoper działa od 4 h 5 min') && a.includes('data-swok="1"') && a.includes('data-swoff="1"') && !b.includes('data-swok') && !c.includes('data-swok') && c.includes('data-swstop') && !S2.sw && (S2.days[dk(0)] || []).length === 0;
+});
+tryc('stoper: przycisk Start i Stop co najmniej 44 px i w stylu przycisków aplikacji; czas cyframi o stałej szerokości', () => /\.trsw \.swt\{[^}]*font-variant-numeric:tabular-nums/.test(CSS9) && /\.trsw \.btn\{[^}]*min-height:44px/.test(CSS9));
 chain.then(() => {
   console.log(`WYNIK: ${ok} OK, ${bad} BLAD`);
   process.exit(bad ? 1 : 0);
