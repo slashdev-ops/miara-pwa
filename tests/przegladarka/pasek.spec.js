@@ -28,7 +28,7 @@ for (const tab of ['meals', 'day']) {
     expect(Math.abs(i.x + i.width - (b.x + b.width))).toBeLessThanOrEqual(1);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
     expect(await page.evaluate(() => { const d = document.querySelector('#main .hres'); return d.scrollWidth - d.clientWidth; })).toBeLessThanOrEqual(0);
-    expect(await page.evaluate(() => document.getElementById('dbar').innerHTML)).toBe('');
+    await expect(page.locator('#dbar')).toHaveCount(0); // stary pasek nad menu usunięty 02.12.2026
     expect(errors).toEqual([]);
   });
 }
