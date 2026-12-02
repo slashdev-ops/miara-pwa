@@ -4248,6 +4248,16 @@ tryc('W4: znaczek „NOWE” w karcie wyniku tylko dziś, w trybie innego dnia u
   W4R(); return a.includes('dbnew') && !b.includes('dbnew') && !c.includes('dbnew');
 });
 tryc('W4: przycisk daty, dni w arkuszu i wiersz wpisu mają co najmniej 44 px', () => /\.hdzb\{[^}]*min-height:44px/.test(CSS9) && /\.wk button\{[^}]*min-height:48px/.test(CSS9) && /\.mon button\{[^}]*min-height:44px/.test(CSS9) && /\.entry\.ment\{[^}]*min-height:52px/.test(CSS9));
+// Styl D „Kompozycja” w Treningu (makieta miara-plasko.html, wdrażanie ekran po ekranie, polecenie 02.12.2026):
+// te same reguły co w Moim dniu i Posiłkach, karty Treningu (rozgrzewka, joga, stoper, Jak ostatnio, wynik treningu) jako sekcje z linią, bez tła
+tryc('styl D: reguły Kompozycji obejmują Trening (jedno tło, nagłówki wersalikami, poświata wyniku)', () => {
+  const sel = ':root:is([data-tab="day"],[data-tab="meals"],[data-tab="train"])';
+  return CSS9.split(sel + ' #main h2{').length === 2 && CSS9.includes(sel + ' #main .hres::before{') && !CSS9.includes(':root:is([data-tab="day"],[data-tab="meals"]) #main');
+});
+tryc('styl D w Treningu: karty rozgrzewki, jogi, stopera i Jak ostatnio bez tła, z linią u góry; wynik treningu bez bloku koloru, przycisk zwykły', () =>
+  /:root\[data-tab="train"\] #main :is\(\.warm,\.yoga,\.trsw,\.trrep\)\{[^}]*background:transparent[^}]*border-top:1px solid var\(--line\)[^}]*border-radius:0/.test(CSS9)
+  && /:root\[data-tab="train"\] #main \.readout\{[^}]*background:transparent[^}]*color:var\(--ink\)/.test(CSS9)
+  && /:root\[data-tab="train"\] #main \.readout \.btn:not\(\.ghost\):not\(\.small\):not\(\.sos\)\{[^}]*background:var\(--accent\);color:var\(--on-accent\)/.test(CSS9));
 chain.then(() => {
   console.log(`WYNIK: ${ok} OK, ${bad} BLAD`);
   process.exit(bad ? 1 : 0);
