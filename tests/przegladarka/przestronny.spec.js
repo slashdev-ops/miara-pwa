@@ -30,7 +30,7 @@ for (const [who, guide] of [['nowa osoba', { hidden: false, dataOk: false, seenP
     const b = await card.boundingBox(), vh = page.viewportSize().height;
     expect(b.y + b.height).toBeLessThanOrEqual(vh);
     await expect(page.locator('#main .hres .hbar')).toHaveCount(4);
-    expect(await page.evaluate(() => (document.getElementById('dbar') || { innerHTML: '' }).innerHTML)).toBe('');
+    await expect(page.locator('#dbar')).toHaveCount(0);
     const n = await firstViewWords(page, true), all = await firstViewWords(page, false);
     expect(n, `słowa nad listą „Dziś”: ${n}`).toBeLessThanOrEqual(35);
     // Cały pierwszy widok: dziś do 60 (lista „Dziś” z podpowiedziami), cel Z14 40 po etapie W5
