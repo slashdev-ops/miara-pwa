@@ -960,3 +960,22 @@ body.entered #main > *{transition:opacity .32s ease}
 :root:is([data-tab="day"],[data-tab="meals"]) #main p.painrow .btn::before{content:"+" / "";width:24px;text-align:center;color:var(--muted);font-size:20px}
 /* Posiłki D: karta dania to wiersz z cienką linią u góry, bez zaokrągleń i bez wcięcia od krawędzi */
 :root[data-tab="meals"] #main article.meal{border:0;border-top:1px solid var(--line);border-radius:0}
+/* Joga i rozciąganie (02.12.2026): sekcja w jednej linii jak rozgrzewka, programy jako wiersze, dźwięk w jednym wierszu (Z18), sesja z rysunkiem silnika sylwetki */
+.yoga{position:relative;background:var(--surface);margin:0 0 16px;padding:12px 16px 16px;border-radius:var(--r)}
+.yoga-c{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:44px;padding-top:6px;padding-bottom:6px;font-weight:600}
+.yoga-c .small{font-weight:400}
+.ylv{display:flex;align-items:center;gap:16px;width:100%;min-height:56px;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:inherit;text-align:left;padding:8px 0}
+.ylv b{display:block;font-weight:600}.ylv .small{display:block}
+.ylv .yt{margin-left:auto;white-space:nowrap;color:var(--muted);font-variant-numeric:tabular-nums}
+.ylv[aria-pressed="true"]{box-shadow:inset 3px 0 0 var(--green);padding-left:16px}
+.yseg{display:flex;gap:8px;margin:16px 0 0}
+.yseg button{flex:1 1 auto;min-width:0;min-height:44px;padding:0 8px;border:1px solid var(--edge);border-radius:var(--r-s);background:transparent;color:var(--ink);font:inherit;font-size:13px;white-space:nowrap;position:relative}
+.yseg button[aria-pressed="true"]{background:var(--sel);color:var(--on-sel);border-color:var(--sel);font-weight:700}
+.yseg button[aria-pressed="true"]::after{content:"✓" / "";position:absolute;top:2px;right:4px;font-size:11px}
+.yoga-step{text-align:center}
+.yprog{height:4px;border-radius:var(--pill);background:var(--surface2);overflow:hidden;margin:0 0 8px}.yprog i{display:block;height:100%;background:var(--green)}
+.yfig{width:100%;max-width:280px;height:auto;aspect-ratio:11/10;display:block;margin:8px auto}
+.yrw{position:relative;width:120px;height:120px;margin:8px auto}
+.yring{position:absolute;inset:0}.yring circle{fill:none;stroke-width:6}.yring .tr{stroke:var(--surface2)}.yring .pr{stroke:var(--green);stroke-linecap:round}
+.ytm{position:absolute;inset:0;display:grid;place-items:center;margin:0;font-family:var(--serif);font-weight:600;font-size:24px;font-variant-numeric:tabular-nums}
+.yoga-step h2{padding-left:0}.yoga-step h2::before{display:none}

@@ -3852,6 +3852,35 @@ tryc('Trening B: 5 kafelków rodzaju z aria-pressed w grupie z nazwą, wybór zm
   click({ cat: 'plywanie' }); return (g.match(/data-cat="/g) || []).length === 5 && g.includes('data-cat="silownia" aria-pressed="true"') && T.S().tr.cat === 'plywanie';
 });
 tryc('Trening: „i” w wyniku otwiera zwiniętą sekcję „Jak liczymy kalorie treningu” ze źródłem i uwagą o zegarku', () => { view('train', TRD()); click({ trinfo: '1' }); const h = mainHtml(); return /data-fold="trinfo" open/.test(h) && h.includes('Źródło wartości') && h.includes('błąd bywa większy niż 20%'); });
+// Joga i rozciąganie w Treningu (makieta miara-joga.html, 02.12.2026): pozycje z Health and Wellbeing Queensland i NHS, rysunki silnikiem sylwetki,
+// 3 poziomy jogi ok. 20-30 min (reguła aplikacji: 5 s na oddech, mapa 80), sesja zapisuje minuty ruchu bez kcal (brak sprawdzonego MET dla jogi)
+const YG = () => sandbox.YOGA;
+tryc('joga: 3 poziomy po 20-30 min oraz rozciąganie po treningu i szybkie, każda pozycja ze źródłem z linku', () => {
+  const Y = YG(); if (!Y) return false; const mins = (k) => Y.prog[k].seq.reduce((a, [id, s]) => a + s, 0) / 60;
+  return ['j1', 'j2', 'j3'].every((k) => mins(k) >= 20 && mins(k) <= 30) && mins('rpo') >= 3 && mins('rpo') <= 8 && mins('rsz') >= 1
+    && Object.values(Y.pose).every((p) => p.n && p.how && Y.src[p.src] && /^https:\/\//.test(Y.src[p.src].u) && p.fig);
+});
+tryc('joga: poziom 1 bez wojowników (stanie na jednej nodze, kolano), żadna pozycja z deską ani brzuszkami', () => { const Y = YG(); return !Y.prog.j1.seq.some(([id]) => /war/.test(id)) && !Object.values(Y.pose).some((p) => /desk|brzuszk/i.test(p.n)); });
+tryc('joga: sekcja w Treningu zwinięta do jednej linii z „Pokaż”; po rozwinięciu programy, dźwięk w jednej grupie (Tło, Moja muzyka, Cisza) i Zaczynam', () => {
+  view('train', BASE()); click({ yopen: '0' }); const h = mainHtml(), c = (h.match(/<section class="yoga yoga-c"[\s\S]*?<\/section>/) || [''])[0];
+  click({ yopen: '1' }); const o = mainHtml(); click({ yopen: '0' });
+  return c.includes('Joga i rozciąganie') && c.includes('data-yopen="1"') && /role="group" aria-label="Dźwięk"[^>]*>[\s\S]*Tło[\s\S]*Moja muzyka[\s\S]*Cisza/.test(o) && ['j1', 'j2', 'j3', 'rpo', 'rsz'].every((k) => o.includes(`data-yprog="${k}"`)) && o.includes('data-ygo="1"');
+});
+tryc('joga: sesja pokazuje pozycję z rysunkiem i źródłem, Dalej przechodzi, koniec zapisuje minuty bez kcal; Przerwij nic nie zapisuje', () => {
+  view('train', BASE({ days: {} })); click({ yopen: '1' }); click({ yprog: 'rpo' }); click({ ymu: 'cisza' }); click({ ygo: '1' }); const a = mainHtml();
+  const n = YG().prog.rpo.seq.length; for (let i = 0; i < n; i++) click({ ynext: '1' }); const d = T.S().days[dk(0)] || [], e = d.at(-1) || {};
+  view('train', BASE({ days: {} })); click({ yopen: '1' }); click({ ygo: '1' }); click({ yexit: '1' }); const z = (T.S().days[dk(0)] || []).length;
+  return a.includes('data-yoga="step"') && a.includes('class="yfig"') && a.includes('Źródło:') && e.kind === 't' && e.yoga === 1 && e.gross === 0 && e.net === 0 && e.min >= 3 && z === 0;
+});
+// Widok z przodu (02.12.2026, prośba właściciela: „pozy gdzie trzeba pokaż frontem”): szyja, skłon w bok i wojownicy są nieczytelne z boku
+tryc('joga: obrót i skłon głowy, skłon w bok, wojownik II, odwrócony wojownik i rozciągnięcie boczne rysowane z przodu; reszta z boku', () => {
+  const Y = YG(), fr = (id) => !!Y.fig[Y.pose[id].fig].fr, F = ['neckr', 'neckt', 'sideb', 'war2', 'rev', 'side'];
+  return F.every(fr) && ['catcow', 'dog', 'sav', 'calf', 'hams'].every((id) => !fr(id)) && new Set(F.map((id) => Y.pose[id].fig)).size === F.length;
+});
+tryc('joga: rysunek z przodu to grupa yfr z obrysem i tokenami postaci (oba motywy), obrót głowy ze strzałką, bez NaN', () => {
+  const Y = YG(), a = sandbox.yogaFront(Y.fig.fneckr.p, 'k'), b = sandbox.yogaFront(Y.fig.fwar.p, 'm');
+  return [a, b].every((h) => h.includes('class="yfr"') && h.includes('var(--fl)') && h.includes('var(--cloth)') && h.includes('var(--mat)') && !/NaN|undefined/.test(h)) && a.includes('class="yarr"') && a.includes('var(--ink)') && !b.includes('class="yarr"');
+});
 // Wejście B (makieta miara-wejscie.html, wybór 01.12.2026): paski ekranu startowego lecą w paski makro wyniku H, paski się wypełniają,
 // liczba dolicza tylko przy pierwszym wejściu danego dnia, zwierzak się pojawia, reszta ekranu wchodzi warstwami; przy ograniczonym ruchu od razu
 tryc('wejście B: osoba wracająca: ekran startowy przechodzi w wynik (to-day i to-res), znika; nowa osoba bez zmian (powitanie)', () => { const a = bootSp(null), b = bootSp({ onb: true, lite: false }); return a.cls.includes('to-welcome') && !a.cls.includes('to-res') && b.cls.includes('to-res') && b.gone; });
