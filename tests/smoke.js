@@ -3886,6 +3886,25 @@ tryc('joga: postać z przodu z median ANSUR II (źródło w kodzie): mężczyzna
   return /openlab\.psu\.edu\/ansur2/.test(code) && A.m.biac > A.m.hip && A.k.hip > A.k.waist && A.m.stature > A.k.stature && n >= 13;
 });
 tryc('joga: strzałka tylko przy obrocie głowy; wojownik II patrzy nad przednią dłoń bez strzałki', () => { const Y = YG(); return Y.fig.fneckr.p.arrow === 1 && Y.fig.fwar.p.turn > 0 && !sandbox.yogaFront(Y.fig.fwar.p, 'm').includes('class="yarr"'); });
+tryc('joga: strój z przodu przylega (02.12.2026, właściciel: „to nie żadna oponka”): brzegi topu i szortów z szerokości tułowia (tw), dolny brzeg i pas proste, nogawki od biodra bez wystawania', () => {
+  const f = code.slice(code.indexOf('function yogaFront'), code.indexOf('var YOGA=(function(){'));
+  return /const tw = \(y\) =>/.test(f) && /hemS\(yShd \+ 13, yHem, 4\)\.map\(\(y\) => up\(sd \* \(tw\(y\) \+ 0\.5\), y\)\)/.test(f) && /pelvis = P\.sit \?[\s\S]*?: path\(\[\.\.\.pS\(-1\)[\s\S]*?\], true\) \+ 'Z'/.test(f) && /const top = path\(\[\.\.\.cL, \.\.\.neckline, \.\.\.cR\], true\) \+ 'Z'/.test(f) && !/W\.thigh \+ 0\.9/.test(f);
+});
+// Przegląd całości 02.12.2026 (źródła otwarte ponownie: hw.qld.gov.au yoga-for-beginners, nhs.uk flexibility-exercises)
+tryc('joga: kolejność jak w źródle QLD: pies, skręt, pies, skręt, pies, potem wojownik II, odwrócony, kąt boczny, pies i druga strona; poziom 1 najpierw w klęku, potem na plecach', () => {
+  const Y = YG(), ids = (k) => Y.prog[k].seq.map(([id]) => id).join(','), B2 = 'dog,twist,dog,twist,dog,war2,rev,side,dog,war2,rev,side';
+  const j1 = ids('j1'), lastKneel = j1.lastIndexOf('catcow'), firstLie = j1.indexOf('rtwist');
+  return ids('j2').includes(B2) && ids('j3').includes(B2) && !ids('j2').includes('twist,war2') && lastKneel < firstLie;
+});
+tryc('joga: opisy zgodne ze źródłami: kąt boczny (łokieć na udzie, ramię przy uchu), odwrócony (tylna dłoń na tylnej nodze), szyja na siedząco (prawa dłoń na lewym barku, głowa w prawo), skłon w bok ze stopami na szerokość bioder', () => {
+  const P = YG().pose;
+  return P.side.n === 'Kąt boczny' && /łokieć/.test(P.side.how) && /przy uchu/.test(P.side.how) && /tylna dłoń/.test(P.rev.how) && /Usiądź/.test(P.neckr.how) && /Usiądź/.test(P.neckt.how)
+    && /prawą dłonią przytrzymaj lewy bark/i.test(P.neckt.how) && /w prawo/.test(P.neckt.how) && /szerokość bioder/.test(P.sideb.how);
+});
+tryc('joga: postać z przodu: szyja na stołku (sit), ręka przechodząca przez środek ciała na osobnej warstwie, skłon narasta od miednicy (odcinek lędźwiowy)', () => {
+  const Y = YG(), f = code.slice(code.indexOf('function yogaFront'), code.indexOf('var YOGA=(function(){')), h = sandbox.yogaFront(Y.fig.fneckt.p, 'k');
+  return Y.fig.fneckr.p.sit === 1 && Y.fig.fneckt.p.sit === 1 && h.includes('var(--koFar)') && /cross\(aL, -1\)/.test(f) && /const SPH = /.test(f) && Y.fig.fwar.p.sc === 0.9;
+});
 // Wejście B (makieta miara-wejscie.html, wybór 01.12.2026): paski ekranu startowego lecą w paski makro wyniku H, paski się wypełniają,
 // liczba dolicza tylko przy pierwszym wejściu danego dnia, zwierzak się pojawia, reszta ekranu wchodzi warstwami; przy ograniczonym ruchu od razu
 tryc('wejście B: osoba wracająca: ekran startowy przechodzi w wynik (to-day i to-res), znika; nowa osoba bez zmian (powitanie)', () => { const a = bootSp(null), b = bootSp({ onb: true, lite: false }); return a.cls.includes('to-welcome') && !a.cls.includes('to-res') && b.cls.includes('to-res') && b.gone; });
