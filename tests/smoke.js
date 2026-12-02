@@ -4270,6 +4270,20 @@ tryc('TCM T3: mieszanki ziołowe na liście suplementów jako „Może szkodzić
   const s = SID('ziola'); if (!s) return false; const t = STXT(s), u = (s.src || []).map((k) => (T.SRC[k] || [])[0]);
   return s.v === 'Może szkodzić' && /wątrob/.test(t) && /nerk/.test(t) && /lekarz/.test(t) && u.includes('https://pubmed.ncbi.nlm.nih.gov/34382132/') && u.includes('https://pubmed.ncbi.nlm.nih.gov/28146082/');
 });
+// T2 wariant B (makieta miara-zasady-neijing.html, wybór 02.12.2026; mapa 84): zasada z Huangdi Neijing jedną linią przy funkcji, „i” rozwija źródło
+tryc('T2: Mój dzień ma pod kartą wpisów zasady 起居有常 (sen) i 久坐傷肉 (kroki) jedną linią z przyciskiem i', () => {
+  const h = view('day', BASE());
+  return /<p class="zas"><span class="zo" lang="zh-Hant">起居有常<\/span> <span class="zt">Stałe pory wstawania i snu<\/span><button class="tipb" data-tip="zas_sen"/.test(h) && h.includes('<span class="zo" lang="zh-Hant">久坐傷肉</span> <span class="zt">Długie siedzenie szkodzi mięśniom</span>');
+});
+tryc('T2: Posiłki mają pod planem dnia zasadę 食飲有節', () => /<h2 id="plan">Dziś według planu<\/h2><p class="small muted">[^<]*<\/p><p class="zas"><span class="zo" lang="zh-Hant">食飲有節<\/span>/.test(view('meals', BASE())));
+tryc('T2: „i” steruje objaśnieniem z dopiskiem „tekst klasyczny, nie badanie”, rozdział Suwen i źródło z Wikiźródeł', () => {
+  const h = view('day', BASE()), u = (T.SRC.neijing1 || [])[0] || '';
+  return /id="tip_zas_sen" class="tipx" hidden><p class="small">Zasada z <i>Huangdi Neijing<\/i> \(Suwen 1\)\. Tekst klasyczny sprzed ok\. 2000 lat, nie badanie/.test(h) && /aria-controls="tip_zas_sen"/.test(h) && /id="tip_zas_sen"[^]*?<p class="small">Źródło: <a href="https:\/\/zh\.wikisource\.org/.test(h) && !/id="tip_zas_sen"[^>]*>[^]*?<details class="srcl" data-fold="src_neijing1"/.test(h.slice(h.indexOf('id="tip_zas_sen"'), h.indexOf('id="tip_zas_sen"') + 600)) && /^https:\/\/zh\.wikisource\.org\/wiki\/%E9%BB%83%E5%B8%9D%E5%85%A7%E7%B6%93\//.test(u) && (T.SRC.neijing7 || [])[0].endsWith('%E4%B8%83%E5%8D%B7');
+});
+tryc('T2: zasady nie pojawiają się w prostym widoku ani w innym dniu', () => {
+  const a = view('day', BASE({ lite: true })); sandbox.DSEL = dk(2); const b = view('day', BASE()); sandbox.DSEL = null; T.S().lite = false;
+  return !a.includes('class="zas"') && !b.includes('class="zas"');
+});
 chain.then(() => {
   console.log(`WYNIK: ${ok} OK, ${bad} BLAD`);
   process.exit(bad ? 1 : 0);
