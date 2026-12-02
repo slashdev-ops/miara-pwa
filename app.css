@@ -933,7 +933,7 @@ body.entered #main > *{transition:opacity .32s ease}
 .trsw.panel{padding:16px}
 .trsw .swt{font-size:32px;line-height:40px;font-weight:600;font-variant-numeric:tabular-nums;margin:0 0 8px}
 .trsw .btn{min-height:44px}
-.trsw .swrow{display:flex;gap:8px;flex-wrap:nowrap;margin:0 0 8px}.trsw .swrow .btn{flex:1 1 0;min-width:0}
+.trsw .swrow{display:flex;gap:8px;flex-wrap:nowrap;margin:0 0 8px}.trsw .swrow .btn{flex:1 1 0;min-width:0;padding:12px 12px}
 .trtile{position:relative}
 .trtile.on{background:var(--sel);color:var(--on-sel);border-color:var(--sel);font-weight:700}
 /* wzór zaznaczenia W2: znacznik ✓ w rogu, nie sam kolor (WCAG 1.4.1) */

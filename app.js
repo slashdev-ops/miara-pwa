@@ -2971,7 +2971,7 @@ function swHtml(){
   if(S.swEnd)return `<section class="panel trsw"><h2 class="trh">Co to był za trening? ${fmt(S.swEnd.min)} min</h2><div class="trtiles" role="group" aria-label="Rodzaj treningu ze stopera">`
     +TR_CATS.map(([k,n])=>`<button class="trtile" data-swadd="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TR_IC[k]}</svg>${n}</button>`).join('')
     +'</div><p><button class="btn ghost" data-swno="1">Anuluj</button></p></section>';
-  if(S.sw&&swAsk()){const m=Math.floor(swSec()/60);return `<section class="panel trsw"><p><b>Stoper działa od ${Math.floor(m/60)} h ${m%60} min.</b> Trening nadal trwa?</p><div class="swrow"><button class="btn" data-swok="1">Tak, trwa</button><button class="btn ghost" data-swoff="1">Nie, zakończ</button></div></section>`}
+  if(S.sw&&swAsk()){const m=Math.floor(swSec()/60);return `<section class="panel trsw"><p><b>Stoper działa od ${Math.floor(m/60)} h ${m%60} min.</b> Trening nadal trwa?</p><div class="swrow"><button class="btn" data-swok="1">Tak, trwa</button><button class="btn ghost" data-swoff="1">Zakończ</button></div></section>`}
   if(S.sw)return `<section class="panel trsw"><p class="swt" id="sw_t" role="timer" aria-label="Czas treningu">${swFmt(swSec())}</p><p><button class="btn" data-swstop="1">Stop</button></p><p class="small muted">Możesz zamknąć aplikację, czas liczy się dalej.</p></section>`;
   return '<p class="trsw"><button class="btn ghost" data-swgo="1">Stoper: start treningu</button></p>';
 }

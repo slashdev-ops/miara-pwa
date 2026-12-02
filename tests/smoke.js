@@ -4168,11 +4168,12 @@ tryc('stoper: Stop poniżej minuty daje 1 min; Anuluj po Stop nic nie dodaje', (
   SWV({ sw: { t0: Date.now() - 20000 } }); click({ swstop: '1' }); const S = T.S(), m = S.swEnd && S.swEnd.min; click({ swno: '1' });
   return m === 1 && !S.swEnd && (S.days[dk(0)] || []).length === 0;
 });
-tryc('stoper: po 4 h pytanie, czy trening trwa; „Trwa” odkłada pytanie o kolejne 4 h, „Nie, zakończ” zatrzymuje bez zapisu i prowadzi do suwaka czasu', () => {
+tryc('stoper: po 4 h pytanie, czy trening trwa; „Trwa” odkłada pytanie o kolejne 4 h, „Zakończ” zatrzymuje bez zapisu i prowadzi do suwaka czasu', () => {
   const a = SWV({ sw: { t0: Date.now() - 245 * 60000 } }), b = SWV({ sw: { t0: Date.now() - 200 * 60000 } });
   click({ swok: '1' }); const S = T.S(), c = mainHtml(); SWV({ sw: { t0: Date.now() - 245 * 60000 } }); click({ swoff: '1' }); const S2 = T.S();
   return a.includes('Stoper działa od 4 h 5 min') && a.includes('data-swok="1"') && a.includes('data-swoff="1"') && !b.includes('data-swok') && !c.includes('data-swok') && c.includes('data-swstop') && !S2.sw && (S2.days[dk(0)] || []).length === 0;
 });
+tryc('stoper: pytanie po 4 h z krótkimi etykietami w jednym wierszu (Z18; publiczne CI 02.12: „Nie, zakończ” obcięte przy 320 px w Chromium na Linuksie)', () => { const a = view('train', BASE({ days: {}, sw: { t0: Date.now() - 245 * 60000 } })); return a.includes('>Tak, trwa<') && a.includes('>Zakończ<') && !a.includes('Nie, zakończ') && /\.trsw \.swrow \.btn\{[^}]*padding:12px 12px/.test(CSS9); });
 tryc('stoper: przycisk Start i Stop co najmniej 44 px i w stylu przycisków aplikacji; czas cyframi o stałej szerokości', () => /\.trsw \.swt\{[^}]*font-variant-numeric:tabular-nums/.test(CSS9) && /\.trsw \.btn\{[^}]*min-height:44px/.test(CSS9));
 chain.then(() => {
   console.log(`WYNIK: ${ok} OK, ${bad} BLAD`);
