@@ -63,3 +63,18 @@ test('nowa osoba: plansza powitania bez nagłówka aplikacji, „Pomiń” na g�
   await page.keyboard.press('Tab');
   expect(await page.evaluate(() => { const a = document.activeElement; return a.tagName === 'BUTTON' ? getComputedStyle(a).outlineStyle : 'brak'; })).not.toBe('none');
 });
+
+// Zgłoszenie 02.12.2026: szybkie stuknięcie innej zakładki zaraz po otwarciu zostawiało paski startowe (position: fixed) nad treścią przez ok. 1 s,
+// bo przelot szedł do pasków makro zmierzonych przed przerysowaniem. Teraz przelot tylko do pasków, które nadal są na ekranie; inaczej zwykłe przenikanie.
+test('wejście B: zmiana zakładki przed przelotem: paski startowe nie lecą do nieistniejących pasków i nie zostają nad treścią', async ({ page }) => {
+  const errors = []; page.on('pageerror', (e) => errors.push(e.message));
+  await back(page);
+  await page.addInitScript(() => { window.__fx = 0; document.addEventListener('DOMContentLoaded', () => { const sp = document.getElementById('splash'), t = document.querySelector('#tabs [data-tab="train"]'); if (!sp || !t) return;
+    new MutationObserver(() => { if ([...sp.querySelectorAll('.stripes i')].some((s) => s.style.position === 'fixed')) window.__fx++; }).observe(sp, { subtree: true, attributes: true, attributeFilter: ['style', 'class'] });
+    t.click(); }); });
+  await page.goto('/index.html');
+  await expect(page.locator('#splash')).toHaveCount(0, { timeout: 3000 });
+  expect(await page.evaluate(() => S.tab)).toBe('train');
+  expect(await page.evaluate(() => window.__fx)).toBe(0);
+  expect(errors).toEqual([]);
+});
