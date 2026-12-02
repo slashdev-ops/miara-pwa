@@ -14,7 +14,9 @@ async function open(page) {
 test('stoper: Start liczy czas co sekundę, Stop pyta o rodzaj, kafelek dodaje trening z minutami', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 700 });
   const errors = await open(page);
+  // Zegar zatrzymany: liczy się tylko czas przesunięty w teście (pod obciążeniem płynący zegar dawał 4 min zamiast 3, pełny przebieg 02.12.2026)
   await page.clock.install();
+  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000));
   const n0 = await page.evaluate(() => (S.days[todayKey()] || []).length);
   await page.locator('#main [data-swgo]').click();
   await expect(page.locator('#sw_t')).toHaveText('0:00');
