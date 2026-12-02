@@ -201,9 +201,12 @@ test('wybór towarzysza: dotknięcie to podgląd, zatwierdza przycisk „Wybiera
 test('usunięcie wpisu ma „Cofnij” w komunikacie i przywraca wpis', async ({ page }) => {
   const errors = await open(page);
   await show(page, 'day');
+  // W4 (02.12.2026): posiłek usuwa się w arkuszu wpisu („Usuń”), × zostaje przy treningach
+  await page.evaluate(() => { OPEN_F.add('zapisane'); render(); });
   const n = await page.evaluate(() => day().length);
-  await page.locator('[data-del]').first().scrollIntoViewIfNeeded();
-  await page.locator('[data-del]').first().click();
+  await page.locator('#main [data-medit]').first().scrollIntoViewIfNeeded();
+  await page.locator('#main [data-medit]').first().click();
+  await page.locator('#sheet [data-meddel]').click();
   expect(await page.evaluate(() => day().length)).toBe(n - 1);
   await page.locator('#toast').getByRole('button', { name: 'Cofnij' }).click();
   expect(await page.evaluate(() => day().length)).toBe(n);

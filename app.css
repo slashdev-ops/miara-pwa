@@ -672,7 +672,7 @@ p>label:has(>input[type="checkbox"]){display:flex;align-items:center;gap:8px;min
 .dopbox{padding-top:0}
 .doptop{position:sticky;top:0;z-index:1;background:var(--bg);padding-top:12px;padding-bottom:8px;display:flex;flex-direction:column;gap:6px}
 .dophd{display:flex;align-items:center;justify-content:space-between;gap:8px}.dophd h2{margin:0;font-size:17px}
-.dopx{min-width:44px;min-height:44px;font-size:20px;line-height:1}
+.dopx{min-width:44px;min-height:44px;font-size:20px;line-height:1;padding:0}
 .dopn{margin:0}.dopk{margin:0}.dopd{font-size:13px;color:var(--muted);font-weight:600}
 .dopscope{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;margin:0}
 #dop_save{width:100%;min-height:48px}
@@ -978,3 +978,37 @@ body.entered #main > *{transition:opacity .32s ease}
 .yring{position:absolute;inset:0}.yring circle{fill:none;stroke-width:6}.yring .tr{stroke:var(--surface2)}.yring .pr{stroke:var(--green);stroke-linecap:round}
 .ytm{position:absolute;inset:0;display:grid;place-items:center;margin:0;font-family:var(--serif);font-weight:600;font-size:24px;font-variant-numeric:tabular-nums}
 .yoga-step h2{padding-left:0}.yoga-step h2::before{display:none}
+/* W4 wariant C (makieta miara-tydzien-k1.html, 02.12.2026): data w karcie wyniku, arkusz „Wybierz dzień”, tryb innego dnia, arkusz wpisu */
+.hdz{margin:0 0 4px;padding-right:40px}
+.hdzb{min-height:44px;padding:0 12px;border-radius:var(--pill);border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:13px;font-weight:600}
+.dpast{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0;padding:8px 0 8px 12px;border-left:2px solid var(--green)}
+.dpast span{font-size:13px;line-height:20px;min-width:0}
+.dpast .btn{flex:none}
+.entry.ment{width:100%;border:0;background:transparent;color:var(--ink);font:inherit;text-align:left;min-height:52px;cursor:pointer}
+.entry.ment + .entry.ment{border-top:1px solid var(--line)}
+.entry.ment .txt{min-width:0}.entry.ment .val{font-size:13px;color:var(--ink)}.entry.ment .chev{font-size:20px;line-height:20px}
+.wkh{display:flex;align-items:center;justify-content:space-between;margin:8px 0 4px}
+.wkh span{font-size:12px;line-height:18px;text-transform:uppercase;letter-spacing:.12em}
+.wkh button{min-width:44px;min-height:44px;border:0;background:transparent;color:var(--ink);font-size:20px;border-radius:var(--r-s)}
+.wkh button:disabled{opacity:.35}
+.wk{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.wk button{min-height:48px;min-width:0;border:0;border-radius:var(--r-s);background:transparent;color:var(--ink);font:inherit;display:grid;justify-items:center;align-content:center;gap:0;padding:4px 0;position:relative}
+.wk .dw{font-size:11px;line-height:16px}.wk .dn{font-size:15px;line-height:20px;font-weight:600}
+.wk .dot,.mon .dot{width:5px;height:5px;border-radius:50%;background:var(--green);margin-top:2px}
+.wk .dot.no,.mon .dot.no{background:transparent}
+.wk button.today .dn,.mon button.today{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+.wk button[aria-pressed="true"],.mon button[aria-pressed="true"]{background:var(--sel);color:var(--on-sel)}
+.wk button[aria-pressed="true"] .dot,.mon button[aria-pressed="true"] .dot{background:var(--on-sel)}
+.wk button[aria-pressed="true"]::after{content:"✓";position:absolute;top:2px;right:4px;font-size:11px;line-height:12px}
+.wk button:disabled,.mon button:disabled{color:var(--muted);opacity:.55}
+.calmh{margin:16px 0 0}
+.mon{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin:8px 0 0}
+.mon > span{font-size:11px;line-height:16px;text-align:center}
+.mon button{min-height:44px;min-width:0;border:0;border-radius:var(--r-s);background:transparent;color:var(--ink);font:inherit;font-size:13px;display:grid;justify-items:center;align-content:center}
+.meddt{margin:0}
+.medpor{display:flex;justify-content:space-between;align-items:baseline;margin:16px 0 4px}
+.medpor b{font-size:24px;line-height:32px;font-variant-numeric:tabular-nums}
+.medrng{width:100%;min-height:44px;accent-color:var(--green)}
+.medticks{display:flex;justify-content:space-between;font-size:12px;line-height:18px;margin:0 0 12px}
+.medres{margin:0 0 16px;font-size:15px;line-height:22px;font-variant-numeric:tabular-nums}
+.medrow{display:flex;gap:8px}.medrow .btn{flex:1 1 0;min-width:0}
