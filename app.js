@@ -2781,35 +2781,96 @@ function resTrainHtml(){const mk=mondayOf(new Date()),b=Date.parse(mk+'T12:00:00
 // Pozycje: Health and Wellbeing Queensland „Yoga for beginners” (liczba oddechów) i NHS (rozciąganie po ćwiczeniach 15-20 s, ćwiczenia gibkości).
 // Czas: 5 s na oddech to reguła aplikacji (źródło podaje oddechy, nie sekundy; mapa powiązań 80). Rysunki: silnik postaci z „Twojej sylwetki” (sylwetka.js).
 // Sesja zapisuje minuty ruchu bez kcal (brak sprawdzonej wartości MET dla jogi). Bez deski i brzuszków (NHS po porodzie); poziom 1 bez stania na jednej nodze.
-// Postać z przodu dla pozycji nieczytelnych z boku (szyja, skłon w bok, wojownicy; 02.12.2026): te same tokeny i obrys co silnik sylwetki (sylwetka.js),
-// kąty w stopniach: hd przechylenie głowy, turn obrót głowy (strzałka), bend skłon tułowia, aL/aR ręce i eL/eR łokcie, lL/lR nogi i kL/kR kolana, hy wysokość bioder
+// Postać z przodu (wersja 2, 02.12.2026): wymiary z ANSUR II (mediany z publicznych plików
+// https://www.openlab.psu.edu/ansur2/, 4082 mężczyzn i 1986 kobiet, odczyt 02.12.2026), w skali silnika sylwetki:
+// 0,929 jednostki na cm (długość ramienia i przedramienia silnika = ANSUR II), kobieta w skali wzrostu mężczyzny (jak NOTCH w sylwetka.js).
+// Obwody kończyn zamienione na szerokość z przodu: obwód / π (ramię i przedramię bez napięcia: × 0,9).
+// P: hd przechylenie głowy, turn obrót głowy (-1..1, strzałka), bend skłon tułowia w bok (wokół grzebienia biodrowego),
+// aL/aR odwiedzenie ramienia (0 w dół, 90 poziomo, 180 w górę), eL/eR zgięcie łokcia, lL/lR odwiedzenie uda, kL/kR zgięcie kolana,
+// turn bez arrow: tylko kierunek spojrzenia (np. wojownik II patrzy nad przednią dłoń); fL/fR stopa (0 palcami do widza, 1 bokiem na zewnątrz), hy wysokość stawów biodrowych (stopy na 181).
+var YANS = {
+  m: { stature: 175.5, troch: 89.9, acrom: 143.9, cerv: 151.7, ilio: 106.1, omph: 105.5, crotch: 84.5, biac: 41.5, bidelt: 50.9, chest: 28.9, waist: 32.5, hip: 34.4,
+    head: 15.4, neckC: 39.5, thighC: 62.4, calfC: 39.2, bicC: 35.7, foreC: 31.0, wristC: 17.6, ankleC: 22.8, footB: 10.2, footL: 27.1, handB: 8.8, handL: 19.3 },
+  k: { stature: 162.6, troch: 84.4, acrom: 133.2, cerv: 139.3, ilio: 99.3, omph: 97.8, crotch: 78.0, biac: 36.5, bidelt: 45.0, chest: 26.8, waist: 29.8, hip: 35.3,
+    head: 14.7, neckC: 32.8, thighC: 61.3, calfC: 37.2, bicC: 30.4, foreC: 26.3, wristC: 15.4, ankleC: 21.5, footB: 9.3, footL: 24.6, handB: 7.8, handL: 18.0 } };
 function yogaFront(P, fig) {
+  const A = YANS[fig], s = 0.929 * (fig === 'k' ? 175.5 / 162.6 : 1), u = (cm) => cm * s, rC = (c, k) => u(c / Math.PI / 2) * (k || 1);
   const R = Math.PI / 180, S = (a) => Math.sin(a * R), C = (a) => Math.cos(a * R), f = (n) => n.toFixed(1);
-  const W = fig === 'm' ? { sh: 21, hip: 13, waist: 12, tor: 57 } : { sh: 18, hip: 15, waist: 11, tor: 57 };
-  const cx = 110, hy = P.hy || 97.5, b = P.bend || 0, ua = 30, fa = 24.8, th = 37.9, shk = 38.8;
-  const rot = (x, y) => [cx + (x) * C(b) - (y) * S(b), hy + (x) * S(b) + (y) * C(b)]; // obrót tułowia wokół bioder
-  const shL = rot(-W.sh, -W.tor * 0.82), shR = rot(W.sh, -W.tor * 0.82), nk = rot(0, -W.tor), wL = rot(-W.waist, -W.tor * 0.38), wR = rot(W.waist, -W.tor * 0.38);
-  const hipL = [cx - W.hip * 0.7, hy], hipR = [cx + W.hip * 0.7, hy];
-  const limb = (a, ang1, l1, ang2, l2, side) => { const d1 = [side * S(ang1), C(ang1)], j = [a[0] + d1[0] * l1, a[1] + d1[1] * l1], d2 = [side * S(ang2), C(ang2)]; return [a, j, [j[0] + d2[0] * l2, j[1] + d2[1] * l2]]; };
-  const armL = limb(shL, (P.aL || 6) + b, ua, (P.aL || 6) + b - (P.eL || 0), fa, -1), armR = limb(shR, (P.aR || 6) - b, ua, (P.aR || 6) - b - (P.eR || 0), fa, 1);
-  const legL = limb(hipL, P.lL || 3, th, (P.lL || 3) - (P.kL || 0), shk, -1), legR = limb(hipR, P.lR || 3, th, (P.lR || 3) - (P.kR || 0), shk, 1);
-  const line = (p, w, c) => `<path d="M${p.map((q) => f(q[0]) + ' ' + f(q[1])).join('L')}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
-  const lim = (p, w, cl) => line(p, w + 3.4, 'var(--fl)') + line(p, w, cl);
-  const foot = (a, s) => `<ellipse cx="${f(a[0] + s * 3)}" cy="${f(a[1] + 2)}" rx="6" ry="3.2" fill="var(--paper)" stroke="var(--fl)" stroke-width="2.2"/>`;
-  // tułów: koszulka i spodenki
-  const torso = [shL, shR, wR, rot(W.hip, -2), rot(-W.hip, -2), wL];
-  const shirt = `<path d="M${torso.map((q) => f(q[0]) + ' ' + f(q[1])).join('L')}Z" fill="var(--cloth)" stroke="var(--fl)" stroke-width="2.6" stroke-linejoin="round"/>`;
-  const shorts = `<path d="M${f(rot(-W.hip, -4)[0])} ${f(rot(-W.hip, -4)[1])}L${f(rot(W.hip, -4)[0])} ${f(rot(W.hip, -4)[1])}L${f(legR[1][0] * 0.35 + hipR[0] * 0.65 + 3)} ${f(hipR[1] + 14)}L${f(cx + 2)} ${f(hy + 6)}L${f(cx - 2)} ${f(hy + 6)}L${f(legL[1][0] * 0.35 + hipL[0] * 0.65 - 3)} ${f(hipL[1] + 14)}Z" fill="var(--clothF)" stroke="var(--fl)" stroke-width="2.6" stroke-linejoin="round"/>`;
-  // głowa: przechylenie i obrót (twarz przesuwa się w stronę obrotu)
-  const hb = b + (P.hd || 0), hc = [nk[0] + S(hb) * 13, nk[1] - C(hb) * 13], t = P.turn || 0;
-  const head = `<g transform="rotate(${f(hb)} ${f(hc[0])} ${f(hc[1])})"><rect x="${f(nk[0] - 3.5)}" y="${f(nk[1] - 6)}" width="7" height="9" fill="var(--paper)" stroke="var(--fl)" stroke-width="2"/>`
-    + `<ellipse cx="${f(hc[0])}" cy="${f(hc[1])}" rx="9.2" ry="11" fill="var(--paper)" stroke="var(--fl)" stroke-width="2.4"/>`
-    + `<path d="M${f(hc[0] - 9.6)} ${f(hc[1] - 1)}Q${f(hc[0] - 9)} ${f(hc[1] - 13.5)} ${f(hc[0] + t * 3)} ${f(hc[1] - 12.5)}Q${f(hc[0] + 9.6)} ${f(hc[1] - 12)} ${f(hc[0] + 9.6)} ${f(hc[1] - 1)}Q${f(hc[0] + t * 6)} ${f(hc[1] - 7)} ${f(hc[0] - 9.6)} ${f(hc[1] - 1)}Z" fill="var(--koHair)"/>`
-    + `<circle cx="${f(hc[0] - 3.4 + t * 4)}" cy="${f(hc[1] + 1)}" r="1.2" fill="var(--fl)"/><circle cx="${f(hc[0] + 3.4 + t * 4)}" cy="${f(hc[1] + 1)}" r="1.2" fill="var(--fl)"/>`
-    + `<path d="M${f(hc[0] - 2 + t * 5)} ${f(hc[1] + 6)}Q${f(hc[0] + t * 5)} ${f(hc[1] + 7.4)} ${f(hc[0] + 2 + t * 5)} ${f(hc[1] + 6)}" fill="none" stroke="var(--fl)" stroke-width="1.4" stroke-linecap="round"/></g>`;
-  const arr = t ? `<g class="yarr"><path d="M${f(hc[0] - 14)} ${f(hc[1] - 18)}Q${f(hc[0])} ${f(hc[1] - 27)} ${f(hc[0] + 14)} ${f(hc[1] - 18)}" fill="none" stroke="var(--ink)" stroke-width="2.4" stroke-linecap="round"/><path d="M${f(hc[0] + 14 * Math.sign(t))} ${f(hc[1] - 18)}l${f(-6 * Math.sign(t))} -1.5M${f(hc[0] + 14 * Math.sign(t))} ${f(hc[1] - 18)}l${f(-2.5 * Math.sign(t))} -5.5" fill="none" stroke="var(--ink)" stroke-width="2.4" stroke-linecap="round"/></g>` : '';
-  const floor = `<rect x="-60" y="181" width="340" height="7" rx="3.5" fill="var(--mat)"/>`;
-  return floor + '<g class="yfr">' + lim(legL, 9, 'var(--paper)') + lim(legR, 9, 'var(--paper)') + foot(legL[2], -1) + foot(legR[2], 1) + shorts + lim(armL, 6.5, 'var(--paper)') + lim(armR, 6.5, 'var(--paper)') + shirt + head + arr + '</g>';
+  const cx = 110, hy = P.hy || 97.5, FL = 181, b = P.bend || 0, TH = 37.9, SH = 38.8, UA = 30, FA = 24.8;
+  const W = { sh: u(A.biac / 2), chest: u(A.chest / 2), waist: u(A.waist / 2), hip: u(A.hip / 2), head: u(A.head / 2), neck: rC(A.neckC),
+    thigh: rC(A.thighC), knee: rC(A.calfC) * 0.86, calf: rC(A.calfC), ankle: rC(A.ankleC), ua: rC(A.bicC, 0.9), fa: rC(A.foreC, 0.9), wrist: rC(A.wristC),
+    handL: u(A.handL), handB: u(A.handB / 2), footB: u(A.footB / 2), footL: u(A.footL) };
+  const Y = (cm) => hy - u(cm - A.troch); // wysokość punktu anatomicznego nad stawem biodrowym
+  const yTop = Y(A.stature), yCerv = Y(A.cerv), yChin = yCerv - 1, yShd = Y(A.acrom), yWaist = Y(A.omph), yIlio = Y(A.ilio), yCrotch = Y(A.crotch);
+  const piv = [cx, yIlio + 4], rot = (p, a, o) => { const d = [p[0] - o[0], p[1] - o[1]]; return [o[0] + d[0] * C(a) - d[1] * S(a), o[1] + d[0] * S(a) + d[1] * C(a)]; };
+  const up = (x, y) => rot([cx + x, y], b, piv); // górna część ciała skłania się wokół grzebienia biodrowego
+  // gładki zamknięty kształt przez punkty (Catmull-Rom -> Bézier)
+  const path = (p, open) => { const n = p.length, g = (i) => p[open ? Math.max(0, Math.min(n - 1, i)) : (i + n) % n]; let d = `M${f(p[0][0])} ${f(p[0][1])}`;
+    for (let i = 0; i < (open ? n - 1 : n); i++) { const p0 = g(i - 1), p1 = g(i), p2 = g(i + 1), p3 = g(i + 2);
+      d += `C${f(p1[0] + (p2[0] - p0[0]) / 6)} ${f(p1[1] + (p2[1] - p0[1]) / 6)} ${f(p2[0] - (p3[0] - p1[0]) / 6)} ${f(p2[1] - (p3[1] - p1[1]) / 6)} ${f(p2[0])} ${f(p2[1])}`; }
+    return d + (open ? '' : 'Z'); };
+  // kończyna: punkty osi i półszerokości, normalne uśrednione w stawach, zaokrąglone końce
+  const limb = (J, Wd, flat) => { const L = [], Rr = [];
+    J.forEach((p, i) => { const a = J[Math.max(0, i - 1)], c = J[Math.min(J.length - 1, i + 1)], dx = c[0] - a[0], dy = c[1] - a[1], l = Math.hypot(dx, dy) || 1, n = [-dy / l, dx / l];
+      L.push([p[0] + n[0] * Wd[i], p[1] + n[1] * Wd[i]]); Rr.push([p[0] - n[0] * Wd[i], p[1] - n[1] * Wd[i]]); });
+    const e = J.length - 1, dE = [J[e][0] - J[e - 1][0], J[e][1] - J[e - 1][1]], lE = Math.hypot(...dE), d0 = [J[1][0] - J[0][0], J[1][1] - J[0][1]], l0 = Math.hypot(...d0);
+    const tip = [J[e][0] + dE[0] / lE * Wd[e] * 0.8, J[e][1] + dE[1] / lE * Wd[e] * 0.8], tail = [J[0][0] - d0[0] / l0 * Wd[0] * 0.6, J[0][1] - d0[1] / l0 * Wd[0] * 0.6];
+    if (flat) { const h = (a, c) => [lerp(a, c, 0.5)]; return path([...L, ...h(L[e], Rr[e]), ...Rr.reverse(), ...h(Rr[Rr.length - 1], L[0])]); } // ubranie: proste brzegi
+    return path([...L, tip, ...Rr.reverse(), tail]); };
+  const seg = (a, ang, len, side) => [a[0] + side * S(ang) * len, a[1] + C(ang) * len];
+  const lerp = (a, c, t) => [a[0] + (c[0] - a[0]) * t, a[1] + (c[1] - a[1]) * t];
+  // nogi: staw biodrowy tak, by udo dotykało szerokości bioder; kolano nad kostką przy zgięciu (podudzie wraca do pionu)
+  const leg = (side, ab, kn) => { const h = [cx + side * (W.hip - W.thigh), hy], k = seg(h, ab, TH, side), a = seg(k, ab - kn, SH, side);
+    return { h, k, a, d: limb([h, lerp(h, k, 0.45), k, lerp(k, a, 0.3), a], [W.thigh, W.thigh * 0.8, W.knee, W.calf, W.ankle]) }; };
+  const Lg = leg(-1, P.lL || 2, P.kL || 0), Rg = leg(1, P.lR || 2, P.kR || 0);
+  const lift = Math.max(Lg.a[1], Rg.a[1]) - (FL - u(7.3)); // stopy na macie: cała postać w dół albo w górę o różnicę
+  const foot = (a, side, ft) => { const x = a[0], y = a[1], dir = side, hX = x - dir * (W.footB * (1 - ft) + 5 * ft), tX = x + dir * (W.footB * (1 - ft) + (W.footL - 5) * ft);
+    const yb = y + u(7.3); return path([[x - dir * W.ankle, y - 1], [hX - dir * 0.6, yb - 3.2], [hX, yb - 0.6], [tX - dir * 1.2, yb], [tX, yb - 2.2], [lerp([x + dir * W.ankle, y], [tX, yb - 2.6], 0.5)[0], y + 1.6 + 2.2 * ft], [x + dir * W.ankle, y - 1]]); };
+  // tułów (skóra): szyja, mięsień czworoboczny do barku, pacha, talia, grzebień biodrowy, biodro, krocze
+  const yNotch = yCerv + (fig === 'm' ? 7.41 : 6.65);
+  const torsoPts = (sd) => [up(sd * W.neck, yChin + 3), up(sd * W.neck * 1.05, yCerv + 2), up(sd * (W.sh - 4), yShd - 1.6), up(sd * (W.sh + 1), yShd + 1.5), up(sd * W.chest * 1.04, yShd + 13),
+    up(sd * W.waist * 0.97, yWaist - 6), up(sd * W.waist, yWaist), up(sd * W.hip * 0.97, yIlio + 4)];
+  const torso = path([...torsoPts(-1), [cx - W.hip, hy], [cx - 2, yCrotch], [cx + 2, yCrotch], [cx + W.hip, hy], ...torsoPts(1).reverse()]);
+  // ręce: staw ramienny pod wyrostkiem barkowym; mięsień naramienny = szerokość ramienia przy barku
+  const arm = (side, ab, el) => { const s0 = up(side * (W.sh - 2.2), yShd + 2.6), a = ab - side * b, e = seg(s0, a, UA, side), w = seg(e, a - el, FA, side), dh = [w[0] - e[0], w[1] - e[1]], lh = Math.hypot(...dh), v = [dh[0] / lh, dh[1] / lh], n = [-v[1] * side, v[0] * side];
+    const hp = (t, o) => [w[0] + v[0] * W.handL * t + n[0] * o, w[1] + v[1] * W.handL * t + n[1] * o];
+    const hand = path([hp(0, W.wrist), hp(0.3, W.handB * 1.02), hp(0.55, W.handB * 0.95), hp(0.86, W.handB * 0.7), hp(1, 0), hp(0.86, -W.handB * 0.6), hp(0.52, -W.handB * 0.95),
+      hp(0.42, -W.handB * 1.25), hp(0.2, -W.handB * 1.05), hp(0, -W.wrist)]); // kciuk po stronie przyśrodkowej
+    return { s0, e, w, d: limb([s0, lerp(s0, e, 0.4), e, lerp(e, w, 0.25), w], [W.ua * 1.12, W.ua, W.ua * 0.72, W.fa, W.wrist]), hand, sleeve: limb([lerp(s0, e, -0.02), lerp(s0, e, 0.2), lerp(s0, e, 0.4)], [W.ua * 1.18, W.ua * 1.12, W.ua * 1.08], true) }; };
+  const aL = arm(-1, P.aL == null ? 7 : P.aL, P.eL || 6), aR = arm(1, P.aR == null ? 7 : P.aR, P.eR || 6);
+  // odzież: mężczyzna koszulka do grzebienia biodrowego z krótkimi rękawami; kobieta top do linii pod biustem z szerokimi ramiączkami; szorty do 74% uda (jak w silniku)
+  const m = fig === 'm', yHem = m ? yIlio + 1 : yShd + 21, sdC = (sd) => [up(sd * W.neck * 1.25, yCerv + 3.2), up(sd * (W.sh - 1), yShd), up(sd * (W.sh + 0.6), yShd + 2), up(sd * W.chest * 1.06, yShd + 13),
+    ...(m ? [up(sd * W.waist * 1.0, yWaist - 6), up(sd * W.waist * 1.03, yWaist), up(sd * W.hip * 0.98, yHem)] : [up(sd * W.chest * 1.04, yHem)])];
+  const cR = sdC(1), cL = sdC(-1).reverse(), neckline = m ? [up(-W.neck * 0.9, yNotch - 2), up(0, yNotch + 0.6), up(W.neck * 0.9, yNotch - 2)] : [up(-W.neck * 1.1, yNotch + 1), up(0, yNotch + 5.5), up(W.neck * 1.1, yNotch + 1)];
+  const top = path([...cL, ...neckline, ...cR]);
+  const thW = (t) => t <= 0.45 ? W.thigh + (W.thigh * 0.8 - W.thigh) * t / 0.45 : W.thigh * 0.8 + (W.knee - W.thigh * 0.8) * (t - 0.45) / 0.55;
+  const sleeveLeg = (G) => limb([lerp(G.h, G.k, -0.1), lerp(G.h, G.k, 0.45), lerp(G.h, G.k, 0.74)], [W.thigh + 0.9, thW(0.45) + 0.9, thW(0.74) + 0.9], true);
+  const pelvis = path([[cx - W.waist * 1.02, yIlio - 2], [cx - W.hip * 1.04, hy - 1], [cx - 3, yCrotch + 3], [cx + 3, yCrotch + 3], [cx + W.hip * 1.04, hy - 1], [cx + W.waist * 1.02, yIlio - 2]]);
+  // głowa: oczy w połowie wysokości głowy, rozstaw źrenic ok. 6 jednostek, nos w połowie między oczami a brodą, usta w 1/3 od nosa; uszy od brwi do nosa
+  const hb = b + (P.hd || 0), nb = up(0, yCerv + 1), hTop = yTop, hH = yChin - hTop, hc0 = [cx, (hTop + yChin) / 2], hc = rot(up(0, hc0[1]), P.hd || 0, nb), t = P.turn || 0;
+  const H = (x, y) => rot([hc[0] + x, hc[1] + y], hb, hc), hw = W.head, hh = hH / 2, eyeY = 0, noseY = hh * 0.45, mouthY = hh * 0.68, ex = 3.1, sh = t * 3.2;
+  const headD = path([H(0, -hh), H(hw * 0.86, -hh * 0.72), H(hw, -hh * 0.1), H(hw * 0.92, hh * 0.38), H(hw * 0.62, hh * 0.82), H(0, hh), H(-hw * 0.62, hh * 0.82), H(-hw * 0.92, hh * 0.38), H(-hw, -hh * 0.1), H(-hw * 0.86, -hh * 0.72)]);
+  const ear = (sd) => path([H(sd * (hw - 0.6 - Math.abs(t) * 1.2 * (sd === Math.sign(t) ? 1 : -0.4)), -1.8), H(sd * (hw + 1.6), -1.6), H(sd * (hw + 1.4), noseY), H(sd * (hw - 0.4), noseY + 0.6)]);
+  const neckD = path([up(-W.neck, yCerv + 3), rot(up(-W.neck * 0.92, yChin - 2), P.hd || 0, nb), rot(up(W.neck * 0.92, yChin - 2), P.hd || 0, nb), up(W.neck, yCerv + 3)]);
+  const hair = m ? path([H(-hw - 0.3, -1.5), H(-hw * 0.98, -hh * 0.6), H(-hw * 0.5, -hh - 0.7), H(hw * 0.3, -hh - 0.8), H(hw * 0.95, -hh * 0.66), H(hw + 0.3, -1.5), H(hw * 0.8, -hh * 0.42), H(sh + 2, -hh * 0.62), H(-hw * 0.75, -hh * 0.44)])
+    : path([H(-hw - 0.8, 1), H(-hw - 0.6, -hh * 0.62), H(-hw * 0.45, -hh - 1.6), H(hw * 0.45, -hh - 1.6), H(hw + 0.6, -hh * 0.62), H(hw + 0.8, 1), H(hw * 0.86, -hh * 0.36), H(sh + 0.8, -hh * 0.74), H(-hw * 0.86, -hh * 0.36)]);
+  const ln = (p, w, c) => `<path d="${path(p, true)}" fill="none" stroke="${c || 'var(--fl)'}" stroke-width="${w}" stroke-linecap="round"/>`;
+  const face = `<circle cx="${f(H(-ex + sh, eyeY)[0])}" cy="${f(H(-ex + sh, eyeY)[1])}" r="0.95" fill="var(--inkS)"/><circle cx="${f(H(ex + sh, eyeY)[0])}" cy="${f(H(ex + sh, eyeY)[1])}" r="0.95" fill="var(--inkS)"/>`
+    + ln([H(-ex - 1.8 + sh, -2.6), H(-ex + sh, -3.2), H(-ex + 1.6 + sh, -2.8)], m ? 1.1 : 0.8) + ln([H(ex - 1.6 + sh, -2.8), H(ex + sh, -3.2), H(ex + 1.8 + sh, -2.6)], m ? 1.1 : 0.8)
+    + ln([H(sh * 1.25 - 0.2, 0.6), H(sh * 1.25 + 0.5 * Math.sign(sh || 1), noseY - 0.4), H(sh * 1.25 - 1, noseY + 0.3)], 0.8)
+    + ln([H(-2 + sh, mouthY - 0.2), H(sh, mouthY + 0.7), H(2 + sh, mouthY - 0.2)], 0.9);
+  const arr = t && P.arrow ? `<g class="yarr">${ln([H(-12, -hh - 4), H(0, -hh - 9), H(12, -hh - 4)], 2.2, 'var(--ink)')}${ln([H(12 * Math.sign(t) - 5.5 * Math.sign(t), -hh - 6.5), H(12 * Math.sign(t), -hh - 4), H(12 * Math.sign(t) - 1.5 * Math.sign(t), -hh - 10)], 2.2, 'var(--ink)')}</g>` : '';
+  // warstwy jak w silniku: najpierw grube obrysy grupy, potem wypełnienia (połączone sylwetki bez linii w stawach)
+  const grp = (shapes) => shapes.map(([d]) => `<path d="${d}" fill="var(--fl)" stroke="var(--fl)" stroke-width="3.4" stroke-linejoin="round"/>`).join('') + shapes.map(([d, c]) => `<path d="${d}" fill="${c}"/>`).join('');
+  const P0 = 'var(--paper)', fL = P.fL == null ? 0 : P.fL, fR = P.fR == null ? 0 : P.fR;
+  const g = `<g transform="translate(0 ${f(-lift)})">`
+    + grp([[Lg.d, P0], [Rg.d, P0], [foot(Lg.a, -1, fL), P0], [foot(Rg.a, 1, fR), P0]])
+    + grp([[torso, P0], [neckD, P0]])
+    + grp([[pelvis, 'var(--clothF)'], [sleeveLeg(Lg), 'var(--clothF)'], [sleeveLeg(Rg), 'var(--clothF)']]) + ln([[cx - W.waist * 1.02, yIlio], [cx, yIlio + 0.8], [cx + W.waist * 1.02, yIlio]], 0.9)
+    + grp([[top, 'var(--cloth)']]) + ln(neckline, 1.3)
+    + grp([[aL.d, P0], [aR.d, P0], [aL.hand, P0], [aR.hand, P0]]) + (m ? grp([[aL.sleeve, 'var(--cloth)'], [aR.sleeve, 'var(--cloth)']]) : '')
+    + grp([[ear(-1), P0], [ear(1), P0], [headD, P0]]) + `<path d="${hair}" fill="var(--koHair)" stroke="var(--fl)" stroke-width="1.6" stroke-linejoin="round"/>` + face + arr + '</g>';
+  return `<rect x="-60" y="${FL}" width="340" height="7" rx="3.5" fill="var(--mat)"/><g class="yfr">${g}</g>`;
 }
 var YOGA=(function(){const LY={rot:-90},F=(hx,hy,my,p)=>({hx,hy,my,p}),ST=181,LYF=(p)=>F(128,156.8,167,Object.assign({},LY,p));
   const fig={sit:F(98,166,176,{tor:4,thN:108,knN:150,ftN:0,thF:104,knF:146,ftF:0,shN:36,elN:30,shF:32,elF:34}),
@@ -2822,8 +2883,8 @@ var YOGA=(function(){const LY={rot:-90},F=(hx,hy,my,p)=>({hx,hy,my,p}),ST=181,LY
     hams:LYF({thN:90,knN:0,ftN:180,thF:45,knF:100,ftF:0,shN:80,elN:20,shF:80,elF:20}),
     thigh:LYF({thN:0,knN:0,ftN:0,thF:12,knF:125,ftF:-60,shN:-6,elN:0,shF:-35,elF:60}),
     calf:F(98,99,ST,{tor:18,hd:-8,thF:22,knF:28,ftF:90,thN:-24,knN:0,ftN:70,shN:78,elN:8,shF:74,elF:8}),
-    fneckr:{fr:1,p:{turn:1}},fneckt:{fr:1,p:{hd:24,aR:6,aL:40,eL:150}},fside:{fr:1,p:{bend:16,aL:8,aR:8}},
-    fwar:{fr:1,p:{hy:118,lL:38,lR:58,kR:58,aL:90,aR:90}},frev:{fr:1,p:{hy:118,bend:-14,lL:38,lR:58,kR:58,aL:30,aR:160}},fsidea:{fr:1,p:{hy:118,bend:22,lL:38,lR:58,kR:58,aL:24,aR:62,eR:120}}};
+    fneckr:{fr:1,p:{turn:1,arrow:1}},fneckt:{fr:1,p:{hd:-24,aL:62,eL:168}},fside:{fr:1,p:{bend:16,aL:6,aR:10}},
+    fwar:{fr:1,p:{hy:118,lL:38,lR:58,kR:58,aL:90,aR:90,eL:0,eR:0,fR:1,fL:0.35,turn:0.7}},frev:{fr:1,p:{hy:118,bend:-14,lL:38,lR:58,kR:58,aL:22,aR:130,eL:4,eR:0,fR:1,fL:0.35}},fsidea:{fr:1,p:{hy:118,bend:20,lL:38,lR:58,kR:58,aL:30,aR:62,eR:120,fR:1,fL:0.35}}};
   const src={qld:{u:'https://hw.qld.gov.au/blog/workout/yoga-for-beginners',t:'Health and Wellbeing Queensland, joga dla początkujących'},
     nhsS:{u:'https://www.nhs.uk/live-well/exercise/how-to-stretch-after-exercising/',t:'NHS, rozciąganie po ćwiczeniach'},
     nhsF:{u:'https://www.nhs.uk/live-well/exercise/flexibility-exercises/',t:'NHS, ćwiczenia gibkości'}};

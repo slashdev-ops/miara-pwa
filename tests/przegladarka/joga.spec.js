@@ -65,3 +65,15 @@ test('joga: obrót głowy rysowany z przodu (grupa yfr w rysunku, bez postaci z 
   expect(g[0] >= f[0] - 1 && g[1] >= f[1] - 1 && g[2] <= f[2] + 1 && g[3] <= f[3] + 1).toBe(true);
   expect(errors).toEqual([]);
 });
+
+test('joga: każda pozycja z przodu (kobieta i mężczyzna) mieści się w rysunku', async ({ page }) => {
+  const errors = await open(page);
+  await page.evaluate(() => { YOGA_UI.prog = 'rsz'; render(); });
+  await page.locator('#main [data-ygo]').click();
+  const out = await page.evaluate(() => { const svg = document.getElementById('yfig'), r = svg.getBoundingClientRect(), bad = [];
+    for (const g of ['k', 'm']) for (const [id, f] of Object.entries(YOGA.fig)) { if (!f.fr) continue; svg.innerHTML = yogaFront(f.p, g); const q = svg.querySelector('.yfr').getBoundingClientRect();
+      if (q.left < r.left - 1 || q.top < r.top - 1 || q.right > r.right + 1 || q.bottom > r.bottom + 1) bad.push(g + ':' + id); }
+    return bad; });
+  expect(out).toEqual([]);
+  expect(errors).toEqual([]);
+});

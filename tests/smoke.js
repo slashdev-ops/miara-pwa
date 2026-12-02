@@ -3881,6 +3881,11 @@ tryc('joga: rysunek z przodu to grupa yfr z obrysem i tokenami postaci (oba moty
   const Y = YG(), a = sandbox.yogaFront(Y.fig.fneckr.p, 'k'), b = sandbox.yogaFront(Y.fig.fwar.p, 'm');
   return [a, b].every((h) => h.includes('class="yfr"') && h.includes('var(--fl)') && h.includes('var(--cloth)') && h.includes('var(--mat)') && !/NaN|undefined/.test(h)) && a.includes('class="yarr"') && a.includes('var(--ink)') && !b.includes('class="yarr"');
 });
+tryc('joga: postać z przodu z median ANSUR II (źródło w kodzie): mężczyzna barki szersze niż biodra, kobieta biodra szersze niż talia; kompletna (nogi, stopy, tułów, szyja, ręce, dłonie, uszy, głowa)', () => {
+  const A = sandbox.YANS, h = sandbox.yogaFront({}, 'k'), n = (h.match(/fill="var\(--paper\)"\/>/g) || []).length;
+  return /openlab\.psu\.edu\/ansur2/.test(code) && A.m.biac > A.m.hip && A.k.hip > A.k.waist && A.m.stature > A.k.stature && n >= 13;
+});
+tryc('joga: strzałka tylko przy obrocie głowy; wojownik II patrzy nad przednią dłoń bez strzałki', () => { const Y = YG(); return Y.fig.fneckr.p.arrow === 1 && Y.fig.fwar.p.turn > 0 && !sandbox.yogaFront(Y.fig.fwar.p, 'm').includes('class="yarr"'); });
 // Wejście B (makieta miara-wejscie.html, wybór 01.12.2026): paski ekranu startowego lecą w paski makro wyniku H, paski się wypełniają,
 // liczba dolicza tylko przy pierwszym wejściu danego dnia, zwierzak się pojawia, reszta ekranu wchodzi warstwami; przy ograniczonym ruchu od razu
 tryc('wejście B: osoba wracająca: ekran startowy przechodzi w wynik (to-day i to-res), znika; nowa osoba bez zmian (powitanie)', () => { const a = bootSp(null), b = bootSp({ onb: true, lite: false }); return a.cls.includes('to-welcome') && !a.cls.includes('to-res') && b.cls.includes('to-res') && b.gone; });
