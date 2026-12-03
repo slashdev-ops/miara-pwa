@@ -3676,6 +3676,12 @@ tryc('U1 L13: talia do wzrostu blisko 0,5 z trzema miejscami (86,5 cm na 174 cm 
   view('set', U1({ cm: '174', meas: { [T.todayKey()]: { waist: '80' } } })); const t2 = sandbox.wskTxt();
   return /0,497/.test(t) && /0,46/.test(t2) && !/0,460/.test(t2);
 });
+// K1 (03.12.2026, rada/plany/2026-12-03-zalegle-zadania.md): notka celu z talii też z trzema miejscami przy 0,49-0,51, jak wskaźniki
+tryc('K1: cel z talii pokazuje 0,497 przy 86,5 cm na 174 cm, a nie 0,50', () => {
+  const h = view('set', GB({ goalWay: 'talia', cm: '174', meas: { [dk(1)]: { waist: '86,5' } } }));
+  const n = (h.match(/Ostatni pomiar:[^<]*/) || [''])[0];
+  return /talia do wzrostu 0,497/.test(n) && !/0,50\./.test(n);
+});
 // U2a Ustawienia: „Twoje dane” z makiety v13 (27.11.2026): płeć, wiek i wzrost w jednym rzędzie; waga i talia typowe w Polsce (Eurostat EHIS 2019, WOBASZ II; mapa 67)
 const U2 = (o) => BASE({ sex: 'K', cm: '168', age: '35', mode: 'redukcja', loc: 'all', touched: { cm: true, age: true }, meas: {}, days: {}, ...o });
 tryc('U2a waga typowa: mediana BMI z EHIS 2019 dla płci, wieku i miejsca × wzrost² (K 35 lat 168 cm: 67,2 kg; M 30 lat 178 cm: 82,4 kg; K 45 lat wieś: 73,4 kg)', () => {
