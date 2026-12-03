@@ -3330,7 +3330,7 @@ const HELP=[
   ['Posiłki','Znaleźć szybkie danie albo większe na weekend','W Filtrach nad listą dań wybierz Na co dzień albo Na weekend.','meals#rytm#fui:sh'],
   ['Mój dzień','Sprawdzić, co mi utrudnia, i dostać krok na tydzień','Krok po kroku: 5 pytań, potem jeden krok na tydzień z postępem z Twoich zapisów.','krok'],
   ['Ustawienia','Dodać Miarę do ekranu głównego','Ikona na ekranie głównym. iPhone: Safari, Udostępnij, Do ekranu głównego. Android: Chrome, Więcej, Zainstaluj i utwórz skrót.','set#ekran'],
-  ['Mój dzień','Pobierać wagę, kroki i sen z Apple Zdrowie','Skrót w aplikacji Skróty pobiera dane i otwiera Miarę; zapisujesz jednym przyciskiem.','help#skrot'],
+  ['Mój dzień','Pobierać wagę, kroki i sen z Apple Zdrowie','Skrót w aplikacji Skróty pobiera dane i otwiera Miarę; zapisujesz jednym przyciskiem.','help#skrot#help_all'],
   ['Posiłki','Zapisać jedzenie z dostawy','Zamówione: danie, ilość, dodatki i jeden przycisk.','meals#zamowione'],
   ['Posiłki','Zrobić zakupy na tydzień','Lista zakupów z planu jest pod planem dnia.','meals#zakupy'],
   ['Mój dzień','Wpisać wagę','Pomiary dnia, karta Dziś: waga zaczyna od ostatniego ważenia, − i + zmieniają o 0,1 kg.','day#m_w'],
@@ -3356,8 +3356,15 @@ function helpRes(q){const w=fold0(q||'').split(/\s+/).filter(x=>x.length>1),hit=
   if(G.length)h+='<h2>Co to znaczy?</h2><div class="panel" style="padding:0 16px">'+G.map(([,t,x,to])=>hStep(t,x,hNav(to),'Pokaż')).join('')+'</div>';
   if(C.length)h+='<h2>Sprawdź działanie</h2><p class="small muted">Dane przykładowe: nic się nie zapisuje, Twoje dane zostają. Wyjdź wraca do nich.</p><div class="panel" style="padding:0 16px">'+C.map(([n,x])=>hStep(x.t,x.chk,`data-scen="${n}"`,'Otwórz')).join('')+'</div>';
   return h}
-function renderHelp(){let h=`<div class="panel" style="padding:4px 16px"><div class="field"><label for="help_q">Szukaj w Pomocy</label><input type="search" id="help_q" style="width:180px;text-align:left" placeholder="np. białko, sen" value="${esc(S.helpQ||'')}"></div></div><div id="helpres">${helpRes(S.helpQ)}</div>`;
-  h+=skrotHelpHtml()+'<h2>Od początku</h2><p><button class="btn ghost" data-guideshow="1">Pokaż pierwsze kroki</button></p><p><button class="btn ghost" data-tipsreset="1">Pokaż wskazówki ponownie</button></p><p><button class="btn ghost" data-intro="1">Pokaż wprowadzenie</button></p>';
+// Start Pomocy (W5, 03.12.2026, makieta miara-pomoc-start.html, wariant A): przy pustym polu 5 najczęstszych zadań bez opisów, cała reszta w zwiniętym „Wszystkie tematy”;
+// wpisane słowo pokazuje pełne wyniki z opisami, Skrót i „Od początku” jak wcześniej
+const HELP_TOP=['Zapisać zjedzony posiłek','Wpisać wagę','Dodać trening z zegarka','Zapisać jedzenie z dostawy','Zrobić kopię danych'];
+const helpTail=()=>skrotHelpHtml()+'<h2>Od początku</h2><p><button class="btn ghost" data-guideshow="1">Pokaż pierwsze kroki</button></p><p><button class="btn ghost" data-tipsreset="1">Pokaż wskazówki ponownie</button></p><p><button class="btn ghost" data-intro="1">Pokaż wprowadzenie</button></p>';
+function helpBody(q){if(String(q||'').trim())return helpRes(q)+helpTail();
+  const top=HELP_TOP.map(t=>HELP.find(x=>x[1]===t)).filter(Boolean);
+  return '<h2>Najczęściej</h2><div class="panel" style="padding:0 16px">'+top.map(([,lab,,to])=>`<div class="step"><span class="lab">${lab}</span><button class="btn small ghost" ${hNav(to)}>Pokaż</button></div>`).join('')+'</div>'
+    +`<details class="fold" data-fold="help_all"${OPEN_F.has('help_all')?' open':''}><summary>Wszystkie tematy</summary>${helpRes('')}${helpTail()}</details>`}
+function renderHelp(){let h=`<div class="panel" style="padding:4px 16px"><div class="field"><label for="help_q">Szukaj w Pomocy</label><input type="search" id="help_q" style="width:180px;text-align:left" placeholder="np. białko, sen" value="${esc(S.helpQ||'')}"></div></div><div id="helpres">${helpBody(S.helpQ)}</div>`;
   document.getElementById('main').innerHTML=h}
 // Kafelki wyboru: napis w .lbl z niewidoczną pogrubioną kopią (::after, data-t), więc zaznaczenie nie zmienia zawijania ani wysokości kafelka.
 // Wołane na końcu render() i częściowych przerysowań (lista posiłków), bez obserwatora całego dokumentu.
@@ -3796,7 +3803,7 @@ else if(d.krokrep){kStart(S.krok.step);toast('Powtarzasz krok od tego tygodnia')
 });
 document.addEventListener('input',e=>{
   const el=e.target;
-  if(el.id==='help_q'){S.helpQ=el.value;document.getElementById('helpres').innerHTML=helpRes(el.value);return}
+  if(el.id==='help_q'){S.helpQ=el.value;document.getElementById('helpres').innerHTML=helpBody(el.value);return}
   if(el.dataset.r){const k=el.dataset.r,v=num(el.value);S.f[k]=v;save();
     const lab=document.getElementById('l_'+k);
     if(lab)lab.textContent=k==='minP'?v+' g':k==='maxK'?(v>=1000?'bez limitu':v+' kcal'):k==='maxC'?(v>=130?'bez limitu':v+' g'):'×'+fmt1(v);

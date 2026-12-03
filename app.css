@@ -966,6 +966,11 @@ body.entered #main > *{transition:opacity .32s ease}
 :root[data-tab="train"] #main .readout{background:transparent;color:var(--ink);border-top:1px solid var(--line);border-radius:0;padding:16px 0}
 :root[data-tab="train"] #main .readout :is(h3,.unit){opacity:1}
 :root[data-tab="train"] #main .readout .btn:not(.ghost):not(.small):not(.sos){background:var(--accent);color:var(--on-accent)}
+/* Pomoc W5 (03.12.2026): na telefonie „Wszystkie tematy” sięga krawędzi ekranu jak każda sekcja zwijana; nagłówki i opisy w środku wracają na krawędź treści (16 px), jak „Najczęściej” */
+@media (max-width:600px){:root #main details.fold[data-fold="help_all"]>:is(h2,h3,p:not(:has(>.btn))){margin-left:16px;margin-right:16px}}
+/* „Wszystkie tematy” to ostatnia sekcja wyników, a zaraz po niej „Skróty na tym ekranie”: stykają się jedną linią jak details.fold + details.fold */
+#main #helpres>details.fold:last-child{margin-bottom:0;border-bottom-width:0;border-bottom-left-radius:0;border-bottom-right-radius:0}
+#main #helpres:has(>details.fold:last-child)+details.fold{margin-top:0;border-top-left-radius:0;border-top-right-radius:0}
 /* Posiłki i Zdrowie D: karta dania to wiersz z cienką linią u góry, bez zaokrągleń i bez wcięcia od krawędzi */
 :root:is([data-tab="meals"],[data-tab="health"]) #main article.meal{border:0;border-top:1px solid var(--line);border-radius:0}
 /* Joga i rozciąganie (02.12.2026): sekcja w jednej linii jak rozgrzewka, programy jako wiersze, dźwięk w jednym wierszu (Z18), sesja z rysunkiem silnika sylwetki */
