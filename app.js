@@ -2586,7 +2586,8 @@ function profHtml(){const p=S.prof||{},c=p.cond||{},body=profBody();if(!profSet(
 const GPROF=[['g45','45 lat lub więcej'],['nlpz','regularnie biorę ibuprofen lub aspirynę'],['rodzRak','rak żołądka u rodzica, rodzeństwa lub dziecka']];
 function profBody(){const p=S.prof||{},c=p.cond||{};return '<div class="chips">'+CONDS.map(([id,n])=>`<button class="chip${c[id]?' inc':''}" data-cond="${id}" aria-pressed="${!!c[id]}">${n}</button>`).join('')
   +'</div>'+(c.gut?'<div class="chips" role="group" aria-label="Brzuch: dodatkowe pytania">'+GPROF.map(([id,n])=>`<button class="chip${p[id]?' inc':''}" data-gprof="${id}" aria-pressed="${!!p[id]}">${n}</button>`).join('')+'</div>':'')+`<div class="panel"><div class="field"><label for="pill">Tabletki antykoncepcyjne</label><select id="pill" data-k="prof.pill">${PILLS.map(([v,n])=>`<option value="${v}"${v===(p.pill||'')?' selected':''}>${n}</option>`).join('')}</select></div></div>`}
-function healthPlanHtml(){const A=planActs();if(!A.length)return '<section class="plan" id="twojplan"><h2>Twój plan</h2><p class="small muted">Zaznacz wyżej choroby i tabletki, a tu pojawią się działania dla Ciebie.</p></section>';
+// W5 Zdrowie (03.12.2026): bez zaznaczonych chorób i tabletek nie ma pustego „Twój plan”; zdanie zachęty powtarzało „Po co” profilu (Z10)
+function healthPlanHtml(){const A=planActs();if(!A.length)return '';
   return '<section class="plan" id="twojplan"><h2>Twój plan</h2>'+A.map((x,i)=>`<div class="act${i===0?' first':''}">${i===0?'<p class="tag">Najpierw</p>':''}<h3>${x.t}</h3><p>${x.why}</p><span class="ev">${EV[x.ev]}</span>${srcHtml(x.src)}</div>`).join('')+'</section>'}
 // 12 tygodni: waga w przedziale z deficytu planu (±25%), kamienie milowe z badań; wyniki badań, ból i samopoczucie tylko z wpisów
 function weeksHtml(){const c=(S.prof||{}).cond||{},est=!!pillOf()[2],mig=!!c.aura||!!c.mig||auraDays()>0,w0=avg7()||kg(),goal=num(S.goal)||0,M=measuredTdee(),def=(M?M.tdee:rmr()*1.3)-targetKcal(),wk=Math.max(0,def*7/7700),ms={};
@@ -3272,26 +3273,29 @@ function renderSet(){
   let h='<div class="dhead"><h2 id="dane">Twoje dane</h2>'+seg([['K','K'],['M','M']],S.sex,'sex','dsex','Płeć: K kobieta, M mężczyzna')+'</div><div class="panel dcells">'+rwHtml('pfh',['age','cm'])+'</div>'
     +'<div class="panel">'+rwHtml('pf',['kg','waist','goal'])+RW_TIP+'</div>'+locHtml()+goalErrHtml()+silHtml()+goalWayHtml()+planNowHtml()+bmiSetHtml();
   h+=dataHtml();
+  // W5 Ustawienia (03.12.2026, makieta miara-zdrowie-ustawienia-w5.html, wariant B): na górze dane, plan, tryb z korektą i kopia;
+  // wpisy, komunikaty, towarzysz, dane startowe, ekran główny, Fitatu, źródła, pierwsze kroki i reset w zwiniętym „Więcej ustawień” (jak „Wszystkie tematy” w Pomocy)
+  h+='<h2 id="tryb">Tryb</h2>'+whyP('tryb')+seg([['redukcja','Redukcja'],['utrzymanie','Utrzymanie'],['masa','Przyrost masy']],S.mode,'mode','','Tryb')+modePropHtml();
+  h+=`<div class="panel"><div class="field"><label for="korekta">Korekta na spoczynkowe zużycie energii</label><input type="checkbox" class="switch" id="korekta" data-k="korekta" ${S.korekta?'checked':''}></div>
+${S.sex==='K'?`<div class="field"><label for="lip">Śledź objawy nóg (lipodemia)</label><input type="checkbox" class="switch" id="lip" data-k="lip" ${S.lip?'checked':''}></div>`:''}</div>
+  <p class="small muted">Korekta liczy spoczynek w kaloriach z treningu ze wzoru dla Twojej płci, wieku i wagi.</p>${whyFold('korekta','<p>Korekta liczy spoczynek wzorem Mifflina-St Jeora zamiast stałego 1 kcal na kg na godzinę. Dla kobiet zwykle daje niższe wyniki (wniosek z definicji MET, niesprawdzony pomiarem).</p>')}
+  <div class="note">${wskTxt()} Spoczynkowe zużycie energii ok. ${fmt(rmr())} kcal na dobę.</div>`;
+  h+=bkHtml()+nextHtml('set')+`<details class="fold" data-fold="set_more"${OPEN_F.has('set_more')?' open':''}><summary>Więcej ustawień</summary>`;
   h+='<h2 id="wpisy">Wpisy</h2>'+seg([['prosty','Prosty'],['skup','Skupienie'],['cala','Cała Miara']],S.focus?'skup':S.lite?'prosty':'cala','view','','Mój dzień')+'<p class="small muted">Skupienie pokazuje jedną rzecz naraz, bez wskazówek i ruchu; dane zostają przy każdym widoku.</p>';
   h+=`<div class="panel"><div class="field"><label for="still">Bez ruchu</label><input type="checkbox" class="switch" id="still" data-k="still" ${S.still?'checked':''}></div></div><p class="small muted">Bez animacji w całej Miarze, a w Skupieniu zawsze.</p>`;
   h+='<h2 id="komunikaty">Komunikaty</h2>'+seg([['std','Zwykły czas'],['long','Dłużej'],['stay','Do zamknięcia']],S.toastLen||'std','toastlen','','Czas wyświetlania komunikatów')+'<p class="small muted">Jak długo widać dymek po zapisie.</p>';
   h+=`<div class="panel"><div class="field"><label for="discreet">Tryb dyskretny: karty o migrenie i antykoncepcji tylko w Zdrowiu</label><input type="checkbox" class="switch" id="discreet" data-k="discreet" ${S.discreet?'checked':''}></div></div>`;
   h+=`<div class="panel"><div class="field"><label for="pmLeft">Przyciski − i + po lewej</label><input type="checkbox" class="switch" id="pmLeft" data-k="pmLeft" ${S.pmLeft?'checked':''}></div>${typeof navigator!=='undefined'&&typeof navigator.vibrate==='function'?`<div class="field"><label for="vibr">Wibracja po zapisie</label><input type="checkbox" class="switch" id="vibr" data-k="vibr" ${S.vibr!==false?'checked':''}></div>`:''}</div>`;
   h+='<h2 id="towarzysz">Towarzysz</h2>'+petPickHtml()+(S.pet?`<div class="panel"><div class="field"><label for="body">Sylwetka z pomiarów na ekranie zwierzaka</label><input type="checkbox" class="switch" id="body" data-k="body" ${S.body?'checked':''}></div></div>`:'');
-  h+='<h2 id="tryb">Tryb</h2>'+whyP('tryb')+seg([['redukcja','Redukcja'],['utrzymanie','Utrzymanie'],['masa','Przyrost masy']],S.mode,'mode','','Tryb')+modePropHtml();
-  h+=`<div class="panel"><div class="field"><label for="korekta">Korekta na spoczynkowe zużycie energii</label><input type="checkbox" class="switch" id="korekta" data-k="korekta" ${S.korekta?'checked':''}></div>
-${S.sex==='K'?`<div class="field"><label for="lip">Śledź objawy nóg (lipodemia)</label><input type="checkbox" class="switch" id="lip" data-k="lip" ${S.lip?'checked':''}></div>`:''}</div>
-  <p class="small muted">Korekta liczy spoczynek w kaloriach z treningu ze wzoru dla Twojej płci, wieku i wagi.</p>${whyFold('korekta','<p>Korekta liczy spoczynek wzorem Mifflina-St Jeora zamiast stałego 1 kcal na kg na godzinę. Dla kobiet zwykle daje niższe wyniki (wniosek z definicji MET, niesprawdzony pomiarem).</p>')}
-  <div class="note">${wskTxt()} Spoczynkowe zużycie energii ok. ${fmt(rmr())} kcal na dobę.</div>
+  h+=`
   ${ekranHtml()}
-  ${bkHtml()}
   <h2>Fitatu</h2><p class="small">Składniki z gramaturą kopiujesz w karcie posiłku i wpisujesz w Fitatu.</p>${whyFold('fitatu','<p>Bezpośredniego połączenia nie ma. Fitatu wymienia dane przez Apple Zdrowie, a strona otwarta w przeglądarce nie ma do niego dostępu. Najprostsza droga: posiłek wybierasz tutaj, w karcie posiłku kopiujesz składniki z gramaturą i wpisujesz je w Fitatu. Treningi z zegarka lub telefonu Fitatu pobiera samo.</p>')}
   <h2>Źródła</h2><p class="small">Skąd Miara bierze wydatek energii i wartości odżywcze.</p>${whyFold('zrodla',`<ol class="src">
   <li><a href="https://pacompendium.com/wp-content/uploads/2024/01/2024-adult-compendium_1_2024.pdf" target="_blank" rel="noopener">2024 Adult Compendium of Physical Activities</a>: siłownia, spinning, joga, obwód.</li>
   <li><a href="https://fitmum.ku.dk/2011_Compendium_of_Physical_Activities.pdf" target="_blank" rel="noopener">2011 Compendium of Physical Activities</a>: ergometr wioślarski. Pływanie, nordic walking i orbitrek z wiedzy ogólnej, niesprawdzone.</li>
   <li>Równania metaboliczne ACSM dla marszu i biegu, wzór Mifflina-St Jeora, sprawność brutto jazdy na rowerze ok. 20%: wiedza ogólna, niesprawdzone w tej aplikacji ze źródłem.</li>
   <li>Wartości odżywcze: typowe wartości z tabel składu, orientacyjne.</li></ol>`)}
-  ${nextHtml('set')}${firstHtml()}<p><button class="btn ghost" data-reset="1">Przywróć ustawienia domyślne</button></p>`;
+  ${firstHtml()}<p><button class="btn ghost" data-reset="1">Przywróć ustawienia domyślne</button></p></details>`;
   document.getElementById('main').innerHTML=h;
 }
 
@@ -3315,13 +3319,13 @@ const GLOSS=[
   ['oznaczenia','Oznaczenia przepisów','Na słodko: rodzaj dania ze słodyczą, zwykle z owoców. Przy IO (reguła Miary): porcja co najmniej 20 g białka i do 50 g węglowodanów, przekąska do 20 g.','meals#oznaczenia#fui:sh'],
   ['cykl','Tydzień cyklu dziś','Tydzień cyklu albo opakowania; „Przerwa w tabletkach” to dni bez hormonów. ICHD-3: napady od 2 dni przed do 3. dnia miesiączki w 2 z 3 cykli.','day#cykl','mm'],
   ['profil','Mój profil zdrowia','Zaznacz choroby i tabletki, a Miara ułoży plan działań z Twoich wpisów i zaleceń. Profil zostaje w tym telefonie; kopia bez danych zdrowotnych go pomija.','health#profil'],
-  ['dyskretny','Tryb dyskretny','Karty o migrenie i antykoncepcji pokazują się tylko w Zdrowiu, nie na ekranie Mój dzień.','set#discreet']];
+  ['dyskretny','Tryb dyskretny','Karty o migrenie i antykoncepcji pokazują się tylko w Zdrowiu, nie na ekranie Mój dzień.','set#discreet#set_more']];
 // „Dlaczego?” (rada 11.11.2026, działania 6-7): pod wyborem jedno zdanie, dłuższe wyjaśnienie i źródła w zwiniętej sekcji (stan otwarcia w OPEN_F)
 function whyFold(id,inner,topic){return inner?`<details class="fold" data-fold="why_${id}"${OPEN_F.has('why_'+id)?' open':''}><summary aria-label="Dlaczego: ${esc(topic||WHY_T[id]||id)}">Dlaczego?</summary><div class="panel" style="padding:4px 16px 12px">${inner}</div></details>`:''}
 // Krótsze „Po co” tam, gdzie pierwsze zdanie opisu nie mówi całości; pełny opis zostaje w „Dlaczego?”
 // Temat „Dlaczego?” dla czytnika ekranu tam, gdzie nie wynika z hasła słowniczka (GLOSS)
 const WHY_T={mobczest:'częstość i czas ćwiczeń mobilności',mobzrodla:'źródła ćwiczeń mobilności',bmicel:'cel BMI',bmicut:'progi BMI',korekta:'korekta na spoczynek',fitatu:'kopiowanie składników',zrodla:'źródła'};
-const WHY_SHORT={tryb:'Tryb ustala, czy cel kalorii jest poniżej zapotrzebowania, równy mu czy powyżej.',oznaczenia:'Słodkie to danie na słodko, Przy IO to porcja według reguły Miary dla insulinooporności.'};
+const WHY_SHORT={profil:'Zaznacz choroby i tabletki, a Miara ułoży plan.',tryb:'Tryb ustala, czy cel kalorii jest poniżej zapotrzebowania, równy mu czy powyżej.',oznaczenia:'Słodkie to danie na słodko, Przy IO to porcja według reguły Miary dla insulinooporności.'};
 function whyP(id){const g=GLOSS.find(x=>x[0]===id);if(!g)return '';const t=g[2],m=t.match(/^(.+?[.!?])\s+(?=[A-ZĄĆĘŁŃÓŚŹŻ])/),own=WHY_SHORT[id],first=own||(m?m[1]:t),rest=own?t:m?t.slice(m[0].length):'';
   return `<p class="why"><b>Po co:</b> ${first}</p>`+whyFold(id,(rest?`<p>${rest}</p>`:'')+(g[4]?srcHtml(g[4]):''),g[1])}
 const HELP=[
@@ -3329,7 +3333,7 @@ const HELP=[
   ['Posiłki','Wybrać, co gotuję dziś','Otwórz przepis i naciśnij Gotuję to dziś. Wieczorem Według planu zapisze to danie.','meals#plan'],
   ['Posiłki','Znaleźć szybkie danie albo większe na weekend','W Filtrach nad listą dań wybierz Na co dzień albo Na weekend.','meals#rytm#fui:sh'],
   ['Mój dzień','Sprawdzić, co mi utrudnia, i dostać krok na tydzień','Krok po kroku: 5 pytań, potem jeden krok na tydzień z postępem z Twoich zapisów.','krok'],
-  ['Ustawienia','Dodać Miarę do ekranu głównego','Ikona na ekranie głównym. iPhone: Safari, Udostępnij, Do ekranu głównego. Android: Chrome, Więcej, Zainstaluj i utwórz skrót.','set#ekran'],
+  ['Ustawienia','Dodać Miarę do ekranu głównego','Ikona na ekranie głównym. iPhone: Safari, Udostępnij, Do ekranu głównego. Android: Chrome, Więcej, Zainstaluj i utwórz skrót.','set#ekran#set_more'],
   ['Mój dzień','Pobierać wagę, kroki i sen z Apple Zdrowie','Skrót w aplikacji Skróty pobiera dane i otwiera Miarę; zapisujesz jednym przyciskiem.','help#skrot#help_all'],
   ['Posiłki','Zapisać jedzenie z dostawy','Zamówione: danie, ilość, dodatki i jeden przycisk.','meals#zamowione'],
   ['Posiłki','Zrobić zakupy na tydzień','Lista zakupów z planu jest pod planem dnia.','meals#zakupy'],
@@ -3341,8 +3345,8 @@ const HELP=[
   ['Trening','Dodać trening z zegarka','Czas ustaw suwakiem, kalorie przepisz w „Mam kalorie z zegarka”.','train#f_tr.min'],
   ['Zdrowie','Przygotować listę na wizytę','Objawy i pytania do skopiowania dla lekarza.','visit'],
   ['Ustawienia','Zmienić wagę, wzrost, wiek albo cel','Twoje dane. Na końcu naciśnij Zapisz i sprawdź.','set#dane'],
-  ['Ustawienia','Wpisywać raz dziennie','Jeden wieczorny wpis zamiast kilku w ciągu dnia.','set#wpisy'],
-  ['Ustawienia','Ustawić, jak długo widać komunikaty','Zwykle, dłużej albo do zamknięcia.','set#komunikaty'],
+  ['Ustawienia','Wpisywać raz dziennie','Jeden wieczorny wpis zamiast kilku w ciągu dnia.','set#wpisy#set_more'],
+  ['Ustawienia','Ustawić, jak długo widać komunikaty','Zwykle, dłużej albo do zamknięcia.','set#komunikaty#set_more'],
   ['Ustawienia','Zrobić kopię danych','Plik kopii albo zaszyfrowana kopia.','set#kopia']];
 // Pomoc z wyszukiwaniem (NN/g: pomoc „easy to search”): słowa bez polskich znaków, każde słowo musi wystąpić
 const fold0=t=>String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ł/g,'l');

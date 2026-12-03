@@ -42,7 +42,8 @@ const MOVED = [
 test('„Dlaczego?”: przeniesiony tekst ukryty do otwarcia, po otwarciu widoczny', async ({ page }) => {
   const errors = await open(page);
   for (const [tab, t] of MOVED) {
-    await page.evaluate((x) => { S.tab = x; render(); }, tab);
+    // od W5 (03.12.2026) „Źródła” w Ustawieniach są w zwiniętym „Więcej ustawień”: osoba otwiera je przed „Dlaczego?”
+    await page.evaluate((x) => { if (x === 'set') OPEN_F.add('set_more'); S.tab = x; render(); }, tab);
     const fold = page.locator('#main details.fold', { has: page.locator(':scope > summary', { hasText: /^Dlaczego\?$/ }) }).filter({ hasText: t }).first();
     await expect(fold, `${tab}: ${t}`).toHaveCount(1);
     expect(await fold.evaluate((d) => d.open), `${tab}: zamknięte na starcie`).toBe(false);

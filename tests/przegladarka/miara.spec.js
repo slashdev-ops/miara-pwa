@@ -152,6 +152,8 @@ test('ekran główny: kroki w Ustawieniach, iPhone najpierw na iPhonie', async (
   expect(sec.t).toContain('Do ekranu głównego');
   expect(sec.t).toContain('Zainstaluj i utwórz skrót');
   if (sec.ua.includes('iPhone')) expect(sec.t.indexOf('iPhone')).toBeLessThan(sec.t.indexOf('Android'));
+  // od W5 (03.12.2026) „Na ekran główny” jest w zwiniętym „Więcej ustawień”
+  await page.locator('#main details[data-fold="set_more"] > summary').click();
   await expect(page.locator('#ekran')).toBeVisible();
   expect(errors).toEqual([]);
 });
