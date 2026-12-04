@@ -30,7 +30,7 @@ const noHScroll = (page) => page.evaluate(() => document.documentElement.scrollW
 
 const GROUPS = [
   ['trening', async (page) => page.evaluate(() => { S.tab = 'train'; SHEET = false; OPEN_F.add('zegarek'); render(); }), ['Czas treningu', 'Kalorie z zegarka']], // Trening B: jeden czas, zegarek w zwiniętej sekcji
-  ['pomiary', async (page) => page.evaluate(() => { S.tab = 'day'; S.lite = false; SHEET = false; OPEN_F.add('obwody'); OPEN_F.add('tanita'); OPEN_F.add('sprawnosc'); render(); }),
+  ['pomiary', async (page) => page.evaluate(() => { S.tab = 'day'; S.lite = false; SHEET = false; OPEN_F.add('obwody'); OPEN_F.add('bia'); OPEN_F.add('sprawnosc'); render(); }),
     ['Talia', 'Biodra', 'Udo', 'Nadgarstek', 'Kostka', /^Tłuszcz \(/, /^FFM \(/, /^ECW\/TBW \(/, /^BMR \(/, 'VO2max (zegarek)', 'Tętno spoczynkowe', 'Tętno maksymalne (jeśli zmierzone)']], // skład ciała: nazwa urządzenia tylko w wersji prywatnej
   ['ustawienia', async (page) => page.evaluate(() => { S.tab = 'set'; SHEET = false; render(); }), ['Waga', 'Talia', 'Waga docelowa']],
   ['start', async (page) => page.evaluate(() => { S.onb = false; S.tab = 'intro'; S.introStep = 0; S.touched = {}; SHEET = false; render(); }), ['Waga', 'Wzrost', 'Wiek', 'Waga docelowa']],
@@ -82,7 +82,7 @@ test('pomiary: dotknięcie talii otwiera wpis, Enter zapisuje dziś w formacie p
 
 test('pomiary: wartość startowa zamknięta bez zmiany (Escape i wyjście z pola) nic nie zapisuje; błędny wpis pokazuje komunikat', async ({ page }) => {
   const errors = await open(page, 390, 'light');
-  await page.evaluate(() => { S.tab = 'day'; S.lite = false; SHEET = false; OPEN_F.add('tanita'); const k = todayKey(); S.meas[k] = { ...(S.meas[k] || {}) }; delete S.meas[k].ffm; render(); });
+  await page.evaluate(() => { S.tab = 'day'; S.lite = false; SHEET = false; OPEN_F.add('bia'); const k = todayKey(); S.meas[k] = { ...(S.meas[k] || {}) }; delete S.meas[k].ffm; render(); });
   await page.locator('#m_ffm').click();
   await page.keyboard.press('Escape');
   await page.locator('#m_ffm').click();
@@ -152,7 +152,7 @@ test('profil: ekran startowy pokazuje wartości startowe wyszarzone; suwak wzros
 
 test('trend: talia i FFM z punktami i średnią 4 tygodni bez pasa wahania; waga w karcie Dziś zostaje z pasem', async ({ page }) => {
   const errors = await open(page, 390, 'light');
-  await page.evaluate(() => { S.tab = 'day'; S.lite = false; SHEET = false; OPEN_F.add('obwody'); OPEN_F.add('tanita'); [40, 26, 12].forEach((n, i) => { const k = nAgo(n); S.meas[k] = { ...(S.meas[k] || {}), waist: String(88 - i), ffm: String(50 + i / 2) }; }); render(); });
+  await page.evaluate(() => { S.tab = 'day'; S.lite = false; SHEET = false; OPEN_F.add('obwody'); OPEN_F.add('bia'); [40, 26, 12].forEach((n, i) => { const k = nAgo(n); S.meas[k] = { ...(S.meas[k] || {}), waist: String(88 - i), ffm: String(50 + i / 2) }; }); render(); });
   for (const id of ['ms_tw', 'ms_tf']) {
     const svg = page.locator('#' + id);
     await expect(svg).toBeVisible();
