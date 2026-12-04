@@ -97,7 +97,7 @@ const shot = async (page, name) => { if (!RSHOTS) return; const c = page.locator
 for (const scheme of ['light', 'dark']) {
   test(`reakcje Zdrowia ${scheme}: wpis FFM daje „Zanotowane”, zalecany obwód serduszka, „Boli mnie głowa” daje „Odpocznij dziś”`, async ({ page }) => {
     const errors = await healthOpen(page, { scheme });
-    await page.evaluate(() => { S.tab = 'day'; OPEN_F.add('tanita'); OPEN_F.add('obwody'); render(); }); // pomiary ciała są w Moim dniu (Pomiary dnia)
+    await page.evaluate(() => { S.tab = 'day'; OPEN_F.add('bia'); OPEN_F.add('obwody'); render(); }); // pomiary ciała są w Moim dniu (Pomiary dnia)
     await page.locator('#m_ffm').click(); // wiersz wartości (zadanie 5): dotknięcie otwiera wpis, Enter zapisuje
     await page.keyboard.type('52,4');
     await page.keyboard.press('Enter');
