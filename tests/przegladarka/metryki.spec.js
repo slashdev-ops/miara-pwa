@@ -33,7 +33,7 @@ for (const font of FONTS) {
   // Osobny test na szerokość i jedno wywołanie strony na pomiar: przy pełnym przebiegu WebKit jeden test na obie szerokości przekraczał 60 s
   for (const w of [390, 320]) test(`krój ${font || 'domyślny'}: wpis w wierszu wartości nie przesuwa etykiety ani wartości (${w} px)`, async ({ page }) => {
     const errors = await open(page, w, font);
-    await page.evaluate(() => { S.tab = 'day'; S.lite = false; SHEET = false; OPEN_F.add('obwody'); OPEN_F.add('tanita'); OPEN_F.add('sprawnosc'); render(); });
+    await page.evaluate(() => { S.tab = 'day'; S.lite = false; SHEET = false; OPEN_F.add('obwody'); OPEN_F.add('bia'); OPEN_F.add('sprawnosc'); render(); });
     const ids = await page.evaluate(() => [...document.querySelectorAll('#main .wp-f button.wp-val')].map((b) => b.id));
     expect(ids.length).toBeGreaterThan(10);
     await page.evaluate(() => { window.__pos = (e) => { const row = e.closest('.wp-r'), l = row.querySelector('.wp-lab'); return { v: Math.round(e.getBoundingClientRect().top), l: Math.round(l.getBoundingClientRect().top), h: Math.round(row.getBoundingClientRect().height) }; }; });

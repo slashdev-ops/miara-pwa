@@ -2356,7 +2356,7 @@ tryc('potencjał: FFM powyżej pułapu -> gap 0', () => { view('set', PQ(PN('90'
 tryc('karta potencjału: FFM powyżej pułapu -> zdanie o sprawdzeniu pomiaru', () => { const h = view('health', PQ(PN('90', '12'))); const i = h.indexOf('id="potencjal"'); return i >= 0 && h.slice(i).includes('Powyżej pułapu z badania: sprawdź pomiar lub zapytaj specjalistę.'); });
 tryc('frame w DEF i w NH_DROP', () => JSON.stringify(T.DEF().frame) === '{"wrist":"","ankle":""}' && NH_DROP.includes('frame'));
 tryc('nadgarstek 45 cm -> błąd pola; 17,5 poprawne; 10 i 40 na granicy', () => T.checkNum('frame.wrist', '45').err && T.checkNum('frame.ankle', '9').err && !T.checkNum('frame.wrist', '17,5').err && !T.checkNum('frame.wrist', '10').err && !T.checkNum('frame.ankle', '40').err);
-tryc('potencjał: pola Nadgarstek i Kostka w sekcji obwodów z podpowiedzią najwęższe miejsce', () => { const h = view('day', PQ()); const i = h.indexOf('data-fold="obwody"'), j = h.indexOf('data-fold="tanita"'), s = h.slice(i, j); return /<button class="wp-val[^"]*" id="f_frame\.wrist"/.test(s) && s.includes('data-wpk="wrist"') && /<button class="wp-val[^"]*" id="f_frame\.ankle"/.test(s) && s.includes('data-wpk="ankle"') && s.includes('Nadgarstek') && s.includes('Kostka') && s.includes('najwęższe miejsce'); });
+tryc('potencjał: pola Nadgarstek i Kostka w sekcji obwodów z podpowiedzią najwęższe miejsce', () => { const h = view('day', PQ()); const i = h.indexOf('data-fold="obwody"'), j = h.indexOf('data-fold="bia"'), s = h.slice(i, j); return /<button class="wp-val[^"]*" id="f_frame\.wrist"/.test(s) && s.includes('data-wpk="wrist"') && /<button class="wp-val[^"]*" id="f_frame\.ankle"/.test(s) && s.includes('data-wpk="ankle"') && s.includes('Nadgarstek') && s.includes('Kostka') && s.includes('najwęższe miejsce'); });
 const PH = (o) => view('health', PQ(o));
 const potCard = (h) => { const i = h.indexOf('id="potencjal"'), j = h.indexOf('id="bialko"'); return i < 0 || j < i ? '' : h.slice(i, j); };
 tryc('potencjał karta: M z danymi ma id=potencjal przed Białkiem, SVG z aria-label i lista tekstowa', () => { const c = potCard(PH(PN('70', '12'))); return c.includes('<svg') && c.includes('role="img"') && /aria-label="[^"]{10,}/.test(c) && ['Teraz', 'Mediana 18-34 lat', 'Pułap FFMI 25 (Kouri 1995)', '95% maksimum (Butt)', 'Maksimum (Butt)'].every((s) => c.includes(s)); });
@@ -2385,7 +2385,7 @@ tryc('karta sprawność: wpis z zegarka bez zdań o szacunku', () => { const c =
 tryc('karta sprawność: „do następnego progu: X MET”, zdanie o 13%, bez note warn', () => { const c = fh(view('health', FQ(FV('30')))); return c.includes('Do następnego progu: 2,3 MET') && c.includes('1 MET więcej wiązał się w metaanalizie z ryzykiem zgonu niższym o 13%') && !c.includes('class="note warn"') && c.includes('1 MET to realny krok'); });
 tryc('karta sprawność: brak danych -> podpowiedź, wspólny nagłówek Sylwetka i sprawność', () => { const h = view('health', FQ({})); const c = fh(h); return c.includes('Wpisz VO2max z zegarka albo tętno spoczynkowe w Mój dzień, Sprawność') && h.includes('<h2 id="sylwetka">Sylwetka i sprawność</h2>') && h.indexOf('id="sylwetka"') < h.indexOf('id="sprawnosc"'); });
 tryc('karta sprawność: źródła uth, tanaka, jette, kodama w SRC', () => [['uth', '14624296'], ['tanaka', '11153730'], ['jette', '2204507'], ['kodama', '19454641']].every(([k, p]) => T.SRC[k] && T.SRC[k][0].includes(p)));
-tryc('sprawność: pola VO2max, tętno spoczynkowe i maksymalne w sekcji Sprawność po Tanicie', () => { const h = view('day', FQ({})); const i = h.indexOf('data-fold="tanita"'), j = h.indexOf('data-fold="sprawnosc"'); return i > 0 && j > i && ['m_vo2', 'm_hrRest', 'm_hrMax'].every((x) => h.slice(j).includes('id="' + x + '"')); });
+tryc('sprawność: pola VO2max, tętno spoczynkowe i maksymalne w sekcji Sprawność po składzie ciała', () => { const h = view('day', FQ({})); const i = h.indexOf('data-fold="bia"'), j = h.indexOf('data-fold="sprawnosc"'); return i > 0 && j > i && ['m_vo2', 'm_hrRest', 'm_hrMax'].every((x) => h.slice(j).includes('id="' + x + '"')); });
 tryc('sprawność: zakresy pól vo2 10-90, hrRest 30-120, hrMax 120-230', () => T.checkNum('meas.x.hrRest', '25').err && T.checkNum('meas.x.hrMax', '230').err === undefined && T.checkNum('meas.x.hrMax', '231').err && T.checkNum('meas.x.vo2', '9').err && T.checkNum('meas.x.vo2', '91').err && !T.checkNum('meas.x.vo2', '45').err && !T.checkNum('meas.x.hrRest', '60').err);
 // Prosty widok i karta „Szybki wpis dnia”
 const LK = () => T.todayKey();
@@ -3048,7 +3048,7 @@ tryc('wiersze trening: czas szacunku zapisuje S.tr.min; ostatnie kalorie z zegar
 });
 tryc('wiersze obwody: talia, biodra, udo, nadgarstek, kostka co 0,5 cm; start od ostatniego pomiaru wyszarzony z datą; cele m_waist, f_frame.wrist to przyciski', () => {
   WP().reset(); const h = view('day', BASE({ lite: false, meas: { [dk(9)]: { waist: '84,5', hip: '101' } }, frame: { wrist: '17' } }));
-  const i = h.indexOf('data-fold="obwody"'), s = h.slice(i, h.indexOf('data-fold="tanita"'));
+  const i = h.indexOf('data-fold="obwody"'), s = h.slice(i, h.indexOf('data-fold="bia"'));
   return ['m_waist', 'm_hip', 'm_thigh', 'f_frame.wrist', 'f_frame.ankle'].every((id) => isBtn(s, id)) && ['waist', 'hip', 'thigh', 'wrist', 'ankle'].every((k) => RW('ms', k).step === 0.5)
     && /class="wp-val wp-y" id="m_waist"[^>]*>84,5 cm</.test(s) && s.includes('ostatnio: ' + dmy(dk(9))) && /class="wp-val" id="f_frame\.wrist"[^>]*>17,0 cm</.test(s)
     && /class="wp-val wp-y" id="m_thigh"[^>]*>\d+,\d cm</.test(s) && s.includes('aria-label="Talia o 0,5 cm więcej"') && !/<input type="text"[^>]*data-k="meas\./.test(s) && !s.includes('data-k="frame.wrist"') && s.includes('najwęższe miejsce');
@@ -3287,7 +3287,7 @@ tryc('Trening B: czas ponad 180 min: linia suwaka wydłuża się (wartość + 30
   return /id="f_tr\.min"[^>]*>240 min</.test(h) && /id="tr_rmin" min="5" max="270" step="1" value="240"/.test(h) && /id="tr_rmin" min="5" max="600" step="1" value="590"/.test(g);
 });
 tryc('poprawki: jeden podpis „Dotknij liczby, aby ją wpisać.” na ramkę zamiast w każdym wierszu', () => {
-  WP().reset(); const h = view('day', BASE({ lite: false, meas: {} })), i = h.indexOf('data-fold="obwody"'), s = h.slice(i, h.indexOf('data-fold="tanita"'));
+  WP().reset(); const h = view('day', BASE({ lite: false, meas: {} })), i = h.indexOf('data-fold="obwody"'), s = h.slice(i, h.indexOf('data-fold="bia"'));
   return (s.match(/Dotknij liczby, aby ją wpisać\./g) || []).length === 1 && !/class="wp-hint"[^>]*>dotknij/.test(s);
 });
 // ---- Drobne (20.11.2026, plan „Łatwość” pkt 8): A1-A5 przyciski, B1-B4 jezioro, C1-C5 zaległe z rady ----
