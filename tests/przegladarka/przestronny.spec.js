@@ -3,13 +3,14 @@
 // bez przewijania, bez paska nad menu w Moim dniu (Z10), bez przewijania w poziomie, cele dotyku Szczegóły i przycisku kroku co najmniej 44 px.
 const { test, expect } = require('@playwright/test');
 
-async function open(page, guide) {
+async function open(page, guide, tab = 'day', time) {
   const errors = [];
   page.on('pageerror', (e) => errors.push('strona: ' + e.message));
   await page.goto('about:blank');
+  if (time) await page.clock.install({ time: new Date(time) }); // stały zegar: treść Posiłków zależy od pory dnia
   await page.goto('/index.html#demo-pokaz');
   await page.waitForFunction(() => typeof render === 'function' && typeof S === 'object' && S.onb);
-  await page.evaluate((g) => { SHEET = false; S.lite = false; S.focus = false; S.guide = g; S.tab = 'day'; render(); window.scrollTo(0, 0); }, guide);
+  await page.evaluate((g) => { SHEET = false; S.lite = false; S.focus = false; S.guide = g[0]; S.tab = g[1]; render(); window.scrollTo(0, 0); }, [guide, tab]);
   return errors;
 }
 // Słowa w tekście #main widocznym w pierwszym widoku (jak pomiar z 01.12.2026: litery i liczby), bez banera trybu pokazu (.note.demo).
@@ -60,3 +61,16 @@ test('Mój dzień: wynik H bez przewijania w poziomie przy szerokim kroju (Verda
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
   expect(errors).toEqual([]);
 });
+
+// T2a (07.12.2026, pomiar T1 z 06.12): linia bazowa gęstości Posiłków, żeby pierwszy widok nie gęstniał przed makietą M2.
+// Progi to wartości zmierzone o 13:00 (treść zależy od pory dnia): 390x664 i 320x640; cel Z14 (40 słów) przyjdzie z T2b po wyborze makiety.
+for (const [who, guide, max] of [['nowa osoba', { hidden: false, dataOk: false, seenPet: false }, { 390: 55, 320: 48 }], ['osoba wracająca', { hidden: true, dataOk: true, seenPet: true }, { 390: 81, 320: 69 }]]) {
+  test(`Posiłki (${who}): pierwszy widok nie gęstnieje ponad linię bazową T1, bez przewijania w poziomie`, async ({ page }) => {
+    const errors = await open(page, guide, 'meals', '2026-12-07T13:00:00');
+    const all = await firstViewWords(page, false), lim = max[page.viewportSize().width];
+    expect(lim, 'próg dla szerokości ekranu').toBeDefined();
+    expect(all, `słowa w pierwszym widoku Posiłków: ${all}`).toBeLessThanOrEqual(lim);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+    expect(errors).toEqual([]);
+  });
+}
