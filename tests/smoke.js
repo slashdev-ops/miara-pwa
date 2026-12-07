@@ -786,7 +786,7 @@ tryc('kroki: − i + co 50 (krok dokładny suwaka), Page Up co 500', () => { WP(
 // Zasada 08.11.2026: dane z badań tylko ze sprawdzonych linków; każda treść zdrowotna ma źródło
 const isUrl = (u) => /^https:\/\/[^\s"'<>]+$/.test(u);
 tryc('źródła: każde źródło to link https z opisem', () => Object.values(T.SRC).every(([u, l]) => isUrl(u) && l && l.length > 3));
-tryc('źródła: każde działanie planu ma link Źródło', () => { const h = planOf(view('health', BASE({ ...PROF(['hashi', 'lip', 'mig', 'io'], 'yaz'), pain: { [dk(1)]: { aura: true, med: true } } }))); const n = (h.match(/<div class="act/g) || []).length, s = (h.match(/class="srcl"/g) || []).length; return n >= 10 && n === s; });
+tryc('źródła: każde działanie planu ma link Źródło', () => { const h = planOf(view('health', BASE({ ...PROF(['hashi', 'lip', 'mig', 'io'], 'yaz'), pain: { [dk(1)]: { aura: true, med: true } } }))).replace(/data-fold="wyjscie"[\s\S]*?(?=<div class="act)/, ''); const n = (h.match(/<div class="act/g) || []).length, s = (h.match(/class="srcl"/g) || []).length; return n >= 10 && n === s; });
 tryc('źródła: każda karta ma źródło z listy', () => T.CARDS.every((c) => c.ref && [].concat(c.ref).every((k) => T.SRC[k])));
 tryc('źródła: karta pokazuje link Źródło', () => /data-card="zla_noc"[\s\S]*?class="srcl"[\s\S]*?href="https:\/\/pubmed/.test(view('health', BASE({ meas: { [dk(0)]: { sleep: '5' }, [dk(1)]: { sleep: '5' } } }))));
 tryc('źródła: każde danie i dodatek w Zamówione ma źródło z USDA', () => Object.values(T.ORD).every((d) => d.ref && T.SRC[d.ref] && /fdc\.nal\.usda\.gov/.test(T.SRC[d.ref][0])) && T.ORD_ADD.every((a) => T.SRC[a[4]]));
@@ -1164,6 +1164,27 @@ tryc('układ: Zdrowie z ustawionym profilem zaczyna od planu, profil zwinięty z
   const h = view('health', BASE({ prof: { cond: { hashi: true, gut: true }, pill: '' } })), pl = h.indexOf('id="twojplan"'), pr = h.indexOf('id="profil"');
   const f = h.indexOf('id="fold_profil"'), ch = h.indexOf('data-cond="hashi"');
   return pl > 0 && pr > pl && f > pr && ch > f && /Hashimoto, Wzdęcia i jelita/.test(h.slice(pr, f));
+});
+// W7 (07.12.2026, wariant B): „Jak wygląda wyjście” jako zwinięta sekcja pod nagłówkiem „Twój plan”, jeden wiersz na chorobę z profilu
+const W7 = (cond, o) => view('health', BASE({ prof: { cond, pill: '' }, ...(o || {}) }));
+const w7fold = (h) => { const a = h.indexOf('data-fold="wyjscie"'), e = h.indexOf('<div class="act', a); return a < 0 ? '' : h.slice(a, e < 0 ? h.length : e); };
+tryc('W7: zwinięta sekcja „Jak wygląda wyjście (3)” zaraz pod nagłówkiem planu', () => {
+  const h = W7({ mig: true, io: true, gut: true }), pl = h.indexOf('id="twojplan"'), h2 = h.indexOf('<h2>Twój plan</h2>', pl), f = h.indexOf('data-fold="wyjscie"'), a = h.indexOf('class="act', pl), d = h.slice(h.lastIndexOf('<details', f), f + 60);
+  return pl > 0 && h2 > pl && f > h2 && a > f && !/ open/.test(d) && h.includes('Jak wygląda wyjście (3)');
+});
+tryc('W7: wiersze w kolejności profilu, przy każdym słowo, tekst, „Postęp pokaże” i źródło', () => {
+  const s = w7fold(W7({ gut: true, mig: true, io: true })), m = s.indexOf('Migrena lub silne bóle głowy'), i = s.indexOf('Insulinooporność'), g = s.indexOf('Wzdęcia i jelita');
+  return m > 0 && i > m && g > i && s.includes('Rzadsze napady') && s.includes('Odwracalne') && s.includes('Ulga') && (s.match(/Postęp pokaże:/g) || []).length === 3
+    && s.includes('nhs.uk/conditions/migraine/') && s.includes('cdc.gov/diabetes/prevention-type-2/prediabetes-prevent-type-2.html') && s.includes('nhs.uk/conditions/irritable-bowel-syndrome-ibs/"') && s.includes('o 58%');
+});
+tryc('W7: każda z 8 chorób ma własny tekst ze źródłem', () => [['hashi', 'Kontrola', 'underactive-thyroid-hypothyroidism/treatment/'], ['lip', 'Zatrzymanie', 'nhs.uk/conditions/lipoedema/'], ['aura', 'Rzadsze napady', 'conditions/migraine/'], ['mig', 'Rzadsze napady', 'conditions/migraine/'], ['io', 'Odwracalne', '11832527'], ['flat', 'Zwykle bez leczenia', 'conditions/flat-feet/'], ['acl', 'Etapami', '36731908'], ['gut', 'Ulga', 'conditions/bloating/']]
+  .every(([id, w, u]) => { const h = W7({ [id]: true }), s = w7fold(h); return h.includes('Jak wygląda wyjście (1)') && s.includes(w) && s.includes(u) && s.includes('Postęp pokaże:'); }));
+tryc('W7: migrena z aurą i bez to jeden wiersz', () => { const h = W7({ aura: true, mig: true }), s = w7fold(h); return h.includes('Jak wygląda wyjście (1)') && s.includes('Migrena z aurą') && !s.includes('Migrena lub silne bóle głowy'); });
+tryc('W7: bez chorób (same tabletki) nie ma sekcji wyjścia', () => { const h = view('health', BASE({ prof: { cond: {}, pill: 'yaz' } })); return h.includes('id="twojplan"') && !h.includes('data-fold="wyjscie"'); });
+tryc('W7: NOWE w nagłówku sekcji do pierwszego otwarcia', () => {
+  const S = T.S(); delete S.seenNew; const a = W7({ io: true }), sa = a.slice(a.indexOf('data-fold="wyjscie"'), a.indexOf('</summary>', a.indexOf('data-fold="wyjscie"')));
+  fire('toggle', { dataset: { fold: 'wyjscie' }, open: true }); const b = W7({ io: true, seenNew: T.S().seenNew }), sb = b.slice(b.indexOf('data-fold="wyjscie"'), b.indexOf('</summary>', b.indexOf('data-fold="wyjscie"')));
+  return sa.includes('NOWE') && !sb.includes('NOWE') && T.S().seenNew.wyj === true;
 });
 // Mniej ramek (11.11.2026): jedno obramowanie na grupę zamiast pudełka na każdy wiersz
 tryc('mniej ramek: przełączniki w Ustawieniach w jednym panelu', () => {

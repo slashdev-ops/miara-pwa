@@ -1039,3 +1039,5 @@ body.entered #main > *{transition:opacity .32s ease}
 .prow.slim .eatn{grid-column:1/-1}
 .teraz .tlab{margin:12px 16px 0}
 .teraz .tdone{margin:4px 16px 12px}
+.entry.wyj{display:block;padding:10px 12px}.wyj p{margin:0 0 4px}.wyjh{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px}
+.wyjs{font-size:13px;font-weight:600;padding:2px 8px;border-radius:var(--pill);border:1px solid var(--line)}
