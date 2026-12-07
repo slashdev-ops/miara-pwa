@@ -1256,7 +1256,13 @@ function pfRows(compact){const b=START[S.sex]||START.K,fb={kg:typKg(),cm:b.cm,ag
     return rwSpec({key,id:'f_'+key,label,unit:PF_U[key],step,range,coarse,path:key,today:isStart(key)||!ok?null:v,def:ok?v:fb[key],
     after:key==='cm'?()=>muscleToast():null,x:{subStart:key==='kg'?TYP_SUB:'wartość startowa',greyLab:''}})};
   const tk=todayKey(),tw=num((S.meas[tk]||{}).waist),lw=lastWaist(),waist=rwSpec({key:'waist',id:'f_waist',label:'Talia',unit:'cm',step:.5,range:compact?undefined:[55,150],coarse:5,path:'meas.'+tk+'.waist',today:tw>0?tw:null,def:lw||typWaist(),x:{subStart:lw?'ostatni pomiar':TYP_SUB,greyLab:''}});
-  return [one('kg','Waga',.1),one('cm','Wzrost',1,[140,210],5),one('age','Wiek',1,[16,90],5),one('goal','Waga docelowa',.5),waist]}
+  const wb=wgBounds(),wg=num(S.waistGoal),waistGoal=rwSpec({key:'waistGoal',id:'f_waistGoal',label:'Twój cel talii',unit:'cm',step:1,range:compact?undefined:[wb.lo,wb.hi],coarse:5,path:'waistGoal',today:wg>0?wg:null,def:wb.def,
+    after:()=>{S.seenNew=Object.assign({},S.seenNew,{wg:true})},x:{subStart:'pod progiem zdrowia',greyLab:'',
+    parse:t=>{const r=checkNum('waistGoal',String(t==null?'':t));if(r.err)return {err:r.err+'.'};if(r.s==='')return {err:'Wpisz liczbę.'};const v=num(r.s);return v<wb.lo||v>wb.hi?{err:`Cel talii od ${wb.lo} do ${wb.hi} cm (0,4-0,5 wzrostu).`}:{v}}}});
+  return [one('kg','Waga',.1),one('cm','Wzrost',1,[140,210],5),one('age','Wiek',1,[16,90],5),one('goal','Waga docelowa',.5),waist,waistGoal]}
+// U2 (L12, 07.12.2026): własny cel talii od 0,4 do 0,5 wzrostu (BHF: „0.4 to 0.49 Healthy range”; poniżej 0,4 źródło nic nie mówi); start tuż pod progiem
+function wgBounds(){const c=num(S.cm)||165;return {lo:Math.ceil(c*0.4),hi:Math.floor(c/2),def:Math.ceil(c/2)-1}}
+function waistGoalOf(){const g=num(S.waistGoal),b=wgBounds();return g>0&&g>=b.lo&&g<=b.hi?g:null}
 function rowSpecs(g){return g==='tr'?trRows():g==='ms'?msRows():g==='pf'?pfRows():g==='pfh'?pfRows(true):[]}
 const rwHtml=(g,keys)=>{const R=rowSpecs(g);return WPISY.rows(g,todayKey(),keys.map(k=>R.find(x=>x.key===k)),'wp-f')};
 // Jeden podpis na ramkę zamiast podpowiedzi w każdym wierszu
@@ -1799,7 +1805,7 @@ document.addEventListener('change',e=>{const t=e.target;if(!t||t.id!=='bk_file'|
 
 // ---------- Stan ----------
 const LS='talerz-trening-v1';
-const DEF={petNames:1,focus:false,still:false,frame:{wrist:'',ankle:''},kg:'70',cm:'165',age:'35',sex:'K',goal:'66,5',touched:{},wizyta:{hp:'brak'},sygSeen:{},wizList:[],suppTake:[],goalWay:'proc',goalRule:null,loc:'all',muscle:false,muscleAuto:true,muscleAutoLast:null,bmiCut:'auto',korekta:true,tab:'meals',
+const DEF={petNames:1,focus:false,still:false,frame:{wrist:'',ankle:''},kg:'70',cm:'165',age:'35',sex:'K',goal:'66,5',touched:{},wizyta:{hp:'brak'},sygSeen:{},wizList:[],suppTake:[],goalWay:'proc',goalRule:null,waistGoal:'',loc:'all',muscle:false,muscleAuto:true,muscleAutoLast:null,bmiCut:'auto',korekta:true,tab:'meals',
   f:{type:'obiad',chips:{},tags:{},minP:0,maxK:1000,maxC:130,carb:'auto',portion:1,sort:'p',noeq:[]},
   tr:{wmin:'',wk:'',cat:'silownia',opt:{silownia:'nogi',plywanie:'kraul1',inne:'nordic'},bMode:'marsz',speed:'5',grade:'3',sMode:'w',watts:'100',sClass:'spin',min:'45'},
   days:{},swaps:{},cel:null,modeKeep:'',mob:{done:{}},plan:{items:[],done:{}},insole:{days:{},pain:{}},gut:{},tmpPlan:{n:'',dose:'',days:[1,2,3,4,5,6,0]},hab:{},urges:{},meas:{},labs:[],labSel:'tsh',onb:false,introStep:0,reviews:{},pet:null,lite:false,unlock:[],unlockAt:'',unlockSnooze:'',body:false,once:false,toastLen:'std',pmLeft:false,vibr:true,ord:{dish:'sushi',sushi:12,kurczak:5,tofu:'1',alt:false,add:{}},prof:{cond:{},pill:''},tips:{},pain:{},cardsOk:{},discreet:false,consent:null,kopia:null,visit:null,petSeen:[],petCeleb:null,krok:null,guide:{hidden:false,dataOk:false,seenPet:false},legs:{},lip:false,mode:'redukcja',maintRef:0,maintSince:'',knee:{start:'',sessions:[],morning:{},days:[2,4,6],tmpPain:null,tmpCramp:null},wi:{snack:0,steps:0,train:0},chMode:'wspolpraca',bkNoHealth:false,lastBackup:'',prices:{twarog:{p:'',g:'250'},jajka:{p:'',g:'600'},skyr:{p:'',g:'150'},kurczak:{p:'',g:'1000'},soczewica:{p:'',g:'400'},tunczyk:{p:'',g:'120'},tofu:{p:'',g:'180'},wpc:{p:'',g:'700'}},shopDay:null,stores:[],promos:[],sosStep:'trig',sosTrig:'',ifthen:'Jeśli w pracy czuję stres i ochotę na przekąskę, to najpierw piję herbatę i wychodzę na 5 minut, a potem, jeśli dalej chcę, jem przygotowaną przekąskę białkową.'};
@@ -1854,8 +1860,10 @@ function goalWayHtml(){if(S.mode!=='redukcja')return '';const w=S.goalWay||'proc
   if(w==='bmi'){const n=bmiCut()==='nhs',up=n?22.9:24.9,a=num(S.age),nd=a>=70?24:a>=50?23:a>=35?22:0,o=[[up,`poniżej ${n?23:25}`]];if(nd&&nd<up)o.push([nd,'najniżej dla wieku']);
     h+='<div class="chips">'+o.map(([v,l])=>{const g=Math.round(v*h2*2)/2,on=Math.abs(num(S.goal)-g)<0.01;return `<button class="chip opt${on?' inc':''}" data-goalbmi="${v}" aria-pressed="${on}">BMI ${fmt1(v)} (${l}): ${fmt1(g)} kg</button>`}).join('')+'</div>';
     h+=`<p class="small muted">${bmiOf(S.kg)<up?`Twoje BMI już jest poniżej ${n?23:25}.`:'Przy dużej różnicy zacznij od 5-10% mniej.'}</p>`+whyFold('bmicel','<p>Najniższa śmiertelność w badaniach przy BMI 20-25; dolna część normy (18,5-20) wiązała się z wyższą. Najniżej: BMI 22 w wieku 35-49 lat, 23 w wieku 50-69, 24 w wieku 70-89.</p>'+srcHtml(['bmimort','whoob'].concat(n?['nhsob']:[])));return h}
-  const c=num(S.cm)||165,lw=lastWaist();
-  return h+`<div class="note">Cel: talia poniżej ${fmt(c/2)} cm (połowa wzrostu).${lw?` Ostatni pomiar: ${fmt1(lw)} cm, talia do wzrostu ${whtrFmt(lw/c)}.`:' Zmierz talię w Pomiarach dnia, w obwodach.'} Waga docelowa jest tu opcjonalna: postęp pokaże talia.</div>`+srcHtml('nhsob')}
+  const c=num(S.cm)||165,lw=lastWaist(),wg=waistGoalOf(),t=wg||c/2,b=wgBounds(),nw=(S.seenNew||{}).wg?'':' '+NOWE_H;
+  const prog=lw?`Ostatni pomiar: ${fmt1(lw)} cm, talia do wzrostu ${whtrFmt(lw/c)}. `+(lw<=t?(wg?'Cel osiągnięty. ':''):`${wg?'Do Twojego celu':'Do progu zdrowia'}: ${fmt1(lw-t)} cm. `)+(wg&&lw<c/2&&lw>wg?`Próg zdrowia (${fmt(c/2)} cm) już za Tobą. `:''):'Talię wpiszesz wyżej, w wierszu Talia. ';
+  return h+`<div class="note">Próg zdrowia: talia poniżej ${fmt(c/2)} cm (połowa wzrostu). ${wg?`Twój cel: ${fmt(wg)} cm.`:'Twój cel: próg zdrowia; niższy ustawisz wyżej, w wierszu Twój cel talii.'}${nw} ${prog}Waga docelowa jest tu opcjonalna: postęp pokaże talia.</div>`
+    +whyFold('celtalii',`<p>Talia do wzrostu 0,4-0,49 to zakres zdrowy, od 0,5 rośnie ryzyko (BHF za NICE). Dlatego własny cel jest między 0,4 a 0,5 wzrostu: przy Twoim wzroście od ${b.lo} do ${b.hi} cm. Poniżej 0,4 źródło nic nie mówi, więc Miara niżej nie schodzi.</p>`+srcHtml('bhfw'))+srcHtml('nhsob')}
 // U2b „Plan na teraz” i „Gdy coś nie idzie” (makieta v13, 27.11.2026; mapa powiązań 52, 64-66, 68-72). Bez planu przy błędnym celu (komunikat celu wystarczy).
 // Glikogen i woda (Shiose 2016) pominięte: brak wiersza w mapie, przegląd z 2022 (PMID 36615811) nazywa związek niejasnym.
 function planNowHtml(){if(goalErrHtml())return '';
@@ -2029,7 +2037,7 @@ function lastMeas(f,k){const ks=Object.keys(S.meas||{}).filter(x=>x<k&&String((S
 // Liczba z krokiem: zapis (82,5 albo 82; całkowite bez odstępów) i wyświetlanie (82,0; 1 530 z odstępem tysięcy)
 function numStep(v,st,disp){const r=Math.round(v*10)/10;return st<1?(disp?r.toFixed(1):String(r)).replace('.',','):disp?WF.k(v):String(Math.round(v))}
 function stpFmt(v,st){return numStep(v,st,false)}
-const LIM={kg:[35,250],goal:[35,250],w:[35,250],cm:[120,220],age:[16,90],steps:[0,60000],sleep:[0,16],waist:[30,200],hip:[30,200],thigh:[20,120],fat:[3,60],ffm:[25,120],ecw:[30,50],bmr:[900,3000],min:[1,600],wmin:[1,600],wk:[10,3000],speed:[1,20],grade:[0,25],watts:[20,500],wrist:[10,40],ankle:[10,40],vo2:[10,90],hrRest:[30,120],hrMax:[120,230]};
+const LIM={kg:[35,250],goal:[35,250],waistGoal:[30,200],w:[35,250],cm:[120,220],age:[16,90],steps:[0,60000],sleep:[0,16],waist:[30,200],hip:[30,200],thigh:[20,120],fat:[3,60],ffm:[25,120],ecw:[30,50],bmr:[900,3000],min:[1,600],wmin:[1,600],wk:[10,3000],speed:[1,20],grade:[0,25],watts:[20,500],wrist:[10,40],ankle:[10,40],vo2:[10,90],hrRest:[30,120],hrMax:[120,230]};
 const INT_K=new Set(['steps','bmr','age','min','wmin','wk']);
 // Pola ca\u0142kowite: separator tysi\u0119cy spacj\u0105, kropk\u0105 albo przecinkiem (10 500, 10.500, 10,500), bez u\u0142amk\u00f3w;
 // czas treningu tak\u017ce jak w zegarku: 1:15 albo 1:15:30 (godziny:minuty[:sekundy]) zamieniany na minuty
@@ -2388,6 +2396,7 @@ function auraDays(){return Object.entries(S.pain||{}).filter(([k,p])=>p&&p.aura&
 function urges3(){return [0,1,2].reduce((a,i)=>a+((S.urges||{})[nAgo(i)]||[]).length,0)}
 // ---------- Źródła sprawdzone 08.11.2026 (rada/2026-11-08_zrodla.md): link otwarty w sesji, wartość zgodna z cytatem ----------
 const SRC={
+  bhfw:['https://www.bhf.org.uk/informationsupport/heart-matters-magazine/medical/measuring-your-waist','BHF: pomiar talii'],
   nhsthy:['https://www.nhs.uk/conditions/underactive-thyroid-hypothyroidism/treatment/','NHS: niedoczynność tarczycy, leczenie'],
   nhslip:['https://www.nhs.uk/conditions/lipoedema/','NHS: lipodemia'],
   nhsmig:['https://www.nhs.uk/conditions/migraine/','NHS: migrena'],
@@ -3272,7 +3281,7 @@ function silMass(k){return Math.max(0.85,Math.min(1.6,1+0.6*(k/Math.pow(silCm()/
 function silGut(w){return Math.max(0,Math.min(1,(w/silCm()-0.40)/0.25))}
 function silRm(){return typeof window!=='undefined'&&!!window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches}
 function silData(){const k0=kg(),w0=lastWaist()||typWaist(),c=silCm(),byW=S.mode==='redukcja'&&S.goalWay==='talia';
-  const k1=S.mode==='utrzymanie'?k0:S.mode==='masa'?k0*1.04:num(S.goal)||k0,w1=byW?Math.min(w0,c/2-0.5):w0*k1/k0;
+  const k1=S.mode==='utrzymanie'?k0:S.mode==='masa'?k0*1.04:num(S.goal)||k0,w1=byW?Math.min(w0,waistGoalOf()||c/2-0.5):w0*k1/k0;
   const lab=S.mode==='utrzymanie'?'bez zmian':S.mode==='masa'?fmt1(k0)+' kg → przyrost masy':byW?'talia '+fmt1(w0)+' → '+fmt1(w1)+' cm':fmt1(k0)+' → '+fmt1(k1)+' kg';
   return {now:{b:silBelly(k0),m:silMass(k0),g:silGut(w0)},goal:{b:silBelly(k1),m:silMass(k1),g:silGut(w1)},lab:'Twoja sylwetka: '+lab,
     capN:byW?fmt1(w0)+' cm':fmt1(k0)+' kg',capG:byW?fmt1(w1)+' cm':fmt1(k1)+' kg'}}
@@ -3303,7 +3312,7 @@ function silDraw(){if(typeof cancelAnimationFrame==='function')cancelAnimationFr
 function renderSet(){
   const bmi=kg()/Math.pow((num(S.cm)||165)/100,2);
   let h='<div class="dhead"><h2 id="dane">Twoje dane</h2>'+seg([['K','K'],['M','M']],S.sex,'sex','dsex','Płeć: K kobieta, M mężczyzna')+'</div><div class="panel dcells">'+rwHtml('pfh',['age','cm'])+'</div>'
-    +'<div class="panel">'+rwHtml('pf',['kg','waist','goal'])+RW_TIP+'</div>'+locHtml()+goalErrHtml()+silHtml()+goalWayHtml()+planNowHtml()+bmiSetHtml();
+    +'<div class="panel">'+rwHtml('pf',['kg','waist'].concat(S.mode==='redukcja'&&S.goalWay==='talia'?['waistGoal']:[],['goal']))+RW_TIP+'</div>'+locHtml()+goalErrHtml()+silHtml()+goalWayHtml()+planNowHtml()+bmiSetHtml();
   h+=dataHtml();
   // W5 Ustawienia (03.12.2026, makieta miara-zdrowie-ustawienia-w5.html, wariant B): na górze dane, plan, tryb z korektą i kopia;
   // wpisy, komunikaty, towarzysz, dane startowe, ekran główny, Fitatu, źródła, pierwsze kroki i reset w zwiniętym „Więcej ustawień” (jak „Wszystkie tematy” w Pomocy)
