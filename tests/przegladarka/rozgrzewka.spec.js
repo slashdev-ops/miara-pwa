@@ -6,6 +6,7 @@ async function trening(page, opts) {
   if (opts && opts.lockFail) await page.addInitScript(() => { Object.defineProperty(navigator, 'wakeLock', { value: { request: () => Promise.reject(new Error('odmowa')) }, configurable: true }); });
   await page.goto('/index.html#demo-pokaz');
   await page.waitForFunction(() => typeof render === 'function' && typeof S === 'object');
+  await page.evaluate(() => { OPEN_F.add('pomiary'); OPEN_F.add('dzien'); }); // T2b: Pomiary dnia i „Więcej na dziś” osoby wracającej otwarte, test sprawdza funkcje w środku
   await page.evaluate(() => { SHEET = false; S.lite = false; S.guide = { hidden: true, dataOk: true, seenPet: true }; S.warm = { full: false };
     (S.days[todayKey()] || []).splice(0); WARM_UI.skip = ''; WARM_UI.step = null; WARM_UI.open = true; S.tab = 'train'; render(); });
 }
@@ -87,6 +88,7 @@ test('przegląd kodu: licznik po upływie czasu zostaje na 0:00 po przerysowaniu
 test('notka o ruchu dnia: „Rozumiem” ma co najmniej 44 px i chowa notkę', async ({ page }) => {
   await page.goto('/index.html#demo-pokaz');
   await page.waitForFunction(() => typeof render === 'function' && typeof S === 'object');
+  await page.evaluate(() => { OPEN_F.add('pomiary'); OPEN_F.add('dzien'); }); // T2b: Pomiary dnia i „Więcej na dziś” osoby wracającej otwarte, test sprawdza funkcje w środku
   await page.evaluate(() => { SHEET = false; S.lite = false; S.focus = false; S.guide = { hidden: true, dataOk: true, seenPet: true }; S.ruchNote = 0;
     const d = new Date(); d.setDate(d.getDate() - 1); const k = d.toISOString().slice(0, 10);
     (S.days[k] = S.days[k] || []).push({ kind: 't', label: 'Mobilność (rutyna)', min: 10, gross: 0, net: 0, mob: 1 }); S.tab = 'day'; render(); });

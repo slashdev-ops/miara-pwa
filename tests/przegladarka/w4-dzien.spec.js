@@ -7,6 +7,7 @@ async function open(page, tab) {
   page.on('pageerror', (e) => errors.push('strona: ' + e.message));
   await page.goto('/index.html#demo-pokaz');
   await page.waitForFunction(() => typeof render === 'function' && typeof S === 'object' && S.onb);
+  await page.evaluate(() => { OPEN_F.add('pomiary'); OPEN_F.add('dzien'); }); // T2b: Pomiary dnia i „Więcej na dziś” osoby wracającej otwarte, test sprawdza funkcje w środku
   await page.evaluate((t) => { SHEET = false; DSEL = null; CAL = null; MEDIT = null; S.lite = false; S.focus = false; S.tab = t; render(); window.scrollTo(0, 0); }, tab || 'day');
   return errors;
 }

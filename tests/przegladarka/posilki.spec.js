@@ -19,10 +19,24 @@ async function open(page, hash = '#demo-pokaz') {
   return errors;
 }
 
-// Karta posiłku według „Wersji zwartej” (krok 9b, 26.11.2026): makra W6 w jednej linii, Zmień i Zjem w jednym wierszu, cele co najmniej 44 px
-test('plan dnia: makra W6 w jednej linii, Zmień i Zjem obok siebie i nieucięte, co najmniej 44 px, Zjem ze skutkiem', async ({ page }) => {
+// T2b (07.12.2026, makieta M2 wariant A): w całej Miarze wiersz planu: pora, nazwa i kcal po lewej, Zjem po prawej, 44 px, bez ucięcia
+test('plan dnia (cała Miara): wiersz z nazwą, kcal i Zjem obok siebie, Zjem co najmniej 44 px i nieucięty, bez makr i Zmień', async ({ page }) => {
   const errors = await open(page);
-  await page.evaluate(() => { S.days[todayKey()] = []; S.tab = 'meals'; render(); });
+  await page.evaluate(() => { S.days[todayKey()] = []; S.lite = false; S.focus = false; S.tab = 'meals'; render(); });
+  const rows = await page.evaluate(() => [...document.querySelectorAll('#main .prow.slim')].map((r) => {
+    const z = r.querySelector('[data-addmeal]'), n = r.querySelector('.pname'), zr = z.getBoundingClientRect(), nr = n.getBoundingClientRect(), rr = r.getBoundingClientRect();
+    return { zH: zr.height, zFit: z.scrollWidth <= z.clientWidth + 1, right: zr.left >= nr.right - 1, inRow: zr.right <= rr.right + 1, macs: r.querySelectorAll('.mml').length, swap: r.querySelectorAll('[data-swap]').length };
+  }));
+  expect(rows.length).toBeGreaterThan(2);
+  for (const r of rows) { expect(r.zH).toBeGreaterThanOrEqual(44); expect(r.zFit).toBe(true); expect(r.right).toBe(true); expect(r.inRow).toBe(true); expect(r.macs).toBe(0); expect(r.swap).toBe(0); }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth)).toBe(false);
+  expect(errors).toEqual([]);
+});
+
+// Karta posiłku według „Wersji zwartej” (krok 9b, 26.11.2026), od T2b w Skupieniu: makra W6 w jednej linii, Zmień i Zjem w jednym wierszu, cele co najmniej 44 px
+test('plan dnia (Skupienie): makra W6 w jednej linii, Zmień i Zjem obok siebie i nieucięte, co najmniej 44 px, Zjem ze skutkiem', async ({ page }) => {
+  const errors = await open(page);
+  await page.evaluate(() => { S.days[todayKey()] = []; S.lite = true; S.focus = true; OPEN_F.add('skupplan'); S.tab = 'meals'; render(); });
   const rows = await page.evaluate(() => [...document.querySelectorAll('.prow')].map((r) => {
     const z = r.querySelector('[data-addmeal]'), c = r.querySelector('[data-swap]'), cs = [...r.querySelectorAll('.mml .mc')], t0 = cs[0].getBoundingClientRect().top;
     const zr = z.getBoundingClientRect(), cr = c.getBoundingClientRect();

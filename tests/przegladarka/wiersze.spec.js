@@ -14,6 +14,7 @@ async function open(page, w, scheme, hash = '#demo-pokaz') {
   await page.goto('about:blank');
   await page.goto('/index.html' + hash);
   await page.waitForFunction(() => typeof render === 'function' && typeof S === 'object');
+  await page.evaluate(() => { OPEN_F.add('pomiary'); OPEN_F.add('dzien'); }); // T2b: Pomiary dnia i „Więcej na dziś” osoby wracającej otwarte, test sprawdza funkcje w środku
   return errors;
 }
 const today = () => new Date().toLocaleDateString('sv-SE');
