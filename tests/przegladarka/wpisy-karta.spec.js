@@ -10,6 +10,7 @@ async function open(page, o = {}) {
   if (o.time !== null) await page.clock.install({ time: new Date('2026-11-20T' + (o.time || '13:00') + ':00') }); // stała pora dnia: kolejność Sen, Kroki, Waga
   await page.goto('/index.html#demo-' + (o.scen || 'wpisy'));
   await page.waitForFunction(() => typeof render === 'function' && typeof S === 'object' && typeof WPISY === 'object');
+  await page.evaluate(() => { OPEN_F.add('pomiary'); OPEN_F.add('dzien'); }); // T2b: Pomiary dnia i „Więcej na dziś” osoby wracającej otwarte, test sprawdza funkcje w środku
   await page.evaluate(() => { SHEET = false; S.tab = 'day'; render(); });
   await expect(page.locator('#wp_card')).toBeVisible();
   await page.locator('#wp_card').scrollIntoViewIfNeeded();
@@ -26,6 +27,7 @@ test('karta: prosty widok, „Dodaj” przy wadze pokazuje ostatnie ważenie zam
   page.on('pageerror', (e) => errors.push('strona: ' + e.message));
   await page.goto('/index.html#demo-prosty');
   await page.waitForFunction(() => typeof render === 'function' && typeof S === 'object' && S.lite === true);
+  await page.evaluate(() => { OPEN_F.add('pomiary'); OPEN_F.add('dzien'); }); // T2b: Pomiary dnia i „Więcej na dziś” osoby wracającej otwarte, test sprawdza funkcje w środku
   await page.evaluate(() => { SHEET = false; render(); });
   await expect(page.locator('#wp_card')).toHaveCount(0);
   await page.locator('[data-unlock="waga"]').click();
@@ -146,6 +148,7 @@ test('karta: kolejność wierszy zależy od pory dnia', async ({ page }) => {
     await p.clock.install({ time: new Date('2026-11-20T' + t + ':00') });
     await p.goto('/index.html#demo-wpisy');
     await p.waitForFunction(() => typeof render === 'function' && typeof WPISY === 'object');
+    await p.evaluate(() => { OPEN_F.add('pomiary'); OPEN_F.add('dzien'); }); // T2b: Pomiary dnia i „Więcej na dziś” osoby wracającej otwarte, test sprawdza funkcje w środku
     await p.evaluate(() => { SHEET = false; S.tab = 'day'; render(); });
     expect(await p.evaluate(() => [...document.querySelectorAll('#wp_card .wp-r')].map((r) => r.dataset.row).join(''))).toBe(ord);
     await p.close();
@@ -345,12 +348,14 @@ test('karta: wartości robocze przeżywają przeładowanie strony (sessionStorag
   page.on('pageerror', (e) => errors.push('strona: ' + e.message));
   await page.goto('/index.html');
   await page.waitForFunction(() => typeof render === 'function' && typeof WPISY === 'object');
+  await page.evaluate(() => { OPEN_F.add('pomiary'); OPEN_F.add('dzien'); }); // T2b: Pomiary dnia i „Więcej na dziś” osoby wracającej otwarte, test sprawdza funkcje w środku
   const setup = () => page.evaluate(() => { S.onb = true; S.lite = false; S.tab = 'day'; SHEET = false; render(); });
   await page.evaluate(() => { S.onb = true; S.lite = false; S.tab = 'day'; S.meas = { [nAgo(1)]: { sleep: '6:15' } }; save(); render(); });
   await page.getByRole('button', { name: 'Sen o 5 minut więcej' }).click();
   await expect(page.locator('#m_sleep')).toHaveText('6 h 20 min');
   await page.reload();
   await page.waitForFunction(() => typeof render === 'function' && typeof WPISY === 'object');
+  await page.evaluate(() => { OPEN_F.add('pomiary'); OPEN_F.add('dzien'); }); // T2b: Pomiary dnia i „Więcej na dziś” osoby wracającej otwarte, test sprawdza funkcje w środku
   await setup();
   await expect(page.locator('#m_sleep')).toHaveText('6 h 20 min');
   await expect(page.locator('#wp_main')).toHaveText('Zatwierdź (1)');
@@ -358,6 +363,7 @@ test('karta: wartości robocze przeżywają przeładowanie strony (sessionStorag
   expect(await page.evaluate(() => sessionStorage.getItem('miara-wpisy:wp'))).toBeNull();
   await page.reload();
   await page.waitForFunction(() => typeof render === 'function' && typeof WPISY === 'object');
+  await page.evaluate(() => { OPEN_F.add('pomiary'); OPEN_F.add('dzien'); }); // T2b: Pomiary dnia i „Więcej na dziś” osoby wracającej otwarte, test sprawdza funkcje w środku
   await setup();
   await expect(page.locator('#m_sleep')).toHaveText('6 h 20 min');
   expect(await page.evaluate(() => S.meas[todayKey()].sleep)).toBe('6:20');

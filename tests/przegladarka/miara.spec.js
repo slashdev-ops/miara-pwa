@@ -24,6 +24,7 @@ async function open(page, hash = '#demo-pokaz') {
   });
   await page.goto('/index.html' + hash);
   await page.waitForFunction(() => typeof render === 'function' && typeof S === 'object');
+  await page.evaluate(() => { OPEN_F.add('pomiary'); OPEN_F.add('dzien'); }); // T2b: Pomiary dnia i „Więcej na dziś” osoby wracającej otwarte, test sprawdza funkcje w środku
   return errors;
 }
 const show = (page, tab) => page.evaluate((t) => { S.tab = t; render(); window.scrollTo(0, 0); }, tab);
@@ -433,8 +434,9 @@ test.describe('po akcji wszystko na miejscu', () => {
   test('przycisk na tym samym ekranie zostaje w miejscu i ma fokus', async ({ page }) => {
     const errors = await open(page);
     await show(page, 'day');
-    for (const sel of ['button[data-cyc="2"]', 'button[data-swap="1"]']) {
-      if (sel.includes('swap')) await show(page, 'meals');
+    // T2b: w Posiłkach wiersz planu ma tylko Zjem (Zmień jest w przepisie)
+    for (const sel of ['button[data-cyc="2"]', '#main .prow.slim:first-child button[data-addmeal]']) {
+      if (sel.includes('addmeal')) await show(page, 'meals');
       const y0 = await at(page, sel);
       await page.locator(sel).click();
       await page.waitForTimeout(300);
@@ -492,10 +494,10 @@ test.describe('po akcji wszystko na miejscu', () => {
     await page.waitForTimeout(300);
     expect(await page.evaluate(() => document.activeElement.tagName)).toMatch(/^H[123]$/);
   });
-  test('Mój dzień: lista „Dziś” widoczna bez przewijania', async ({ page }) => {
+  test('Mój dzień: karta „Teraz” (osoba wracająca, T2b) widoczna bez przewijania', async ({ page }) => {
     await open(page);
     await show(page, 'day');
-    const top = await page.evaluate(() => [...document.querySelectorAll('#main h2')].find((h) => h.textContent.startsWith('Dziś:')).getBoundingClientRect().top);
+    const top = await page.evaluate(() => document.querySelector('#main .teraz').getBoundingClientRect().top);
     expect(top).toBeLessThan(await page.evaluate(() => innerHeight * 0.6));
   });
 });

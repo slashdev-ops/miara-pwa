@@ -16,6 +16,7 @@ async function open(page, o = {}) {
   await page.setViewportSize({ width: o.w || 390, height: 844 });
   await page.goto('/index.html#demo-pokaz');
   await page.waitForFunction(() => typeof render === 'function' && typeof S === 'object');
+  await page.evaluate(() => { OPEN_F.add('pomiary'); OPEN_F.add('dzien'); }); // T2b: Pomiary dnia i „Więcej na dziś” osoby wracającej otwarte, test sprawdza funkcje w środku
   return errors;
 }
 const setPet = (page, kind, tab) => page.evaluate(([k, t]) => { SHEET = false; S.lite = false; S.pet = { kind: k, name: 'Kluska', since: '2026-10-01', peak: 40 }; S.tab = t; render(); window.scrollTo(0, 0); }, [kind, tab]);

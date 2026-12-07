@@ -5,6 +5,7 @@ const { test, expect } = require('@playwright/test');
 async function zOchotami(page) {
   await page.goto('/index.html#demo-pokaz');
   await page.waitForFunction(() => typeof render === 'function' && typeof S === 'object');
+  await page.evaluate(() => { OPEN_F.add('pomiary'); OPEN_F.add('dzien'); }); // T2b: Pomiary dnia i „Więcej na dziś” osoby wracającej otwarte, test sprawdza funkcje w środku
   await page.evaluate(() => {
     SHEET = false; S.lite = false; S.guide = { hidden: true, dataOk: true, seenPet: true };
     S.urges[todayKey()] = [{ h: 9, trig: 'stres', out: 'plan' }, { h: 21, trig: 'nuda', out: 'minela' }];
@@ -41,6 +42,7 @@ for (const H of [0, 600, 560]) test('po usunięciu ostatniej ochoty fokus zostaj
   if (H) await page.setViewportSize({ width: page.viewportSize().width, height: H });
   await page.goto('/index.html#demo-pokaz');
   await page.waitForFunction(() => typeof render === 'function' && typeof S === 'object');
+  await page.evaluate(() => { OPEN_F.add('pomiary'); OPEN_F.add('dzien'); }); // T2b: Pomiary dnia i „Więcej na dziś” osoby wracającej otwarte, test sprawdza funkcje w środku
   await page.evaluate(() => {
     SHEET = false; S.lite = false; S.guide = { hidden: true, dataOk: true, seenPet: true };
     S.urges[todayKey()] = [{ h: 21, trig: 'nuda', out: 'minela' }]; S.tab = 'day'; render();

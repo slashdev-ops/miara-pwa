@@ -1,4 +1,4 @@
-// P1 Dopasuj danie (27.11.2026): arkusz otwierany z makr na karcie posiłku; Wstecz zamyka (Z13); suwak i kafelki nie przesuwają układu (Z12);
+// P1 Dopasuj danie (27.11.2026): arkusz otwierany z przepisu dania z planu (T2b, 07.12.2026; wcześniej z makr na karcie posiłku); Wstecz zamyka (Z13); suwak i kafelki nie przesuwają układu (Z12);
 // cele dotyku co najmniej 44 px; przy 320 px bez przewijania w poziomie; zapis na dziś zmienia kcal na karcie.
 const { test, expect } = require('@playwright/test');
 
@@ -8,13 +8,13 @@ async function open(page) {
   await page.goto('about:blank');
   await page.goto('/index.html#demo-pokaz');
   await page.waitForFunction(() => typeof render === 'function' && typeof S === 'object' && S.onb);
-  await page.evaluate(() => { S.adj = {}; S.ver = {}; S.tab = 'meals'; render(); });
+  await page.evaluate(() => { S.adj = {}; S.ver = {}; S.lite = false; S.focus = false; S.recipe = planIds()[0]; S.recipeBack = 'meals'; S.tab = 'recipe'; render(); });
   return errors;
 }
 const sheet = (page) => page.locator('#sheet [role="dialog"]');
 const firstDop = (page) => page.locator('#main [data-dop]').first();
 
-test('makra otwierają „Dopasuj danie”; Wstecz zamyka i oddaje fokus na makra', async ({ page }) => {
+test('„Dopasuj makro” w przepisie otwiera „Dopasuj danie”; Wstecz zamyka i oddaje fokus na przycisk', async ({ page }) => {
   const errors = await open(page);
   const url = page.url();
   await firstDop(page).click();
@@ -27,10 +27,12 @@ test('makra otwierają „Dopasuj danie”; Wstecz zamyka i oddaje fokus na makr
   expect(errors).toEqual([]);
 });
 
-test('kafelek i suwak nie przesuwają elementu pod palcem (Z12); zapis na dziś zmienia kcal na karcie', async ({ page }) => {
+test('kafelek i suwak nie przesuwają elementu pod palcem (Z12); zapis na dziś zmienia kcal w wierszu planu', async ({ page }) => {
   const errors = await open(page);
   const card = page.locator('#main .prow').first();
+  await page.evaluate(() => { S.tab = 'meals'; render(); });
   const kcal0 = await card.locator('.pk b').textContent();
+  await page.evaluate(() => { S.tab = 'recipe'; render(); });
   await firstDop(page).click();
   const tile = sheet(page).locator('[data-doptile="p"]');
   const b0 = await tile.boundingBox();
@@ -46,7 +48,8 @@ test('kafelek i suwak nie przesuwają elementu pod palcem (Z12); zapis na dziś 
   expect(Math.abs(s1.y - s0.y)).toBeLessThanOrEqual(1);
   await sheet(page).locator('[data-dopsave]').click();
   await expect(sheet(page)).toHaveCount(0);
-  await expect(card.locator('.ptop')).toContainText('zmienione dziś');
+  await page.evaluate(() => { S.tab = 'meals'; render(); });
+  await expect(card.locator('.pmain > .small')).toContainText('zmienione dziś');
   expect(await card.locator('.pk b').textContent()).not.toBe(kcal0);
   expect(errors).toEqual([]);
 });

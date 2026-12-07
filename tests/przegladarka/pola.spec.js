@@ -15,6 +15,7 @@ async function open(page, hash = '#demo-pokaz') {
   await page.route('**/*', async (route) => { const res = await route.fetch(); await route.fulfill({ response: res, headers: { ...res.headers(), 'content-security-policy': CSP } }); });
   await page.goto('/index.html' + hash);
   await page.waitForFunction(() => typeof render === 'function' && typeof S === 'object');
+  await page.evaluate(() => { OPEN_F.add('pomiary'); OPEN_F.add('dzien'); }); // T2b: Pomiary dnia i „Więcej na dziś” osoby wracającej otwarte, test sprawdza funkcje w środku
   return errors;
 }
 
@@ -36,7 +37,7 @@ for (const c of CASES) {
     const errors = await open(page);
     await page.evaluate((t) => { S.tab = t; SHEET = false; render(); }, c.tab);
     if (c.fold) {
-      const det = page.locator(`details:has(${c.sel})`);
+      const det = page.locator(`details:not([data-fold="pomiary"]):not([data-fold="dzien"]):has(${c.sel})`) // T2b: najbliższa sekcja, nie zewnętrzne „Pomiary dnia”;
       if (!(await det.evaluate((d) => d.open))) await det.locator(':scope > summary').click();
     }
     await page.evaluate((s) => document.querySelector(s).scrollIntoView({ block: 'center' }), c.sel);
@@ -112,7 +113,7 @@ for (const tab of ['labs', 'health']) {
 test('mięśnie: po wpisie FFM Ustawienia pokazują FFMI z liczbą, przełącznik bez zmiany, bez zalecenia', async ({ page }) => {
   const errors = await open(page);
   await page.evaluate(() => { S.tab = 'day'; S.sex = 'M'; S.cm = '180'; S.muscle = false; S.muscleAuto = true; SHEET = false; render(); });
-  const det = page.locator('details:has(#m_ffm)');
+  const det = page.locator(`details:not([data-fold="pomiary"]):not([data-fold="dzien"]):has(#m_ffm)`);
   if (!(await det.evaluate((d) => d.open))) await det.locator(':scope > summary').click();
   await page.locator('#m_ffm').click();
   await page.keyboard.type('66');

@@ -24,7 +24,7 @@ const firstViewWords = (page, above) => page.evaluate((above) => {
 }, above);
 
 for (const [who, guide] of [['nowa osoba', { hidden: false, dataOk: false, seenPet: false }], ['osoba wracająca', { hidden: true, dataOk: true, seenPet: true }]]) {
-  test(`Mój dzień (${who}): nad listą „Dziś” do 35 słów, wynik H widoczny, bez paska nad menu i bez przewijania w poziomie`, async ({ page }) => {
+  test(`Mój dzień (${who}): pierwszy widok w progu słów (wracająca: Z14 i Z17), wynik H widoczny, bez paska nad menu i bez przewijania w poziomie`, async ({ page }) => {
     const errors = await open(page, guide);
     const card = page.locator('#main .hres');
     await expect(card).toBeVisible();
@@ -33,9 +33,17 @@ for (const [who, guide] of [['nowa osoba', { hidden: false, dataOk: false, seenP
     await expect(page.locator('#main .hres .hbar')).toHaveCount(4);
     await expect(page.locator('#dbar')).toHaveCount(0);
     const n = await firstViewWords(page, true), all = await firstViewWords(page, false);
-    expect(n, `słowa nad listą „Dziś”: ${n}`).toBeLessThanOrEqual(35);
-    // Cały pierwszy widok: dziś do 60 (lista „Dziś” z podpowiedziami), cel Z14 40 po etapie W5
-    expect(all, `słowa w pierwszym widoku: ${all}`).toBeLessThanOrEqual(60);
+    if (who === 'nowa osoba') {
+      expect(n, `słowa nad listą „Dziś”: ${n}`).toBeLessThanOrEqual(35);
+      // Nowa osoba: lista „Dziś” z podpowiedziami, do 60 słów
+      expect(all, `słowa w pierwszym widoku: ${all}`).toBeLessThanOrEqual(60);
+    } else {
+      // T2b (07.12.2026, makieta M1 wariant C): karta „Teraz”, reszta zwinięta; Z14 do 40 słów, Z17 do 1,5 ekranu
+      await expect(page.locator('#main .teraz')).toBeVisible();
+      expect(all, `słowa w pierwszym widoku: ${all}`).toBeLessThanOrEqual(40);
+      const sc = await page.evaluate(() => document.documentElement.scrollHeight / innerHeight);
+      expect(sc, `wysokość strony w ekranach: ${sc.toFixed(2)}`).toBeLessThanOrEqual(1.5);
+    }
     if (who === 'nowa osoba') { const r = await page.locator('#main .gnext .btn').boundingBox(); expect(r.height).toBeGreaterThanOrEqual(44); }
     const s = await page.locator('#main .hres .hinfo').boundingBox(); expect(s.height).toBeGreaterThanOrEqual(44); expect(s.width).toBeGreaterThanOrEqual(44);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
@@ -63,9 +71,11 @@ test('Mój dzień: wynik H bez przewijania w poziomie przy szerokim kroju (Verda
 });
 
 // T2a (07.12.2026, pomiar T1 z 06.12): linia bazowa gęstości Posiłków, żeby pierwszy widok nie gęstniał przed makietą M2.
-// Progi to wartości zmierzone o 13:00 (treść zależy od pory dnia): 390x664 i 320x640; cel Z14 (40 słów) przyjdzie z T2b po wyborze makiety.
-for (const [who, guide, max] of [['nowa osoba', { hidden: false, dataOk: false, seenPet: false }, { 390: 55, 320: 48 }], ['osoba wracająca', { hidden: true, dataOk: true, seenPet: true }, { 390: 81, 320: 69 }]]) {
-  test(`Posiłki (${who}): pierwszy widok nie gęstnieje ponad linię bazową T1, bez przewijania w poziomie`, async ({ page }) => {
+// Linia bazowa 07.12 (o 13:00, treść zależy od pory dnia): nowa 55/48, wracająca 81/69 (390x664/320x640).
+// T2b (makieta M2 wariant A, plan w wierszach): Z14 do 40 słów przy 320x640; przy 390x664 zmierzone 43 i 42, bo w widoku mieści się
+// część trzeciego dania, a nazwy dań mają do 8 słów (decyzja o progu dla list dań czeka na właściciela, rada 07.12.2026).
+for (const [who, guide, max] of [['nowa osoba', { hidden: false, dataOk: false, seenPet: false }, { 390: 43, 320: 40 }], ['osoba wracająca', { hidden: true, dataOk: true, seenPet: true }, { 390: 42, 320: 40 }]]) {
+  test(`Posiłki (${who}): pierwszy widok w progu słów (Z14), bez przewijania w poziomie`, async ({ page }) => {
     const errors = await open(page, guide, 'meals', '2026-12-07T13:00:00');
     const all = await firstViewWords(page, false), lim = max[page.viewportSize().width];
     expect(lim, 'próg dla szerokości ekranu').toBeDefined();

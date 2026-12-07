@@ -13,6 +13,7 @@ async function open(page, w, font) {
   await page.setViewportSize({ width: w, height: 844 });
   await page.goto('/index.html#demo-pokaz');
   await page.waitForFunction(() => typeof render === 'function' && typeof S === 'object');
+  await page.evaluate(() => { OPEN_F.add('pomiary'); OPEN_F.add('dzien'); }); // T2b: Pomiary dnia i „Więcej na dziś” osoby wracającej otwarte, test sprawdza funkcje w środku
   if (font) await page.addStyleTag({ content: `body{font-family:${font}}` });
   return errors;
 }

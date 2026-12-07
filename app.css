@@ -1032,3 +1032,10 @@ body.entered #main > *{transition:opacity .32s ease}
 .zas .zo{flex:none;font-family:"Noto Serif TC","Songti TC","PMingLiU","MingLiU",serif;font-size:15px;letter-spacing:.04em}
 .zas .zt{min-width:0}
 .zas .tipb{margin-left:auto}
+/* T2b (07.12.2026): wiersz planu w Posiłkach (makieta M2 wariant A: pora, nazwa, kcal, Zjem obok) i karta „Teraz” w Moim dniu osoby wracającej (makieta M1 wariant C) */
+.entry.prow.slim{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:12px;padding-block:8px}
+.prow.slim .pmain{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0}
+.prow.slim .pname{text-align:left}
+.prow.slim .eatn{grid-column:1/-1}
+.teraz .tlab{margin:12px 16px 0}
+.teraz .tdone{margin:4px 16px 12px}
