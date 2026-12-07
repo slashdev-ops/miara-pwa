@@ -1767,7 +1767,7 @@ function renderChallenge(){
 const OPEN_F=new Set(['zapisane']);
 // bare: bez wewnętrznego marginesu, gdy w środku są całe sekcje ekranu (T2b: Pomiary dnia, Więcej na dziś), żeby miały tę samą szerokość co bez zwinięcia
 function fold(id,title,inner,bare){return `<details class="fold" id="fold_${id}" data-fold="${id}"${OPEN_F.has(id)?' open':''}><summary>${title}</summary>${bare?inner:`<div style="padding:0 12px 12px">${inner}</div>`}</details>`}
-document.addEventListener('toggle',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.fold){t.open?OPEN_F.add(t.dataset.fold):OPEN_F.delete(t.dataset.fold);if(t.open&&t.dataset.fold==='prb'&&!(S.seenNew||{}).plan){S.seenNew=Object.assign({},S.seenNew,{plan:true});save()}}},true);
+document.addEventListener('toggle',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.fold){t.open?OPEN_F.add(t.dataset.fold):OPEN_F.delete(t.dataset.fold);const nk={prb:'plan',wyjscie:'wyj'}[t.dataset.fold];if(t.open&&nk&&!(S.seenNew||{})[nk]){S.seenNew=Object.assign({},S.seenNew,{[nk]:true});save()}}},true);
 // toggle przychodzi w osobnym zadaniu po kliknięciu: stan sekcji zapisany już przy kliknięciu nagłówka, więc przerysowanie zaraz po nim jej nie zwija
 document.addEventListener('click',e=>{const s=e.target&&e.target.closest&&e.target.closest('summary'),d=s&&s.parentElement;if(!d||d.tagName!=='DETAILS'||!d.dataset.fold||d.querySelector(':scope > summary')!==s)return;
   if(e.defaultPrevented)return;d.open?OPEN_F.delete(d.dataset.fold):OPEN_F.add(d.dataset.fold)});
@@ -2388,6 +2388,11 @@ function auraDays(){return Object.entries(S.pain||{}).filter(([k,p])=>p&&p.aura&
 function urges3(){return [0,1,2].reduce((a,i)=>a+((S.urges||{})[nAgo(i)]||[]).length,0)}
 // ---------- Źródła sprawdzone 08.11.2026 (rada/2026-11-08_zrodla.md): link otwarty w sesji, wartość zgodna z cytatem ----------
 const SRC={
+  nhsthy:['https://www.nhs.uk/conditions/underactive-thyroid-hypothyroidism/treatment/','NHS: niedoczynność tarczycy, leczenie'],
+  nhslip:['https://www.nhs.uk/conditions/lipoedema/','NHS: lipodemia'],
+  nhsmig:['https://www.nhs.uk/conditions/migraine/','NHS: migrena'],
+  cdcpre:['https://www.cdc.gov/diabetes/prevention-type-2/prediabetes-prevent-type-2.html','CDC: stan przedcukrzycowy'],
+  nhsibs0:['https://www.nhs.uk/conditions/irritable-bowel-syndrome-ibs/','NHS: IBS'],
   kouri:['https://pubmed.ncbi.nlm.nih.gov/7496846/','Kouri i in. 1995, Clin J Sport Med'],
   uth:['https://pubmed.ncbi.nlm.nih.gov/14624296/','Uth i in. 2004, Eur J Appl Physiol'],
   tanaka:['https://pubmed.ncbi.nlm.nih.gov/11153730/','Tanaka i in. 2001, J Am Coll Cardiol'],
@@ -2551,6 +2556,17 @@ function skrotyHtml(text){const f=[...new Set(String(text||'').match(/\b(BMI|FFM
 const EV={m:'dowody mocne',u:'dowody umiarkowane',s:'dowody słabe',w:'wiedza ogólna'};
 // ---------- Profil zdrowia i plan działań: reguły z dowodami (rada/2026-11-06_profil-zdrowia-plan) ----------
 const CONDS=[['hashi','Hashimoto'],['lip','Lipodemia'],['aura','Migrena z aurą'],['mig','Migrena lub silne bóle głowy'],['io','Insulinooporność'],['flat','Płaskostopie'],['acl','Po rekonstrukcji ACL'],['gut','Wzdęcia i jelita']];
+// W7 (07.12.2026): jak wygląda wyjście z choroby z profilu; teksty z cytatów ze stron otwartych 07.12.2026 (mapa powiązań, wiersze W7)
+const WYJ={hashi:['Kontrola','Jeśli Hashimoto dało niedoczynność tarczycy, leczenie ją kontroluje. Lek zwykle bierze się do końca życia, żeby objawy nie wróciły, a przy dobrym leczeniu można żyć normalnie.','samopoczucie i TSH w Wynikach badań',['nhsthy']],
+  lip:['Zatrzymanie','Lipodemii nie da się dziś wyleczyć, ale są sposoby, które pomagają i powstrzymują pogarszanie, na przykład kompresja. U części osób objawy są łagodne i nie utrudniają życia.','ból i ciężkość w dzienniku nóg, talia i uda osobno',['nhslip']],
+  aura:['Rzadsze napady','Migreny nie da się wyleczyć, ale leczenie pomaga. U większości osób napady z wiekiem powoli słabną, u kobiet często po menopauzie.','dni z bólem w 30 dniach w dzienniku bólu',['nhsmig']],
+  io:['Odwracalne','Podwyższona glukoza, nadwaga i mało ruchu to czynniki, które da się odwrócić. W badaniu DPP co najmniej 7% mniej masy ciała i 150 minut ruchu tygodniowo zmniejszyły zachorowania na cukrzycę o 58%.','waga do celu 7% i minuty ruchu w tygodniu',['dpp','cdcpre']],
+  flat:['Zwykle bez leczenia','Płaskostopie zwykle nie sprawia kłopotów i nie przeszkadza w sporcie. Jeśli nie boli, nic nie trzeba robić. Wkładki nie zmienią kształtu stopy, ale mogą zmniejszyć ból albo sztywność.','ból stopy w dzienniku wkładek',['nhsflat']],
+  acl:['Etapami','Powrót idzie etapami: najpierw bieganie, potem trening i dawna aktywność. Brakuje dowodów, po czym poznać gotowość do kolejnego etapu, dlatego moment ustala fizjoterapeuta.','plan od fizjoterapeuty w Mobilności',['aspetar']],
+  gut:['Ulga','Wzdęcia są częste i zwykle nie wymagają leczenia: pomagają zmiany jedzenia. Jeśli to IBS, zwykle zostaje na całe życie, ale zmiany stylu życia i leki pomagają. Gdy wzdęcia nie mijają, idź do lekarza.','dni ze wzdęciem w 28 dniach w dzienniku brzucha',['nhsbloat','nhsibs0']]};
+WYJ.mig=WYJ.aura;
+function wyjHtml(){const c=(S.prof||{}).cond||{},ids=CONDS.map(x=>x[0]).filter(id=>c[id]&&WYJ[id]&&!(id==='mig'&&c.aura));if(!ids.length)return '';
+  return fold('wyjscie',`Jak wygląda wyjście (${ids.length})${(S.seenNew||{}).wyj?'':' '+NOWE_H}`,ids.map(id=>{const [w,t,p,k]=WYJ[id];return `<div class="entry wyj"><p class="wyjh"><b>${CONDS.find(x=>x[0]===id)[1]}</b> <span class="wyjs">${w}</span></p><p>${t}</p><p class="small muted">Postęp pokaże: ${p}.</p>${srcHtml(k)}</div>`}).join(''),1)}
 // [id, nazwa, estrogen, grupa ryzyka zakrzepicy wg EMA 2013 (b: 9-12, a: 5-7 na 10 000), przerwa w opakowaniu]
 const PILLS=[['','Nie biorę tabletek',0,0,0],['yaz','Yaz (drospirenon, estrogen)',1,'b',1],['yasmin','Yasmin (drospirenon, estrogen)',1,'b',1],['yasminelle','Yasminelle (drospirenon, estrogen)',1,'b',1],
   ['jeanine','Jeanine (dienogest, estrogen)',1,0,1],['microgynon','Microgynon, Rigevidon (lewonorgestrel, estrogen)',1,'a',1],['novynette','Novynette (dezogestrel, estrogen)',1,'b',1],
@@ -2600,7 +2616,7 @@ function profBody(){const p=S.prof||{},c=p.cond||{};return '<div class="chips">'
   +'</div>'+(c.gut?'<div class="chips" role="group" aria-label="Brzuch: dodatkowe pytania">'+GPROF.map(([id,n])=>`<button class="chip${p[id]?' inc':''}" data-gprof="${id}" aria-pressed="${!!p[id]}">${n}</button>`).join('')+'</div>':'')+`<div class="panel"><div class="field"><label for="pill">Tabletki antykoncepcyjne</label><select id="pill" data-k="prof.pill">${PILLS.map(([v,n])=>`<option value="${v}"${v===(p.pill||'')?' selected':''}>${n}</option>`).join('')}</select></div></div>`}
 // W5 Zdrowie (03.12.2026): bez zaznaczonych chorób i tabletek nie ma pustego „Twój plan”; zdanie zachęty powtarzało „Po co” profilu (Z10)
 function healthPlanHtml(){const A=planActs();if(!A.length)return '';
-  return '<section class="plan" id="twojplan"><h2>Twój plan</h2>'+A.map((x,i)=>`<div class="act${i===0?' first':''}">${i===0?'<p class="tag">Najpierw</p>':''}<h3>${x.t}</h3><p>${x.why}</p><span class="ev">${EV[x.ev]}</span>${srcHtml(x.src)}</div>`).join('')+'</section>'}
+  return '<section class="plan" id="twojplan"><h2>Twój plan</h2>'+wyjHtml()+A.map((x,i)=>`<div class="act${i===0?' first':''}">${i===0?'<p class="tag">Najpierw</p>':''}<h3>${x.t}</h3><p>${x.why}</p><span class="ev">${EV[x.ev]}</span>${srcHtml(x.src)}</div>`).join('')+'</section>'}
 // 12 tygodni: waga w przedziale z deficytu planu (±25%), kamienie milowe z badań; wyniki badań, ból i samopoczucie tylko z wpisów
 function weeksHtml(){const c=(S.prof||{}).cond||{},est=!!pillOf()[2],mig=!!c.aura||!!c.mig||auraDays()>0,w0=avg7()||kg(),goal=num(S.goal)||0,M=measuredTdee(),def=(M?M.tdee:rmr()*1.3)-targetKcal(),wk=Math.max(0,def*7/7700),ms={};
   const m=(w,t)=>(ms[w]=ms[w]||[]).push(t);
