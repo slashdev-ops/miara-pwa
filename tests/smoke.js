@@ -203,7 +203,7 @@ tryc('tryb demo: save() nie zapisuje', () => { let n = 0; const o = sandbox.loca
 
 // Poprawki po przeglądzie końcowym (I1-I5)
 const PETA = { kind: 'gaska', name: 'A', since: '2026-11-01' }, REV = { r: { a: 'x', d: '2026-11-01' } };
-const CLEAN = () => ({ days: {}, swaps: {}, meas: {}, hab: {}, urges: {}, gut: {}, reviews: {}, mode: 'redukcja', petCeleb: null, krok: null, goalRule: null, loc: 'all' }), NOREV = SEEN_ALL.filter((x) => x !== 'review1');
+const CLEAN = () => ({ days: {}, swaps: {}, meas: {}, hab: {}, urges: {}, gut: {}, reviews: {}, mode: 'redukcja', petCeleb: null, krok: null, goalRule: null, waistGoal: '', loc: 'all' }), NOREV = SEEN_ALL.filter((x) => x !== 'review1');
 tryc('I1: świętowanie trwa do obejrzenia ekranu zwierzaka', () => {
   const d1 = view('day', { ...CLEAN(), pet: { ...PETA }, petSeen: [...NOREV], reviews: REV }), d2 = view('day');
   const p1 = view('pet'), d3 = view('day');
@@ -648,7 +648,7 @@ tryc('12 tygodni: bez prognoz wyników badań i samopoczucia', () => { const h =
 tryc('profil: kopia bez danych zdrowotnych usuwa profil', () => { Object.assign(T.S(), PROF(['hashi'], 'yaz')); const d = JSON.parse(T.bkBuild(true)).data; return !d.prof; });
 // Kopia bez danych o zdrowiu: lista tego, co zostaje (rada 09.11.2026, kopia bez danych o zdrowiu)
 const NH_KEEP = ['toastLen', 'tips', 'discreet', 'pet', 'prices', 'ord', 'shopDay', 'stores', 'promos', 'lite', 'unlock', 'unlockAt', 'unlockSnooze', 'pmLeft', 'vibr', 'petNames', 'focus', 'still'];
-const NH_DROP = ['kg', 'cm', 'age', 'sex', 'goal', 'touched', 'goalWay', 'goalRule', 'loc', 'muscle', 'muscleAuto', 'muscleAutoLast', 'bmiCut', 'korekta', 'tab', 'f', 'tr', 'days', 'hab', 'urges', 'meas', 'labs', 'labSel', 'onb', 'introStep', 'reviews', 'body', 'once', 'prof', 'cardsOk', 'pain', 'consent', 'kopia', 'visit', 'petSeen', 'petCeleb', 'krok', 'wizyta', 'sygSeen', 'wizList', 'suppTake', 'guide', 'legs', 'lip', 'mode', 'maintRef', 'maintSince', 'knee', 'wi', 'chMode', 'bkNoHealth', 'lastBackup', 'sosStep', 'sosTrig', 'ifthen', 'swaps', 'cel', 'modeKeep', 'mob', 'plan', 'insole', 'tmpPlan', 'gut', 'frame'];
+const NH_DROP = ['kg', 'cm', 'age', 'sex', 'goal', 'touched', 'goalWay', 'goalRule', 'waistGoal', 'loc', 'muscle', 'muscleAuto', 'muscleAutoLast', 'bmiCut', 'korekta', 'tab', 'f', 'tr', 'days', 'hab', 'urges', 'meas', 'labs', 'labSel', 'onb', 'introStep', 'reviews', 'body', 'once', 'prof', 'cardsOk', 'pain', 'consent', 'kopia', 'visit', 'petSeen', 'petCeleb', 'krok', 'wizyta', 'sygSeen', 'wizList', 'suppTake', 'guide', 'legs', 'lip', 'mode', 'maintRef', 'maintSince', 'knee', 'wi', 'chMode', 'bkNoHealth', 'lastBackup', 'sosStep', 'sosTrig', 'ifthen', 'swaps', 'cel', 'modeKeep', 'mob', 'plan', 'insole', 'tmpPlan', 'gut', 'frame'];
 tryc('kopia bez zdrowia: każde pole stanu ma przypisanie (zostaje albo pomijane)', () => { const bad = Object.keys(T.DEF()).filter((k) => NH_KEEP.includes(k) === NH_DROP.includes(k)); if (bad.length) throw new Error('bez przypisania albo w obu: ' + bad.join(', ')); return JSON.stringify(T.nhKeep()) === JSON.stringify(NH_KEEP); });
 tryc('kopia bez zdrowia: tylko ustawienia i ceny, bez wagi, pomiarów, posiłków, kolana i odpowiedzi', () => {
   view('day', BASE({ kg: '90', age: '50', sex: 'M', muscle: true, bmiCut: 'nhs', meas: { [dk(0)]: { w: '90', steps: '8000', waist: '100' } }, days: { [dk(0)]: ML(1, 500, 30) }, krok: { step: 1, since: dk(3), ans: { why: 'zmeczenie' } }, knee: { start: dk(3), sessions: [{ d: dk(1), pain: 4 }], morning: {}, days: [2], tmpPain: null, tmpCramp: null } }));
@@ -3777,6 +3777,32 @@ tryc('U2a talia w Ustawieniach zapisuje dzisiejszy pomiar (trend zostaje w pomia
   if (!R || R.start.v !== 86.5 || RM.start.v !== 97 || R.subStart !== 'typowo w Polsce, wpisz swoją') return false;
   view('set', U2()); const R2 = sandbox.pfRows().find((r) => r.key === 'waist'); R2.put(82); return T.S().meas[T.todayKey()].waist === '82';
 });
+// U2 (07.12.2026, makieta miara-talia-u1u2.html, wariant B): własny cel talii w „Twoich danych” pod Talią, od 0,4 do 0,5 wzrostu (BHF)
+const WG = (o) => GB({ goalWay: 'talia', cm: '174', ...o });
+const wgNote = (h) => { const i = h.indexOf('Próg zdrowia: talia poniżej'); return i < 0 ? '' : h.slice(i, h.indexOf('</div>', i)); };
+tryc('U2 cel talii: wiersz „Twój cel talii” między Talią a Wagą docelową tylko przy celu z talii', () => {
+  const h = view('set', WG()), w = h.indexOf('data-wpk="waist"'), g = h.indexOf('data-wpk="waistGoal"'), k = h.indexOf('data-wpk="goal"');
+  return w > 0 && g > w && k > g && h.includes('Twój cel talii') && !view('set', WG({ goalWay: 'proc' })).includes('data-wpk="waistGoal"');
+});
+tryc('U2 cel talii: bez ustawienia start 86 cm (pod progiem 87 cm przy 174 cm), suwak od 70 do 87', () => {
+  view('set', WG()); const R = sandbox.pfRows().find((r) => r.key === 'waistGoal');
+  return !!R && R.start.v === 86 && R.start.src === 'default' && R.subStart === 'pod progiem zdrowia' && R.range[0] === 70 && R.range[1] === 87 && R.step === 1;
+});
+tryc('U2 cel talii: wpis poza 0,4-0,5 wzrostu odrzucony z komunikatem, w granicach zapisany', () => {
+  view('set', WG()); const R = sandbox.pfRows().find((r) => r.key === 'waistGoal'), lo = R.parse('69'), hi = R.parse('88'), ok = R.parse('80');
+  if (!lo.err || !hi.err || !/od 70 do 87 cm/.test(lo.err) || ok.v !== 80) return false; R.put(80); return T.S().waistGoal === '80';
+});
+tryc('U2 cel talii: nota z progiem, własnym celem i postępem, bez odesłania do Pomiarów dnia', () => {
+  const n = wgNote(view('set', WG({ waistGoal: '80', meas: { [dk(1)]: { waist: '86,5' } } })));
+  return /Próg zdrowia: talia poniżej 87 cm \(połowa wzrostu\)/.test(n) && n.includes('Twój cel: 80 cm') && n.includes('Do Twojego celu: 6,5 cm') && n.includes('Próg zdrowia (87 cm) już za Tobą') && n.includes('Ostatni pomiar: 86,5 cm, talia do wzrostu 0,497') && !n.includes('Pomiarach dnia');
+});
+tryc('U2 cel talii: bez pomiaru wskazuje wiersz Talia, po celu „Cel osiągnięty”, bez celu próg', () => {
+  const a = wgNote(view('set', WG({ meas: {} }))), b = wgNote(view('set', WG({ waistGoal: '80', meas: { [dk(1)]: { waist: '79' } } }))), c = wgNote(view('set', WG({ meas: {} })));
+  return a.includes('Talię wpiszesz wyżej, w wierszu Talia') && !a.includes('Pomiarach dnia') && b.includes('Cel osiągnięty') && c.includes('Twój cel: próg zdrowia');
+});
+tryc('U2 cel talii: skąd granice ze źródłem BHF', () => { const h = view('set', WG()); return h.includes('0,4-0,49') && h.includes('bhf.org.uk/informationsupport/heart-matters-magazine/medical/measuring-your-waist'); });
+tryc('U2 cel talii: sylwetka rysuje talię do własnego celu', () => view('set', WG({ touched: { kg: true, cm: true, goal: true, waist: true, age: true }, waistGoal: '80', still: true, meas: { [dk(1)]: { waist: '86,5' } } })).includes('Twoja sylwetka: talia 86,5 → 80 cm'));
+tryc('U2 cel talii: w pełnej kopii, bez niego w kopii bez danych zdrowotnych', () => { view('set', WG({ waistGoal: '80' })); return JSON.parse(T.bkBuild(false)).data.waistGoal === '80' && !('waistGoal' in JSON.parse(T.bkBuild(true)).data); });
 tryc('U2a źródła wartości typowych w Ustawieniach: Eurostat EHIS i WOBASZ II', () => {
   const h = view('set', U2()); return h.includes('hlth_ehis_bm1u') && h.includes('pubmed.ncbi.nlm.nih.gov/27535012');
 });
