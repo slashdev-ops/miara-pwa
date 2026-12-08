@@ -647,7 +647,7 @@ tryc('12 tygodni: tabela 12 tygodni z wagą w przedziale', () => { const h = vie
 tryc('12 tygodni: bez prognoz wyników badań i samopoczucia', () => { const h = view('health', BASE({ ...PROF(['hashi', 'mig'], 'yaz'), kg: '80', goal: '70' })), m = (h.match(/<table class="weeks"[\s\S]*?<\/table>/) || [''])[0]; return !/TSH (spadnie|wyniesie)|samopoczucie (wzro|popraw)/.test(m) && h.includes('nie prognozuje'); });
 tryc('profil: kopia bez danych zdrowotnych usuwa profil', () => { Object.assign(T.S(), PROF(['hashi'], 'yaz')); const d = JSON.parse(T.bkBuild(true)).data; return !d.prof; });
 // Kopia bez danych o zdrowiu: lista tego, co zostaje (rada 09.11.2026, kopia bez danych o zdrowiu)
-const NH_KEEP = ['toastLen', 'tips', 'discreet', 'pet', 'prices', 'ord', 'shopDay', 'stores', 'promos', 'lite', 'unlock', 'unlockAt', 'unlockSnooze', 'pmLeft', 'vibr', 'petNames', 'focus', 'still', 'sez'];
+const NH_KEEP = ['trPlan', 'toastLen', 'tips', 'discreet', 'pet', 'prices', 'ord', 'shopDay', 'stores', 'promos', 'lite', 'unlock', 'unlockAt', 'unlockSnooze', 'pmLeft', 'vibr', 'petNames', 'focus', 'still', 'sez'];
 const NH_DROP = ['kg', 'cm', 'age', 'sex', 'goal', 'touched', 'goalWay', 'goalRule', 'waistGoal', 'loc', 'muscle', 'muscleAuto', 'muscleAutoLast', 'bmiCut', 'korekta', 'tab', 'f', 'tr', 'days', 'hab', 'urges', 'meas', 'labs', 'labSel', 'onb', 'introStep', 'reviews', 'body', 'once', 'prof', 'cardsOk', 'pain', 'consent', 'kopia', 'visit', 'petSeen', 'petCeleb', 'krok', 'wizyta', 'sygSeen', 'wizList', 'suppTake', 'guide', 'legs', 'lip', 'mode', 'maintRef', 'maintSince', 'knee', 'wi', 'chMode', 'bkNoHealth', 'lastBackup', 'sosStep', 'sosTrig', 'ifthen', 'swaps', 'cel', 'modeKeep', 'mob', 'plan', 'insole', 'tmpPlan', 'gut', 'frame'];
 tryc('kopia bez zdrowia: każde pole stanu ma przypisanie (zostaje albo pomijane)', () => { const bad = Object.keys(T.DEF()).filter((k) => NH_KEEP.includes(k) === NH_DROP.includes(k)); if (bad.length) throw new Error('bez przypisania albo w obu: ' + bad.join(', ')); return JSON.stringify(T.nhKeep()) === JSON.stringify(NH_KEEP); });
 tryc('kopia bez zdrowia: tylko ustawienia i ceny, bez wagi, pomiarów, posiłków, kolana i odpowiedzi', () => {
@@ -4049,6 +4049,17 @@ tryc('Trening A: „Sauna” zwinięta jak joga; rozwinięta: zasady, przeciwwsk
   return c.includes('10-20 min, nie po siłowni') && c.includes('data-saopen="1"') && k.includes('Nie spala tłuszczu') && k.includes('W ciąży: najpierw zapytaj lekarza') && !k.includes('nasienia')
     && m.includes('jakość nasienia') && !m.includes('W ciąży') && ['PMC9394774', 'PMC10989710', 'PMC11913669', '23411620'].every((x) => m.includes(x))
     && e.label === 'Sauna' && e.min === 15 && e.net === 0 && e.sauna === 1 && after === before && /class="hsa on"/.test(w);
+});
+// Przełącznik planu (prośba użytkownika 08.12.2026): plan zakłada basen i siłownię, więc da się go wyłączyć w „Więcej ustawień”
+tryc('plan ruchu: przełącznik „Plan tygodnia w Treningu” w Więcej ustawień, domyślnie włączony, zostaje w kopii bez danych zdrowotnych', () => {
+  const h = view('set', BASE({ trPlan: undefined })), more = h.slice(h.indexOf('data-fold="set_more"'));
+  return more.includes('data-k="trPlan"') && /id="trPlan"[^>]*checked/.test(h) && T.DEF().trPlan === true && T.nhKeep().includes('trPlan');
+});
+tryc('plan ruchu wyłączony: bez wiersza planu, obrysu i zaplanowanej sauny; zostają najczęstsze, minuty tygodnia i zapisana sauna', () => {
+  const days = { [dk(1)]: [{ kind: 't', label: 'Bieg', min: 30, gross: 300, net: 200 }], [dk(0)]: [{ kind: 't', label: 'Sauna', min: 15, gross: 0, net: 0, sauna: 1 }] };
+  const h = view('train', TRD({ trPlan: false, days })), w = (h.match(/<section class="trweek"[\s\S]*?<\/section>/) || [''])[0];
+  return !h.includes('data-trplan') && h.includes('data-trfav="0"') && !w.includes('class="hpl"') && (w.match(/class="hsa[ "]/g) || []).length === 1
+    && /W tym tygodniu \d+ min\./.test(w) && !w.includes('Plan tygodnia') && !/plan \d+/.test(w) && vm.runInContext('trPlanDay()', sandbox) === null;
 });
 tryc('Trening A: bez historii brak najczęstszych; rozgrzewka, mobilność i sauna nie są brane jako najczęstsze', () => {
   const h = view('train', TRD({ days: { [dk(1)]: [{ kind: 't', label: 'Rozgrzewka', min: 8, gross: 0, net: 0, warm: true }, { kind: 't', label: 'Sauna', min: 15, gross: 0, net: 0, sauna: 1 }] } }));

@@ -51,3 +51,22 @@ test('Sauna: Pokaż rozwija zasady z fokusem na Zwiń, zapis 15 min nie zmienia 
   await page.locator('#main [data-saopen="0"]').click();
   expect(errors).toEqual([]);
 });
+
+test('Plan tygodnia: przełącznik w „Więcej ustawień” wyłącza plan w Treningu (bez wiersza planu i obrysu), włączenie przywraca', async ({ page }) => {
+  const errors = await open(page);
+  await page.evaluate(() => { S.tab = 'set'; OPEN_F.add('set_more'); render(); });
+  const sw = page.locator('#trPlan');
+  await expect(sw).toBeChecked();
+  await sw.click();
+  await expect.poll(() => page.evaluate(() => S.trPlan)).toBe(false);
+  await page.evaluate(() => { S.tab = 'train'; render(); window.scrollTo(0, 0); });
+  await expect(page.locator('#main [data-trplan]')).toHaveCount(0);
+  await expect(page.locator('#main .trweek .hpl')).toHaveCount(0);
+  await expect(page.locator('#main .trweek .hwn')).toContainText('W tym tygodniu');
+  expect(await noScrollX(page)).toBeLessThanOrEqual(0);
+  await page.evaluate(() => { S.tab = 'set'; render(); });
+  await page.locator('#trPlan').click();
+  await page.evaluate(() => { S.tab = 'train'; render(); });
+  await expect(page.locator('#main [data-trplan]')).toHaveCount(1);
+  expect(errors).toEqual([]);
+});
