@@ -203,7 +203,7 @@ tryc('tryb demo: save() nie zapisuje', () => { let n = 0; const o = sandbox.loca
 
 // Poprawki po przeglądzie końcowym (I1-I5)
 const PETA = { kind: 'gaska', name: 'A', since: '2026-11-01' }, REV = { r: { a: 'x', d: '2026-11-01' } };
-const CLEAN = () => ({ days: {}, swaps: {}, meas: {}, hab: {}, urges: {}, gut: {}, reviews: {}, mode: 'redukcja', petCeleb: null, krok: null, goalRule: null, waistGoal: '', loc: 'all' }), NOREV = SEEN_ALL.filter((x) => x !== 'review1');
+const CLEAN = () => ({ days: {}, swaps: {}, meas: {}, hab: {}, urges: {}, gut: {}, reviews: {}, mode: 'redukcja', petCeleb: null, krok: null, goalRule: null, waistGoal: '', sez: false, loc: 'all' }), NOREV = SEEN_ALL.filter((x) => x !== 'review1');
 tryc('I1: świętowanie trwa do obejrzenia ekranu zwierzaka', () => {
   const d1 = view('day', { ...CLEAN(), pet: { ...PETA }, petSeen: [...NOREV], reviews: REV }), d2 = view('day');
   const p1 = view('pet'), d3 = view('day');
@@ -647,7 +647,7 @@ tryc('12 tygodni: tabela 12 tygodni z wagą w przedziale', () => { const h = vie
 tryc('12 tygodni: bez prognoz wyników badań i samopoczucia', () => { const h = view('health', BASE({ ...PROF(['hashi', 'mig'], 'yaz'), kg: '80', goal: '70' })), m = (h.match(/<table class="weeks"[\s\S]*?<\/table>/) || [''])[0]; return !/TSH (spadnie|wyniesie)|samopoczucie (wzro|popraw)/.test(m) && h.includes('nie prognozuje'); });
 tryc('profil: kopia bez danych zdrowotnych usuwa profil', () => { Object.assign(T.S(), PROF(['hashi'], 'yaz')); const d = JSON.parse(T.bkBuild(true)).data; return !d.prof; });
 // Kopia bez danych o zdrowiu: lista tego, co zostaje (rada 09.11.2026, kopia bez danych o zdrowiu)
-const NH_KEEP = ['toastLen', 'tips', 'discreet', 'pet', 'prices', 'ord', 'shopDay', 'stores', 'promos', 'lite', 'unlock', 'unlockAt', 'unlockSnooze', 'pmLeft', 'vibr', 'petNames', 'focus', 'still'];
+const NH_KEEP = ['toastLen', 'tips', 'discreet', 'pet', 'prices', 'ord', 'shopDay', 'stores', 'promos', 'lite', 'unlock', 'unlockAt', 'unlockSnooze', 'pmLeft', 'vibr', 'petNames', 'focus', 'still', 'sez'];
 const NH_DROP = ['kg', 'cm', 'age', 'sex', 'goal', 'touched', 'goalWay', 'goalRule', 'waistGoal', 'loc', 'muscle', 'muscleAuto', 'muscleAutoLast', 'bmiCut', 'korekta', 'tab', 'f', 'tr', 'days', 'hab', 'urges', 'meas', 'labs', 'labSel', 'onb', 'introStep', 'reviews', 'body', 'once', 'prof', 'cardsOk', 'pain', 'consent', 'kopia', 'visit', 'petSeen', 'petCeleb', 'krok', 'wizyta', 'sygSeen', 'wizList', 'suppTake', 'guide', 'legs', 'lip', 'mode', 'maintRef', 'maintSince', 'knee', 'wi', 'chMode', 'bkNoHealth', 'lastBackup', 'sosStep', 'sosTrig', 'ifthen', 'swaps', 'cel', 'modeKeep', 'mob', 'plan', 'insole', 'tmpPlan', 'gut', 'frame'];
 tryc('kopia bez zdrowia: każde pole stanu ma przypisanie (zostaje albo pomijane)', () => { const bad = Object.keys(T.DEF()).filter((k) => NH_KEEP.includes(k) === NH_DROP.includes(k)); if (bad.length) throw new Error('bez przypisania albo w obu: ' + bad.join(', ')); return JSON.stringify(T.nhKeep()) === JSON.stringify(NH_KEEP); });
 tryc('kopia bez zdrowia: tylko ustawienia i ceny, bez wagi, pomiarów, posiłków, kolana i odpowiedzi', () => {
@@ -1185,6 +1185,48 @@ tryc('W7: NOWE w nagłówku sekcji do pierwszego otwarcia', () => {
   const S = T.S(); delete S.seenNew; const a = W7({ io: true }), sa = a.slice(a.indexOf('data-fold="wyjscie"'), a.indexOf('</summary>', a.indexOf('data-fold="wyjscie"')));
   fire('toggle', { dataset: { fold: 'wyjscie' }, open: true }); const b = W7({ io: true, seenNew: T.S().seenNew }), sb = b.slice(b.indexOf('data-fold="wyjscie"'), b.indexOf('</summary>', b.indexOf('data-fold="wyjscie"')));
   return sa.includes('NOWE') && !sb.includes('NOWE') && T.S().seenNew.wyj === true;
+});
+// S1 (08.12.2026, makieta miara-posilki-sezon.html, wariant A): plan według pory roku (KOWR 2025, s. 60-61) i zwykłego sklepu (reguła aplikacji).
+// Miesiąc ustawia podmiana Date w piaskownicy testu (bez kodu testowego w aplikacji).
+const withMonth = (mo, fn) => { const R = sandbox.Date; class F extends R { constructor(...a) { if (a.length) super(...a); else super(2026, mo - 1, 15, 12); } static now() { return new R(2026, mo - 1, 15, 12).getTime(); } } sandbox.Date = F; try { return fn(); } finally { sandbox.Date = R; } };
+const S1 = (o) => BASE({ sez: true, prof: { cond: {}, pill: '' }, ...(o || {}) });
+const S1_RZADKO = ['bulgur', 'chia', 'granat', 'halloumi', 'krewetki', 'pesto_pom', 'pstrag', 'suszone_pom', 'szynka_dojrz', 'tofu'];
+tryc('S1 dane: sezon to miesiące 1-12, zamiennik to składnik albo mrożony z nazwą, „większy sklep” tylko z listy', () => {
+  const I = T.ING, ks = Object.keys(I); return ks.filter((k) => I[k].skl === 2).sort().join() === S1_RZADKO.join()
+    && ks.every((k) => !I[k].sez || (Array.isArray(I[k].sez) && I[k].sez.length && I[k].sez.every((m) => m >= 1 && m <= 12)))
+    && ks.every((k) => !I[k].zam || (I[k].zam === 'm' ? typeof I[k].zn === 'string' && I[k].zn.length > 3 : !!I[I[k].zam] && !I[I[k].zam].sez))
+    && JSON.stringify(I.truskawki.sez) === '[5,6,7,8]' && I.truskawki.zam === 'owoce' && I.pomidor.zam === 'pom_puszka' && I.szpinak.zam === 'm' && !I.jablko.sez && !I.rukola.sez;
+});
+tryc('S1 makro: w grudniu truskawki liczone jak owoce mrożone, latem jak truskawki; przy wyłączonym przełączniku bez zmian', () => {
+  const m = T.MEALS.find((x) => x.ing.some((y) => y[0] === 'truskawki'));
+  view('meals', S1()); const d = withMonth(12, () => T.macros(m, 1, 1)), j = withMonth(7, () => T.macros(m, 1, 1));
+  view('meals', S1({ sez: false })); const o = withMonth(12, () => T.macros(m, 1, 1));
+  const nm = (x) => x.items.map((i) => i.n).join('|');
+  return nm(d).includes('Owoce leśne (mrożone)') && !nm(d).includes('Truskawki') && nm(j).includes('Truskawki') && nm(o).includes('Truskawki') && Math.abs(j.k - o.k) < 1e-9;
+});
+tryc('S1 makro: zimą szpinak mrożony pod własną nazwą, wiosną świeży', () => {
+  const m = T.MEALS.find((x) => x.ing.some((y) => y[0] === 'szpinak')); view('meals', S1());
+  return withMonth(1, () => T.macros(m, 1, 1)).items.some((i) => i.n === 'Szpinak mrożony') && withMonth(4, () => T.macros(m, 1, 1)).items.some((i) => i.n === T.ING.szpinak.n);
+});
+tryc('S1 plan: w grudniu żadne danie planu nie ma produktu poza sezonem bez zamiennika ani składnika z większego sklepu', () => {
+  view('meals', S1()); return withMonth(12, () => [0, 1, 2, 3, 4, 5, 6].every((d) => T.planFor(d).every((id) => T.MEALS.find((m) => m.id === id).ing.every(([i]) => { const g = T.ING[i]; return g.skl !== 2 && (!g.sez || g.sez.includes(12) || !!g.zam); }))));
+});
+tryc('S1 plan: zamiana na danie tej samej pory; przy wyłączonym przełączniku plan jak dawniej', () => {
+  view('meals', S1()); const ok = withMonth(12, () => [0, 1, 2, 3, 4, 5, 6].every((d) => T.planFor(d).every((id, i) => T.MEALS.find((m) => m.id === id).t === T.MEALS.find((m) => m.id === T.PLAN[d][i]).t)));
+  view('meals', S1({ sez: false })); return ok && withMonth(12, () => [0, 1, 2, 3, 4, 5, 6].every((d) => T.planFor(d).join() === T.PLAN[d].join()));
+});
+tryc('S1 zamiana sezonowa bez etykiety w wierszu: bez IO żaden wiersz nie mówi „dopasowane do IO” (7.12, kolacja zamieniona na sezonową)', () => withMonth(12, () => {
+  const h = view('meals', S1()), ch = [0, 1, 2, 3, 4, 5, 6].some((d) => T.planFor(d).join() !== T.PLAN[d].join());
+  return ch && !h.includes('dopasowane do IO');
+}));
+tryc('S1 plan: w grudniu „Zimą w planie: …” z zamiennikami w „Plan dnia: liczby” (nie w wierszu dania, Z14), zasada ze źródłem KOWR', () => withMonth(12, () => {
+  const h = view('meals', S1()), ids = T.planIds(), sub = ids.find((id) => T.MEALS.find((m) => m.id === id).ing.some(([i]) => T.ING[i].sez && !T.ING[i].sez.includes(12) && T.ING[i].zam));
+  const at = h.indexOf('data-fold="plandzien"'), rows = h.slice(0, at), f = h.slice(at);
+  return !rows.includes('psez') && (!sub || /Zimą w planie: [^<]*(z puszki|mrożon)/.test(f)) && f.includes('Plan na grudzień: dania z produktów w sezonie i z każdego marketu') && f.includes('kupujswiadomie.gov.pl');
+}));
+tryc('S1 lista zakupów: w grudniu bez produktów poza sezonem, które mają zamiennik', () => { view('meals', S1()); return withMonth(12, () => T.shopLines().every((l) => !/^(Truskawki|Maliny|Borówki|Wiśnie|Pomidor|Pomidorki koktajlowe):/.test(l))); });
+tryc('S1 Ustawienia: przełącznik „Plan według pory roku i zwykłego sklepu”, domyślnie włączony, zostaje w kopii bez danych zdrowotnych', () => {
+  const h = view('set', BASE({ sez: undefined })); return h.includes('data-k="sez"') && /id="sez"[^>]*checked/.test(h) && T.DEF().sez === true && T.nhKeep().includes('sez');
 });
 // Mniej ramek (11.11.2026): jedno obramowanie na grupę zamiast pudełka na każdy wiersz
 tryc('mniej ramek: przełączniki w Ustawieniach w jednym panelu', () => {
