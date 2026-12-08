@@ -61,7 +61,7 @@ for (const scheme of ['dark', 'light']) {
       const el = page.locator(sel).first();
       if (await el.count()) expect(await el.evaluate((e) => getComputedStyle(e).backgroundColor)).toBe('rgba(0, 0, 0, 0)');
     }
-    // nagłówki sekcji (Zapisz trening, Tydzień, Inny trening) przy tej samej krawędzi treści, żadna sekcja nie przylega do brzegu ekranu
+    // nagłówki sekcji (Polecane, Tydzień, Inny trening) przy tej samej krawędzi treści, żadna sekcja nie przylega do brzegu ekranu
     const lefts = await page.evaluate(() => [...document.querySelectorAll('#main h2')].filter((x) => x.getBoundingClientRect().height).map((x) => Math.round(x.getBoundingClientRect().left)));
     expect(lefts.length).toBeGreaterThan(1);
     expect(Math.max(...lefts) - Math.min(...lefts)).toBeLessThanOrEqual(1);

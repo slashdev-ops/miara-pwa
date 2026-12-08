@@ -1802,7 +1802,7 @@ document.addEventListener('click',e=>{const s=e.target&&e.target.closest&&e.targ
 // ---------- Kopia danych: eksport i import pliku (np. przez iCloud Drive) ----------
 const BK_SKIP=['imp','tab','introStep','sosStep','sosTrig','recipe','recipeBack','labSel'];
 // Kopia bez danych o zdrowiu: lista tego, co zostaje; każde nowe pole stanu jest domyślnie pomijane (rada 09.11.2026, kopia bez danych o zdrowiu)
-const BK_NH_KEEP=['trPlan','toastLen','tips','discreet','pet','prices','ord','shopDay','stores','promos','lite','unlock','unlockAt','unlockSnooze','pmLeft','vibr','petNames','focus','still','sez'];
+const BK_NH_KEEP=['trPlan','trHide','toastLen','tips','discreet','pet','prices','ord','shopDay','stores','promos','lite','unlock','unlockAt','unlockSnooze','pmLeft','vibr','petNames','focus','still','sez'];
 let BK_PENDING=null;
 function bkBuild(noHealth){let d=JSON.parse(JSON.stringify(S));BK_SKIP.forEach(k=>delete d[k]);if(d.kopia)delete d.kopia.token;if(d.knee){d.knee.tmpPain=null;d.knee.tmpCramp=null}if(noHealth){const o={};BK_NH_KEEP.forEach(k=>{if(k in d)o[k]=d[k]});d=o}return JSON.stringify({app:'talerz-i-trening',v:1,created:new Date().toISOString(),noHealth:!!noHealth,data:d})}
 function bkParse(text){try{const o=JSON.parse(text);if(!o||o.app!=='talerz-i-trening'||o.v!==1||!o.data||typeof o.data!=='object'||Array.isArray(o.data))return null;return o}catch(e){return null}}
@@ -1826,7 +1826,7 @@ document.addEventListener('change',e=>{const t=e.target;if(!t||t.id!=='bk_file'|
 
 // ---------- Stan ----------
 const LS='talerz-trening-v1';
-const DEF={trPlan:true,petNames:1,focus:false,still:false,frame:{wrist:'',ankle:''},kg:'70',cm:'165',age:'35',sex:'K',goal:'66,5',touched:{},wizyta:{hp:'brak'},sygSeen:{},wizList:[],suppTake:[],goalWay:'proc',goalRule:null,waistGoal:'',sez:true,loc:'all',muscle:false,muscleAuto:true,muscleAutoLast:null,bmiCut:'auto',korekta:true,tab:'meals',
+const DEF={trPlan:true,trHide:[],petNames:1,focus:false,still:false,frame:{wrist:'',ankle:''},kg:'70',cm:'165',age:'35',sex:'K',goal:'66,5',touched:{},wizyta:{hp:'brak'},sygSeen:{},wizList:[],suppTake:[],goalWay:'proc',goalRule:null,waistGoal:'',sez:true,loc:'all',muscle:false,muscleAuto:true,muscleAutoLast:null,bmiCut:'auto',korekta:true,tab:'meals',
   f:{type:'obiad',chips:{},tags:{},minP:0,maxK:1000,maxC:130,carb:'auto',portion:1,sort:'p',noeq:[]},
   tr:{wmin:'',wk:'',cat:'silownia',opt:{silownia:'nogi',plywanie:'kraul1',inne:'nordic'},bMode:'marsz',speed:'5',grade:'3',sMode:'w',watts:'100',sClass:'spin',min:'45'},
   days:{},swaps:{},cel:null,modeKeep:'',mob:{done:{}},plan:{items:[],done:{}},insole:{days:{},pain:{}},gut:{},tmpPlan:{n:'',dose:'',days:[1,2,3,4,5,6,0]},hab:{},urges:{},meas:{},labs:[],labSel:'tsh',onb:false,introStep:0,reviews:{},pet:null,lite:false,unlock:[],unlockAt:'',unlockSnooze:'',body:false,once:false,toastLen:'std',pmLeft:false,vibr:true,ord:{dish:'sushi',sushi:12,kurczak:5,tofu:'1',alt:false,add:{}},prof:{cond:{},pill:''},tips:{},pain:{},cardsOk:{},discreet:false,consent:null,kopia:null,visit:null,petSeen:[],petCeleb:null,krok:null,guide:{hidden:false,dataOk:false,seenPet:false},legs:{},lip:false,mode:'redukcja',maintRef:0,maintSince:'',knee:{start:'',sessions:[],morning:{},days:[2,4,6],tmpPain:null,tmpCramp:null},wi:{snack:0,steps:0,train:0},chMode:'wspolpraca',bkNoHealth:false,lastBackup:'',prices:{twarog:{p:'',g:'250'},jajka:{p:'',g:'600'},skyr:{p:'',g:'150'},kurczak:{p:'',g:'1000'},soczewica:{p:'',g:'400'},tunczyk:{p:'',g:'120'},tofu:{p:'',g:'180'},wpc:{p:'',g:'700'}},shopDay:null,stores:[],promos:[],sosStep:'trig',sosTrig:'',ifthen:'Jeśli w pracy czuję stres i ochotę na przekąskę, to najpierw piję herbatę i wychodzę na 5 minut, a potem, jeśli dalej chcę, jem przygotowaną przekąskę białkową.'};
@@ -2326,7 +2326,7 @@ function skupDayHtml(){const v=skupView();if(SKUP_UI.rest===v.k)return null;
     +`<p class="skup-act"><button class="btn ghost" data-skuplater="${id}">Później</button></p></section>`+skupDoneHtml(v)}
 // Po zmianie zadania: fokus na nagłówku nowej karty i jedno ogłoszenie w #sr (WCAG 2.4.3, 4.1.3); bez przewijania strony
 // F1b: tytuł głównej karty zakładki w Skupieniu; pusty = zakładka bez zmian (Ustawienia to lista wyborów przeglądana celowo)
-function skupMain(tab){return tab==='meals'?'Dziś według planu':tab==='train'?(trPlanDay()||trFav().length?'Zapisz trening':'Dodaj trening'):tab==='health'?(profSet()?'Twój plan':'Mój profil zdrowia'):''}
+function skupMain(tab){return tab==='meals'?'Dziś według planu':tab==='train'?(trRec().length?'Polecane na '+TR_GOAL[trMode()]:'Dodaj trening'):tab==='health'?(profSet()?'Twój plan':'Mój profil zdrowia'):''}
 function skupAfter(){const t=SKUP_UI.say;if(!t||typeof document==='undefined'||!document.querySelector)return;SKUP_UI.say='';const sr=document.getElementById('sr');if(sr)sr.textContent=t;const h=document.getElementById('skup_h');if(h&&h.focus)h.focus({preventScroll:true})}
 // Podsumowanie po szybkim wpisie (plan łatwości 20.11.2026, zadanie 4): pełny dzień zwija kartę w miejscu do „✓ Zapisane na dziś”;
 // „Twój stan” rozwija się w miejscu, bez zmiany ekranu (WCAG 3.2.2). Same liczby, ten sam neutralny wygląd dla każdej wartości.
@@ -2571,6 +2571,11 @@ const SRC={
   who2020:['https://pubmed.ncbi.nlm.nih.gov/33239350/','Bull i in. 2020: wytyczne WHO dotyczące aktywności fizycznej'],
   vissers:['https://pubmed.ncbi.nlm.nih.gov/23409182/','Vissers i in. 2013: trening tlenowy a tłuszcz trzewny (metaanaliza)'],
   ohkawara:['https://pubmed.ncbi.nlm.nih.gov/17637702/','Ohkawara i in. 2007: dawka ruchu a tłuszcz trzewny (przegląd)'],
+  willis12:['https://pubmed.ncbi.nlm.nih.gov/23019316/','Willis i in. 2012: trening tlenowy, siłowy i połączony a tłuszcz (badanie z losowym przydziałem)'],
+  wewege17:['https://pubmed.ncbi.nlm.nih.gov/28401638/','Wewege i in. 2017: interwały a ruch ciągły (metaanaliza)'],
+  bellicha21:['https://pubmed.ncbi.nlm.nih.gov/33955140/','Bellicha i in. 2021: ruch przy redukcji (przegląd metaanaliz)'],
+  acsm09:['https://pubmed.ncbi.nlm.nih.gov/19204579/','ACSM 2009: trening siłowy (stanowisko)'],
+  milanovic15:['https://pubmed.ncbi.nlm.nih.gov/26243014/','Milanović i in. 2015: interwały a kondycja (metaanaliza)'],
   schoenfeld:['https://pubmed.ncbi.nlm.nih.gov/27102172/','Schoenfeld i in. 2016: częstość treningu siłowego (metaanaliza)'],
   vispute:['https://pubmed.ncbi.nlm.nih.gov/21804427/','Vispute i in. 2011: ćwiczenia brzucha a tłuszcz brzucha'],
   lichtman:['https://pubmed.ncbi.nlm.nih.gov/1454084/','Lichtman i in. 1992: „oporność na dietę” a zapis jedzenia'],
@@ -2900,14 +2905,32 @@ const TR_PLAN=[{n:'Siłownia, całe ciało',l:'Siłownia: całe ciało (FBW), 8-
   {n:'Interwały',l:'Interwały umiarkowane',min:25,met:7.0,sauna:1},{n:'Długi marsz',l:'Marsz, ok. 5 km/h',min:75,met:3.8},{n:'Odpoczynek',min:0,sauna:1}];
 const trPlanMin=p=>p&&p.min?Math.ceil(p.min/10)*5:0,trWd=k=>(new Date(k+'T12:00:00').getDay()+6)%7;
 function trPlanDay(){if(S.trPlan===false)return null;const k=selKey(),p=TR_PLAN[trWd(k)],m=trPlanMin(p);return m?{p,m,done:(S.days[k]||[]).some(e=>isMove(e)&&e.label===p.l)}:null}
-function trFav(){const from=keyAgo(30),M=new Map();Object.keys(S.days||{}).filter(k=>k>=from).sort().forEach(k=>(S.days[k]||[]).forEach(e=>{if(!isMove(e)||num(e.min)<=0)return;const o=M.get(e.label)||{n:0};o.n++;o.e=e;o.k=k;M.set(e.label,o)}));
-  const P=trPlanDay();return [...M.values()].filter(o=>!P||o.e.label!==P.p.l).sort((a,b)=>b.n-a.n||(b.k>a.k?1:-1)).slice(0,3)}
-function trLogHtml(){const P=trPlanDay(),F=trFav();if(!P&&!F.length)return '';const today=selKey()===todayKey();
-  const row=(b,meta,btn)=>`<div class="trrow"><span class="trrn"><b>${b}</b> <span class="small muted">${meta}</span></span>${btn}</div>`;
-  let h='';if(P)h+=P.done?row(esc(P.p.n),'zapisane, w planie','<span class="trok" role="img" aria-label="zapisane">✓</span>')
-    :row(esc(P.p.n),`${P.m} min, w planie${today?' na dziś':''}${P.p.sauna?', potem sauna':''}`,`<button class="btn small" data-trplan="1" aria-label="Zapisz: ${esc(P.p.n)}, ${P.m} min">Zapisz</button>`);
-  h+=F.map((o,i)=>{const n=esc(trShort(o.e.label)),m=fmt(num(o.e.min));return row(n,`${m} min, ${o.n}× w 30 dniach`,`<button class="btn small" data-trfav="${i}" aria-label="Zapisz: ${n}, ${m} min">Zapisz</button>`)}).join('');
-  return `<section class="panel trrep"><h2 class="trh">Zapisz trening</h2>${h}<p class="small muted trhint">Inny rodzaj albo czas: „Inny trening” niżej.</p></section>`}
+// Polecane pod cel (makieta miara-trening-polecane.html P3, wybór 08.12.2026): 3 treningi pod cel z Ustawień, reguła aplikacji z mapy
+// 71, 94, 95, 97, 107, 109 (plan 2026-12-08-trening-spalanie §3, §4, §12). Czas: plan dnia, ostatni zapis tego treningu albo polecany.
+// MET jak w TR_PLAN (Compendium 2024). „Nie dla mnie” ukrywa trening (S.trHide), przy planie wyłącza plan.
+const TR_K={marsz:{n:'Marsz',l:'Marsz, ok. 5 km/h',met:3.8},inter:{n:'Interwały',l:'Interwały umiarkowane',met:7.0},sil:{n:'Siłownia, całe ciało',l:'Siłownia: całe ciało (FBW), 8-15 powtórzeń',met:3.5}};
+const TR_REC={redukcja:[['marsz',30,'Tlenowy: mniej tłuszczu niż po samym siłowym',['willis12']],['inter',25,'Ten sam efekt na tłuszcz w ok. 40% krótszym czasie',['wewege17']],['sil',45,'Chroni mięśnie, gdy jesz mniej',['bellicha21']]],
+  utrzymanie:[['marsz',30,'150-300 min w tygodniu, tak zaleca WHO',['who2020']],['sil',45,'Siłowy 2 dni w tygodniu, tak zaleca WHO',['who2020']],['inter',20,'Minuta intensywnie liczy się jak dwie spokojnie',['who2020']]],
+  masa:[['sil',45,'8-12 powtórzeń, 2-3 razy w tygodniu: buduje mięśnie',['acsm09','schoenfeld']],['marsz',30,'Serce i kondycja: 150 min w tygodniu',['who2020']],['inter',20,'Kondycja rośnie trochę szybciej niż przy marszu',['milanovic15']]]};
+const TR_GOAL={redukcja:'redukcję',utrzymanie:'utrzymanie',masa:'przyrost masy'},TR_UI={open:-1,min:{}};
+const trMode=()=>TR_REC[S.mode]?S.mode:'redukcja',trKind=p=>/^Siłownia/.test(p.n)?'sil':p.n==='Interwały'?'inter':'marsz';
+function trLast(it){const ks=Object.keys(S.days||{}).sort().reverse();for(const k of ks){const e=(S.days[k]||[]).slice().reverse().find(x=>isMove(x)&&num(x.min)>0&&(x.label===it.l||x.label===it.n||trShort(x.label)===it.n));if(e)return num(e.min)}return 0}
+function trRec(){const L=TR_REC[trMode()],P=trPlanDay(),hide=S.trHide||[],out=[],today=selKey()===todayKey();
+  if(P){const k=trKind(P.p),r=L.find(x=>x[0]===k);out.push({k,n:P.p.n,l:P.p.l,met:P.p.met,min:P.m,plan:1,done:P.done,from:`w planie${today?' na dziś':''}${P.p.sauna?', potem sauna':''}`,why:r?r[2]:'Dziś w planie tygodnia',src:r?r[3]:[]})}
+  L.forEach(([k,m,why,src])=>{if(out.some(o=>o.k===k))return;const it=TR_K[k];if(hide.includes(it.l))return;const last=trLast(it);out.push({k,n:it.n,l:it.l,met:it.met,min:last||m,from:last?'jak ostatnio':'polecane',why,src})});
+  return out.slice(0,3)}
+const trMinOf=(r)=>TR_UI.min[r.l]||r.min;
+function trLogHtml(){const R=trRec(),hidN=(S.trHide||[]).filter(l=>TR_REC[trMode()].some(x=>TR_K[x[0]].l===l)).length;if(!R.length&&!hidN)return '';
+  const dn='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>',up=dn.replace('M6 9l6 6 6-6','M6 15l6-6 6 6');
+  const h=R.map((r,i)=>{const n=esc(r.n),m=trMinOf(r),op=TR_UI.open===i,sv=r.plan?'data-trplan="1"':`data-trrec="${i}"`;
+    const head=`<span class="trrn"><b>${n}</b> <span class="small muted">${r.done?'zapisane, w planie':r.from}</span></span>`;
+    const act=r.done?'<span class="trok" role="img" aria-label="zapisane">✓</span>'
+      :`<span class="trsplit"><button class="btn small trs1" ${sv} aria-label="Zapisz: ${n}, ${m} min">Zapisz</button><button class="btn small trs2" data-trmin="${i}" aria-expanded="${op}" aria-label="Czas: ${m} min, zmień">${m} min${op?up:dn}</button></span>`;
+    const menu=op&&!r.done?`<div class="trmenu" role="group" aria-label="${n}: czas i więcej"><div class="trstep"><button class="btn ghost trpm" data-trstep="${i}" data-by="-5" aria-label="5 minut mniej">−</button><span class="trval" aria-live="polite"><b>${m}</b> min</span><button class="btn ghost trpm" data-trstep="${i}" data-by="5" aria-label="5 minut więcej">+</button><button class="btn trsave" ${sv}>Zapisz ${m} min</button></div>`
+      +`<div class="trmi"><span><b>Dlaczego?</b> ${esc(r.why)}.</span>${srcHtml(r.src)}</div><button class="trmi" data-trhide="${i}">${r.plan?'Nie dla mnie: wyłącz plan':'Nie dla mnie: nie polecaj'}</button></div>`:'';
+    return `<div class="trrow trrec">${head}${act}<span class="small trwhy">${esc(r.why)}</span></div>${menu}`}).join('');
+  const hid=hidN?`<p class="small muted trhid">Ukryte polecane: ${hidN}. <button class="btn ghost small" data-trunhide="*">Pokaż wszystkie</button></p>`:'';
+  return `<section class="panel trrep"><h2 class="trh">Polecane na ${TR_GOAL[trMode()]}</h2>${h}${hid}<p class="trother"><button class="btn ghost small" data-trother="1">Inny trening ›</button><span class="small muted">Cel zmienisz w Ustawieniach.</span></p></section>`}
 function trWeekHtml(){const mk=mondayOf(new Date()),b=Date.parse(mk+'T12:00:00'),key=i=>keyOf(new Date(b+i*864e5)),day7=D=>D.map((_,i)=>S.days[key(i)]||[]);
   const D=['pn','wt','śr','cz','pt','so','nd'],E=day7(D),W=E.map(es=>es.filter(isMove).reduce((a,e)=>a+num(e.min),0)),SA=E.map(es=>es.some(e=>e.sauna)),on=S.trPlan!==false,PM=TR_PLAN.map(p=>on?trPlanMin(p):0),PS=TR_PLAN.map(p=>on&&p.sauna);
   const ti=(new Date().getDay()+6)%7,tot=W.reduce((a,x)=>a+x,0),pt=PM.reduce((a,x)=>a+x,0),mx=Math.max(60,...W,...PM),pc=x=>Math.round(Math.min(x,mx)/mx*100);
@@ -3133,7 +3156,7 @@ function renderTrain(){
   let h=resHtml()+trLogHtml()+trWeekHtml()+warmHtml();
   if(YOGA_UI.run){document.getElementById('main').innerHTML=resHtml()+yogaHtml();yogaDraw();return}
   h+=yogaHtml()+saunaHtml()+swHtml();
-  h+=`<h2>${h.includes('class="panel trrep"')?'Inny trening':'Dodaj trening'}</h2><div class="trtiles" role="group" aria-label="Rodzaj treningu">`
+  h+=`<h2 id="tr_inny" tabindex="-1">${h.includes('class="panel trrep"')?'Inny trening':'Dodaj trening'}</h2><div class="trtiles" role="group" aria-label="Rodzaj treningu">`
     +TR_CATS.map(([k,n])=>`<button class="trtile${t.cat===k?' on':''}" data-cat="${k}" aria-pressed="${t.cat===k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TR_IC[k]}</svg>${n}</button>`).join('')+'</div>';
   if(t.cat==='bieznia'){
     h+=seg([['marsz','Marsz'],['bieg','Bieg']],t.bMode,'bmode','','Marsz czy bieg');
@@ -3735,7 +3758,12 @@ document.addEventListener('click',e=>{
   else if(d.dayplan){const lg=new Set(day().filter(e=>e.kind==='m').map(e=>e.id)),es=planIds().filter(id=>!lg.has(id)&&lg.add(id)).map(id=>{const m=MEALS.find(x=>x.id===id),x=macros(m,carbMult(),num(S.f.portion)||1);return {kind:'m',id,label:m.n,k:x.k,p:x.p,f:x.f,c:x.c,...FIBE(x),plan:true}});es.forEach(e=>day().push(e));const n=es.length;
     if(!n){toast('Plan na dziś jest już zapisany');return}PET.react('meal');actDay('plan',selKey(),es,at);actGuide(`Dodano ${n} ${n===1?'posiłek':'posiłki'} z planu, wartości szacunkowe`);return}
   else if(d.dayother){OPEN_F.add('szybki')}
-  else if(d.trfav!=null||d.trplan){let e;if(d.trplan){const P=trPlanDay();if(!P||P.done)return;const k=kcal({met:P.p.met},P.m);e={kind:'t',label:P.p.l,min:P.m,gross:k.gross,net:k.net}}else{const o=trFav()[+d.trfav];if(!o)return;const x=o.e;e={kind:'t',label:x.label,min:num(x.min),gross:num(x.gross),net:num(x.net)};if(x.src)e.src=x.src}day().push(e);PET.react('train');actDay('train',selKey(),[e],at);actGuide('Dodano do dnia');return}
+  else if(d.trrec!=null||d.trplan){const R=trRec(),r=d.trplan?R.find(x=>x.plan):R[+d.trrec];if(!r||r.done)return;const m=trMinOf(r),k=kcal({met:r.met},m),e={kind:'t',label:r.l,min:m,gross:k.gross,net:k.net};TR_UI.open=-1;delete TR_UI.min[r.l];day().push(e);PET.react('train');actDay('train',selKey(),[e],at);actGuide('Dodano do dnia');return}
+  else if(d.trmin!=null){const i=+d.trmin;TR_UI.open=TR_UI.open===i?-1:i;render();const f=document.querySelector(`#main [data-trmin="${i}"]`);if(f&&f.focus)f.focus({preventScroll:true});return}
+  else if(d.trstep!=null){const r=trRec()[+d.trstep];if(!r)return;TR_UI.min[r.l]=Math.min(600,Math.max(5,trMinOf(r)+num(d.by)));render();const f=document.querySelector(`#main [data-trstep="${d.trstep}"][data-by="${d.by}"]`);if(f&&f.focus)f.focus({preventScroll:true});return}
+  else if(d.trhide!=null){const r=trRec()[+d.trhide];if(!r)return;undoable(r.plan?'Plan tygodnia wyłączony':`${r.n}: nie polecam`);if(r.plan)S.trPlan=false;else S.trHide=[...new Set([...(S.trHide||[]),r.l])];TR_UI.open=-1;save();render();return}
+  else if(d.trunhide){undoable('Pokazuję wszystkie polecane');S.trHide=[];save();render();return}
+  else if(d.trother){const t=document.getElementById('tr_inny');if(t){t.scrollIntoView({block:'start'});if(t.focus)t.focus({preventScroll:true})}return}
   else if(d.saopen){SAUNA_UI.open=d.saopen==='1';render();const f=document.querySelector('#main [data-saopen]');if(f&&f.focus)f.focus({preventScroll:true});return}
   else if(d.sauna){if(day().some(e=>e.sauna)){toast('Sauna już zapisana tego dnia');return}day().push({kind:'t',label:'Sauna',min:15,gross:0,net:0,sauna:1});save();toast('Zapisano saunę, 15 min');render();return}
   else if(d.addtrain){trAddNow(at);return}

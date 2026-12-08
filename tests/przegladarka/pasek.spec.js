@@ -103,15 +103,15 @@ test('wynik H przy 320 px: długi opis („zjedzone z celu”) zostaje obok licz
   expect(errors).toEqual([]);
 });
 
-test('Trening: wynik na górze, tydzień pod „Zapisz trening”, zapis najczęstszego jednym dotknięciem, kafelki 44 px, suwak z punktami bez przewijania w poziomie', async ({ page }) => {
+test('Trening: wynik na górze, tydzień pod „Polecane”, zapis polecanego jednym dotknięciem, kafelki 44 px, suwak z punktami bez przewijania w poziomie', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 700 });
   const errors = await open(page, 'train');
   await page.evaluate(() => { const y = new Date(Date.now() - 864e5), k = y.getFullYear() + '-' + String(y.getMonth() + 1).padStart(2, '0') + '-' + String(y.getDate()).padStart(2, '0');
     S.days[k] = [...(S.days[k] || []), { kind: 't', label: 'Pływanie: kraul, wolno lub umiarkowanie', min: 40, gross: 400, net: 320 }]; S.days[todayKey()] = []; render(); window.scrollTo(0, 0); });
   await expect(page.locator('#main .trweek .hwd')).toHaveCount(7);
   expect(await page.evaluate(() => document.querySelector('#main > :not(.note.demo)') === document.querySelector('#main .hres'))).toBe(true);
-  for (const b of await page.locator('#main .trtile, #main [data-trfav], #main [data-trplan]').all()) { const r = await b.boundingBox(); expect(r.height).toBeGreaterThanOrEqual(44); expect(r.width).toBeGreaterThanOrEqual(44); }
-  await page.locator('[data-trfav="0"]').click();
+  for (const b of await page.locator('#main .trtile, #main [data-trrec], #main [data-trmin], #main [data-trplan]').all()) { const r = await b.boundingBox(); expect(r.height).toBeGreaterThanOrEqual(44); expect(r.width).toBeGreaterThanOrEqual(44); }
+  await page.locator('[data-trrec="1"]').click();
   await expect.poll(() => page.evaluate(() => (S.days[todayKey()] || []).filter((e) => e.kind === 't').length)).toBe(1);
   const m = await page.evaluate(() => String(S.days[todayKey()][0].min));
   await expect(page.locator('#main .hres .hbig')).toHaveText(m);
