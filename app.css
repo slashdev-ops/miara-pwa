@@ -1048,7 +1048,26 @@ body.entered #main > *{transition:opacity .32s ease}
 .trrn{flex:1;min-width:0;overflow-wrap:anywhere}
 .trrow .btn{min-height:44px;min-width:44px;flex:none}
 .trok{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;flex:none}
-.trhint{margin:8px 0 0}
+.trrow.trrec{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;row-gap:2px;align-items:center;padding:8px 0}
+.trwhy{grid-column:1/-1;color:var(--ink)}
+.trsplit{display:inline-flex;flex:none;border-radius:var(--r-s);overflow:hidden}
+.trsplit .btn{border-radius:0;margin:0}
+.trsplit .trs1{padding-right:12px}
+.trsplit .trs2{padding:0 8px 0 12px;display:inline-flex;align-items:center;gap:2px;white-space:nowrap;border-left:1px solid color-mix(in srgb,var(--bg) 45%,transparent)}
+.trmenu{display:grid;min-width:0;margin:0 0 8px;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--surface)}
+.trmi{min-height:48px;border:0;border-top:1px solid var(--line);background:none;text-align:left;padding:8px 12px;font:inherit;color:var(--ink)}
+.trstep{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px}
+.trpm{min-width:44px;min-height:44px;font-size:20px;margin:0;padding:0}
+.trval{min-width:56px;text-align:center}.trval b{font-size:24px}
+.trsave{flex:1 1 auto;margin:0;min-height:44px;min-width:0}
+.trhid{margin:8px 0 0}.trhid .btn{min-height:44px;margin:0}
+.trother{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:8px 0 0}.trother .btn{min-height:44px;margin:0}
+/* Ciaśniej w Treningu (wybór 08.12.2026): bez pustego pasa nad kartą polecanych; nagłówek karty przebija regułę #main h2 (40 px) */
+:root[data-tab="train"] #main .hres{margin-bottom:0;padding-bottom:8px}
+:root[data-tab="train"] #main .trrep{margin-top:0;margin-bottom:0;padding:8px 16px 4px}
+:root[data-tab="train"] #main .trrep h2.trh{margin:4px 0 0}
+:root[data-tab="train"] #main .trweek{margin:8px 0}
+:root[data-tab="train"] #main .trweek h2{margin-top:8px}
 .trweek{margin:16px 0}
 .hwb{position:relative}
 .hpl{position:absolute;left:0;right:0;bottom:0;border:1.5px dashed var(--muted);border-radius:var(--r-s);box-sizing:border-box}

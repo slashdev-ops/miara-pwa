@@ -647,7 +647,7 @@ tryc('12 tygodni: tabela 12 tygodni z wagą w przedziale', () => { const h = vie
 tryc('12 tygodni: bez prognoz wyników badań i samopoczucia', () => { const h = view('health', BASE({ ...PROF(['hashi', 'mig'], 'yaz'), kg: '80', goal: '70' })), m = (h.match(/<table class="weeks"[\s\S]*?<\/table>/) || [''])[0]; return !/TSH (spadnie|wyniesie)|samopoczucie (wzro|popraw)/.test(m) && h.includes('nie prognozuje'); });
 tryc('profil: kopia bez danych zdrowotnych usuwa profil', () => { Object.assign(T.S(), PROF(['hashi'], 'yaz')); const d = JSON.parse(T.bkBuild(true)).data; return !d.prof; });
 // Kopia bez danych o zdrowiu: lista tego, co zostaje (rada 09.11.2026, kopia bez danych o zdrowiu)
-const NH_KEEP = ['trPlan', 'toastLen', 'tips', 'discreet', 'pet', 'prices', 'ord', 'shopDay', 'stores', 'promos', 'lite', 'unlock', 'unlockAt', 'unlockSnooze', 'pmLeft', 'vibr', 'petNames', 'focus', 'still', 'sez'];
+const NH_KEEP = ['trPlan', 'trHide', 'toastLen', 'tips', 'discreet', 'pet', 'prices', 'ord', 'shopDay', 'stores', 'promos', 'lite', 'unlock', 'unlockAt', 'unlockSnooze', 'pmLeft', 'vibr', 'petNames', 'focus', 'still', 'sez'];
 const NH_DROP = ['kg', 'cm', 'age', 'sex', 'goal', 'touched', 'goalWay', 'goalRule', 'waistGoal', 'loc', 'muscle', 'muscleAuto', 'muscleAutoLast', 'bmiCut', 'korekta', 'tab', 'f', 'tr', 'days', 'hab', 'urges', 'meas', 'labs', 'labSel', 'onb', 'introStep', 'reviews', 'body', 'once', 'prof', 'cardsOk', 'pain', 'consent', 'kopia', 'visit', 'petSeen', 'petCeleb', 'krok', 'wizyta', 'sygSeen', 'wizList', 'suppTake', 'guide', 'legs', 'lip', 'mode', 'maintRef', 'maintSince', 'knee', 'wi', 'chMode', 'bkNoHealth', 'lastBackup', 'sosStep', 'sosTrig', 'ifthen', 'swaps', 'cel', 'modeKeep', 'mob', 'plan', 'insole', 'tmpPlan', 'gut', 'frame'];
 tryc('kopia bez zdrowia: każde pole stanu ma przypisanie (zostaje albo pomijane)', () => { const bad = Object.keys(T.DEF()).filter((k) => NH_KEEP.includes(k) === NH_DROP.includes(k)); if (bad.length) throw new Error('bez przypisania albo w obu: ' + bad.join(', ')); return JSON.stringify(T.nhKeep()) === JSON.stringify(NH_KEEP); });
 tryc('kopia bez zdrowia: tylko ustawienia i ceny, bez wagi, pomiarów, posiłków, kolana i odpowiedzi', () => {
@@ -3243,10 +3243,10 @@ tryc('bez ruchu: przełącznik still dla wszystkich; w Skupieniu zawsze bez ruch
 tryc('skupienie: PET.drop kasuje oczekującą reakcję', () => { sandbox.PET.react('weigh', 5); if (typeof sandbox.PET.drop !== 'function') return false; sandbox.PET.drop(); return sandbox.PET.flush() === false; });
 tryc('skupienie: sw.js i index.html znają skupienie.js przed app.js', () => /'\.\/skupienie\.js'/.test(fs.readFileSync(path.join(root, 'sw.js'), 'utf8')) && (() => { const h = fs.readFileSync(path.join(root, 'index.html'), 'utf8'); return h.indexOf('skupienie.js') > 0 && h.indexOf('skupienie.js') < h.indexOf('app.js'); })());
 // F1b planu ADHD (23.11.2026, zweryfikowana wersja): główna karta zakładki w Skupieniu, reszta w „Więcej na tym ekranie”; przejście do celu otwiera zwiniętą sekcję
-tryc('skupienie F1b: główna karta: Posiłki „Dziś według planu”, Trening „Zapisz trening” (bez historii i planu na dziś „Dodaj trening”), Zdrowie „Twój plan” albo bez profilu „Mój profil zdrowia”, inne bez zmian', () => {
+tryc('skupienie F1b: główna karta: Posiłki „Dziś według planu”, Trening „Polecane na …” według celu, Zdrowie „Twój plan” albo bez profilu „Mój profil zdrowia”, inne bez zmian', () => {
   const m = vm.runInContext('skupMain', sandbox); view('health', BASE({ prof: { cond: {}, pill: '' } })); const noProf = m('health');
   view('health', BASE({ prof: { cond: { hashi: true }, pill: '' } })); const prof = m('health');
-  return m('meals') === 'Dziś według planu' && (view('train', BASE({ days: {} })), m('train') === (vm.runInContext('trPlanDay()', sandbox) ? 'Zapisz trening' : 'Dodaj trening')) && (view('train', BASE({ days: { [dk(1)]: [{ kind: 't', label: 'Siłownia: plecy', min: 45, gross: 300, net: 250 }] } })), m('train') === 'Zapisz trening') && noProf === 'Mój profil zdrowia' && prof === 'Twój plan' && m('set') === '' && m('day') === '';
+  return m('meals') === 'Dziś według planu' && (view('train', BASE({ mode: 'redukcja', days: {} })), m('train') === 'Polecane na redukcję') && (view('train', BASE({ mode: 'masa', days: {} })), m('train') === 'Polecane na przyrost masy') && noProf === 'Mój profil zdrowia' && prof === 'Twój plan' && m('set') === '' && m('day') === '';
 });
 tryc('skupienie F1b: SKUP.reveal otwiera wszystkie zamknięte sekcje nad celem przejścia', () => {
   const d1 = { tagName: 'DETAILS', open: false }, d2 = { tagName: 'DETAILS', open: false }, div = { tagName: 'DIV' };
@@ -4017,21 +4017,50 @@ tryc('Trening A: plan tygodnia 7 dni z §10, na start połowa czasu w górę do 
   return P.length === 7 && P.map(TPM).join() === '35,20,25,25,15,40,0' && P.map(TPM).reduce((a, x) => a + x, 0) === 160
     && P.map((p, i) => (p.sauna ? i : '')).join('') === '146' && P.filter((p) => p.min).every((p) => p.l && p.met > 0);
 });
-tryc('Trening A: „Zapisz trening” pokazuje 3 najczęstsze z 30 dni z liczbą razy (starsze nie liczą się); Zapisz dodaje dziś kopię', () => {
-  const E = (l, m, x) => ({ kind: 't', label: l, min: m, gross: 300, net: 200, ...x }), days = {
-    [dk(1)]: [E('Siłownia: plecy', 45)], [dk(2)]: [E('Siłownia: plecy', 45), E('Bieg', 30)], [dk(4)]: [E('Siłownia: plecy', 50, { net: 260 }), E('Bieg', 30)],
-    [dk(5)]: [E('Joga hatha', 20)], [dk(6)]: [E('Orbitrek', 25)], [dk(40)]: [E('Rower', 60), E('Rower', 60), E('Rower', 60), E('Rower', 60)] };
-  const h = view('train', TRD({ days })), L = LOGP(h); click({ trfav: '0' }); const e = (T.S().days[dk(0)] || []).at(-1) || {};
-  return L.includes('<h2 class="trh">Zapisz trening</h2>') && L.includes('Siłownia: plecy') && L.includes('3× w 30 dniach') && L.includes('Bieg') && L.includes('2× w 30 dniach')
-    && (L.match(/data-trfav="/g) || []).length === 3 && !L.includes('Rower') && e.label === 'Siłownia: plecy' && e.min === 45 && e.net === 200
-    && /<button class="btn small" data-trfav="0" aria-label="Zapisz: Siłownia: plecy, 45 min">Zapisz<\/button>/.test(L);
+// Polecane pod cel (makieta miara-trening-polecane.html P3, wybór 08.12.2026): zamiast najczęstszych 3 treningi pod cel z Ustawień,
+// czas: plan, jak ostatnio albo polecany; druga część przycisku „N min ⌄” otwiera − / +, „Dlaczego?” ze źródłem i „Nie dla mnie” (mapa 71, 94, 95, 97, 107, 109)
+const TREC = () => vm.runInContext('trRec()', sandbox);
+tryc('polecane: redukcja: tytuł „Polecane na redukcję”, plan dnia pierwszy, razem 3 wiersze bez powtórzeń rodzaju; przycisk dzielony „Zapisz | N min”', () => {
+  const h = view('train', TRD({ mode: 'redukcja', days: {} })), L = LOGP(h), R = TREC(), P = vm.runInContext('trPlanDay()', sandbox);
+  const kinds = R.map((r) => r.k);
+  return L.includes('<h2 class="trh">Polecane na redukcję</h2>') && R.length === 3 && new Set(kinds).size === 3 && (!P || (R[0].plan && R[0].min === P.m && L.includes('w planie')))
+    && (L.match(/data-trmin="/g) || []).length === 3 && R.every((r, i) => L.includes(`data-trmin="${i}" aria-expanded="false" aria-label="Czas: ${r.min} min, zmień">${r.min} min`))
+    && R.every((r) => L.includes(`<span class="small trwhy">${r.why}</span>`)) && !L.includes('data-trfav') && !L.includes('trhint') && L.includes('data-trother="1"');
+});
+tryc('polecane: utrzymanie i przyrost masy mają inną listę; przy masie siłowy pierwszy; czas „jak ostatnio” z ostatniego zapisu, inaczej „polecane”', () => {
+  const days = { [dk(3)]: [{ kind: 't', label: 'Siłownia: całe ciało (FBW), 8-15 powtórzeń', min: 50, gross: 300, net: 250 }], [dk(9)]: [{ kind: 't', label: 'Siłownia: całe ciało (FBW), 8-15 powtórzeń', min: 30, gross: 200, net: 150 }] };
+  const m = LOGP(view('train', TRD({ mode: 'masa', trPlan: false, days }))), RM = TREC();
+  const u = LOGP(view('train', TRD({ mode: 'utrzymanie', trPlan: false, days: {} }))), RU = TREC();
+  return m.includes('Polecane na przyrost masy') && RM[0].n === 'Siłownia, całe ciało' && RM[0].min === 50 && RM[0].from === 'jak ostatnio' && RM[1].from === 'polecane'
+    && u.includes('Polecane na utrzymanie') && RU[0].n === 'Marsz' && RU.every((r) => r.from === 'polecane') && RU.map((r) => r.min).join() === '30,45,20'
+    && m.includes('jak ostatnio') && vm.runInContext("skupMain('train')", sandbox) === 'Polecane na utrzymanie';
+});
+tryc('polecane: „N min ⌄” otwiera − / + co 5 min (5-600), „Zapisz N min” zapisuje wybrany czas z kcal z MET; „Dlaczego?” ze źródłem', () => {
+  view('train', TRD({ mode: 'redukcja', trPlan: false, days: {} })); const r = TREC()[1]; click({ trmin: '1' }); const o = LOGP(mainHtml());
+  click({ trstep: '1', by: '5' }); click({ trstep: '1', by: '5' }); const o2 = LOGP(mainHtml()); click({ trrec: '1' });
+  const e = (T.S().days[dk(0)] || []).at(-1) || {}, b = vm.runInContext('baseH', sandbox)(), after = LOGP(mainHtml());
+  view('train', TRD({ mode: 'redukcja', trPlan: false, days: {} })); click({ trmin: '0' }); for (let i = 0; i < 20; i++) click({ trstep: '0', by: '-5' }); const lo = LOGP(mainHtml());
+  click({ trmin: '0' });
+  return o.includes('data-trmin="1" aria-expanded="true"') && o.includes('class="trmenu"') && o.includes('aria-label="5 minut więcej"') && o.includes(`Zapisz ${r.min} min`)
+    && o.includes('<b>Dlaczego?</b>') && o.includes('class="srcl"') && o.includes('data-trhide="1"') && o2.includes(`Zapisz ${r.min + 10} min`)
+    && e.label === r.l && e.min === r.min + 10 && Math.round(e.net) === Math.round((r.met - 1) * b * (r.min + 10) / 60) && !after.includes('class="trmenu"')
+    && lo.includes('Zapisz 5 min');
+});
+tryc('polecane: „Nie dla mnie” ukrywa trening z Cofnij; „Pokaż wszystkie” przywraca; przy planie „Nie dla mnie” wyłącza plan; trHide zostaje w kopii bez danych zdrowotnych', () => {
+  view('train', TRD({ mode: 'redukcja', trPlan: false, trHide: [], days: {} })); const r = TREC()[2]; click({ trmin: '2' }); click({ trhide: '2' });
+  const h = LOGP(mainHtml()), t = toastHtml(), hid = [...(T.S().trHide || [])]; click({ trunhide: '*' }); const back = TREC().length;
+  view('train', TRD({ mode: 'redukcja', trPlan: true, trHide: [], days: {} })); const P = vm.runInContext('trPlanDay()', sandbox); let off = true;
+  if (P) { click({ trmin: '0' }); const m = LOGP(mainHtml()); click({ trhide: '0' }); off = m.includes('Nie dla mnie: wyłącz plan') && T.S().trPlan === false; }
+  T.S().trPlan = true; T.S().trHide = [];
+  return hid.includes(r.l) && !h.includes(`<b>${r.n}</b>`) && h.includes('Ukryte polecane: 1') && h.includes('data-trunhide="*"') && t.includes('Cofnij')
+    && back === 3 && off && T.DEF().trHide !== undefined && T.nhKeep().includes('trHide');
 });
 tryc('Trening A: wiersz planu dnia zapisuje trening z planu (MET × waga × czas), potem ✓ bez przycisku', () => {
   const n = [0, 1, 2].find((i) => TPM(TPL()[WD(dk(i))]) > 0); if (n) vm.runInContext(`DSEL='${dk(n)}'`, sandbox);
   try {
     const p = TPL()[WD(dk(n))], m = TPM(p), h = view('train', TRD({ days: {} })), L = LOGP(h); click({ trplan: '1' });
     const e = (T.S().days[dk(n)] || []).at(-1) || {}, b = vm.runInContext('baseH', sandbox)(), L2 = LOGP(view('train'));
-    return L.includes(`${p.n}</b>`) && L.includes(`${m} min, w planie`) && e.label === p.l && e.min === m && Math.round(e.net) === Math.round((p.met - 1) * b * m / 60)
+    return L.includes(`${p.n}</b>`) && L.includes('w planie') && L.includes(`>${m} min`) && e.label === p.l && e.min === m && Math.round(e.net) === Math.round((p.met - 1) * b * m / 60)
       && !L2.includes('data-trplan') && L2.includes('aria-label="zapisane"') && L2.includes('zapisane, w planie');
   } finally { vm.runInContext('DSEL=null', sandbox); }
 });
@@ -4055,15 +4084,15 @@ tryc('plan ruchu: przełącznik „Plan tygodnia w Treningu” w Więcej ustawie
   const h = view('set', BASE({ trPlan: undefined })), more = h.slice(h.indexOf('data-fold="set_more"'));
   return more.includes('data-k="trPlan"') && /id="trPlan"[^>]*checked/.test(h) && T.DEF().trPlan === true && T.nhKeep().includes('trPlan');
 });
-tryc('plan ruchu wyłączony: bez wiersza planu, obrysu i zaplanowanej sauny; zostają najczęstsze, minuty tygodnia i zapisana sauna', () => {
+tryc('plan ruchu wyłączony: bez wiersza planu, obrysu i zaplanowanej sauny; zostają polecane, minuty tygodnia i zapisana sauna', () => {
   const days = { [dk(1)]: [{ kind: 't', label: 'Bieg', min: 30, gross: 300, net: 200 }], [dk(0)]: [{ kind: 't', label: 'Sauna', min: 15, gross: 0, net: 0, sauna: 1 }] };
   const h = view('train', TRD({ trPlan: false, days })), w = (h.match(/<section class="trweek"[\s\S]*?<\/section>/) || [''])[0];
-  return !h.includes('data-trplan') && h.includes('data-trfav="0"') && !w.includes('class="hpl"') && (w.match(/class="hsa[ "]/g) || []).length === 1
+  return !h.includes('data-trplan') && h.includes('data-trrec="0"') && !w.includes('class="hpl"') && (w.match(/class="hsa[ "]/g) || []).length === 1
     && /W tym tygodniu \d+ min\./.test(w) && !w.includes('Plan tygodnia') && !/plan \d+/.test(w) && vm.runInContext('trPlanDay()', sandbox) === null;
 });
-tryc('Trening A: bez historii brak najczęstszych; rozgrzewka, mobilność i sauna nie są brane jako najczęstsze', () => {
-  const h = view('train', TRD({ days: { [dk(1)]: [{ kind: 't', label: 'Rozgrzewka', min: 8, gross: 0, net: 0, warm: true }, { kind: 't', label: 'Sauna', min: 15, gross: 0, net: 0, sauna: 1 }] } }));
-  return !h.includes('data-trfav') && !h.includes('data-trrep');
+tryc('polecane: rozgrzewka i sauna nie liczą się jako „jak ostatnio”; bez historii czas polecany', () => {
+  view('train', TRD({ mode: 'redukcja', trPlan: false, days: { [dk(1)]: [{ kind: 't', label: 'Rozgrzewka', min: 8, gross: 0, net: 0, warm: true }, { kind: 't', label: 'Sauna', min: 15, gross: 0, net: 0, sauna: 1 }] } }));
+  return TREC().every((r) => r.from === 'polecane') && !mainHtml().includes('data-trfav');
 });
 tryc('Trening B: 5 kafelków rodzaju z aria-pressed w grupie z nazwą, wybór zmienia rodzaj', () => {
   const h = view('train', TRD()), g = (h.match(/<div class="trtiles" role="group" aria-label="Rodzaj treningu">[\s\S]*?<\/div>/) || [''])[0];

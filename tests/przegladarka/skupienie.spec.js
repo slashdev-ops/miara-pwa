@@ -77,7 +77,7 @@ async function tab(page, t, focus, prof) {
 }
 const shown = (page) => page.evaluate(() => { const m = document.querySelector('#main'); return { words: (m.innerText.match(/\S+/g) || []).length, h2: [...m.querySelectorAll('h2')].filter((h) => (h.checkVisibility ? h.checkVisibility() : h.getClientRects().length > 0)).map((h) => h.textContent.trim()) }; });
 
-for (const [t, title, prof] of [['meals', 'Dziś według planu', null], ['train', 'Zapisz trening', null], ['health', 'Twój plan', true], ['health', 'Mój profil zdrowia', false]]) {
+for (const [t, title, prof] of [['meals', 'Dziś według planu', null], ['train', 'Polecane na redukcję', null], ['health', 'Twój plan', true], ['health', 'Mój profil zdrowia', false]]) {
   test(`skupienie F1b: ${t}${prof === false ? ' bez profilu' : ''}: na wierzchu „${title}”, reszta w „Więcej na tym ekranie”, Cała Miara bez zmian`, async ({ page }) => {
     const errors = await open(page);
     await tab(page, t, false, prof); const full = await shown(page);
