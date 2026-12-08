@@ -1042,3 +1042,19 @@ body.entered #main > *{transition:opacity .32s ease}
 .teraz .tdone{margin:4px 16px 12px}
 .entry.wyj{display:block;padding:10px 12px}.wyj p{margin:0 0 4px}.wyjh{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px}
 .wyjs{font-size:13px;font-weight:600;padding:2px 8px;border-radius:var(--pill);border:1px solid var(--line)}
+/* Trening wariant A (08.12.2026): „Zapisz trening” jako wiersze z przyciskiem, tydzień z obrysem planu i znakiem sauny, sauna jak joga */
+.trrow{display:flex;align-items:center;gap:12px;min-height:52px;padding:4px 0;border-top:1px solid var(--line)}
+.trrep .trh+.trrow{border-top:0}
+.trrn{flex:1;min-width:0;overflow-wrap:anywhere}
+.trrow .btn{min-height:44px;min-width:44px;flex:none}
+.trok{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.trhint{margin:8px 0 0}
+.trweek{margin:16px 0}
+.hwb{position:relative}
+.hpl{position:absolute;left:0;right:0;bottom:0;border:1.5px dashed var(--muted);border-radius:var(--r-s);box-sizing:border-box}
+.hwb i{position:relative}
+.hsa,.hsx{display:block;width:12px;height:12px;color:var(--muted)}
+.hsa svg{display:block;width:12px;height:12px}
+.hsa.on{color:var(--ink)}
+.trul{margin:8px 0;padding-left:20px}
+.trul li{margin:4px 0}
