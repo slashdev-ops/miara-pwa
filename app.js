@@ -3682,7 +3682,7 @@ document.addEventListener('click',e=>{
   if(d.vsel){const [f,id]=String(d.vsel).split(':');S.vsel=Object.assign({},S.vsel,{[f]:id});S.seenNew=Object.assign({},S.seenNew,{var:true});save();render();dopFocus(`[data-vsel="${d.vsel}"]`);return}
   if(d.eqf){const no=new Set(S.f.noeq||[]);if(no.has(d.eqf))no.delete(d.eqf);else no.add(d.eqf);S.f.noeq=[...no];S.seenNew=Object.assign({},S.seenNew,{eq:true});save();render();dopFocus(`[data-eqf="${d.eqf}"]`);return}
   if(d.k2){BAR_K2=!BAR_K2;S.seenNew=Object.assign({},S.seenNew,{kcal:true});save();render();dopFocus('#main .hres [data-k2]');return}
-  if(d.petpat){PET.react('pat');PET.flush();return}
+  if(d.petpat){PET.react('pat');PET.flush();/* wariant A (makieta miara-zwierzak-naglowek.html, 08.12.2026): z nagłówka prosto do ekranu zwierzaka */if(S.pet)toast(PET.nameOf(S.pet)+' się cieszy.',{act:'tab',arg:'pet',label:'Zobacz ›',ms:5000});return}
   if(d.trinfo){OPEN_F.add('trinfo');render();const q=document.querySelector('#main [data-fold="trinfo"] summary');if(q){if(q.scrollIntoView)q.scrollIntoView({block:'center'});q.focus()}return}
   if(d.today&&!TODAY){TODAY_F=b.classList&&b.classList.contains('hkc')?'.hkc':b.classList&&b.classList.contains('hmac')?'.hmac':'.hinfo';S.seenNew=Object.assign({},S.seenNew,{mac:true});save();TODAY=true;sheetPush();render();dopFocus('#td_t');return}
   if(TODAY&&d.todayclose){todayClose();return}

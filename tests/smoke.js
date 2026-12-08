@@ -4243,6 +4243,13 @@ tryc('W3 H: „i” w rogu otwiera arkusz „Dziś”, w arkuszu objaśnienie ik
   view('day', DZ()); const x = HS(); click({ today: '1' }); const sh = sheetH(); click({ todayclose: '1' });
   return /<button class="hinfo" data-today="1" aria-label="Szczegóły wyniku dnia"/.test(x) && sh.includes('data-tab="help"') && (sh.match(/<svg class="hico"/g) || []).length === 4;
 });
+// Przejście do zwierzaka z nagłówka, wariant A (makieta miara-zwierzak-naglowek.html, wybór 08.12.2026): pogłaskanie jak dotąd,
+// potem komunikat „<imię> się cieszy.” z przyciskiem „Zobacz ›” do ekranu zwierzaka (5 s), w Posiłkach, Treningu i Moim dniu
+tryc('A zwierzak: pogłaskanie w nagłówku pokazuje „<imię> się cieszy.” z „Zobacz ›” (data-tab="pet"); Zobacz otwiera ekran zwierzaka', () => {
+  const ok = ['day', 'meals', 'train'].every((tb) => { view(tb, DZ()); click({ petpat: '1' }); const nm = sandbox.PET.nameOf(T.S().pet), h = toastHtml();
+    return h.includes(`${nm} się cieszy.`) && /<button class="btn small" data-tab="pet">Zobacz ›<\/button>/.test(h); });
+  click({ tab: 'pet' }); return ok && T.S().tab === 'pet';
+});
 tryc('W3 H: zwierzak w wyniku jest przyciskiem (pogłaskanie); bez zwierzaka jajko prowadzi do wyboru towarzysza', () => {
   view('day', DZ()); const a = HS(); view('day', NEWU()); const b = HS();
   return /<button class="hpet" data-petpat="1" aria-label="Pogłaszcz[^"]*"/.test(a) && a.includes('class="pet ') && /<button class="hpet" data-petpick="1"/.test(b);
