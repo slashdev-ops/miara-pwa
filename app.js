@@ -1547,7 +1547,7 @@ const STEPS={
 function eqOf(m){const s=(STEPS[m.id]||[m.how]).join(' '),e=[];if(/patelni|garnk|płyt/i.test(s))e.push('płyta');if(/°C/.test(s))e.push('piekarnik');if(/mikrofal/i.test(s))e.push('mikrofala');if(/blender/i.test(s))e.push('blender');return e.length?e:['bez gotowania']}
 function hhm(id,g){const r=Math.round(g/5)*5,half=v=>Math.round(v*2)/2,f=n=>String(n).replace('.',','),pl=(n,a,b)=>n===1?a:b;if(id==='jajko'){const n=Math.max(1,half(g/60));return `${f(n)} szt. (${r} g)`}if(id==='oliwa'){const n=Math.max(0.5,half(g/10));return `${f(n)} ${pl(n,'łyżka','łyżki')} (${r} g)`}if(id==='chleb'){const n=Math.max(0.5,half(g/40));return `${f(n)} ${pl(n,'kromka','kromki')} (${r} g)`}return `${r} g`}
 // Ruch dnia: wpis treningu bez rozgrzewki i mobilności (decyzje 24.11.2026: obie są dodatkiem do treningu albo kroków, nie zastępują ich)
-function isMove(e){return !!e&&e.kind==='t'&&!e.warm&&!e.mob}
+function isMove(e){return !!e&&e.kind==='t'&&!e.warm&&!e.mob&&!e.sauna}
 function postTrain(){const dw=new Date().getDay();return day().some(isMove)||dw===2||dw===4}
 function tipsHtml(m,x){
   const oven=eqOf(m).includes('piekarnik'),s=(STEPS[m.id]||[m.how]).join(' '),t=[];
@@ -2326,7 +2326,7 @@ function skupDayHtml(){const v=skupView();if(SKUP_UI.rest===v.k)return null;
     +`<p class="skup-act"><button class="btn ghost" data-skuplater="${id}">Później</button></p></section>`+skupDoneHtml(v)}
 // Po zmianie zadania: fokus na nagłówku nowej karty i jedno ogłoszenie w #sr (WCAG 2.4.3, 4.1.3); bez przewijania strony
 // F1b: tytuł głównej karty zakładki w Skupieniu; pusty = zakładka bez zmian (Ustawienia to lista wyborów przeglądana celowo)
-function skupMain(tab){return tab==='meals'?'Dziś według planu':tab==='train'?(trRecent().length?'Jak ostatnio':'Dodaj trening'):tab==='health'?(profSet()?'Twój plan':'Mój profil zdrowia'):''}
+function skupMain(tab){return tab==='meals'?'Dziś według planu':tab==='train'?(trPlanDay()||trFav().length?'Zapisz trening':'Dodaj trening'):tab==='health'?(profSet()?'Twój plan':'Mój profil zdrowia'):''}
 function skupAfter(){const t=SKUP_UI.say;if(!t||typeof document==='undefined'||!document.querySelector)return;SKUP_UI.say='';const sr=document.getElementById('sr');if(sr)sr.textContent=t;const h=document.getElementById('skup_h');if(h&&h.focus)h.focus({preventScroll:true})}
 // Podsumowanie po szybkim wpisie (plan łatwości 20.11.2026, zadanie 4): pełny dzień zwija kartę w miejscu do „✓ Zapisane na dziś”;
 // „Twój stan” rozwija się w miejscu, bez zmiany ekranu (WCAG 3.2.2). Same liczby, ten sam neutralny wygląd dla każdej wartości.
@@ -2417,6 +2417,10 @@ function auraDays(){return Object.entries(S.pain||{}).filter(([k,p])=>p&&p.aura&
 function urges3(){return [0,1,2].reduce((a,i)=>a+((S.urges||{})[nAgo(i)]||[]).length,0)}
 // ---------- Źródła sprawdzone 08.11.2026 (rada/2026-11-08_zrodla.md): link otwarty w sesji, wartość zgodna z cytatem ----------
 const SRC={
+  sau_lee:['https://pmc.ncbi.nlm.nih.gov/articles/PMC9394774/','Lee 2022 (PMC9394774): sauna po treningu, kondycja i ciśnienie, 47 osób'],
+  sau_rev:['https://pmc.ncbi.nlm.nih.gov/articles/PMC10989710/','Laukkanen i Kunutsor 2024 (PMC10989710): przegląd, czas i przeciwwskazania'],
+  sau_hyp:['https://pmc.ncbi.nlm.nih.gov/articles/PMC11913669/','PMID 40104529 (PMC11913669): sauna po treningu a przyrost mięśni'],
+  sau_sem:['https://pubmed.ncbi.nlm.nih.gov/23411620/','Garolla 2013 (PMID 23411620): sauna a nasienie, zmiana odwracalna'],
   kowr:['https://www.kupujswiadomie.gov.pl/wp-content/uploads/2026/02/Poradnik_Swiadomego_Konsumenta.pdf','KOWR: Poradnik świadomego konsumenta 2025, s. 60-61'],
   bhfw:['https://www.bhf.org.uk/informationsupport/heart-matters-magazine/medical/measuring-your-waist','BHF: pomiar talii'],
   nhsthy:['https://www.nhs.uk/conditions/underactive-thyroid-hypothyroidism/treatment/','NHS: niedoczynność tarczycy, leczenie'],
@@ -2885,17 +2889,45 @@ function renderMealList0(){
 
 // Trening A + B (makieta miara-trening-nowoczesny.html, wybór 01.12.2026): wynik H z tygodniem na górze, „Powtórz ostatni” jednym dotknięciem,
 // „Inny trening”: kafelki rodzajów, podtypy jak dotąd, czas suwakiem z punktami, szacunek na żywo; kcal z zegarka w tym samym kroku; objaśnienia pod „i”
-function trHist(){const out=[];Object.keys(S.days||{}).sort().reverse().forEach(k=>(S.days[k]||[]).slice().reverse().forEach(e=>{if(isMove(e)&&num(e.min)>0)out.push(e)}));return out}
-function trRecent(){const seen=new Set(),r=[];for(const e of trHist()){const id=e.label+'|'+num(e.min);if(seen.has(id))continue;seen.add(id);r.push(e);if(r.length>=4)break}return r}
 const trShort=l=>{const s=String(l||'').split(' (')[0];return s.length>44?s.slice(0,43)+'…':s};
 const TR_IC={silownia:'<path d="M4 9v6M7 7v10M17 7v10M20 9v6M7 12h10"/>',plywanie:'<path d="M3 17c2 0 2-1.5 4.5-1.5S10 17 12 17s2-1.5 4.5-1.5S19 17 21 17M14 6l3 4-5 3M10 9a2 2 0 1 0 0-.1"/>',
   bieznia:'<path d="M14 5a2 2 0 1 0 0-.1M9 20l2.5-5 3 2V21M6 12l3-3h4l2 3 3 1"/>',spinning:'<circle cx="6" cy="17" r="3.5"/><circle cx="18" cy="17" r="3.5"/><path d="M6 17l4-8h5l3 8M10 9H8"/>',inne:'<circle cx="12" cy="12" r="8"/><path d="M8 12h8M12 8v8"/>'};
-function resTrainHtml(){const mk=mondayOf(new Date()),b=Date.parse(mk+'T12:00:00'),key=i=>keyOf(new Date(b+i*864e5)),mins=k=>(S.days[k]||[]).filter(isMove).reduce((a,e)=>a+num(e.min),0);
-  const D=['pn','wt','śr','cz','pt','so','nd'],W=D.map((_,i)=>mins(key(i))),prev=D.reduce((a,_,i)=>a+mins(key(i-7)),0),tot=W.reduce((a,x)=>a+x,0),ti=(new Date().getDay()+6)%7,td=W[ti],mx=Math.max(60,...W);
+// Trening wariant A (makieta miara-trening-zegarek.html, wybór 08.12.2026): „Zapisz trening” (plan dnia i 3 najczęstsze z 30 dni), tydzień z planem, sauna.
+// Plan tygodnia (rada/plany/2026-12-08-trening-spalanie-plan.md §10, mapa 116): reguła aplikacji; min = pełny czas z §10, na start połowa
+// zaokrąglona w górę do 5 min (zaczynać od połowy i dokładać stopniowo, mapa 66). MET z Compendium 2024 (§2): 02054, 18290, 17190, 02210.
+const TR_PLAN=[{n:'Siłownia, całe ciało',l:'Siłownia: całe ciało (FBW), 8-15 powtórzeń',min:65,met:3.5},{n:'Pływanie, kraul',l:'Pływanie: kraul, średnio',min:40,met:8.0,sauna:1},
+  {n:'Marsz',l:'Marsz, ok. 5 km/h',min:50,met:3.8},{n:'Siłownia, całe ciało',l:'Siłownia: całe ciało (FBW), 8-15 powtórzeń',min:45,met:3.5},
+  {n:'Interwały',l:'Interwały umiarkowane',min:25,met:7.0,sauna:1},{n:'Długi marsz',l:'Marsz, ok. 5 km/h',min:75,met:3.8},{n:'Odpoczynek',min:0,sauna:1}];
+const trPlanMin=p=>p&&p.min?Math.ceil(p.min/10)*5:0,trWd=k=>(new Date(k+'T12:00:00').getDay()+6)%7;
+function trPlanDay(){const k=selKey(),p=TR_PLAN[trWd(k)],m=trPlanMin(p);return m?{p,m,done:(S.days[k]||[]).some(e=>isMove(e)&&e.label===p.l)}:null}
+function trFav(){const from=keyAgo(30),M=new Map();Object.keys(S.days||{}).filter(k=>k>=from).sort().forEach(k=>(S.days[k]||[]).forEach(e=>{if(!isMove(e)||num(e.min)<=0)return;const o=M.get(e.label)||{n:0};o.n++;o.e=e;o.k=k;M.set(e.label,o)}));
+  const P=trPlanDay();return [...M.values()].filter(o=>!P||o.e.label!==P.p.l).sort((a,b)=>b.n-a.n||(b.k>a.k?1:-1)).slice(0,3)}
+function trLogHtml(){const P=trPlanDay(),F=trFav();if(!P&&!F.length)return '';const today=selKey()===todayKey();
+  const row=(b,meta,btn)=>`<div class="trrow"><span class="trrn"><b>${b}</b> <span class="small muted">${meta}</span></span>${btn}</div>`;
+  let h='';if(P)h+=P.done?row(esc(P.p.n),'zapisane, w planie','<span class="trok" role="img" aria-label="zapisane">✓</span>')
+    :row(esc(P.p.n),`${P.m} min, w planie${today?' na dziś':''}${P.p.sauna?', potem sauna':''}`,`<button class="btn small" data-trplan="1" aria-label="Zapisz: ${esc(P.p.n)}, ${P.m} min">Zapisz</button>`);
+  h+=F.map((o,i)=>{const n=esc(trShort(o.e.label)),m=fmt(num(o.e.min));return row(n,`${m} min, ${o.n}× w 30 dniach`,`<button class="btn small" data-trfav="${i}" aria-label="Zapisz: ${n}, ${m} min">Zapisz</button>`)}).join('');
+  return `<section class="panel trrep"><h2 class="trh">Zapisz trening</h2>${h}<p class="small muted trhint">Inny rodzaj albo czas: „Inny trening” niżej.</p></section>`}
+function trWeekHtml(){const mk=mondayOf(new Date()),b=Date.parse(mk+'T12:00:00'),key=i=>keyOf(new Date(b+i*864e5)),day7=D=>D.map((_,i)=>S.days[key(i)]||[]);
+  const D=['pn','wt','śr','cz','pt','so','nd'],E=day7(D),W=E.map(es=>es.filter(isMove).reduce((a,e)=>a+num(e.min),0)),SA=E.map(es=>es.some(e=>e.sauna)),PM=TR_PLAN.map(trPlanMin);
+  const ti=(new Date().getDay()+6)%7,tot=W.reduce((a,x)=>a+x,0),pt=PM.reduce((a,x)=>a+x,0),mx=Math.max(60,...W,...PM),pc=x=>Math.round(Math.min(x,mx)/mx*100);
+  const lab=D.map((d,i)=>`${d} ${PM[i]?'plan '+PM[i]:'odpoczynek'}${W[i]?', zapisane '+W[i]:''}${TR_PLAN[i].sauna||SA[i]?', sauna':''}`).join('; ');
+  const sv='<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 2c-1 1.5 1 2.5 0 4M6 2c-1 1.5 1 2.5 0 4M9 2c-1 1.5 1 2.5 0 4M2 9h8" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>';
+  return `<section class="trweek"><h2>Tydzień</h2><div class="hwk" role="img" aria-label="Plan i minuty ruchu w tym tygodniu: ${lab}">${D.map((d,i)=>`<span class="hwd${i===ti?' on':''}"><span class="hwb">${PM[i]?`<span class="hpl" style="height:${pc(PM[i])}%"></span>`:''}<i style="height:${pc(W[i])}%"></i></span>${d}${TR_PLAN[i].sauna||SA[i]?`<span class="hsa${SA[i]?' on':''}">${sv}</span>`:'<span class="hsx"></span>'}</span>`).join('')}</div>`
+    +`<p class="hwn">Plan tygodnia: ${fmt(tot)} z ${fmt(pt)} min (start: połowa czasu).</p></section>`}
+// Sauna (plan §8 i §13, mapa 105, 110): wiersz jak joga; zapis 15 min bez kcal, nie liczy się do minut ruchu (isMove); „nie po siłowni” to reguła aplikacji
+const SAUNA_UI={open:false};
+function saunaHtml(){if(!SAUNA_UI.open)return '<section class="yoga yoga-c" aria-label="Sauna"><span>Sauna <span class="small muted">· 10-20 min, nie po siłowni</span></span><button class="btn ghost small" data-saopen="1" aria-expanded="false">Pokaż</button></section>';
+  const m=S.sex==='M';return `<section class="yoga trsauna" aria-label="Sauna"><h2>Sauna</h2><button class="btn ghost small warm-zw" data-saopen="0" aria-expanded="true">Zwiń</button>`
+    +'<p><b>10-20 min po basenie, interwałach albo w dzień bez siłowni.</b> Po ciężkiej siłowni sauna męczy bardziej, więc dłużej odpoczywaj przed następnym treningiem.</p>'
+    +'<ul class="small trul"><li>Pij wodę w trakcie i po. Kręci się w głowie: wyjdź i usiądź.</li><li>Nie po alkoholu. Choroba serca albo wysokie ciśnienie: najpierw lekarz.</li>'
+    +(m?'<li>Starasz się o dziecko: sauna obniża jakość nasienia, po przerwie wraca do normy.</li>':'<li>W ciąży: najpierw zapytaj lekarza.</li>')+'</ul>'
+    +'<p class="small muted">Nie spala tłuszczu: niższa waga zaraz po saunie to woda. Po treningu 3 razy w tygodniu poprawiała kondycję i obniżała ciśnienie (małe badanie, 47 osób), przyrostu mięśni nie zmniejszała.</p>'
+    +'<p><button class="btn" data-sauna="1">Zapisz saunę, 15 min</button></p>'+srcHtml(['sau_lee','sau_rev','sau_hyp'].concat(m?['sau_sem']:[]))+'<p class="small muted">„Nie po siłowni” to reguła Miary, nie wynik badania.</p></section>'}
+function resTrainHtml(){const mins=k=>(S.days[k]||[]).filter(isMove).reduce((a,e)=>a+num(e.min),0),td=mins(todayKey());
   return `<section class="hres" id="hres"><div class="htop">${resPetHtml()}<p class="hkc htr"><span class="hbig">${td?fmt(td):'Dziś'}</span> <span class="hsub">${td?'min ruchu dziś':'bez treningu, to też w porządku'}</span></p></div>`
     +`<button class="hinfo" data-trinfo="1" aria-label="Jak liczymy kalorie treningu"><span aria-hidden="true">i</span></button>`
-    +`<div class="hwk" role="img" aria-label="Minuty ruchu w tym tygodniu: ${D.map((d,i)=>`${d} ${W[i]}`).join(', ')}">${D.map((d,i)=>`<span class="hwd${i===ti?' on':''}"><span class="hwb"><i style="height:${Math.round(W[i]/mx*100)}%"></i></span>${d}</span>`).join('')}</div>`
-    +`<p class="hwn">W tym tygodniu ${fmt(tot)} min, w zeszłym ${fmt(prev)} min</p></section>`}
+    +'</section>'}
 // ---------- Joga i rozciąganie w Treningu (makieta miara-joga.html, 02.12.2026) ----------
 // Pozycje: Health and Wellbeing Queensland „Yoga for beginners” (liczba oddechów) i NHS (rozciąganie po ćwiczeniach 15-20 s, ćwiczenia gibkości).
 // Czas: 5 s na oddech to reguła aplikacji (źródło podaje oddechy, nie sekundy; mapa powiązań 80). Rysunki: silnik postaci z „Twojej sylwetki” (sylwetka.js).
@@ -3097,14 +3129,11 @@ function swHtml(){
 function swTick(){clearInterval(SW_T);SW_T=0;if(!S.sw||swAsk())return;SW_T=setInterval(()=>{const el=document.getElementById('sw_t');if(!el||!S.sw){clearInterval(SW_T);SW_T=0;return}if(swAsk()){render();return}el.textContent=swFmt(swSec())},1000)}
 function trAddNow(at){const sp=spec(),m=num(S.tr.min);if(m<=0){toast('Wpisz czas w minutach');return}const k=kcal(sp,m),e={kind:'t',label:sp.label,min:m,gross:k.gross,net:k.net};day().push(e);PET.react('train');actDay('train',selKey(),[e],at);actGuide('Dodano do dnia')}
 function renderTrain(){
-  const t=S.tr,R=trRecent(),a=R[0];
-  let h=resHtml()+warmHtml();
+  const t=S.tr;
+  let h=resHtml()+trLogHtml()+trWeekHtml()+warmHtml();
   if(YOGA_UI.run){document.getElementById('main').innerHTML=resHtml()+yogaHtml();yogaDraw();return}
-  h+=yogaHtml()+swHtml();
-  if(a)h+=`<section class="panel trrep"><h2 class="trh">Jak ostatnio</h2><p class="trl"><b>${esc(trShort(a.label))}, ${fmt(num(a.min))} min</b> <span class="small muted">ok. ${fmt(num(a.net))} kcal netto</span></p>`
-    +`<p><button class="btn" data-trrep="0">Zapisz jak ostatnio</button></p>`
-    +(R.length>1?`<div class="chips" role="group" aria-label="Ostatnie treningi">${R.slice(1).map((e,i)=>`<button class="chip" data-trrep="${i+1}">${esc(trShort(e.label))}, ${fmt(num(e.min))} min</button>`).join('')}</div>`:'')+'</section>';
-  h+=`<h2>${a?'Inny trening':'Dodaj trening'}</h2><div class="trtiles" role="group" aria-label="Rodzaj treningu">`
+  h+=yogaHtml()+saunaHtml()+swHtml();
+  h+=`<h2>${h.includes('class="panel trrep"')?'Inny trening':'Dodaj trening'}</h2><div class="trtiles" role="group" aria-label="Rodzaj treningu">`
     +TR_CATS.map(([k,n])=>`<button class="trtile${t.cat===k?' on':''}" data-cat="${k}" aria-pressed="${t.cat===k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TR_IC[k]}</svg>${n}</button>`).join('')+'</div>';
   if(t.cat==='bieznia'){
     h+=seg([['marsz','Marsz'],['bieg','Bieg']],t.bMode,'bmode','','Marsz czy bieg');
@@ -3705,7 +3734,9 @@ document.addEventListener('click',e=>{
   else if(d.dayplan){const lg=new Set(day().filter(e=>e.kind==='m').map(e=>e.id)),es=planIds().filter(id=>!lg.has(id)&&lg.add(id)).map(id=>{const m=MEALS.find(x=>x.id===id),x=macros(m,carbMult(),num(S.f.portion)||1);return {kind:'m',id,label:m.n,k:x.k,p:x.p,f:x.f,c:x.c,...FIBE(x),plan:true}});es.forEach(e=>day().push(e));const n=es.length;
     if(!n){toast('Plan na dziś jest już zapisany');return}PET.react('meal');actDay('plan',selKey(),es,at);actGuide(`Dodano ${n} ${n===1?'posiłek':'posiłki'} z planu, wartości szacunkowe`);return}
   else if(d.dayother){OPEN_F.add('szybki')}
-  else if(d.trrep){const x=trRecent()[+d.trrep];if(!x)return;const e={kind:'t',label:x.label,min:num(x.min),gross:num(x.gross),net:num(x.net)};if(x.src)e.src=x.src;day().push(e);PET.react('train');actDay('train',selKey(),[e],at);actGuide('Dodano do dnia');return}
+  else if(d.trfav!=null||d.trplan){let e;if(d.trplan){const P=trPlanDay();if(!P||P.done)return;const k=kcal({met:P.p.met},P.m);e={kind:'t',label:P.p.l,min:P.m,gross:k.gross,net:k.net}}else{const o=trFav()[+d.trfav];if(!o)return;const x=o.e;e={kind:'t',label:x.label,min:num(x.min),gross:num(x.gross),net:num(x.net)};if(x.src)e.src=x.src}day().push(e);PET.react('train');actDay('train',selKey(),[e],at);actGuide('Dodano do dnia');return}
+  else if(d.saopen){SAUNA_UI.open=d.saopen==='1';render();const f=document.querySelector('#main [data-saopen]');if(f&&f.focus)f.focus({preventScroll:true});return}
+  else if(d.sauna){if(day().some(e=>e.sauna)){toast('Sauna już zapisana tego dnia');return}day().push({kind:'t',label:'Sauna',min:15,gross:0,net:0,sauna:1});save();toast('Zapisano saunę, 15 min');render();return}
   else if(d.addtrain){trAddNow(at);return}
   else if(d.del!=null){undoable('Usunięto wpis');day().splice(+d.del,1)}
   else if(d.delurge!=null){const k=todayKey(),L=(S.urges||{})[k]||[],i=+d.delurge;if(L[i]){undoable('Usunięto ochotę');L.splice(i,1);if(!L.length)delete S.urges[k]}}
