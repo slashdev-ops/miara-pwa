@@ -1064,6 +1064,8 @@ body.entered #main > *{transition:opacity .32s ease}
 .trother{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:8px 0 0}.trother .btn{min-height:44px;margin:0}
 /* Ciaśniej w Treningu (wybór 08.12.2026): bez pustego pasa nad kartą polecanych; nagłówek karty przebija regułę #main h2 (40 px) */
 :root[data-tab="train"] #main .hres{margin-bottom:0;padding-bottom:8px}
+/* strażnik odstep.spec.js: nagłówek tuż pod wynikiem bez 40 px marginu z reguły #main h2 (rada/bledy.md 08.12) */
+:root:is([data-tab="day"],[data-tab="meals"],[data-tab="train"]) #main .hres+h2{margin-top:32px}
 :root[data-tab="train"] #main .trrep{margin-top:0;margin-bottom:0;padding:8px 16px 4px}
 :root[data-tab="train"] #main .trrep h2.trh{margin:4px 0 0}
 :root[data-tab="train"] #main .trweek{margin:8px 0}
