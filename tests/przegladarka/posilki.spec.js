@@ -33,6 +33,22 @@ test('plan dnia (cała Miara): wiersz z nazwą, kcal i Zjem obok siebie, Zjem co
   expect(errors).toEqual([]);
 });
 
+// CI 08.12.2026 (webkit-320, Linux): szerszy krój niż lokalnie, długie słowo nazwy („pełnoziarnisty”) wchodziło pod Zjem.
+// Wtorek ma najdłuższe nazwy; Verdana z odstępem liter .05em odtwarza szerszy krój.
+test('plan dnia przy szerokim kroju (Verdana, wtorek): nazwa łamie długie słowo, Zjem po prawej i w wierszu', async ({ page }) => {
+  await page.goto('about:blank'); await page.clock.install({ time: new Date('2026-12-08T09:00:00') });
+  const errors = await open(page);
+  await page.addStyleTag({ content: '#main{font-family:Verdana,sans-serif!important;letter-spacing:.05em}' });
+  await page.evaluate(() => { S.days[todayKey()] = []; S.lite = false; S.focus = false; S.tab = 'meals'; render(); });
+  const rows = await page.evaluate(() => [...document.querySelectorAll('#main .prow.slim')].map((r) => {
+    const z = r.querySelector('[data-addmeal]'), n = r.querySelector('.pname'), zr = z.getBoundingClientRect(), nr = n.getBoundingClientRect(), rr = r.getBoundingClientRect();
+    return { n: n.textContent, nFit: n.scrollWidth <= n.clientWidth + 1, right: zr.left >= nr.right - 1, inRow: zr.right <= rr.right + 1 };
+  }));
+  expect(rows.length).toBeGreaterThan(2);
+  for (const r of rows) expect(r, r.n).toEqual({ n: r.n, nFit: true, right: true, inRow: true });
+  expect(errors).toEqual([]);
+});
+
 // Karta posiłku według „Wersji zwartej” (krok 9b, 26.11.2026), od T2b w Skupieniu: makra W6 w jednej linii, Zmień i Zjem w jednym wierszu, cele co najmniej 44 px
 test('plan dnia (Skupienie): makra W6 w jednej linii, Zmień i Zjem obok siebie i nieucięte, co najmniej 44 px, Zjem ze skutkiem', async ({ page }) => {
   const errors = await open(page);
