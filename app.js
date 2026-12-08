@@ -114,6 +114,23 @@ const ING={
   manna:{n:'Kasza manna (sucha)',k:353,p:9.4,f:1.2,c:74.8,fib:2.7,chip:'Kasza',s:'kasza manna',g:'c'},
   ananas:{n:'Ananas',k:46.4,p:0.1,f:0.1,c:10.7,fib:1.3,s:'ananas',g:'v'}
 };
+// S1 (08.12.2026): pora roku według kalendarza KOWR („Poradnik świadomego konsumenta” 2025, s. 60-61: wiosna III-V, lato VI-VIII, jesień IX-XI, zima XII-II;
+// jabłka i gruszki z przechowywania całoroczne, warzywa korzeniowe całoroczne, rukola i pieczarki poza kalendarzem). Poza sezonem: zamiennik (zam) albo ten sam mrożony (zam 'm', nazwa zn).
+// skl 2 = zwykle tylko w większym sklepie: reguła aplikacji, nie dane (mapa powiązań, wiersz S1).
+const SEZ_KOWR={truskawki:[[5,6,7,8],'owoce'],maliny:[[6,7,8],'owoce'],borowki:[[6,7,8],'owoce'],wisnie:[[6,7,8],'owoce'],sliwki:[[6,7,8,9,10,11]],
+  cukinia:[[6,7,8]],fasolka:[[6,7,8]],baklazan:[[6,7,8]],pomidor:[[6,7,8,9,10,11],'pom_puszka'],pomidorki:[[6,7,8,9,10,11],'pom_puszka'],ogorek:[[6,7,8,9,10,11]],papryka:[[6,7,8,9,10,11]],
+  dynia:[[9,10,11],'m','Dynia mrożona'],brokul:[[6,7,8],'m','Brokuł mrożony'],szpinak:[[3,4,5],'m','Szpinak mrożony'],rzodkiewka:[[3,4,5]],salata:[[3,4,5,6,7,8]],
+  kapusta:[[9,10,11,12,1,2,3,4,5]],por:[[9,10,11,12,1,2,3,4,5]]};
+Object.entries(SEZ_KOWR).forEach(([id,[sez,zam,zn]])=>Object.assign(ING[id],{sez},zam?{zam}:{},zn?{zn}:{}));
+['halloumi','krewetki','granat','tofu','pesto_pom','suszone_pom','chia','bulgur','pstrag','szynka_dojrz'].forEach(id=>{ING[id].skl=2});
+function sezOn(){return S.sez!==false}
+function ingOff(id){const g=ING[id];return sezOn()&&!!g.sez&&!g.sez.includes(new Date().getMonth()+1)}
+function ingNow(id){return ingOff(id)&&ING[id].zam&&ING[id].zam!=='m'?ING[id].zam:id}
+function ingName(id){return ingOff(id)&&ING[id].zam==='m'?ING[id].zn:ING[ingNow(id)].n}
+function sezBad(m){return sezOn()&&m.ing.some(([i])=>ING[i].skl===2||(ingOff(i)&&!ING[i].zam))}
+function sezPlan(ids){const o=[...new Set(ids.flatMap(id=>MEALS.find(m=>m.id===id).ing.map(x=>x[0])).filter(i=>ingOff(i)&&ING[i].zam).map(ingName))];const mo=new Date().getMonth()+1,pora=mo>=3&&mo<=5?'Wiosną':mo>=6&&mo<=8?'Latem':mo>=9&&mo<=11?'Jesienią':'Zimą';return o.length?`<p class="small muted psez">${pora} w planie: ${o.map(n=>n.charAt(0).toLowerCase()+n.slice(1)).join(', ')}</p>`:''}
+function sezLine(m){const o=[...new Set(m.ing.map(x=>x[0]).filter(i=>ingOff(i)&&ING[i].zam).map(ingName))];if(!o.length)return '';const mo=new Date().getMonth()+1,pora=mo>=3&&mo<=5?'Wiosną':mo>=6&&mo<=8?'Latem':mo>=9&&mo<=11?'Jesienią':'Zimą';
+  return `<span class="small muted psez">${pora}: ${o.map(n=>n.charAt(0).toLowerCase()+n.slice(1)).join(', ')}</span>`}
 
 // ---------- Dane: posiłki. Trzeci element 1 = źródło węglowodanów, skalowane pod trening ----------
 const MEALS=[
@@ -510,13 +527,17 @@ function measHtml(part){
 }
 // Plan dnia według profilu: przy IO danie spoza reguły zamienia się na danie tego samego rodzaju, które ją spełnia,
 // najpierw w tym samym rytmie (obiad do 20 min w dni robocze, od 25 min w weekend), potem najbliższe kalorycznie
-function planFor(dw){const base=PLAN[dw];if(!((S.prof||{}).cond||{}).io)return base.slice();const we=[0,6].includes(dw),kc=m=>macros(m,1,1).k;
-  return base.map(id=>{const m=MEALS.find(x=>x.id===id);if(ioFit(m,macros(m,1,1)))return id;const off=o=>o.t==='obiad'&&(we?o.min<25:o.min>20)?1:0;
-    const c=MEALS.filter(o=>o.t===m.t&&!o.q&&!base.includes(o.id)&&ioFit(o,macros(o,1,1))).sort((a,b)=>off(a)-off(b)||Math.abs(kc(a)-kc(m))-Math.abs(kc(b)-kc(m))||a.id.localeCompare(b.id));return c.length?c[0].id:id})}
+function planFor(dw,noSez){const base=PLAN[dw],io=!!((S.prof||{}).cond||{}).io,we=[0,6].includes(dw),kc=m=>macros(m,1,1).k,off=o=>o.t==='obiad'&&(we?o.min<25:o.min>20)?1:0;
+  const pick=(m,ids,ok)=>{const c=MEALS.filter(o=>o.t===m.t&&!o.q&&!ids.includes(o.id)&&ok(o)).sort((a,b)=>off(a)-off(b)||Math.abs(kc(a)-kc(m))-Math.abs(kc(b)-kc(m))||a.id.localeCompare(b.id));return c.length?c[0].id:m.id};
+  const fitIO=o=>!io||ioFit(o,macros(o,1,1)),ids=base.slice();
+  // IO: danie spoza reguły na danie tego samego rodzaju, które ją spełnia; S1: danie z produktem poza sezonem bez zamiennika albo z większego sklepu na takie bez nich
+  ids.forEach((id,i)=>{const m=MEALS.find(x=>x.id===id);if(io&&!fitIO(m))ids[i]=pick(m,base,o=>fitIO(o))});
+  if(sezOn()&&!noSez)ids.forEach((id,i)=>{const m=MEALS.find(x=>x.id===id);if(sezBad(m))ids[i]=pick(m,ids,o=>fitIO(o)&&!sezBad(o))});
+  return ids}
 function planIds(){const sw=(S.swaps||{})[todayKey()]||{};return planFor(new Date().getDay()).map((id,i)=>sw[i]||id)}
-function shopAgg(){const agg={};for(const d of [0,1,2,3,4,5,6])planFor(d).forEach(id=>MEALS.find(m=>m.id===id).ing.forEach(([i,g])=>{agg[i]=(agg[i]||0)+g}));return agg}
+function shopAgg(){const agg={};for(const d of [0,1,2,3,4,5,6])planFor(d).forEach(id=>MEALS.find(m=>m.id===id).ing.forEach(([i,g])=>{const n=ingNow(i);agg[n]=(agg[n]||0)+g}));return agg}
 function shopKeys(){const agg=shopAgg();return Object.keys(ING).filter(i=>agg[i])}
-function shopLines(){const agg=shopAgg();return Object.keys(ING).filter(i=>agg[i]).map(i=>i==='jajko'?`Jajka: ${Math.ceil(agg[i]/60)} szt.`:`${ING[i].n}: ${Math.ceil(agg[i]/10)*10} g`)}
+function shopLines(){const agg=shopAgg();return Object.keys(ING).filter(i=>agg[i]).map(i=>i==='jajko'?`Jajka: ${Math.ceil(agg[i]/60)} szt.`:`${ingName(i)}: ${Math.ceil(agg[i]/10)*10} g`)}
 function shopHtml(){const L=shopLines(),K=shopKeys();return `<details class="fold" id="zakupy" data-fold="zakupy"${OPEN_F.has('zakupy')?' open':''}><summary>${shopHead()} (${L.length} pozycji)</summary><div class="panel">`+L.map((l,i)=>{const [a,b]=l.split(': ');return `<div class="entry"><span class="txt">${a}${promoNote(K[i])}</span><span class="val">${b}</span></div>`}).join('')+'</div><p class="small muted" style="padding:0 16px">Ilości dla 7 dni planu, bez zamian i bez dodatkowych porcji węglowodanów po treningu. Przyprawy, sól i cytryna poza listą.</p><p style="padding:0 16px 12px"><button class="btn ghost" data-shop="1">Kopiuj listę</button></p>'+promoHtml()+'</details>'}
 // ---------- Zakupy z promocji (brief 18.11.2026): osoba sama ogląda gazetkę i wkleja fragment; Miara rozpoznaje go lokalnie, nic nie pobiera
 // z sieci i zapisuje tylko pozycje zatwierdzone przez osobę. Wklejony tekst nie trafia do stanu, kopii ani localStorage (tylko PROMO_PENDING). ----------
@@ -683,18 +704,18 @@ function planHtml(){
   // T2b (makieta M2 wariant A): w całej Miarze opis dnia, zasada i podsumowanie planu w zwiniętym „Plan dnia: liczby”, „Mam ochotę” pod planem
   let h=(S.focus?sos:'')+repeatHtml()+'<h2 id="plan">Dziś według planu</h2>'+(S.focus?note+zasHtml('posilki'):'')+'<div class="panel">';
   const pk=ids.map(id=>macros(MEALS.find(m=>m.id===id),cm,por,dopOf(id))),tk=pk.reduce((a,b)=>a+b.k,0),tp=pk.reduce((a,b)=>a+b.p,0),tf=pk.reduce((a,b)=>a+b.fib,0),tfNA=pk.some(b=>b.fibNA),room=targetKcal()-tk;
-  const base=planFor(new Date().getDay()),orig=PLAN[new Date().getDay()];
+  const base=planFor(new Date().getDay()),orig=PLAN[new Date().getDay()],ioP=planFor(new Date().getDay(),true); // zamiana sezonowa bez etykiety (S1 wariant A)
   // Karta posiłku według „Wersji zwartej” (krok 9b, 26.11.2026): nazwa i kcal w jednym wierszu, makra W6, Zmień i Zjem obok siebie;
   // Zjem pokazuje skutek przed zapisem (Z4): ile zostanie do celu, a po przekroczeniu neutralnie „razem X z Y” (Z6)
   const eaten=ms.reduce((a,e)=>a+e.k,0),goal=targetKcal();
   const rows=ids.map((id,i)=>{const m=MEALS.find(x=>x.id===id),dj=dopOf(id),x=macros(m,cm,por,dj),dz=dj?((((S.adj||{})[todayKey()]||{})[id])?', zmienione dziś':', Twoja wersja'):'',done=logged.has(id),lk=goal-eaten-x.k,sub=lk>=0?`zostanie ${fmt(lk)} kcal`:`razem ${fmt(eaten+x.k)} z ${fmt(goal)} kcal`;
     // T2b (07.12.2026, makieta M2 wariant A): wiersz planu: pora, nazwa, kcal i Zjem; makra, „Zmień”, „Dopasuj” i „zostanie N kcal” w przepisie (dotknięcie nazwy).
     // W Skupieniu jedno danie na wierzchu zostaje pełną kartą (krok 9b): makra W6, Zmień i Zjem ze skutkiem (Z4).
-    const lab=`${SLOT_T[m.t]}${m.t==='kolacja'&&postTrain()?', po treningu':''}${id!==base[i]?', Twój wybór':base[i]!==orig[i]?', dopasowane do IO':''}${rec&&rec.id===id?', polecane teraz':''}${dz}`;
+    const lab=`${SLOT_T[m.t]}${m.t==='kolacja'&&postTrain()?', po treningu':''}${id!==base[i]?', Twój wybór':ioP[i]!==orig[i]&&base[i]===ioP[i]?', dopasowane do IO':''}${rec&&rec.id===id?', polecane teraz':''}${dz}`;
     if(!S.focus)return `<div class="entry prow slim${ATE_FLASH===id?' ate':''}"><div class="pmain"><span class="small muted">${lab}</span><button class="linkbtn pname" data-recipe="${id}">${m.n}</button><span class="pk"><b>${fmt(x.k)}</b> kcal</span></div>${eatBtn(id,'Zjem','','')}${eatLine(id)}</div>`;
-    return `<div class="entry prow${ATE_FLASH===id?' ate':''}"><div class="ptop"><span class="small muted">${lab}</span></div><div class="prow2"><button class="linkbtn pname" data-recipe="${id}">${m.n}</button><span class="pk"><b>${fmt(x.k)}</b> kcal</span></div><button class="dopbtn" data-dop="${esc(id)}"><span class="sr">Dopasuj makro dania: ${esc(m.n)}. </span>${macChips(x)}${(S.seenNew||{}).dop?'':'<span class="nowe" aria-hidden="true">NOWE</span>'}</button><div class="pbot">${done?'<span class="pz" aria-hidden="true"></span>':`<button class="btn ghost pz" data-swap="${i}">Zmień</button>`}${eatBtn(id,'Zjem','',done?'':sub)}</div>${eatLine(id)}</div>`});
+    return `<div class="entry prow${ATE_FLASH===id?' ate':''}"><div class="ptop"><span class="small muted">${lab}</span></div><div class="prow2"><button class="linkbtn pname" data-recipe="${id}">${m.n}</button><span class="pk"><b>${fmt(x.k)}</b> kcal</span>${sezLine(m)}</div><button class="dopbtn" data-dop="${esc(id)}"><span class="sr">Dopasuj makro dania: ${esc(m.n)}. </span>${macChips(x)}${(S.seenNew||{}).dop?'':'<span class="nowe" aria-hidden="true">NOWE</span>'}</button><div class="pbot">${done?'<span class="pz" aria-hidden="true"></span>':`<button class="btn ghost pz" data-swap="${i}">Zmień</button>`}${eatBtn(id,'Zjem','',done?'':sub)}</div>${eatLine(id)}</div>`});
   const tot=`<p class="small muted" style="padding:0 16px 12px">Plan dnia: ${fmt(tk)} kcal, ${fmt(tp)} g białka i ${tfNA?'co najmniej ':''}${fmt(tf)} g błonnika (EFSA: 25 g dziennie) przy celu ${fmt(targetKcal())} kcal${tgtApx()?' ('+tgtApx()+')':''}.${room>=50?` Zostaje ok. ${fmt(room)} kcal na dodatek albo większą porcję.`:''}</p>`;
-  if(!S.focus)return h+rows.join('')+'</div>'+fold('plandzien','Plan dnia: liczby',note+zasHtml('posilki')+tot)+sos;
+  if(!S.focus)return h+rows.join('')+'</div>'+fold('plandzien','Plan dnia: liczby',note+(sezOn()?`<p class="small muted">Plan na ${['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'][new Date().getMonth()]}: dania z produktów w sezonie i z każdego marketu. Poza sezonem owoce mrożone i pomidory z puszki.</p>${sezPlan(ids)}`+srcHtml('kowr'):'')+zasHtml('posilki')+tot)+sos;
   // Skupienie (F1c, rada 23.11.2026): na wierzchu jedno danie: zapisane przed chwilą (zostaje w oknie „Cofnij”), polecane teraz albo pierwsze niezjedzone; reszta i podsumowanie dnia zwinięte
   const g=wpGrace(),fresh=id=>{const a=ACTS['meal:'+id];return !!a&&!a.end&&(!a.live||a.live())&&Date.now()-a.at<g};
   let top=ids.findIndex(fresh);if(top<0&&rec)top=ids.indexOf(rec.id);if(top<0)top=ids.findIndex(id=>!logged.has(id));
@@ -1781,7 +1802,7 @@ document.addEventListener('click',e=>{const s=e.target&&e.target.closest&&e.targ
 // ---------- Kopia danych: eksport i import pliku (np. przez iCloud Drive) ----------
 const BK_SKIP=['imp','tab','introStep','sosStep','sosTrig','recipe','recipeBack','labSel'];
 // Kopia bez danych o zdrowiu: lista tego, co zostaje; każde nowe pole stanu jest domyślnie pomijane (rada 09.11.2026, kopia bez danych o zdrowiu)
-const BK_NH_KEEP=['toastLen','tips','discreet','pet','prices','ord','shopDay','stores','promos','lite','unlock','unlockAt','unlockSnooze','pmLeft','vibr','petNames','focus','still'];
+const BK_NH_KEEP=['toastLen','tips','discreet','pet','prices','ord','shopDay','stores','promos','lite','unlock','unlockAt','unlockSnooze','pmLeft','vibr','petNames','focus','still','sez'];
 let BK_PENDING=null;
 function bkBuild(noHealth){let d=JSON.parse(JSON.stringify(S));BK_SKIP.forEach(k=>delete d[k]);if(d.kopia)delete d.kopia.token;if(d.knee){d.knee.tmpPain=null;d.knee.tmpCramp=null}if(noHealth){const o={};BK_NH_KEEP.forEach(k=>{if(k in d)o[k]=d[k]});d=o}return JSON.stringify({app:'talerz-i-trening',v:1,created:new Date().toISOString(),noHealth:!!noHealth,data:d})}
 function bkParse(text){try{const o=JSON.parse(text);if(!o||o.app!=='talerz-i-trening'||o.v!==1||!o.data||typeof o.data!=='object'||Array.isArray(o.data))return null;return o}catch(e){return null}}
@@ -1805,7 +1826,7 @@ document.addEventListener('change',e=>{const t=e.target;if(!t||t.id!=='bk_file'|
 
 // ---------- Stan ----------
 const LS='talerz-trening-v1';
-const DEF={petNames:1,focus:false,still:false,frame:{wrist:'',ankle:''},kg:'70',cm:'165',age:'35',sex:'K',goal:'66,5',touched:{},wizyta:{hp:'brak'},sygSeen:{},wizList:[],suppTake:[],goalWay:'proc',goalRule:null,waistGoal:'',loc:'all',muscle:false,muscleAuto:true,muscleAutoLast:null,bmiCut:'auto',korekta:true,tab:'meals',
+const DEF={petNames:1,focus:false,still:false,frame:{wrist:'',ankle:''},kg:'70',cm:'165',age:'35',sex:'K',goal:'66,5',touched:{},wizyta:{hp:'brak'},sygSeen:{},wizList:[],suppTake:[],goalWay:'proc',goalRule:null,waistGoal:'',sez:true,loc:'all',muscle:false,muscleAuto:true,muscleAutoLast:null,bmiCut:'auto',korekta:true,tab:'meals',
   f:{type:'obiad',chips:{},tags:{},minP:0,maxK:1000,maxC:130,carb:'auto',portion:1,sort:'p',noeq:[]},
   tr:{wmin:'',wk:'',cat:'silownia',opt:{silownia:'nogi',plywanie:'kraul1',inne:'nordic'},bMode:'marsz',speed:'5',grade:'3',sMode:'w',watts:'100',sClass:'spin',min:'45'},
   days:{},swaps:{},cel:null,modeKeep:'',mob:{done:{}},plan:{items:[],done:{}},insole:{days:{},pain:{}},gut:{},tmpPlan:{n:'',dose:'',days:[1,2,3,4,5,6,0]},hab:{},urges:{},meas:{},labs:[],labSel:'tsh',onb:false,introStep:0,reviews:{},pet:null,lite:false,unlock:[],unlockAt:'',unlockSnooze:'',body:false,once:false,toastLen:'std',pmLeft:false,vibr:true,ord:{dish:'sushi',sushi:12,kurczak:5,tofu:'1',alt:false,add:{}},prof:{cond:{},pill:''},tips:{},pain:{},cardsOk:{},discreet:false,consent:null,kopia:null,visit:null,petSeen:[],petCeleb:null,krok:null,guide:{hidden:false,dataOk:false,seenPet:false},legs:{},lip:false,mode:'redukcja',maintRef:0,maintSince:'',knee:{start:'',sessions:[],morning:{},days:[2,4,6],tmpPain:null,tmpCramp:null},wi:{snack:0,steps:0,train:0},chMode:'wspolpraca',bkNoHealth:false,lastBackup:'',prices:{twarog:{p:'',g:'250'},jajka:{p:'',g:'600'},skyr:{p:'',g:'150'},kurczak:{p:'',g:'1000'},soczewica:{p:'',g:'400'},tunczyk:{p:'',g:'120'},tofu:{p:'',g:'180'},wpc:{p:'',g:'700'}},shopDay:null,stores:[],promos:[],sosStep:'trig',sosTrig:'',ifthen:'Jeśli w pracy czuję stres i ochotę na przekąskę, to najpierw piję herbatę i wychodzę na 5 minut, a potem, jeśli dalej chcę, jem przygotowaną przekąskę białkową.'};
@@ -2137,7 +2158,7 @@ function kcal(sp,min){
 function carbMult(){if(S.f.carb!=='auto')return num(S.f.carb);const n=trainNet();return n>=300?1.5:(n>=150?1.25:1)}
 function macros(m,cm,por,adj){
   let k=0,p=0,f=0,c=0,fib=0,fibNA=false;
-  const items=m.ing.map(([id,g,isC])=>{const gg=g*(isC?cm:1)*por*((adj&&adj[id])||1),i=ING[id];k+=i.k*gg/100;p+=i.p*gg/100;f+=i.f*gg/100;c+=i.c*gg/100;if(typeof i.fib==='number')fib+=i.fib*gg/100;else fibNA=true;return {n:i.n,g:gg,isC:!!isC}});
+  const items=m.ing.map(([id,g,isC])=>{const gg=g*(isC?cm:1)*por*((adj&&adj[id])||1),i=ING[ingNow(id)];k+=i.k*gg/100;p+=i.p*gg/100;f+=i.f*gg/100;c+=i.c*gg/100;if(typeof i.fib==='number')fib+=i.fib*gg/100;else fibNA=true;return {n:ingName(id),g:gg,isC:!!isC}});
   return {k,p,f,c,fib,fibNA,items};
 }
 // ---------- Dopasuj danie (P1, makieta zaakceptowana 26.11.2026; plan rada/plany/2026-11-27-wdrozenie-posilki-trening-plan.md) ----------
@@ -2396,6 +2417,7 @@ function auraDays(){return Object.entries(S.pain||{}).filter(([k,p])=>p&&p.aura&
 function urges3(){return [0,1,2].reduce((a,i)=>a+((S.urges||{})[nAgo(i)]||[]).length,0)}
 // ---------- Źródła sprawdzone 08.11.2026 (rada/2026-11-08_zrodla.md): link otwarty w sesji, wartość zgodna z cytatem ----------
 const SRC={
+  kowr:['https://www.kupujswiadomie.gov.pl/wp-content/uploads/2026/02/Poradnik_Swiadomego_Konsumenta.pdf','KOWR: Poradnik świadomego konsumenta 2025, s. 60-61'],
   bhfw:['https://www.bhf.org.uk/informationsupport/heart-matters-magazine/medical/measuring-your-waist','BHF: pomiar talii'],
   nhsthy:['https://www.nhs.uk/conditions/underactive-thyroid-hypothyroidism/treatment/','NHS: niedoczynność tarczycy, leczenie'],
   nhslip:['https://www.nhs.uk/conditions/lipoedema/','NHS: lipodemia'],
@@ -3324,6 +3346,7 @@ ${S.sex==='K'?`<div class="field"><label for="lip">Śledź objawy nóg (lipodemi
   h+=bkHtml()+nextHtml('set')+`<details class="fold" data-fold="set_more"${OPEN_F.has('set_more')?' open':''}><summary>Więcej ustawień</summary>`;
   h+='<h2 id="wpisy">Wpisy</h2>'+seg([['prosty','Prosty'],['skup','Skupienie'],['cala','Cała Miara']],S.focus?'skup':S.lite?'prosty':'cala','view','','Mój dzień')+'<p class="small muted">Skupienie pokazuje jedną rzecz naraz, bez wskazówek i ruchu; dane zostają przy każdym widoku.</p>';
   h+=`<div class="panel"><div class="field"><label for="still">Bez ruchu</label><input type="checkbox" class="switch" id="still" data-k="still" ${S.still?'checked':''}></div></div><p class="small muted">Bez animacji w całej Miarze, a w Skupieniu zawsze.</p>`;
+  h+=`<div class="panel"><div class="field"><label for="sez">Plan według pory roku i zwykłego sklepu</label><input type="checkbox" class="switch" id="sez" data-k="sez" ${S.sez!==false?'checked':''}></div></div><p class="small muted">Poza sezonem plan bierze owoce mrożone i pomidory z puszki, a dania ze składnikami z większego sklepu zamienia na inne.</p>`;
   h+='<h2 id="komunikaty">Komunikaty</h2>'+seg([['std','Zwykły czas'],['long','Dłużej'],['stay','Do zamknięcia']],S.toastLen||'std','toastlen','','Czas wyświetlania komunikatów')+'<p class="small muted">Jak długo widać dymek po zapisie.</p>';
   h+=`<div class="panel"><div class="field"><label for="discreet">Tryb dyskretny: karty o migrenie i antykoncepcji tylko w Zdrowiu</label><input type="checkbox" class="switch" id="discreet" data-k="discreet" ${S.discreet?'checked':''}></div></div>`;
   h+=`<div class="panel"><div class="field"><label for="pmLeft">Przyciski − i + po lewej</label><input type="checkbox" class="switch" id="pmLeft" data-k="pmLeft" ${S.pmLeft?'checked':''}></div>${typeof navigator!=='undefined'&&typeof navigator.vibrate==='function'?`<div class="field"><label for="vibr">Wibracja po zapisie</label><input type="checkbox" class="switch" id="vibr" data-k="vibr" ${S.vibr!==false?'checked':''}></div>`:''}</div>`;
