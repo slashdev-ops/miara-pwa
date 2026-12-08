@@ -1,0 +1,53 @@
+// Trening wariant A (makieta miara-trening-zegarek.html, wybór 08.12.2026): „Zapisz trening” pod wynikiem (plan dnia i najczęstsze),
+// tydzień z obrysem planu i znakiem sauny, „Sauna” zwinięta jak joga; cele dotyku 44 px, bez przewijania w poziomie.
+const { test, expect } = require('@playwright/test');
+
+async function open(page) {
+  const errors = [];
+  page.on('pageerror', (e) => errors.push('strona: ' + e.message));
+  await page.clock.install({ time: new Date('2026-12-08T13:00:00') }); // wtorek: w planie pływanie 20 min i sauna
+  await page.goto('/index.html#demo-pokaz');
+  await page.waitForFunction(() => typeof render === 'function' && typeof S === 'object' && S.onb);
+  await page.evaluate(() => { SHEET = false; S.lite = false; S.focus = false; S.tab = 'train'; S.sex = 'K'; S.days[todayKey()] = []; render(); window.scrollTo(0, 0); });
+  return errors;
+}
+const noScrollX = (page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+
+test('Zapisz trening: plan dnia pod wynikiem, Zapisz z planu jednym dotknięciem, potem ✓; tydzień z planem pod listą', async ({ page }) => {
+  const errors = await open(page);
+  const log = page.locator('#main .trrep');
+  await expect(log.locator('h2')).toHaveText('Zapisz trening');
+  expect(await page.evaluate(() => { const r = document.querySelector('#main .hres'); let n = r.nextElementSibling; while (n && n.matches('.note.demo')) n = n.nextElementSibling; return n && n.classList.contains('trrep'); })).toBe(true);
+  await expect(log.locator('.trrow').first()).toContainText('Pływanie, kraul');
+  await expect(log.locator('.trrow').first()).toContainText('20 min, w planie na dziś, potem sauna');
+  for (const b of await page.locator('#main .trrep button').all()) { const r = await b.boundingBox(); expect(r.height).toBeGreaterThanOrEqual(44); expect(r.width).toBeGreaterThanOrEqual(44); }
+  const w = page.locator('#main .trweek');
+  await expect(w.locator('.hwd')).toHaveCount(7);
+  await expect(w.locator('.hpl')).toHaveCount(6);
+  await expect(w.locator('.hsa')).toHaveCount(3);
+  await expect(w.locator('.hwn')).toContainText('z 160 min (start: połowa czasu)');
+  expect(await noScrollX(page)).toBeLessThanOrEqual(0);
+  await page.locator('#main [data-trplan]').click();
+  await expect(page.locator('#main .hres .hbig')).toHaveText('20');
+  await expect(log.locator('.trok')).toHaveCount(1);
+  await expect(page.locator('#main [data-trplan]')).toHaveCount(0);
+  expect(await page.evaluate(() => S.days[todayKey()].at(-1).label)).toBe('Pływanie: kraul, średnio');
+  expect(errors).toEqual([]);
+});
+
+test('Sauna: Pokaż rozwija zasady z fokusem na Zwiń, zapis 15 min nie zmienia minut ruchu, znak sauny we wtorek pełny', async ({ page }) => {
+  const errors = await open(page);
+  const row = page.locator('#main section[aria-label="Sauna"]');
+  await expect(row).toContainText('10-20 min, nie po siłowni');
+  await row.locator('[data-saopen="1"]').click();
+  await expect(page.locator('#main [data-saopen="0"]')).toBeFocused();
+  await expect(page.locator('#main .trsauna')).toContainText('W ciąży: najpierw zapytaj lekarza');
+  for (const b of await page.locator('#main .trsauna button').all()) { const r = await b.boundingBox(); expect(r.height).toBeGreaterThanOrEqual(44); }
+  expect(await noScrollX(page)).toBeLessThanOrEqual(0);
+  await page.locator('#main [data-sauna]').click();
+  expect(await page.evaluate(() => S.days[todayKey()].map((e) => [e.label, e.min, e.net, e.sauna]))).toEqual([['Sauna', 15, 0, 1]]);
+  await expect(page.locator('#main .hres .hbig')).toHaveText('Dziś');
+  await expect(page.locator('#main .trweek .hsa.on')).toHaveCount(1);
+  await page.locator('#main [data-saopen="0"]').click();
+  expect(errors).toEqual([]);
+});
