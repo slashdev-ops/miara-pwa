@@ -1802,7 +1802,7 @@ document.addEventListener('click',e=>{const s=e.target&&e.target.closest&&e.targ
 // ---------- Kopia danych: eksport i import pliku (np. przez iCloud Drive) ----------
 const BK_SKIP=['imp','tab','introStep','sosStep','sosTrig','recipe','recipeBack','labSel'];
 // Kopia bez danych o zdrowiu: lista tego, co zostaje; każde nowe pole stanu jest domyślnie pomijane (rada 09.11.2026, kopia bez danych o zdrowiu)
-const BK_NH_KEEP=['toastLen','tips','discreet','pet','prices','ord','shopDay','stores','promos','lite','unlock','unlockAt','unlockSnooze','pmLeft','vibr','petNames','focus','still','sez'];
+const BK_NH_KEEP=['zegOn','toastLen','tips','discreet','pet','prices','ord','shopDay','stores','promos','lite','unlock','unlockAt','unlockSnooze','pmLeft','vibr','petNames','focus','still','sez'];
 let BK_PENDING=null;
 function bkBuild(noHealth){let d=JSON.parse(JSON.stringify(S));BK_SKIP.forEach(k=>delete d[k]);if(d.kopia)delete d.kopia.token;if(d.knee){d.knee.tmpPain=null;d.knee.tmpCramp=null}if(noHealth){const o={};BK_NH_KEEP.forEach(k=>{if(k in d)o[k]=d[k]});d=o}return JSON.stringify({app:'talerz-i-trening',v:1,created:new Date().toISOString(),noHealth:!!noHealth,data:d})}
 function bkParse(text){try{const o=JSON.parse(text);if(!o||o.app!=='talerz-i-trening'||o.v!==1||!o.data||typeof o.data!=='object'||Array.isArray(o.data))return null;return o}catch(e){return null}}
@@ -1826,7 +1826,7 @@ document.addEventListener('change',e=>{const t=e.target;if(!t||t.id!=='bk_file'|
 
 // ---------- Stan ----------
 const LS='talerz-trening-v1';
-const DEF={petNames:1,focus:false,still:false,frame:{wrist:'',ankle:''},kg:'70',cm:'165',age:'35',sex:'K',goal:'66,5',touched:{},wizyta:{hp:'brak'},sygSeen:{},wizList:[],suppTake:[],goalWay:'proc',goalRule:null,waistGoal:'',sez:true,loc:'all',muscle:false,muscleAuto:true,muscleAutoLast:null,bmiCut:'auto',korekta:true,tab:'meals',
+const DEF={zegOn:false,zeg:[],zegSeen:[],petNames:1,focus:false,still:false,frame:{wrist:'',ankle:''},kg:'70',cm:'165',age:'35',sex:'K',goal:'66,5',touched:{},wizyta:{hp:'brak'},sygSeen:{},wizList:[],suppTake:[],goalWay:'proc',goalRule:null,waistGoal:'',sez:true,loc:'all',muscle:false,muscleAuto:true,muscleAutoLast:null,bmiCut:'auto',korekta:true,tab:'meals',
   f:{type:'obiad',chips:{},tags:{},minP:0,maxK:1000,maxC:130,carb:'auto',portion:1,sort:'p',noeq:[]},
   tr:{wmin:'',wk:'',cat:'silownia',opt:{silownia:'nogi',plywanie:'kraul1',inne:'nordic'},bMode:'marsz',speed:'5',grade:'3',sMode:'w',watts:'100',sClass:'spin',min:'45'},
   days:{},swaps:{},cel:null,modeKeep:'',mob:{done:{}},plan:{items:[],done:{}},insole:{days:{},pain:{}},gut:{},tmpPlan:{n:'',dose:'',days:[1,2,3,4,5,6,0]},hab:{},urges:{},meas:{},labs:[],labSel:'tsh',onb:false,introStep:0,reviews:{},pet:null,lite:false,unlock:[],unlockAt:'',unlockSnooze:'',body:false,once:false,toastLen:'std',pmLeft:false,vibr:true,ord:{dish:'sushi',sushi:12,kurczak:5,tofu:'1',alt:false,add:{}},prof:{cond:{},pill:''},tips:{},pain:{},cardsOk:{},discreet:false,consent:null,kopia:null,visit:null,petSeen:[],petCeleb:null,krok:null,guide:{hidden:false,dataOk:false,seenPet:false},legs:{},lip:false,mode:'redukcja',maintRef:0,maintSince:'',knee:{start:'',sessions:[],morning:{},days:[2,4,6],tmpPain:null,tmpCramp:null},wi:{snack:0,steps:0,train:0},chMode:'wspolpraca',bkNoHealth:false,lastBackup:'',prices:{twarog:{p:'',g:'250'},jajka:{p:'',g:'600'},skyr:{p:'',g:'150'},kurczak:{p:'',g:'1000'},soczewica:{p:'',g:'400'},tunczyk:{p:'',g:'120'},tofu:{p:'',g:'180'},wpc:{p:'',g:'700'}},shopDay:null,stores:[],promos:[],sosStep:'trig',sosTrig:'',ifthen:'Jeśli w pracy czuję stres i ochotę na przekąskę, to najpierw piję herbatę i wychodzę na 5 minut, a potem, jeśli dalej chcę, jem przygotowaną przekąskę białkową.'};
@@ -3096,9 +3096,57 @@ function swHtml(){
 }
 function swTick(){clearInterval(SW_T);SW_T=0;if(!S.sw||swAsk())return;SW_T=setInterval(()=>{const el=document.getElementById('sw_t');if(!el||!S.sw){clearInterval(SW_T);SW_T=0;return}if(swAsk()){render();return}el.textContent=swFmt(swSec())},1000)}
 function trAddNow(at){const sp=spec(),m=num(S.tr.min);if(m<=0){toast('Wpisz czas w minutach');return}const k=kcal(sp,m),e={kind:'t',label:sp.label,min:m,gross:k.gross,net:k.net};day().push(e);PET.react('train');actDay('train',selKey(),[e],at);actGuide('Dodano do dnia')}
+// ---------- Treningi z zegarka (Z1, 08.12.2026, makieta miara-trening-zegarek.html, mapa 115) ----------
+// Bez serwera: zegarek zapisuje treningi w aplikacji Zdrowie, skrót w iPhonie zapisuje je do pliku, „Wczytaj z zegarka” czyta plik.
+// Format pliku to reguła Miary: rodzaj; start; czas; kalorie, jeden trening w wierszu (separator ; tabulator albo przecinek).
+// Z wiersza brane tylko te 4 pola (bez trasy GPS i innych danych). Treningi z ostatnich 7 dni czekają na „Dodaj” albo „Pomiń”.
+const ZEG_MON={sty:1,lut:2,mar:3,kwi:4,maj:5,cze:6,lip:7,sie:8,wrz:9,'paź':10,paz:10,lis:11,gru:12,jan:1,feb:2,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12};
+const ZEG_T=[[/interw|hiit|tabata/,'Interwały'],[/pływ|plyw|swim/,'Pływanie'],[/bieg|run/,'Bieg'],[/marsz|spacer|walk|hik|wędr/,'Marsz'],[/rower|kolar|cycl|bik|spin/,'Rower'],[/sił|sil|strength|weight/,'Siłownia'],[/wiosł|wiosl|rowing/,'Wioślarz'],[/orbit|ellip/,'Orbitrek'],[/joga|yoga/,'Joga']];
+function zegType(s){const t=String(s||'').toLowerCase();const m=ZEG_T.find(x=>x[0].test(t));return m?m[1]:'Trening z zegarka'}
+function zegDate(s){const t=String(s||'').trim().toLowerCase(),p2=n=>String(n).padStart(2,'0');let y,mo,d,h,mi,m;
+  if((m=t.match(/(\d{4})-(\d{1,2})-(\d{1,2})[ t,]+(\d{1,2}):(\d{2})/)))[y,mo,d,h,mi]=m.slice(1).map(Number);
+  else if((m=t.match(/(\d{1,2})\.(\d{1,2})\.(\d{4})[ ,]+(\d{1,2}):(\d{2})/)))[d,mo,y,h,mi]=m.slice(1).map(Number);
+  else if((m=t.match(/(\d{1,2})\s+([a-ząćęłńóśźż]+)\.?\s+(\d{4})(?:\s*,|\s+o)?\s+(\d{1,2}):(\d{2})/))&&ZEG_MON[m[2].slice(0,3)]){d=+m[1];mo=ZEG_MON[m[2].slice(0,3)];y=+m[3];h=+m[4];mi=+m[5]}
+  else return null;
+  if(!(mo>=1&&mo<=12&&d>=1&&d<=31&&h<=23&&mi<=59))return null;return {key:`${y}-${p2(mo)}-${p2(d)}`,hm:`${p2(h)}:${p2(mi)}`}}
+function zegMin(s){const t=String(s||'').trim().toLowerCase().replace(',','.');let m;
+  if((m=t.match(/^(\d+):(\d{2}):(\d{2})$/)))return Math.round(+m[1]*60+ +m[2]+ +m[3]/60);
+  if((m=t.match(/^(\d+):(\d{2})$/)))return Math.round(+m[1]+ +m[2]/60);
+  if(/\d\s*(h|godz)/.test(t)){const h=t.match(/(\d+(?:\.\d+)?)\s*(h|godz)/),mm=t.match(/(\d+)\s*min/);return Math.round((h?+h[1]*60:0)+(mm?+mm[1]:0))}
+  if((m=t.match(/^(\d+(?:\.\d+)?)\s*(s|sek)\w*$/)))return Math.round(+m[1]/60);
+  if((m=t.match(/^(\d+(?:\.\d+)?)\s*(min\w*)?$/)))return Math.round(+m[1]);
+  return NaN}
+function zegParse(text){const items=[],lines=String(text||'').split(/\r?\n/).filter(l=>l.trim());let bad=0;const lo=keyAgo(7),hi=todayKey();
+  lines.forEach((l,i)=>{const sep=l.includes(';')?';':l.includes('\t')?'\t':',',f=l.split(sep).map(x=>x.trim()),dt=zegDate(f[1]);
+    if(!dt){if(i>0)bad++;return}
+    const min=zegMin(f[2]),kc=String(f[3]||'').trim(),km=kc.match(/(\d+(?:[.,]\d+)?)/),kcal=kc===''?null:km?Math.round(+km[1].replace(',','.')):NaN;
+    if(!(min>=1&&min<=600)||(kcal!==null&&!(kcal>=0&&kcal<=3000))||dt.key<lo||dt.key>hi){bad++;return}
+    items.push({id:`${dt.key} ${dt.hm} ${min}`,key:dt.key,hm:dt.hm,min,kcal,label:zegType(f[0])})});
+  return {items,bad}}
+function zegLoad(text){const r=zegParse(text);S.zeg=S.zeg||[];S.zegSeen=S.zegSeen||[];const seen=new Set([...S.zegSeen,...S.zeg.map(p=>p.id)]);let nowe=0;
+  r.items.forEach(p=>{if(seen.has(p.id))return;seen.add(p.id);S.zeg.push(p);nowe++});S.zeg=S.zeg.slice(-20);save();return {nowe,bad:r.bad}}
+function zegSeen(id){S.zegSeen=[...(S.zegSeen||[]),id].slice(-200)}
+function zegDup(p){return (S.days[p.key]||[]).filter(isMove).find(e=>Math.abs(num(e.min)-p.min)<=Math.max(5,p.min*0.2))||null}
+function zegAdd(i){const p=(S.zeg||[])[i];if(!p)return;const k=p.kcal==null?0:p.kcal,e={kind:'t',label:p.label,min:p.min,gross:k,net:Math.max(0,Math.round(k-baseH()*p.min/60)),src:'zegarek',at:p.hm};
+  (S.days[p.key]=S.days[p.key]||[]).push(e);zegSeen(p.id);S.zeg.splice(i,1);save();if(typeof PET!=='undefined'&&PET.react)PET.react('train');toast(`Dodano: ${p.label}, ${fmt(p.min)} min`)}
+function zegSkip(i){const p=(S.zeg||[])[i];if(!p)return;zegSeen(p.id);S.zeg.splice(i,1);save()}
+function zegPl(n){return n===1?'trening':(n%10>=2&&n%10<=4&&(n%100<10||n%100>=20))?'treningi':'treningów'}
+function zegHtml(){const P=S.zeg||[],t=todayKey();let h='';
+  if(P.length)h+=`<section class="panel zegp" aria-label="Treningi z zegarka"><h2 class="trh">Z zegarka, czeka na zapis</h2>`+P.map((p,i)=>{const d=zegDup(p),dd=p.key===t?'dziś':`${+p.key.slice(8)}.${+p.key.slice(5,7)}`;
+    return `<div class="zegr"><div class="zegm"><b>${esc(p.label)}, ${fmt(p.min)} min</b> <span class="small muted">${dd} ${p.hm}${p.kcal!=null?`, ${fmt(p.kcal)} kcal z zegarka`:', bez kalorii'}</span>${d?`<span class="small zegd">Może już zapisany: ${esc(d.label)}, ${fmt(num(d.min))} min</span>`:''}</div><div class="zegb"><button class="btn small" data-zegadd="${i}">Dodaj</button><button class="btn ghost small" data-zegskip="${i}">Pomiń</button></div></div>`}).join('')+'</section>';
+  if(S.zegOn)h+=`<p class="zegl"><label for="zeg_file" class="btn ghost">Wczytaj z zegarka</label><input id="zeg_file" type="file" accept=".txt,.csv,text/plain,text/csv" class="vh"></p>`;
+  return h}
+function zegSetHtml(){return `<div class="panel" id="zegarek"><div class="field"><label for="zegOn">Treningi z zegarka</label><input type="checkbox" class="switch" id="zegOn" data-k="zegOn" ${S.zegOn?'checked':''}></div></div>`
+  +fold('zegskrot','Jak ustawić skrót w iPhonie',`<p class="small muted">Treningi z pliku czekają na górze Treningu na „Dodaj”. Miara bierze z pliku tylko rodzaj, start, czas i kalorie; dane zostają w telefonie.</p><ol class="zegol small">
+<li>Zegarek innej firmy niż telefon: w jego aplikacji włącz zapis treningów w aplikacji Zdrowie.</li>
+<li>Skróty, Automatyzacja, nowa automatyzacja. Z zegarkiem Apple: „Trening” i „kończy się”. Z innym zegarkiem: o stałej porze dnia, np. 21:00, albo uruchamiaj skrót ręcznie po treningu. Wyłącz pytanie przed uruchomieniem.</li>
+<li>Akcja „Find Health Samples” (znajdź próbki zdrowia): treningi z ostatnich 7 dni.</li>
+<li>Dla każdego treningu tekst w jednym wierszu: rodzaj; data rozpoczęcia; czas trwania; energia aktywna.</li>
+<li>Zapisz plik w aplikacji Pliki, np. Miara/treningi.txt, z zastępowaniem.</li>
+<li>W Miarze: Trening, „Wczytaj z zegarka”, wybierz ten plik.</li></ol><p class="small muted">Nazwy akcji w polskiej wersji mogą się różnić. Ten sam plik można wczytać wiele razy: treningi już dodane albo pominięte nie wracają.</p>`);}
 function renderTrain(){
   const t=S.tr,R=trRecent(),a=R[0];
-  let h=resHtml()+warmHtml();
+  let h=resHtml()+zegHtml()+warmHtml();
   if(YOGA_UI.run){document.getElementById('main').innerHTML=resHtml()+yogaHtml();yogaDraw();return}
   h+=yogaHtml()+swHtml();
   if(a)h+=`<section class="panel trrep"><h2 class="trh">Jak ostatnio</h2><p class="trl"><b>${esc(trShort(a.label))}, ${fmt(num(a.min))} min</b> <span class="small muted">ok. ${fmt(num(a.net))} kcal netto</span></p>`
@@ -3343,7 +3391,7 @@ function renderSet(){
 ${S.sex==='K'?`<div class="field"><label for="lip">Śledź objawy nóg (lipodemia)</label><input type="checkbox" class="switch" id="lip" data-k="lip" ${S.lip?'checked':''}></div>`:''}</div>
   <p class="small muted">Korekta liczy spoczynek w kaloriach z treningu ze wzoru dla Twojej płci, wieku i wagi.</p>${whyFold('korekta','<p>Korekta liczy spoczynek wzorem Mifflina-St Jeora zamiast stałego 1 kcal na kg na godzinę. Dla kobiet zwykle daje niższe wyniki (wniosek z definicji MET, niesprawdzony pomiarem).</p>')}
   <div class="note">${wskTxt()} Spoczynkowe zużycie energii ok. ${fmt(rmr())} kcal na dobę.</div>`;
-  h+=bkHtml()+nextHtml('set')+`<details class="fold" data-fold="set_more"${OPEN_F.has('set_more')?' open':''}><summary>Więcej ustawień</summary>`;
+  h+=bkHtml()+zegSetHtml()+nextHtml('set')+`<details class="fold" data-fold="set_more"${OPEN_F.has('set_more')?' open':''}><summary>Więcej ustawień</summary>`;
   h+='<h2 id="wpisy">Wpisy</h2>'+seg([['prosty','Prosty'],['skup','Skupienie'],['cala','Cała Miara']],S.focus?'skup':S.lite?'prosty':'cala','view','','Mój dzień')+'<p class="small muted">Skupienie pokazuje jedną rzecz naraz, bez wskazówek i ruchu; dane zostają przy każdym widoku.</p>';
   h+=`<div class="panel"><div class="field"><label for="still">Bez ruchu</label><input type="checkbox" class="switch" id="still" data-k="still" ${S.still?'checked':''}></div></div><p class="small muted">Bez animacji w całej Miarze, a w Skupieniu zawsze.</p>`;
   h+=`<div class="panel"><div class="field"><label for="sez">Plan według pory roku i zwykłego sklepu</label><input type="checkbox" class="switch" id="sez" data-k="sez" ${S.sez!==false?'checked':''}></div></div><p class="small muted">Poza sezonem plan bierze owoce mrożone i pomidory z puszki, a dania ze składnikami z większego sklepu zamienia na inne.</p>`;
@@ -3701,6 +3749,8 @@ document.addEventListener('click',e=>{
   else if(d.bmode){S.tr.bMode=d.bmode;if(d.bmode==='bieg'&&num(S.tr.speed)<8)S.tr.speed='8';if(d.bmode==='marsz'&&num(S.tr.speed)>6.5)S.tr.speed='5'}
   else if(d.smode){S.tr.sMode=d.smode}
   else if(d.sclass){S.tr.sClass=d.sclass}
+  else if(d.zegadd!=null){zegAdd(+d.zegadd);render();return}
+  else if(d.zegskip!=null){zegSkip(+d.zegskip);render();return}
   else if(d.addwatch){const m=num(S.tr.min),w=num(S.tr.wk);if(!(m>=1&&m<=600)){toast('Wpisz czas w minutach',{focus:'f_tr.min'});return}if(!(w>=10&&w<=3000)){toast('Wpisz kalorie z zegarka, od 10 do 3000',{focus:'f_tr.wk'});return}const e={kind:'t',label:'Trening z zegarka',min:m,gross:w,net:Math.max(0,Math.round(w-baseH()*m/60)),src:'zegarek'},wk=S.tr.wk;day().push(e);S.tr.wk='';PET.react('train');actDay('watch',selKey(),[e],at,()=>{S.tr.wk=wk});actGuide('Dodano do dnia');return}
   else if(d.dayplan){const lg=new Set(day().filter(e=>e.kind==='m').map(e=>e.id)),es=planIds().filter(id=>!lg.has(id)&&lg.add(id)).map(id=>{const m=MEALS.find(x=>x.id===id),x=macros(m,carbMult(),num(S.f.portion)||1);return {kind:'m',id,label:m.n,k:x.k,p:x.p,f:x.f,c:x.c,...FIBE(x),plan:true}});es.forEach(e=>day().push(e));const n=es.length;
     if(!n){toast('Plan na dziś jest już zapisany');return}PET.react('meal');actDay('plan',selKey(),es,at);actGuide(`Dodano ${n} ${n===1?'posiłek':'posiłki'} z planu, wartości szacunkowe`);return}
@@ -3935,6 +3985,7 @@ document.addEventListener('focusout',e=>{const el=e.target,k=el.dataset&&el.data
   else{const c=checkNum(k,el.value);if(c.s!==el.value){setPath(k,c.s);el.value=c.s}
     if(/^meas\.[^.]+\.w$/.test(k)&&num(c.s)>0)PET.react('weigh');if(/^meas\.[^.]+\.sleep$/.test(k)&&num(c.s)>=7)PET.react('sleepok');if(/^(meas\.[^.]+\.ffm|cm)$/.test(k))muscleToast();{const pv=EDIT&&EDIT.k===k&&EDIT.v!=null&&String(EDIT.v).trim()!==''?checkNum(k,String(EDIT.v)).s:'';petHealth(k,c.s,pv)}}
   EDIT=null;save();setTimeout(()=>{const a=document.activeElement;if(!(a&&a.dataset&&a.dataset.k))renderKeep(fieldNow(el))},0)});
+document.addEventListener('change',e=>{const t=e.target;if(!t||t.id!=='zeg_file'||!t.files||!t.files[0])return;const f=t.files[0];if(f.size>1e6){t.value='';toast('Plik za duży: do 1 MB');return}const r=new FileReader();r.onload=()=>{const o=zegLoad(String(r.result));t.value='';render();toast(o.nowe?`Z zegarka: ${o.nowe} ${zegPl(o.nowe)} do zapisu`:'Brak nowych treningów w pliku'+(o.bad?`, pominięte wiersze: ${o.bad}`:''))};r.readAsText(f)});
 document.addEventListener('change',e=>{if(e.target.dataset&&e.target.dataset.labsel){S.labSel=e.target.value;save();render()}});
 // Wybór składnika w propozycji z wklejenia: tylko w PROMO_PENDING, bez przerysowania
 document.addEventListener('change',e=>{const t=e.target;if(!t||!t.dataset||t.dataset.promoing==null||!PROMO_PENDING)return;const p=PROMO_PENDING[+t.dataset.promoing];if(p)p.ing=ING[t.value]?t.value:''});

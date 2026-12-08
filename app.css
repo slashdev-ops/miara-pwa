@@ -1042,3 +1042,6 @@ body.entered #main > *{transition:opacity .32s ease}
 .teraz .tdone{margin:4px 16px 12px}
 .entry.wyj{display:block;padding:10px 12px}.wyj p{margin:0 0 4px}.wyjh{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px}
 .wyjs{font-size:13px;font-weight:600;padding:2px 8px;border-radius:var(--pill);border:1px solid var(--line)}
+/* Z1 treningi z zegarka (08.12.2026) */
+.zegp{padding:8px 16px 12px}.zegr{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:8px 0;border-top:1px solid var(--line)}.zegp .trh+.zegr{border-top:0}
+.zegm{flex:1 1 180px;min-width:0;display:flex;flex-direction:column;gap:2px;overflow-wrap:anywhere}.zegb{display:flex;gap:8px}.zegd{font-weight:600}.zegl{margin:0 0 16px}.zegol{padding-left:20px;margin:8px 0}.zegol li{margin:6px 0}
