@@ -90,6 +90,7 @@ test('kafelki: karta Dziś, wybór 4 gatunków zwierzaka, skala nóg i tydzień 
 
 for (const w of [320, 390]) for (const scheme of ['light', 'dark']) {
   test(`kafelki ${w}px ${scheme}: przełączenie wyboru nie zmienia rozmiaru, wybrany wypełniony (W2) z ✓ i pogrubieniem`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' }); // bez przejść: stan wybrany od razu, bez stałego czekania
     await open(page, '#demo-prosty', w, scheme);
     for (const sel of ['#lite [data-lite^="redz:"]', '#lite [data-lite^="feel:"]']) {
       const loc = page.locator(sel), n = await loc.count();
@@ -98,7 +99,7 @@ for (const w of [320, 390]) for (const scheme of ['light', 'dark']) {
         const before = await b.boundingBox();
         await b.click();
         const b2 = page.locator(sel).nth(i);
-        await page.waitForTimeout(300); // przejście box-shadow .15 s
+        await expect(b2).toHaveAttribute('aria-pressed', 'true');
         const after = await b2.boundingBox();
         expect(Math.abs(after.width - before.width), sel + i).toBeLessThanOrEqual(1);
         expect(Math.abs(after.height - before.height), sel + i).toBeLessThanOrEqual(1);

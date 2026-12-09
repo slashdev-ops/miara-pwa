@@ -4040,7 +4040,7 @@ tryc('polecane: „N min ⌄” otwiera − / + co 5 min (5-600), „Zapisz N mi
   click({ trstep: '1', by: '5' }); click({ trstep: '1', by: '5' }); const o2 = LOGP(mainHtml()); click({ trrec: '1' });
   const e = (T.S().days[dk(0)] || []).at(-1) || {}, b = vm.runInContext('baseH', sandbox)(), after = LOGP(mainHtml());
   view('train', TRD({ mode: 'redukcja', trPlan: false, days: {} })); click({ trmin: '0' }); for (let i = 0; i < 20; i++) click({ trstep: '0', by: '-5' }); const lo = LOGP(mainHtml());
-  click({ trmin: '0' });
+  click({ trmin: '0' }); vm.runInContext('TR_UI.min = {}', sandbox); // minuty ustawione w teście nie mogą przejść do kolejnych testów
   return o.includes('data-trmin="1" aria-expanded="true"') && o.includes('class="trmenu"') && o.includes('aria-label="5 minut więcej"') && o.includes(`Zapisz ${r.min} min`)
     && o.includes('<b>Dlaczego?</b>') && o.includes('class="srcl"') && o.includes('data-trhide="1"') && o2.includes(`Zapisz ${r.min + 10} min`)
     && e.label === r.l && e.min === r.min + 10 && Math.round(e.net) === Math.round((r.met - 1) * b * (r.min + 10) / 60) && !after.includes('class="trmenu"')
