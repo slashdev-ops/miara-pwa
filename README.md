@@ -44,7 +44,7 @@ Ekran postępu pokazuje dzień, tydzień i całość od startu z odznakami kamie
 na danych przykładowych, bez zapisu w telefonie.
 
 Stan zwierzaka nie jest zapisywany: liczy go czysta funkcja `PET.state(ctx)` w `pet.js` z danych aplikacji,
-więc moduł jest testowany bez przeglądarki (`tests/smoke.js`). Projekt i plan: `docs/specs/`, `docs/plans/`.
+więc moduł jest testowany bez przeglądarki (`tests/smoke.js`).
 
 ## System wyglądu
 
