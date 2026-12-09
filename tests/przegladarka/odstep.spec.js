@@ -1,5 +1,5 @@
-// Strażnik odstępu (dziennik błędów rada/bledy.md, 08.12.2026): na każdej zakładce z wynikiem na górze (Dzień, Posiłki, Trening)
-// pierwszy tekst pod wynikiem zaczyna się najwyżej 40 px pod jego dolną krawędzią. Reguła #main h2 z 40 px marginesu nie może wrócić.
+// Odstęp pod wynikiem: na zakładkach z wynikiem na górze (Dzień, Posiłki, Trening) pierwszy tekst pod wynikiem zaczyna się
+// najwyżej 40 px pod jego dolną krawędzią. Ogólna reguła #main h2 ma 40 px marginesu i nie może go powiększyć.
 const { test, expect } = require('@playwright/test');
 
 const TABS = ['day', 'meals', 'train'];
