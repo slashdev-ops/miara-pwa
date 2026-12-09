@@ -1,4 +1,4 @@
-// Trening wariant A (makieta miara-trening-zegarek.html, wybór 08.12.2026): karta pod wynikiem, od 08.12 „Polecane na cel” (makieta miara-trening-polecane.html P3),
+// Trening wariant A: karta pod wynikiem, od 08.12 „Polecane na cel”,
 // tydzień z obrysem planu i znakiem sauny, „Sauna” zwinięta jak joga; cele dotyku 44 px, bez przewijania w poziomie.
 const { test, expect } = require('@playwright/test');
 

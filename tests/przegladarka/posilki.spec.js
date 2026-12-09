@@ -19,7 +19,7 @@ async function open(page, hash = '#demo-pokaz') {
   return errors;
 }
 
-// T2b (07.12.2026, makieta M2 wariant A): w całej Miarze wiersz planu: pora, nazwa i kcal po lewej, Zjem po prawej, 44 px, bez ucięcia
+// W całej Miarze wiersz planu: pora, nazwa i kcal po lewej, Zjem po prawej, 44 px, bez ucięcia
 test('plan dnia (cała Miara): wiersz z nazwą, kcal i Zjem obok siebie, Zjem co najmniej 44 px i nieucięty, bez makr i Zmień', async ({ page }) => {
   const errors = await open(page);
   await page.evaluate(() => { S.days[todayKey()] = []; S.lite = false; S.focus = false; S.tab = 'meals'; render(); });

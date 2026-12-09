@@ -238,7 +238,7 @@ tryc('guide: kroki zaliczają się z danych', () => {
   const d = Object.fromEntries(T.guideSteps().map((x) => [x.id, x.done])); return d.pet && d.weight && d.meal && d.move && !d.data && !d.seepet;
 });
 tryc('guide: panel na górze dnia, przycisk ochoty pod listą „Dziś”', () => { const h = view('day', NEWU()); return h.includes('class="guide') && h.indexOf('Pierwsze kroki') < h.indexOf('Dziś:') && h.indexOf('Dziś:') < h.indexOf('Mam ochotę coś przekąsić'); });
-// Rada 07.11.2026 (nowy układ): przycisk ochoty ma stałe miejsce pod zwierzakiem; na górze jest Stan dziś
+// Nowy układ: przycisk ochoty ma stałe miejsce pod zwierzakiem; na górze jest Stan dziś
 tryc('guide: po ukończeniu panel znika, na górze Dziś, Stan dziś pod nim, przycisk ochoty raz, pod Dziś', () => {
   const h = view('day', { ...NEWU(), pet: { ...PETA }, guide: { hidden: false, dataOk: true, seenPet: true }, meas: { [today()]: { w: '82', steps: '6000' } }, days: { [today()]: [{ kind: 'm', label: 'x', k: 400, p: 30, f: 10, c: 40 }] } });
   return !h.includes('Pierwsze kroki') && h.indexOf('Dziś:') < h.indexOf('Stan dziś') && h.indexOf('Dziś:') < h.indexOf('Mam ochotę coś przekąsić') && h.split('Mam ochotę coś przekąsić').length === 2;
@@ -256,7 +256,7 @@ tryc('wprowadzenie: Pomiń bez komunikatu o celu', () => { els.toast.innerHTML =
 tryc('wprowadzenie: Zaczynam na danych zalicza dane, Pomiń nie', () => { view('intro', { introStep: 0, onb: false, touched: { kg: true, cm: true, age: true, goal: true }, guide: { hidden: false, dataOk: false, seenPet: false } }); click({ introdone: 'ok' }); const a = T.S().guide.dataOk && T.S().onb; view('intro', { introStep: 0, onb: false, guide: { hidden: false, dataOk: false, seenPet: false } }); click({ introdone: '1' }); return a && !T.S().guide.dataOk; });
 tryc('komunikat po akcji wskazuje następny krok', () => { view('day', { ...NEWU(), pet: { ...PETA } }); return T.guideToast('Dodano do dnia') === 'Dodano do dnia. Dalej: sprawdź swoje dane.'; });
 
-// Rada 05.11.2026, P1: wskaźnik mierzy zapisywanie, nie jedzenie; wybór zwierzaka nie świętuje dawnych osiągnięć
+// Wskaźnik mierzy zapisywanie, nie jedzenie; wybór zwierzaka nie świętuje dawnych osiągnięć
 tryc('P1-1: pasek nazywa się Posiłki, bez słowa Najedzenie', () => { const h = P().card(st(mkCtx({ today: { sleep: 7, steps: 7000 } })), { kind: 'gaska', name: 'Kluska' }, T.esc); return h.includes('Posiłki') && !h.includes('Najedzenie'); });
 tryc('P1-1: mina bez posiłku nie mówi o głodzie i nie pokazuje miski', () => { const s = st(mkCtx({ today: { sleep: 7, steps: 7000 } })), c = { kind: 'gaska', name: 'Kluska' }; const h = P().card(s, c, T.esc) + P().screen(s, c, { today: { done: 0, pts: 0 }, week: { pts: 0, level: 'Start', next: null }, all: { active: 1, streak: 0, dw: null, waist: null, pct: null }, badges: [], body: '' }, T.esc); return s.mood === 'hungry' && !/głodn/i.test(h) && !h.includes('class="bowl"') && h.includes('class="note"'); });
 tryc('P1-2: pierwszy wybór zwierzaka zalicza dawne osiągnięcia bez świętowania', () => {
@@ -269,7 +269,7 @@ tryc('P1-2: to samo po odtworzeniu starej kopii bez petSeen', () => {
 });
 tryc('P1-2: zmiana rodzaju istniejącego zwierzaka nie zmienia odznak', () => { view('set', { ...CLEAN(), pet: { ...PETA }, petSeen: ['week1'], reviews: REV }); click({ petkind: 'kaczka' }); return T.S().petSeen.join() === 'week1' && T.S().pet.kind === 'kaczka'; });
 
-// Rada 06.11.2026, P1: trening z zegarka i tryb „raz dziennie” dla osoby, którą zniechęca częste wpisywanie
+// Trening z zegarka i tryb „raz dziennie” dla osoby, którą zniechęca częste wpisywanie
 const lastE = () => { const d = T.S().days[T.todayKey()] || []; return d[d.length - 1]; }, nE = () => (T.S().days[T.todayKey()] || []).length;
 const HID = { hidden: true, dataOk: true, seenPet: true };
 tryc('P1-2z: trening z zegarka: kalorie z zegarka jako brutto, netto bez spoczynku', () => {
@@ -308,7 +308,7 @@ tryc('P1-3: ukończony Wpis dnia mówi, że dzień zapisany, i prowadzi do zwier
   const k = T.todayKey(), h = view('day', { ...CLEAN(), once: true, pet: { ...PETA }, petSeen: [...SEEN_ALL], guide: { ...HID }, days: { [k]: [{ kind: 'm', id: 's1', label: 'x', k: 300, p: 20, f: 5, c: 30 }, { kind: 't', label: 'Trening z zegarka', min: 40, gross: 300, net: 200 }] }, meas: { [k]: { steps: '8000' } } });
   return h.includes('Dzień zapisany') && /Wpis dnia[\s\S]*data-tab="pet"[^>]*>Zobacz zwierzaka/.test(h);
 });
-// Rada 06.11.2026 (pierwsze wejście, długie korzystanie): punkty trybu raz dziennie, wskazówki pierwszego wejścia
+// Pierwsze wejście, długie korzystanie: punkty trybu raz dziennie, wskazówki pierwszego wejścia
 const yKey = () => { const d = new Date(); d.setDate(d.getDate() - 1); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 const ONCE_DAY = () => [{ kind: 'm', id: 's1', label: 'x', k: 400, p: 20, f: 5, c: 30, plan: true }];
 const onceState = (once) => { const k = T.todayKey(), y = yKey(); return { ...CLEAN(), once, pet: { kind: 'gaska', name: 'A', since: y }, petSeen: [...SEEN_ALL], guide: { ...HID }, days: { [k]: ONCE_DAY(), [y]: ONCE_DAY() }, meas: { [k]: { steps: '8000' }, [y]: { steps: '7000' } } }; };
@@ -322,7 +322,7 @@ tryc('wskazówki: na Moim dniu nie ma jej, gdy są pierwsze kroki', () => !view(
 tryc('wskazówki: w trybie demo ich nie ma', () => { T.setDemo(true); let h = ''; try { h = view('meals', TIPST()); } finally { T.setDemo(false); } return !h.includes('data-tipok'); });
 tryc('wskazówki: Ustawienia przywracają wskazówki', () => { view('set', { ...TIPST(), tips: { meals: true, set: true } }); click({ tipsreset: '1' }); return Object.keys(T.S().tips).length === 0; });
 
-// Rada 06.11.2026 (ekran startowy): dzień z bólem głowy i karty „Co się dzieje”
+// Ekran startowy: dzień z bólem głowy i karty „Co się dzieje”
 const dk = (n) => { const d = new Date(); d.setDate(d.getDate() - n); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 const BASE = (o) => ({ ...CLEAN(), consent: null, kopia: null, prof: { cond: {}, pill: '' }, pet: { ...PETA }, petSeen: [...SEEN_ALL], guide: { ...HID }, tips: { day: true, health: true, set: true }, pain: {}, cardsOk: {}, discreet: false, once: false, visit: null, ...o });
 // Karta „Dziś” (wpisy.js): pomocnicze do testów karty
@@ -381,7 +381,7 @@ tryc('favicon: zaokrąglony kafel i grubsza kreska niż ikona', () => /<rect[^>]
 tryc('ikony z wersją omijają pamięć podręczną (brand/ i icons/ mają max-age 7 dni)', () => /<link rel="icon" href="brand\/miara-favicon\.svg\?v=2"/.test(html) && /<link rel="apple-touch-icon" href="icons\/apple-touch-icon\.png\?v=2"/.test(html) && (fs.readFileSync(path.join(root, 'manifest.webmanifest'), 'utf8').match(/\.png\?v=2"/g) || []).length === 3);
 
 tryc('ikona ekranu początkowego = favicon bez zaokrąglenia (iOS sam zaokrągla rogi)', () => brandSvg('miara-ikona.svg') === brandSvg('miara-favicon.svg').replace(' rx="22"', ''));
-// Rada 06.11.2026 (kopia w chmurze): zgoda zgodna z RODO i szyfrowanie kopii w telefonie (AES-GCM, PBKDF2)
+// Kopia w chmurze: zgoda zgodna z RODO i szyfrowanie kopii w telefonie (AES-GCM, PBKDF2)
 let chain = Promise.resolve();
 const tryAsync = (name, fn) => { chain = chain.then(fn).then((r) => check(name, r, ''), (e) => check(name, false, e.message)); };
 tryc('zgoda: treść z wersją, celem, prawami i niezaznaczonym polem', () => { const h = view('set', BASE({ consent: null, kopia: null })); return h.includes('Zgoda na zaszyfrowaną kopię danych dla rady (wersja 1)') && h.includes('wycofać') && h.includes('dane o zdrowiu') && /<input type="checkbox" id="c_ok">/.test(h) && h.includes('data-consent="1"'); });
@@ -468,7 +468,7 @@ tryAsync('kopia: błąd serwera zapisany do pokazania, bez daty wysyłki', async
   return r === false && T.S().kopia.err.includes('Brak uprawnień') && !T.S().kopia.sent && view('set').includes('Brak uprawnień');
 });
 
-// Rada 06.11.2026 (do czasu wizyty): umówiona wizyta, karta z 3 działaniami na dziś, lista na wizytę z dziennika
+// Do czasu wizyty: umówiona wizyta, karta z 3 działaniami na dziś, lista na wizytę z dziennika
 const ahead = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 tryc('wizyta: karta z liczbą dni do wizyty i listą na wizytę', () => { const h = view('day', BASE({ visit: { who: 'ginekolog', date: ahead(12) } })); return cards(h).includes('wizyta') && h.includes('za 12 dni') && h.includes('data-tab="visit"'); });
 tryc('wizyta: bez wizyty i bez aury karty nie ma; po terminie też nie', () => !cards(view('health', BASE())).includes('wizyta') && !cards(view('health', BASE({ visit: { who: 'x', date: dk(3) } }))).includes('wizyta'));
@@ -646,7 +646,7 @@ tryc('plan: każde działanie podaje siłę dowodów', () => { const h = planOf(
 tryc('12 tygodni: tabela 12 tygodni z wagą w przedziale', () => { const h = view('health', BASE({ ...PROF(['hashi'], ''), kg: '80', cm: '170', goal: '70' })), m = h.match(/<table class="weeks"[\s\S]*?<\/table>/); return !!m && (m[0].match(/<tr class="wk"/g) || []).length === 12 && /7[0-9],[0-9]-7[0-9],[0-9] kg/.test(m[0]); });
 tryc('12 tygodni: bez prognoz wyników badań i samopoczucia', () => { const h = view('health', BASE({ ...PROF(['hashi', 'mig'], 'yaz'), kg: '80', goal: '70' })), m = (h.match(/<table class="weeks"[\s\S]*?<\/table>/) || [''])[0]; return !/TSH (spadnie|wyniesie)|samopoczucie (wzro|popraw)/.test(m) && h.includes('nie prognozuje'); });
 tryc('profil: kopia bez danych zdrowotnych usuwa profil', () => { Object.assign(T.S(), PROF(['hashi'], 'yaz')); const d = JSON.parse(T.bkBuild(true)).data; return !d.prof; });
-// Kopia bez danych o zdrowiu: lista tego, co zostaje (rada 09.11.2026, kopia bez danych o zdrowiu)
+// Kopia bez danych o zdrowiu: lista tego, co zostaje
 const NH_KEEP = ['trPlan', 'trHide', 'toastLen', 'tips', 'discreet', 'pet', 'prices', 'ord', 'shopDay', 'stores', 'promos', 'lite', 'unlock', 'unlockAt', 'unlockSnooze', 'pmLeft', 'vibr', 'petNames', 'focus', 'still', 'sez'];
 const NH_DROP = ['kg', 'cm', 'age', 'sex', 'goal', 'touched', 'goalWay', 'goalRule', 'waistGoal', 'loc', 'muscle', 'muscleAuto', 'muscleAutoLast', 'bmiCut', 'korekta', 'tab', 'f', 'tr', 'days', 'hab', 'urges', 'meas', 'labs', 'labSel', 'onb', 'introStep', 'reviews', 'body', 'once', 'prof', 'cardsOk', 'pain', 'consent', 'kopia', 'visit', 'petSeen', 'petCeleb', 'krok', 'wizyta', 'sygSeen', 'wizList', 'suppTake', 'guide', 'legs', 'lip', 'mode', 'maintRef', 'maintSince', 'knee', 'wi', 'chMode', 'bkNoHealth', 'lastBackup', 'sosStep', 'sosTrig', 'ifthen', 'swaps', 'cel', 'modeKeep', 'mob', 'plan', 'insole', 'tmpPlan', 'gut', 'frame'];
 tryc('kopia bez zdrowia: każde pole stanu ma przypisanie (zostaje albo pomijane)', () => { const bad = Object.keys(T.DEF()).filter((k) => NH_KEEP.includes(k) === NH_DROP.includes(k)); if (bad.length) throw new Error('bez przypisania albo w obu: ' + bad.join(', ')); return JSON.stringify(T.nhKeep()) === JSON.stringify(NH_KEEP); });
@@ -704,7 +704,7 @@ tryc('scenariusze: Pomoc ma przyciski do każdego scenariusza', () => { const h 
 tryc('scenariusz migrena: najpierw przeciwwskazanie, licznik dni z lekiem', () => { const h = view('health', T.scenS('migrena')); return firstAct(h).includes('przeciwwskazanie') && planOf(h).includes('10 dni z lekiem'); });
 tryc('scenariusz minitabletka: bez przeciwwskazania, z kategoriami', () => { const h = view('health', T.scenS('minitabletka')); return !planOf(h).includes('przeciwwskazanie') && planOf(h).includes('UKMEC 2025'); });
 tryc('scenariusz hashimoto: TSH i talia osobno', () => { const h = planOf(view('health', T.scenS('hashimoto'))); return h.includes('TSH 6-8 tygodni') && h.includes('osobno'); });
-// Rada 20.11.2026, P1-4 (zasada 3 mapy): aplikacja wspiera styl życia, nie leczenie; leki tylko jako „powiedz lekarzowi” / „zapytaj lekarza lub farmaceutę”
+// Zasada 3 mapy: aplikacja wspiera styl życia, nie leczenie; leki tylko jako „powiedz lekarzowi” / „zapytaj lekarza lub farmaceutę”
 tryc('leki: brak porad o dawkach przy lekach w tekstach aplikacji (zdanie z „dawk” i lekiem musi mieć lekarza lub farmaceutę)', () => {
   const MED = /\b(lek(u|i|iem|ów|om|ach)?|lewotyroks\w*|tabletk\w*)\b/i;
   const bad = code.split(/(?<=[.;!?]) |\n/).filter((z) => /dawk/i.test(z) && MED.test(z) && !/lekarz|farmaceut/i.test(z)).map((z) => z.trim().slice(0, 80));
@@ -797,7 +797,7 @@ tryc('źródła: minitabletka bez słowa dopuszczalna, tempura usunięta', () =>
 tryc('źródła: cel przy IO co najmniej 7% (DPP)', () => planOf(view('health', BASE(PROF(['io'], '')))).includes('co najmniej 7%'));
 tryc('źródła: zakrzepica przy dezogestrelu 9-12, przy lewonorgestrelu 5-7', () => planOf(view('health', BASE(PROF([], 'novynette')))).includes('9-12 na 10 000') && planOf(view('health', BASE(PROF([], 'microgynon')))).includes('Ok. 5-7 na 10 000'));
 
-// Rada 08.11.2026 (ścieżka krok po kroku): rozpoznanie przeszkód i ścieżka gotowania, jeden krok na tydzień
+// Ścieżka krok po kroku: rozpoznanie przeszkód i ścieżka gotowania, jeden krok na tydzień
 const ANS = { cook: '0', bar: 'skl', ord: '2', when: 'wiecz', why: 'zmecz' };
 const EQ3 = { mikrofala: true, piekarnik: true, blender: true };
 const KR = (o) => ({ ans: { ...ANS }, eq: { ...EQ3 }, done: true, conf: true, step: 0, since: T.mondayOf(new Date()), easy: false, jt: 0, zap: {}, ...o });
@@ -848,12 +848,12 @@ tryc('Mój dzień: wybrany plan „jeśli…, to…” przypomniany przy kroku',
 tryc('Mój dzień: własna zmiana widoczna obok kroku', () => view('day', BASE({ krok: KR(), reviews: { [T.mondayOf(new Date())]: { a: '', b: '', c: 'herbata o 15', d: dk(0) } } })).includes('herbata o 15'));
 tryc('Pomoc: Krok po kroku i objaśnienie planu „jeśli…, to…” ze źródłem', () => { const h = view('help', BASE()); return h.includes('data-tab="krok"') && h.includes('Plan „jeśli…, to…”'); });
 tryc('krok: wskazówka przy pierwszym wejściu', () => view('krok', BASE({ krok: null, tips: {} })).includes('data-tipok="krok"'));
-// Rada 09.11.2026 (pierwsze uruchomienie): wyszukiwanie w Pomocy i puste stany
+// Pierwsze uruchomienie: wyszukiwanie w Pomocy i puste stany
 tryc('Pomoc: pole Szukaj w Pomocy z etykietą', () => { const h = view('help', BASE({ helpQ: '' })); return /<label for="help_q"[^>]*>Szukaj w Pomocy<\/label>/.test(h) && h.includes('id="help_q"') && h.includes('id="helpres"'); });
 tryc('Pomoc: szukanie bez polskich znaków („bialko” znajduje Białko za złotówkę)', () => { const h = view('help', BASE({ helpQ: 'bialko' })); return h.includes('Białko za złotówkę') && !h.includes('Zapisać zjedzony posiłek'); });
 tryc('Pomoc: szukanie po kilku słowach i w opisach', () => { const h = T.helpRes('zjem posiłek'); return h.includes('Zapisać zjedzony posiłek') && !h.includes('Białko za złotówkę'); });
 tryc('Pomoc: brak wyników: komunikat i najczęstsze zadania', () => { const h = T.helpRes('xyzqw'); return h.includes('Nic nie znaleziono') && (h.match(/data-(nav|tab)=/g) || []).length === 3; });
-// W5 Zdrowie i Ustawienia (03.12.2026, makieta miara-zdrowie-ustawienia-w5.html, wariant B w obu): Zdrowie bez pustego „Twój plan” powtarzającego „Po co”,
+// W5 Zdrowie i Ustawienia: Zdrowie bez pustego „Twój plan” powtarzającego „Po co”,
 // krótsze „Po co” profilu; Ustawienia: dane, plan, tryb z korektą i kopia na górze, reszta w zwiniętym „Więcej ustawień”
 tryc('W5 Zdrowie: bez zaznaczonych chorób i tabletek nie ma pustego „Twój plan” ani zdania „Zaznacz wyżej”', () => { const h = view('health', BASE({ prof: { cond: {}, pill: '' } })); return !h.includes('id="twojplan"') && !h.includes('Zaznacz wyżej') && h.includes('id="profil"'); });
 tryc('W5 Zdrowie: „Po co” profilu krótkie, pełny opis w „Dlaczego?”', () => { const h = view('health', BASE()); return h.includes('<b>Po co:</b> Zaznacz choroby i tabletki, a Miara ułoży plan.</p>') && h.includes('Profil zostaje w tym telefonie'); });
@@ -862,7 +862,7 @@ tryc('W5 Ustawienia: dane, tryb z korektą i kopia przed zwiniętym „Więcej u
   if (top.length || more.length) throw new Error('na górze brak: ' + top.join(' ') + '; w Więcej brak: ' + more.join(' ')); return true; });
 tryc('W5 Ustawienia: „Pokaż” z Pomocy do wpisów, komunikatów, trybu dyskretnego i ekranu głównego otwiera „Więcej ustawień”', () => { const L = ['set#wpisy#set_more', 'set#komunikaty#set_more', 'set#discreet#set_more', 'set#ekran#set_more']; if (!L.every((x) => T.HELPN.concat(T.GLOSSN).includes(x))) throw new Error('cele: ' + L.filter((x) => !T.HELPN.concat(T.GLOSSN).includes(x)).join(' '));
   view('help', BASE({ helpQ: '' })); click({ nav: 'set#komunikaty#set_more' }); return T.S().tab === 'set' && /<details class="fold" data-fold="set_more" open>/.test(mainHtml()); });
-// W5 (03.12.2026, makieta miara-pomoc-start.html, wariant A): start Pomocy to 5 najczęstszych zadań bez opisów, cała reszta w zwiniętej sekcji „Wszystkie tematy”
+// Start Pomocy to 5 najczęstszych zadań bez opisów, cała reszta w zwiniętej sekcji „Wszystkie tematy”
 tryc('W5 Pomoc: puste pole: „Najczęściej” z 5 zadaniami bez opisów, reszta w zwiniętym „Wszystkie tematy”', () => { const h = view('help', BASE({ helpQ: '' })); const f = h.indexOf('data-fold="help_all"'); if (f < 0) throw new Error('brak sekcji help_all'); const top = h.slice(h.indexOf('<h2>Najczęściej</h2>'), f); if (!h.includes('<h2>Najczęściej</h2>')) throw new Error('brak Najczęściej'); const n = (top.match(/data-(nav|tab)=/g) || []).length; if (n !== 5) throw new Error('zadań na starcie: ' + n); if (top.includes('class="hint"')) throw new Error('opisy na starcie'); const all = h.slice(f); return /<details class="fold" data-fold="help_all">/.test(h) && ['Co chcesz zrobić?', 'Co to znaczy?', 'id="skrot"', 'Od początku'].every((x) => all.includes(x)); });
 tryc('W5 Pomoc: wpisane słowo: pełne wyniki z opisami, bez „Najczęściej” i bez zwiniętej sekcji', () => { const h = view('help', BASE({ helpQ: 'waga' })); return !h.includes('<h2>Najczęściej</h2>') && !h.includes('data-fold="help_all"') && h.includes('Wpisać wagę') && h.includes('class="hint"') && h.includes('Od początku'); });
 tryc('W5 Pomoc: „Pokaż” przy Skrócie otwiera „Wszystkie tematy”', () => { view('help', BASE({ helpQ: '' })); click({ nav: 'help#skrot#help_all' }); const h = mainHtml(); return T.HELPN.includes('help#skrot#help_all') && /<details class="fold" data-fold="help_all" open>/.test(h); });
@@ -870,7 +870,7 @@ tryc('przegląd tygodnia bez wpisów: podpowiedź i przycisk do Mojego dnia', ()
 tryc('przegląd tygodnia z wpisami: bez podpowiedzi pustego tygodnia', () => { const ks = wkKeys(RK()); return !view('review', BASE({ meas: { [ks[1]]: { w: '80' } } })).includes('Pierwszy przegląd ma sens'); });
 tryc('Zwierzak bez wyboru: wybór na miejscu zamiast przeniesienia do Ustawień', () => { const h = view('pet', BASE({ pet: null })); return T.S().tab === 'pet' && h.includes('Wybierz towarzysza') && h.includes('data-petprev'); });
 tryc('Pierwsze kroki: Wybierz towarzysza prowadzi do ekranu zwierzaka', () => T.guideSteps().find((x) => x.id === 'pet').arg === 'pet');
-// Rada 09.11.2026 (A+1, punkty 2 i 3): jajko pęka z Pierwszymi krokami, zwierzak mówi jedno zdanie w przeglądzie tygodnia
+// A+1, punkty 2 i 3: jajko pęka z Pierwszymi krokami, zwierzak mówi jedno zdanie w przeglądzie tygodnia
 const GD = (o) => ({ guide: { hidden: false, dataOk: false, seenPet: false, ...o } });
 const petCard = (h) => { const m = h.match(/<button class="petcard"[\s\S]*?<\/button>/); return m ? m[0] : ''; };
 const cracks = (h) => (petCard(h).match(/class="crack"/g) || []).length;
@@ -885,7 +885,7 @@ tryc('przegląd: zwierzak mówi jedno zdanie z liczbą dni z wpisami', () => { c
 tryc('przegląd: zdanie zwierzaka bez wpisów i przy pełnym tygodniu', () => view('review', BASE()).includes('Jestem tu') && view('review', BASE({ days: revDays(7) })).includes('Wszystkie 7 dni'));
 tryc('przegląd: zdanie zwierzaka bez wstydu i kar', () => [0, 1, 4, 7].every((n) => { const m = view('review', BASE({ days: revDays(n) })).match(/class="petsay"[\s\S]*?<\/div>/); return m && !/szkoda|zawiod|smut|wstyd|niestety|tylko \d/i.test(m[0]); }));
 tryc('przegląd: bez zwierzaka bez zdania', () => !view('review', BASE({ pet: null, days: revDays(3) })).includes('class="petsay"'));
-// Rada 09.11.2026 (wartości startowe): punkt startowy zależny od płci, cel 5% mniej (NHLBI), wartości startowe nie są potwierdzonymi danymi
+// Wartości startowe: punkt startowy zależny od płci, cel 5% mniej (NHLBI), wartości startowe nie są potwierdzonymi danymi
 const NEWD = (o) => ({ onb: false, introStep: 0, touched: {}, sex: 'K', ...o });
 tryc('start: kobieta: 165 cm, 35 lat, waga typowa w Polsce 64,8 kg, cel 61,5 kg', () => { view('intro', NEWD()); const S = T.S(); return T.num(S.cm) === 165 && T.num(S.age) === 35 && T.num(S.kg) === 64.8 && T.num(S.goal) === 61.5; });
 tryc('start: mężczyzna: 178 cm, 35 lat, waga typowa w Polsce 85,5 kg, cel 81 kg', () => { view('intro', NEWD({ sex: 'M' })); const S = T.S(); return T.num(S.cm) === 178 && T.num(S.age) === 35 && T.num(S.kg) === 85.5 && T.num(S.goal) === 81; });
@@ -897,7 +897,7 @@ tryc('start: cel startowy ze źródłem NHLBI (5-10% w ok. 6 miesięcy)', () => 
 tryc('start: Zaczynam z wartościami startowymi nie zalicza danych i prowadzi do Ustawień', () => { view('intro', NEWD({ guide: { hidden: false, dataOk: false, seenPet: false } })); click({ introdone: 'ok' }); const t = els.toast.innerHTML; return !T.S().guide.dataOk && t.includes('wartościach startowych') && t.includes('data-tab="set"'); });
 tryc('start: Zapisz i sprawdź w Ustawieniach potwierdza wartości', () => { view('set', { ...NEWD(), onb: true, guide: { hidden: false, dataOk: false, seenPet: false } }); click({ datasave: '1' }); const t = T.S().touched; return t.kg && t.cm && t.age && t.goal && T.S().guide.dataOk; });
 tryc('start: zapisane wcześniej dane bez znacznika traktowane jako ustawione', () => { const o = T.fixTouched({ kg: '90', cm: '180' }); return o.touched.kg && o.touched.goal; });
-// Rada 09.11.2026 (formy wprowadzania a WCAG 2.2): wartość suwaka z jednostką, Page Up/Down, gotowe wartości celu i kalorii
+// Formy wprowadzania a WCAG 2.2: wartość suwaka z jednostką, Page Up/Down, gotowe wartości celu i kalorii
 const TA4 = { kg: true, cm: true, age: true, goal: true };
 tryc('filtry: suwaki filtrów: aria-valuetext z jednostką (WCAG 4.1.2)', () => { const h = viewF('meals', BASE({ f: { ...T.S().f, minP: 30, maxK: 1000, maxC: 50, portion: 1.2 } })); return h.includes('aria-valuetext="co najmniej 30 g białka"') && h.includes('aria-valuetext="kalorie bez limitu"') && h.includes('aria-valuetext="najwyżej 50 g węglowodanów"') && h.includes('aria-valuetext="porcja 1,2 ×"'); });
 tryc('suwaki filtrów: przesunięcie aktualizuje aria-valuetext', () => { view('meals', BASE()); const el = { dataset: { r: 'minP' }, value: '40', attrs: {}, setAttribute(k, v) { this.attrs[k] = v; }, getAttribute() { return null; } }; (lis.input || []).forEach((f) => f({ target: el })); return el.attrs['aria-valuetext'] === 'co najmniej 40 g białka'; });
@@ -908,7 +908,7 @@ tryc('waga docelowa: przycisk 10% mniej ustawia cel zaokrąglony do 0,5 kg i ozn
 tryc('waga docelowa: w utrzymaniu bez przycisków procentowych', () => !view('set', BASE({ mode: 'utrzymanie', touched: { ...TA4 } })).includes('data-goalpct'));
 tryc('szybki wpis: przyciski 100, 200, 300, 500 kcal wypełniają pole', () => { const h = view('day', BASE()); click({ kcalset: 'q_k:300' }); return ['100', '200', '300', '500'].every((x) => h.includes(`data-kcalset="q_k:${x}"`)) && els.q_k.value === '300'; });
 tryc('ochota, coś innego: przyciski kcal wypełniają pole', () => { const h = view('sos', BASE({ sosStep: 'inne' })); click({ kcalset: 's_k:200' }); return h.includes('data-kcalset="s_k:500"') && els.s_k.value === '200'; });
-// Rada 09.11.2026 (cel z BMI i składu ciała): trzy drogi celu, progi BMI z regionu, talia do wzrostu, przełącznik mięśni
+// Cel z BMI i składu ciała: trzy drogi celu, progi BMI z regionu, talia do wzrostu, przełącznik mięśni
 const GB = (o) => BASE({ mode: 'redukcja', kg: '90', cm: '170', age: '40', sex: 'K', touched: { ...TA4 }, goalWay: 'proc', muscle: false, bmiCut: 'auto', ...o });
 tryc('cel: trzy drogi do wyboru nad wagą docelową', () => { const h = view('set', GB()); return ['proc', 'bmi', 'talia'].every((x) => h.includes(`data-goalway="${x}"`)); });
 tryc('cel BMI: 170 cm i BMI 24,9 to 72 kg; najniższa śmiertelność dla wieku 40 to BMI 22 (63,5 kg)', () => { const h = view('set', GB({ goalWay: 'bmi' })); click({ goalbmi: '24.9' }); const a = T.num(T.S().goal); view('set', GB({ goalWay: 'bmi' })); click({ goalbmi: '22' }); return h.includes('data-goalbmi="24.9"') && h.includes('data-goalbmi="22"') && a === 72 && T.num(T.S().goal) === 63.5 && T.S().touched.goal; });
@@ -940,7 +940,7 @@ tryc('mięśnie: stare dane bez muscleAuto: zapisane ręczne „włączone” zo
 tryc('mięśnie: kopia bez muscleAuto z ręcznym „włączone” zostaje ręczna', () => { view('set', GM()); T.setPending({ app: 'talerz-i-trening', v: 1, created: '2026-11-09T10:00:00Z', noHealth: false, data: { sex: 'K', cm: '165', touched: { ...TA4 }, muscle: true, meas: { [dk(1)]: { ffm: '40' } } } }); click({ bkapply: '1' }); return T.S().muscleAuto === false && T.S().muscle === true; });
 tryc('mięśnie: wiek startowy bez uwagi o wieku', () => { const h = view('set', GM({ sex: 'K', cm: '165', age: '40', touched: { kg: true, cm: true, goal: true }, ...FFM('40') })); return h.includes('Masz mniej niż połowa badanych.') && !h.includes('Mediana dotyczy wieku'); });
 tryc('mięśnie: FFMI i mediana równe po zaokrągleniu: obie liczby z dwoma miejscami', () => { const h = view('set', GM({ sex: 'M', cm: '180', ...FFM('61.3') })); return h.includes('Twoje FFMI: 18,92 kg/m²') && h.includes('18-34 lat: 18,90.'); });
-// Rada 09.11.2026 (integracja z Apple Zdrowie): dane ze Skrótu w adresie po „#” albo w schowku, zapis dopiero po potwierdzeniu
+// Integracja z Apple Zdrowie: dane ze Skrótu w adresie po „#” albo w schowku, zapis dopiero po potwierdzeniu
 tryc('import: adres w=80,1&kroki=8000&sen=7:15', () => { const r = T.parseImport('w=80,1&kroki=8000&sen=7:15'); return r.date === dk(0) && T.num(r.vals.w) === 80.1 && T.num(r.vals.steps) === 8000 && T.num(r.vals.sleep) === 7.25 && !r.bad.length; });
 tryc('import: kropka i zakodowane spacje (10%20000)', () => { const r = T.parseImport('w=80.1&kroki=10%20000'); return T.num(r.vals.w) === 80.1 && T.num(r.vals.steps) === 10000; });
 tryc('import: wartości spoza zakresu odrzucone, nieznane pola pominięte', () => { const r = T.parseImport('w=800&kroki=abc&x=1'); return !Object.keys(r.vals).length && r.bad.length === 2; });
@@ -954,7 +954,7 @@ tryc('import: inny adres niż #import nic nie robi', () => { view('day', BASE())
 tryc('import: dane importu nie trafiają do kopii', () => /const BK_SKIP=\[[^\]]*'imp'/.test(code));
 tryc('Pomoc: instrukcja Skrótu z adresem #import', () => { const h = view('help', BASE({ helpQ: '' })); return h.includes('id="skrot"') && h.includes('#import?w='); });
 tryc('Pomiary dnia: przycisk Wklej ze Skrótu', () => view('day', BASE()).includes('data-imppaste'));
-// Rada 09.11.2026 (pole po dotknięciu): zaznaczenie całej wartości przy wejściu w pole liczbowe, bez czyszczenia
+// Pole po dotknięciu: zaznaczenie całej wartości przy wejściu w pole liczbowe, bez czyszczenia
 const inp = (id, k, v, im) => ({ id, dataset: k ? { k } : {}, value: v, sel: null, classList: { contains: () => false, toggle() {}, add() {}, remove() {} }, setAttribute() {}, getAttribute: (a) => (a === 'inputmode' ? im : null), setSelectionRange(a, b) { this.sel = [a, b]; } });
 const fire = (t, el) => (lis[t] || []).forEach((f) => f({ target: el }));
 const tick = () => new Promise((r) => setTimeout(r, 20));
@@ -981,7 +981,7 @@ tryc('ekran główny: wprowadzenie pokazuje kroki w przeglądarce, a z ikony nie
   UA(IOS); view('intro', { introStep: 0, onb: false }); const a = els.main.innerHTML; UA(IOS, true); view('intro', { introStep: 0, onb: false }); const b = els.main.innerHTML; UA('');
   return a.includes('Do ekranu głównego') && !b.includes('Do ekranu głównego');
 });
-// Rada 11.11.2026, działania 6-7 (plan „Łatwość” 20.11, zadanie 7): pod wyborem jedno zdanie, dłuższe wyjaśnienie i źródła w zwiniętym „Dlaczego?”.
+// Pod wyborem jedno zdanie, dłuższe wyjaśnienie i źródła w zwiniętym „Dlaczego?”.
 // Nic nie znika: każdy przeniesiony tekst (lista niżej) jest w „Dlaczego?” i nie ma go poza nim.
 const WHY_RE = /<details class="fold"[^>]*><summary[^>]*>Dlaczego\?<\/summary>([\s\S]*?)<\/details>/g;
 // Objaśnienie pod „i” (Posiłki, 30.11.2026) pełni tę samą rolę co „Dlaczego?”: tekst zwinięty, rozwijany na dotknięcie
@@ -1031,7 +1031,7 @@ tryc('Ustawienia: opisy pod przełącznikami po jednym zdaniu', () => { const h 
 tryc('ekran główny: Pomoc znajduje instrukcję po słowie „ekran”', () => view('help', BASE({ helpQ: 'ekran główny' })).includes('set#ekran'));
 tryc('źródła: ścieżka ma linki do badań zachowania', () => ['michie', 'lally', 'harkin', 'gollw', 'wolfson', 'reicks'].every((k) => T.SRC[k]));
 
-// Etap 1: „Co się wydarzyło” i jeden cel aktywny (zdarzenia.js, docs/specs/2026-11-10-etap1-zdarzenia-i-cel-design.md).
+// Etap 1: „Co się wydarzyło” i jeden cel aktywny.
 // Moduł liczy z podanego stanu i dnia, więc testy używają stałej daty D0.
 const Z = () => sandbox.ZD;
 const D0 = '2026-11-10';
@@ -1186,7 +1186,7 @@ tryc('W7: NOWE w nagłówku sekcji do pierwszego otwarcia', () => {
   fire('toggle', { dataset: { fold: 'wyjscie' }, open: true }); const b = W7({ io: true, seenNew: T.S().seenNew }), sb = b.slice(b.indexOf('data-fold="wyjscie"'), b.indexOf('</summary>', b.indexOf('data-fold="wyjscie"')));
   return sa.includes('NOWE') && !sb.includes('NOWE') && T.S().seenNew.wyj === true;
 });
-// S1 (08.12.2026, makieta miara-posilki-sezon.html, wariant A): plan według pory roku (KOWR 2025, s. 60-61) i zwykłego sklepu (reguła aplikacji).
+// Plan według pory roku (KOWR 2025, s. 60-61) i zwykłego sklepu (reguła aplikacji).
 // Miesiąc ustawia podmiana Date w piaskownicy testu (bez kodu testowego w aplikacji).
 const withMonth = (mo, fn) => { const R = sandbox.Date; class F extends R { constructor(...a) { if (a.length) super(...a); else super(2026, mo - 1, 15, 12); } static now() { return new R(2026, mo - 1, 15, 12).getTime(); } } sandbox.Date = F; try { return fn(); } finally { sandbox.Date = R; } };
 const S1 = (o) => BASE({ sez: true, prof: { cond: {}, pill: '' }, ...(o || {}) });
@@ -1308,7 +1308,7 @@ tryc('dopasuj: znacznik NOWE przy „Dopasuj makro” w przepisie do pierwszego 
 tryc('dopasuj: Escape zamyka arkusz bez zapisu', () => { const id = dopOpen(), S = T.S(); click({ doptile: 'p' }); (lis.keydown || []).forEach((f) => f({ key: 'Escape', preventDefault() {} })); return !/Dopasuj danie/.test(sheetH()) && !((S.adj || {})[T.todayKey()] || {})[id]; });
 tryc('dopasuj: arkusz dodaje wpis historii (Z13), zapis go zdejmuje', () => { const H = []; sandbox.history = { state: null, pushState(st) { H.push(st); this.state = st; }, back() { H.pop(); this.state = H.length ? H[H.length - 1] : null; } };
   try { dopOpen(); const a = H.length === 1; click({ dopsave: '1' }); return a && H.length === 0; } finally { delete sandbox.history; T.S().adj = {}; } });
-// P2 Pasek nad menu (krok 9c, makieta „Pierwsze kroki”, akcent: kreska pod wartością): kcal (K1, podgląd K2, po przekroczeniu K2), dodatek po treningu, makra do celu, arkusz „Dziś”
+// P2 Pasek nad menu: kcal (K1, podgląd K2, po przekroczeniu K2), dodatek po treningu, makra do celu, arkusz „Dziś”
 // Od W3 (wariant H, 01.12.2026) pasek nad menu jest wynikiem dnia na górze Posiłków i Mojego dnia (sekcja .hres w #main); #dbar zostaje pusty
 const barH = () => { const m = mainHtml().match(/<section class="hres"[\s\S]*?<\/section>/); return m ? m[0] : ''; };
 const barDay = (o) => { const S = T.S(); S.adj = {}; S.ver = {}; S.seenNew = {}; delete sandbox.BAR_K2; return view('meals', Object.assign({ days: {} }, o || {})); };
@@ -1439,7 +1439,7 @@ tryc('strażnik: usuwanie danych w obsłudze kliknięć zawsze z „Cofnij”', 
   if (bad.length) throw new Error(bad.join(', '));
   return true;
 });
-// Etap 3: wspólna ścieżka, kolejka celów, cel „siła”, zwierzak z zapowiedzią (docs/specs/2026-11-10-etap3-laczenie-i-zwierzak-design.md)
+// Etap 3: wspólna ścieżka, kolejka celów, cel „siła”, zwierzak z zapowiedzią
 const ALL4 = { hashi: true, lip: true, io: true, mig: true };
 const tr = (label) => ({ kind: 't', label, min: 45, gross: 300, net: 240 });
 tryc('etap 3: sygnał UKMEC przy migrenie bez aury z estrogenem; nie przy aurze, bez estrogenu, bez migreny', () => {
@@ -1607,7 +1607,7 @@ tryc('masa: Mój dzień opisuje nadwyżkę, tempo przyrostu i źródła; bez „
 tryc('masa: waga docelowa niższa od obecnej daje ostrzeżenie', () => { view('set', MB({ mode: 'masa', goal: '65' })); click({ datasave: '1' }); return (els.toast || {}).innerHTML.includes('przyroście masy') || view('set').includes('przyroście masy'); });
 tryc('masa: Pomoc opisuje 3 tryby', () => { const h = view('help', BASE({ helpQ: 'tryb' })); return h.includes('Przyrost masy') && h.includes('10%'); });
 
-// Prostota (rada/2026-11-11_prostota.md): mniej słów i przycisków na Moim dniu
+// Prostota: mniej słów i przycisków na Moim dniu
 tryc('prostota: karta celu bez zdań powtarzających przycisk', () => {
   const c = secCel(view('day', BASE({ cel: null })));
   return c.includes('Proponowany cel: <b>') && !c.includes('Jeden cel naraz') && !c.includes('z Twoich danych');
@@ -1624,14 +1624,14 @@ tryc('prostota: zapisane dziś bez pustej sekcji „Brak treningów”', () => {
   return !h.includes('Brak treningów') && h.includes('Owsianka');
 });
 
-// Prostota P2 (rada/2026-11-11_prostota.md, działanie 7): „Pomiary dnia” bez zdań, które powtarza ekran
+// Prostota P2: „Pomiary dnia” bez zdań, które powtarza ekran
 tryc('prostota: instrukcja „Pomiary dnia” w 2 krótkich zdaniach, bez powtórzeń nagłówka obwodów i formatu snu', () => {
   const h = view('day', BASE()), i = h.indexOf('<h2>Pomiary dnia</h2>'), p = h.slice(i, h.indexOf('</p>', i));
   return i > 0 && p.includes('Waga rano, przed jedzeniem.') && !p.includes('po toalecie') && !p.includes('Obwody co 2 tygodnie') && !p.includes('tak jak pokazuje zegarek')
     && p.replace(/<[^>]+>/g, ' ').split(/(?<=\.)\s+/).filter((x) => x.trim()).length <= 3;
 });
 
-// Prostota Posiłków (rada/2026-11-11_prostota.md, P2): rzadko używane zwinięte, lista przepisów krótsza
+// Prostota Posiłków: rzadko używane zwinięte, lista przepisów krótsza
 const openTag = (h, id) => { const i = h.indexOf(`id="${id}"`); return i < 0 ? '' : h.slice(h.lastIndexOf('<', i), h.indexOf('>', i) + 1); };
 tryc('Posiłki: „Zamówione jedzenie” zwinięte; skrót z Mojego dnia je otwiera', () => {
   const t = openTag(view('meals', BASE()), 'zamowione');
@@ -1649,14 +1649,14 @@ tryc('Posiłki: 6 przepisów widocznych, reszta w „Pokaż pozostałe (N)”, o
   return n === 6 && f > 0 && list.includes(`Pokaż pozostałe (${all - 6})`) && /id="fold_mlinfo"/.test(list) && !before.includes('Gramatury produktów suchych');
 });
 
-// Prostota Ustawień (rada/2026-11-11_prostota.md, P2): jedno krótkie objaśnienie na wybór
+// Prostota Ustawień: jedno krótkie objaśnienie na wybór
 const hintsOf = (h) => [...h.matchAll(/<p class="(?:small muted|why)"[^>]*>([\s\S]*?)<\/p>/g)].map((m) => m[1].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim());
 tryc('strażnik: każde objaśnienie w Ustawieniach ma najwyżej 30 słów', () => {
   const long = hintsOf(view('set', BASE())).map((t) => t.split(/ Źródł[oa]: /)[0]).filter((t) => t.split(' ').length > 30); // źródła są obowiązkowe, nie liczą się
   if (long.length) throw new Error(long.map((t) => t.split(' ').length + ': ' + t.slice(0, 50)).join(' | '));
   return true;
 });
-// Ten sam strażnik dla Mojego dnia, Posiłków i Zdrowia (rada mówi, 11.11.2026), w danych zwykłych i w scenariuszach
+// Ten sam strażnik dla Mojego dnia, Posiłków i Zdrowia, w danych zwykłych i w scenariuszach
 tryc('strażnik: objaśnienia w Moim dniu, Posiłkach i Zdrowiu mają najwyżej 30 słów', () => {
   const long = [];
   for (const tab of ['day', 'meals', 'health']) for (const s of [BASE(), { ...T.scenS('wszystkie'), tab }, { ...T.scenS('jelita'), tab }])
@@ -1728,7 +1728,7 @@ tryc('ACL: rutyna mobilności ostrzega, plan od specjalisty jest nad rutyną', (
 });
 tryc('plan i wkładki w DEF, poza kopią bez danych o zdrowiu', () => JSON.stringify(T.DEF().plan) === '{"items":[],"done":{}}' && JSON.stringify(T.DEF().insole) === '{"days":{},"pain":{}}' && NH_DROP.includes('plan') && NH_DROP.includes('insole'));
 
-// Strażnik (11.11.2026: nowa planHtml nadpisała plan dnia w Posiłkach): bez dwóch funkcji o tej samej nazwie
+// Kontrola (druga funkcja planHtml nadpisała kiedyś plan dnia w Posiłkach): bez dwóch funkcji o tej samej nazwie
 tryc('strażnik: każda funkcja w app.js, pet.js i zdarzenia.js ma unikalną nazwę', () => {
   const src = [code, fs.readFileSync(path.join(root, 'pet.js'), 'utf8'), fs.readFileSync(path.join(root, 'zdarzenia.js'), 'utf8')].join(String.fromCharCode(10));
   const names = [...src.matchAll(/^\s*function (\w+)\(/gm)].map((m) => m[1]), dup = [...new Set(names.filter((n, i) => names.indexOf(n) !== i))];
@@ -1737,13 +1737,13 @@ tryc('strażnik: każda funkcja w app.js, pet.js i zdarzenia.js ma unikalną naz
 });
 
 // Brzuch i jelita (decyzja 11.11.2026): działania z badań przed wizytą, dziennik, alarmy, dawki tylko ze źródła
-// Rozgrzewka w Treningu (plan rada/plany/2026-11-24-rozgrzewka-plan.md, testy 1-6; źródła: mapa powiązań, wiersze 59-62)
+// Rozgrzewka w Treningu (źródła: mapa powiązań, wiersze 59-62)
 const WB = (o) => BASE({ warm: { full: false }, ...o });
 const WDONE = (k) => ({ [k]: [{ kind: 't', label: 'Rozgrzewka', min: 6, gross: 0, net: 0, warm: 1 }] });
 const nWarm = (h) => (h.match(/data-warmex="/g) || []).length;
 tryc('Rozgrzewka 1: karta na górze Treningu także bez planu treningów', () => { const h = view('train', WB()); return h.includes('data-warm="card"') && h.indexOf('data-warm="card"') < h.indexOf('data-cat="silownia"'); });
 tryc('Rozgrzewka 2: domyślnie krótka (6 ćwiczeń), pełna 9, wybór zapisany w S', () => { view('train', WB()); click({ warmopen: '1' }); const a = nWarm(mainHtml()); click({ warmmode: 'full' }); const b = nWarm(view('train')); const full = T.S().warm.full === true; click({ warmmode: 'short' }); return a === 6 && b === 9 && full && nWarm(view('train')) === 6; });
-tryc('Rozgrzewka 3: każde ćwiczenie ma źródło z mapy (59, 60, 62) albo id z Mobilności', () => { const W = T.WARM(), M = T.MOB().map((x) => x.id), SRC = T.WARM_SRC(); return W.length === 9 && W.filter((x) => x.short).length === 6 && W.every((x) => (x.mob && M.includes(x.mob)) || (SRC[x.src] && [59, 60, 62].includes(SRC[x.src].map))); });
+tryc('Rozgrzewka 3: każde ćwiczenie ma źródło albo id z Mobilności', () => { const W = T.WARM(), M = T.MOB().map((x) => x.id), SRC = T.WARM_SRC(); return W.length === 9 && W.filter((x) => x.short).length === 6 && W.every((x) => (x.mob && M.includes(x.mob)) || (SRC[x.src] && [59, 60, 62].includes(SRC[x.src].map))); });
 tryc('Rozgrzewka 4: ukończenie zapisuje jedną sesję 0 kcal bez zmiany celu; pominięcie nic nie zapisuje', () => { view('train', WB()); const t0 = T.targetKcal(); click({ warmskip: '1' }); const sk = !(T.S().days[dk(0)] || []).length; click({ warmdone: '1' }); click({ warmdone: '1' }); const d = T.S().days[dk(0)] || []; click({ warmshow: '1' }); return sk && d.length === 1 && d[0].warm === 1 && d[0].gross === 0 && d[0].net === 0 && T.targetKcal() === t0; });
 tryc('Rozgrzewka 5: ostrzeżenie „Bez brzuszków” w trybie krótkim i pełnym (rozwinięta lista) i na pierwszym kroku „krok po kroku”', () => { view('train', WB()); click({ warmopen: '1' }); const a = mainHtml().includes('Bez brzuszków'); view('train', WB({ warm: { full: true } })); const b = mainHtml().includes('Bez brzuszków'); click({ warmopen: '0' }); click({ warmgo: '1' }); const c = mainHtml().includes('Bez brzuszków'); click({ warmexit: '1' }); return a && b && c; });
 tryc('Rozgrzewka 6: po dzisiejszej rozgrzewce jedna linia „Rozgrzewka zrobiona” z „Powtórz”; wczorajsza nie oznacza dzisiejszej (karta z Zaczynam)', () => { const h = view('train', WB({ days: WDONE(dk(0)) })); const a = h.includes('Rozgrzewka zrobiona') && h.includes('data-warmagain') && nWarm(h) === 0; const y = view('train', WB({ days: WDONE(dk(1)) })); return a && !y.includes('Rozgrzewka zrobiona') && y.includes('data-warmgo="1"'); });
@@ -1799,7 +1799,7 @@ tryc('plan od specjalisty przyjmuje każde zalecenie (nie tylko ćwiczenie)', ()
 
 tryc('scenariusz jelita: profil z wzdęciami, 14 dni dziennika, karta w Zdrowiu', () => { const s = T.scenS('jelita'); const d = view('day', s); return !!T.SCEN.jelita && s.prof.cond.gut && Object.keys(s.gut).length >= 14 && d.includes('id="fold_brzuch"') && view('health', { ...T.scenS('jelita'), tab: 'health' }).includes('Środki z badań'); });
 tryc('jelita: olejek miętowy z monografii EMA: dawka, pora, czas, interakcje, przeciwwskazania', () => { const h = planOf(view('health', GUT())); return ['0,2-0,4 ml', '0,6-1,2 ml', '30 minut przed posiłkiem', 'w całości', '3 miesiące', 'leki zobojętniające', 'kamica żółciowa', 'ema.europa.eu'].every((x) => h.includes(x)) && !h.includes('dawka według ulotki'); });
-// Ścieżka kamieni (rada/2026-11-11_zwierzak-droga.md): kamień za zaliczony tydzień celu, przeszkody to pogoda, nic nie przepada
+// Ścieżka kamieni: kamień za zaliczony tydzień celu, przeszkody to pogoda, nic nie przepada
 tryc('kamienie: PET.path rysuje 7 kamieni, opis tekstem, nowe jezioro po 7', () => {
   const a = sandbox.PET.path(3, '', 'Kluska'), b = sandbox.PET.path(9, '', 'Kluska');
   return (a.match(/class="stone[ "]/g) || []).length === 7 && a.includes('Kluska jest na 3. kamieniu z 7') && a.includes('Jezioro 1')
@@ -1817,7 +1817,7 @@ tryc('kamienie: dzień z bólem to wiatr i odpoczynek, krótkie noce to mgła; b
   return w.includes('odpoczywa na kamieniu') && f.includes('Mgła') && !/przegr|porażk|spad|traci/i.test(w + f);
 });
 tryc('kamienie: skok tylko bez ograniczenia ruchu', () => /prefers-reduced-motion: ?no-preference\)[^@]*\.stone/.test(appCss));
-// Jezioro w nowym stylu (rada/plany/2026-11-20-jezioro-brief.md): kamienie z cieniowaniem, postać na kamieniu, jezioro zależne od numeru, pogoda
+// Jezioro w nowym stylu: kamienie z cieniowaniem, postać na kamieniu, jezioro zależne od numeru, pogoda
 const JP = (...a) => sandbox.PET.path(...a);
 const svgOf = (h) => (h.match(/<svg[\s\S]*<\/svg>/) || [''])[0];
 tryc('jezioro: na kamieniu stoi mała postać właściwego gatunku (nastrój spokój), bez osobnej etykiety obrazka', () => ['gaska', 'kaczka', 'kapibara', 'kotek'].every((k) => {
@@ -1889,7 +1889,7 @@ tryc('błonnik: źródła w spisie (Frida, CoFID, EFSA, UE 1924/2006)', () => ['
 // Wyjątek (20.11.2026): napis przycisku, który reaguje, „✓ Zjedzone · Cofnij” z briefu przycisków (ten sam wzorzec co „✓ Zapisane · Cofnij” w karcie „Dziś”)
 tryc('separatory: ekran Posiłki bez kropek środkowych poza napisem „✓ … · Cofnij”, bez kresek „|” przed makrami; makro w Skupieniu jako osobne etykiety W6 (krok 9b)', planKeep(() => { const h = view('meals', BASE({ lite: false, focus: false })).replace(/<button class="btn ab[^"]*"[\s\S]*?<\/button>/g, ''); return !h.includes('·') && !/ \| B\u00a0/.test(h) && MAC9b.test(view('meals', BASE({ lite: true, focus: true }))); }));
 tryc('separatory: znaczniki przepisu w wierszu z czasem, po kresce', () => { view('meals', BASE()); return /<div class="meta">[^<]*\d+ min[^<]*<span class="msep"><span aria-hidden="true"> \| <\/span><span class="sr">, <\/span><\/span><span class="mtag"/.test(els.mlist.innerHTML) && !els.mlist.innerHTML.includes('class="mtags"'); });
-// Sygnały brzucha (sygnaly.js, docs/specs/2026-11-13-sygnaly-brzuch-design.md): moduł liczy z podanego stanu i dnia k.
+// Sygnały brzucha: moduł liczy z podanego stanu i dnia k.
 const Y = () => sandbox.SYG;
 const YS = (o) => ({ gut: {}, labs: [], prof: { cond: { gut: true } }, discreet: false, wizyta: { hp: 'brak' }, sygSeen: {}, ...o });
 const gd = (n, f) => { const g = {}; for (let i = 0; i < n; i++) g[Y().back(D0, i)] = f(i); return g; };
@@ -2154,7 +2154,7 @@ tryc('przyciski: stała szerokość (miarka ze wszystkich napisów, ukryta przed
   ACLR(); const h = view('train', BASE({ days: {} })), m = /<button class="btn ab"[^>]*data-ab="train"[^>]*>(.*?)<\/button>/.exec(h);
   return !!m && /<span class="act-z" aria-hidden="true">(<i data-l="[^"]+"><\/i>){3}<\/span>/.test(m[1]) && /\.btn\.ab\{[^}]*display:inline-grid/.test(sysCss) && /\.act-z\{[^}]*visibility:hidden/.test(sysCss) && /\.act-z i::before\{content:attr\(data-l\)/.test(sysCss);
 });
-// Rada P2 (15.11.2026): alarm ogłaszany raz dziennie; kolejne przerysowania tego dnia jako region „Pilne”
+// Alarm ogłaszany raz dziennie; kolejne przerysowania tego dnia jako region „Pilne”
 tryc('alarm: pierwsze wyświetlenie dnia role=alert, kolejne role=region aria-label=Pilne (ze zwierzakiem)', () => {
   T.setSygAl(''); const o = { gut: { [dk(0)]: { a: ['krew'] } } };
   const a = view('day', GUT(o)), b = view('day', GUT(o));
@@ -2165,7 +2165,7 @@ tryc('alarm: bez zwierzaka note warn także ogłaszana raz, potem region Pilne',
   const a = view('day', GUT(o)), b = view('day', GUT(o));
   return /<div class="note warn"[^>]*role="alert"/.test(a) && /<div class="note warn"[^>]*role="region" aria-label="Pilne"/.test(b) && !b.includes('role="alert"') && b.includes('href="tel:112"');
 });
-// Rada P2 (15.11.2026): lista na wizytę jako przełącznik w dymku i w Zdrowiu; czyszczenie pytań po wizycie z „Cofnij”
+// Lista na wizytę jako przełącznik w dymku i w Zdrowiu; czyszczenie pytań po wizycie z „Cofnij”
 const WIZON = (h, id) => h.includes(`data-sygwiz="${id}" aria-pressed="true">✓ Na liście na wizytę<`);
 const WIZOFF = (h, id) => h.includes(`data-sygwiz="${id}" aria-pressed="false">Dodaj do listy na wizytę<`);
 tryc('lista na wizytę: dymek przełącza dodanie i usunięcie, aria-pressed', () => {
@@ -2775,7 +2775,7 @@ tryc('wpisy: scenariusz wpisy: waga startuje od wczorajszych 80,4 kg, + dodaje 0
 tryc('wpisy: sw.js i index.html znają wpisy.js przed app.js; wpisy-demo.js usunięty', () => /'\.\/wpisy\.js'/.test(fs.readFileSync(path.join(root, 'sw.js'), 'utf8')) && html.indexOf('wpisy.js') > 0 && html.indexOf('wpisy.js') < html.indexOf('app.js')
   && !/wpisy-demo/.test(html + fs.readFileSync(path.join(root, 'sw.js'), 'utf8') + code) && !fs.existsSync(path.join(root, 'wpisy-demo.js')) && !code.includes('wpisydemo'));
 tryc('wpisy: html() bez skryptów i on...=, przyciski − i + bez zaznaczania tekstu i z szybkim dotykiem', () => { const h = card(wpDay({ [dk(1)]: { w: '80,4' }, [dk(2)]: { w: '80,6' } })); return h.length > 0 && !/<script|\son[a-z]+=/i.test(h) && /\.wp-sq(,[^{]*)?\{[^}]*touch-action:manipulation/.test(sysCss) && /\.wp-sq(,[^{]*)?\{[^}]*user-select:none/.test(sysCss); });
-// Nowe zwierzaki w aplikacji (20.11.2026): galeria demo usunięta, postacie w pet.js, wybór 4 gatunków z podpisem
+// Zwierzaki w aplikacji: galeria demo usunięta, postacie w pet.js, wybór 4 gatunków z podpisem
 tryc('zwierzaki: zwierzaki-demo.js usunięty (plik, index.html, sw.js, app.js, CSS galerii), w scenariuszu prosty brak sekcji galerii', () => {
   const swS = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
   T.setDemoN('prosty'); let demo; try { liteReset(); demo = view('day', { pet: null }); } finally { T.setDemoN(''); }
@@ -2912,7 +2912,7 @@ tryc('r3 szybki wpis: kopia kroków ma znacznik meas.cp, prawdziwa wartość go 
   return a === 'steps' && m.steps === '8000' && !T.measCp(m, 'steps') && m.cp === undefined;
 });
 tryc('r3 kafelki: kolumny liczone ponownie po załadowaniu czcionek', () => /document\.fonts&&document\.fonts\.ready/.test(code) && /fonts\.ready\.then\(\(\)=>tileFit\(/.test(code));
-// Zadanie 2 (20.11.2026): zwierzak reaguje na wpisy w Zdrowiu (rada): bez nagradzania bólu, bez oceny wyników badań, tryb dyskretny
+// Zadanie 2 (20.11.2026): zwierzak reaguje na wpisy w Zdrowiu: bez nagradzania bólu, bez oceny wyników badań, tryb dyskretny
 const HR = (...a) => T.healthReact(...a);
 tryc('healthReact: skład ciała, obwody, nadgarstek, kostka, VO2max i tętno to „note”; ten sam wpis albo puste pole to brak reakcji', () => ['ffm', 'fat', 'waist', 'hip', 'thigh', 'frame.wrist', 'frame.ankle', 'vo2', 'hrRest', 'hrMax'].every((k) => HR(k, '50', '', {}) === 'note')
   && HR('meas.' + dk(0) + '.ffm', '55,2', '54', {}) === 'note' && HR('meas.' + dk(0) + '.waist', '80', '80', {}) === null && HR('meas.' + dk(0) + '.fat', '', '20', {}) === null && HR('meas.' + dk(0) + '.w', '80', '', {}) === null);
@@ -3150,7 +3150,7 @@ tryc('daty: lastKeys podaje kolejne dni kalendarza bez powtórzeń i luk przez z
   try { return [[23, 30], [0, 30]].every(([h, m]) => { const n = new Date(); n.setHours(h, m, 0, 0); Date.now = () => n.getTime(); const a = lk(400);
     return a[0] === dk0(n) && a.every((k, i) => i === 0 || k === prev(a[i - 1])); }); } finally { Date.now = real; }
 });
-// Strażnik (21.11.2026): klucz dnia nigdy z „teraz minus n × 24 h” (przy zmianie czasu dzień się powtarza albo znika); tylko keyAgo(i) albo od południa (T12:00)
+// Kontrola: klucz dnia nigdy z „teraz minus n × 24 h” (przy zmianie czasu dzień się powtarza albo znika); tylko keyAgo(i) albo od południa (T12:00)
 tryc('daty: w kodzie brak kluczy dni liczonych co 24 h od teraz (keyOf/mondayOf z Date.now() minus 864e5), strażnik łapie dawny zapis', () => {
   const bad = /(keyOf|mondayOf)\(new Date\(Date\.now\(\)\s*-[^)]*864e5/g, old = 'function lastKeys(n){const a=[];for(let i=0;i<n;i++)a.push(keyOf(new Date(Date.now()-i*864e5)));return a}';
   const files = ['app.js', 'wpisy.js', 'pet.js', 'zdarzenia.js', 'sygnaly.js'].filter((f) => fs.existsSync(path.join(root, f)));
@@ -3158,7 +3158,7 @@ tryc('daty: w kodzie brak kluczy dni liczonych co 24 h od teraz (keyOf/mondayOf 
   if (hits.length) console.log('  klucze dni co 24 h:', hits.join(' | '));
   return new RegExp(bad.source).test(old) && hits.length === 0;
 });
-// Wspólne wyzwanie ukryte tam, gdzie nie działa (decyzja użytkownika 21.11.2026, pytanie rady 4): bez bazy artefaktu brak przycisku i zaproszenia
+// Wspólne wyzwanie ukryte tam, gdzie nie działa: bez bazy artefaktu brak przycisku i zaproszenia
 tryc('wyzwanie: bez bazy (CH.state off) brak przycisku w Moim dniu i zaproszenia w tekście Udostępnij; po włączeniu oba są', () => {
   const CH = vm.runInContext('CH', sandbox), st = CH.state, sh = vm.runInContext('typeof shareText==="function"?shareText:null', sandbox);
   try { CH.state = 'off'; const off = view('day', BASE()), tOff = sh && sh(); CH.state = 'on'; const on = view('day', BASE()), tOn = sh && sh();
@@ -3257,7 +3257,7 @@ tryc('skupienie F1b: render w Skupieniu zwija zakładkę (SKUP.fold z tytułem g
   const src = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
   return /if\(S\.focus\)\{const mt=skupMain\(S\.tab\);if\(mt\)SKUP\.fold\(/.test(src) && /d\.goto\)\{const el=document\.getElementById\(d\.goto\);if\(el\)\{SKUP\.reveal\(el\);/.test(src) && /const el=id&&document\.getElementById\(id\);\s*if\(el\)\{SKUP\.reveal\(el\);/.test(src);
 });
-// F1c (23.11.2026, rada: projektant wpisu na telefonie): w Skupieniu karta planu posiłków pokazuje jedno danie, reszta i podsumowanie dnia w zwiniętym „Reszta planu dnia”
+// W Skupieniu karta planu posiłków pokazuje jedno danie, reszta i podsumowanie dnia w zwiniętym „Reszta planu dnia”
 const planTopExp = () => vm.runInContext("(()=>{const ids=planIds(),now=slotNow();return ids.find(id=>MEALS.find(m=>m.id===id).t===now)||ids[0]})()", sandbox);
 const planSplit = (h) => { const i = h.indexOf('data-fold="skupplan"'); return { top: i < 0 ? h : h.slice(0, i), rest: i < 0 ? '' : h.slice(i), i }; };
 const prows = (s) => (s.match(/class="entry prow/g) || []).length;
@@ -3357,7 +3357,7 @@ tryc('poprawki: jeden podpis „Dotknij liczby, aby ją wpisać.” na ramkę za
   WP().reset(); const h = view('day', BASE({ lite: false, meas: {} })), i = h.indexOf('data-fold="obwody"'), s = h.slice(i, h.indexOf('data-fold="bia"'));
   return (s.match(/Dotknij liczby, aby ją wpisać\./g) || []).length === 1 && !/class="wp-hint"[^>]*>dotknij/.test(s);
 });
-// ---- Drobne (20.11.2026, plan „Łatwość” pkt 8): A1-A5 przyciski, B1-B4 jezioro, C1-C5 zaległe z rady ----
+// ---- Drobne: przyciski, jezioro, poprawki ----
 const EATD = (id, n) => Array.from({ length: n }, (_, i) => ({ kind: 'm', id, label: 'x' + i, k: 100 + i, p: 1, f: 1, c: 1 }));
 tryc('drobne A1: po oknie Cofnij posiłek zjedzony wcześniej ma „Zjedzone dziś: N× · Usuń”; Usuń kasuje ostatni wpis dania przez Cofnij 8 s', () => {
   ACLR(); const id = T.planIds()[0], other = { kind: 'm', id: 'x9', label: 'inne', k: 50, p: 0, f: 0, c: 0 }, a = EATD(id, 2);
@@ -3547,7 +3547,7 @@ tryc('start z pamięci: sw-register pokazuje „Jest nowa wersja Miary” z przy
   return !!shown && /nowa wersja/i.test(shown.t) && shown.o && shown.o.act === 'odswiez' && shown.o.label === 'Odśwież';
 });
 tryc('start z pamięci: Odśwież przeładowuje stronę', () => { let n = 0; sandbox.location = { reload: () => { n++; } }; click({ odswiez: '1' }); delete sandbox.location; return n === 1; });
-// P3 Dania z planów F0-F1 (27.11.2026, makieta „Dania z wariantami” v6): szybkie dania z nazwą zależną od pory, filtr „Mam tylko…”, główne składniki w kolorze makra
+// P3 Dania z planów F0-F1: szybkie dania z nazwą zależną od pory, filtr „Mam tylko…”, główne składniki w kolorze makra
 const QD = () => T.MEALS.filter((m) => m.q), QN = () => vm.runInContext('QUICK_N', sandbox), GR = { p: 'p', c: 'c', f: 'f' };
 tryc('P3 składniki: każdy ma krótką nazwę i grupę; grupa B/T/W to makro z największą liczbą gramów, warzywa i owoce tylko do 100 kcal', () => Object.values(T.ING).every((i) => {
   if (typeof i.s !== 'string' || !i.s || !['p', 'c', 'f', 'v'].includes(i.g)) return false;
@@ -3611,7 +3611,7 @@ tryc('P3 ekran: składniki przy daniu z listy tylko, gdy nazwa ich nie wymienia 
   view('meals', BASE({ f: { ...T.S().f, type: 'obiad', noeq: [] } })); const h = els.mlist.innerHTML;
   return /class="gl"[^>]*aria-hidden="true"><span style="--c:var\(--m(B|W|T|Bl)\)">/.test(h) && /<span class="sr">Główne składniki: [^<]*\((białko|węglowodany|tłuszcz|warzywa i owoce)\)/.test(h);
 });
-// P4a Warianty dań i śniadania z planów, partia 1 (27.11.2026, makieta „Dania z wariantami” v6): jedna karta na rodzinę, wybór wariantu bez przesuwania układu (Z12)
+// P4a Warianty dań i śniadania z planów, partia 1: jedna karta na rodzinę, wybór wariantu bez przesuwania układu (Z12)
 const FAMS = () => vm.runInContext('FAM', sandbox), FAMV = (f) => T.MEALS.filter((m) => m.fam === f);
 tryc('P4 rodziny: każda ma nazwę, co najmniej 2 warianty jednej pory dnia z krótką nazwą; nowe śniadania 400-500 kcal (cel planu 450 ±10%)', () => {
   const F = FAMS(), fams = [...new Set(T.MEALS.filter((m) => m.fam).map((m) => m.fam))];
@@ -3641,7 +3641,7 @@ tryc('P4 ekran: dotknięcie wariantu zapisuje wybór, przepis prowadzi do niego,
   const S = T.S(), art = (els.mlist.innerHTML.split('<article').find((a) => a.includes('aria-label="Wariant: Szakszuka"')) || '');
   return S.vsel.szak === 's26' && S.seenNew.var === true && art.includes('data-recipe="s26"') && !/aria-label="Wariant: Szakszuka">[\s\S]*?NOWE/.test(art);
 });
-// P4b Polecanie według celu i problemów (27.11.2026, makieta v6; mapa powiązań: 13 białko w redukcji, 25 zaparcie, 29-30 błonnik; reguła „Przy IO”): punkty IO 3, jelita 2, redukcja 2, błonnik 1
+// P4b Polecanie według celu i problemów (mapa powiązań: 13 białko w redukcji, 25 zaparcie, 29-30 błonnik; reguła „Przy IO”): punkty IO 3, jelita 2, redukcja 2, błonnik 1
 const RM = (id) => T.MEALS.find((m) => m.id === id), RX = (id) => T.macros(RM(id), 1, 1), REC = (id) => sandbox.recOf(RM(id), RX(id));
 tryc('P4b punkty: bez profilu i w utrzymaniu tylko błonnik (1 pkt za „Dużo błonnika”), poza tym 0', () => {
   view('meals', BASE({ mode: 'utrzymanie', prof: { cond: {}, pill: '' } }));
@@ -3699,7 +3699,7 @@ tryc('P4d składnik: ser żółty z Fridy (FoodID 161, ser półtwardy 45% tł. 
   return i && i.k === 342.8 && i.p === 24.5 && i.f === 26.8 && i.c === 0 && i.fib === 0 && /ser_zolty 161/.test(code)
     && E('s45').includes('blender') && E('s50').includes('piekarnik') && E('s52').includes('płyta');
 });
-// U1 Ustawienia: logika celu i walidacja (27.11.2026, makieta v13 zaakceptowana; plan rada/plany/2026-11-27-ustawienia-analiza-logiki.md L2, L3, L8, L13, L15, L17, L18)
+// U1 Ustawienia: logika celu i walidacja
 const TCH = { kg: true, cm: true, age: true, goal: true };
 const U1 = (o) => BASE({ sex: 'K', kg: '80', cm: '170', age: '35', goal: '74,5', mode: 'redukcja', touched: { ...TCH }, meas: {}, days: {}, ...o });
 tryc('U1 L3: BMI poniżej 18,5 w redukcji: cel kalorii bez deficytu i komunikat o lekarzu', () => {
@@ -3743,13 +3743,13 @@ tryc('U1 L13: talia do wzrostu blisko 0,5 z trzema miejscami (86,5 cm na 174 cm 
   view('set', U1({ cm: '174', meas: { [T.todayKey()]: { waist: '80' } } })); const t2 = sandbox.wskTxt();
   return /0,497/.test(t) && /0,46/.test(t2) && !/0,460/.test(t2);
 });
-// K1 (03.12.2026, rada/plany/2026-12-03-zalegle-zadania.md): notka celu z talii też z trzema miejscami przy 0,49-0,51, jak wskaźniki
+// Notka celu z talii też z trzema miejscami przy 0,49-0,51, jak wskaźniki
 tryc('K1: cel z talii pokazuje 0,497 przy 86,5 cm na 174 cm, a nie 0,50', () => {
   const h = view('set', GB({ goalWay: 'talia', cm: '174', meas: { [dk(1)]: { waist: '86,5' } } }));
   const n = (h.match(/Ostatni pomiar:[^<]*/) || [''])[0];
   return /talia do wzrostu 0,497/.test(n) && !/0,50\./.test(n);
 });
-// T2b (07.12.2026, makieta M1 wariant C): osoba wracająca widzi w Moim dniu jedną rzecz „Teraz”, resztę w zwiniętych sekcjach
+// Osoba wracająca widzi w Moim dniu jedną rzecz „Teraz”, resztę w zwiniętych sekcjach
 const TDONE = (o) => BASE({ lite: false, meas: { [dk(0)]: { w: '80', sleep: '7' } }, ...o });
 tryc('T2b Mój dzień C: karta „Teraz” z następnym punktem bez podpowiedzi i „✓ Zrobione 1 z 3”, bez listy „Dziś”', () => {
   const h = view('day', TDONE()), t = h.indexOf('class="panel teraz"'), c = h.slice(t, h.indexOf('</div>', t));
@@ -3778,7 +3778,7 @@ tryc('T2b Mój dzień C: „Pomiary dnia” i „Więcej na dziś” bez wewnęt
 tryc('T2b Mój dzień: nowa osoba nadal ma listę „Dziś” z podpowiedziami, bez karty „Teraz” i zwiniętej reszty', () => {
   const h = view('day', { ...NEWU(), once: false, lite: false }); return h.includes('<h2>Dziś: ') && !h.includes('class="panel teraz"') && !h.includes('data-fold="dzien"');
 });
-// T2b (makieta M2 wariant A): wiersz planu w Posiłkach: pora, nazwa, kcal, Zjem; makra, „Zmień” i „Dopasuj” w przepisie
+// Wiersz planu w Posiłkach: pora, nazwa, kcal, Zjem; makra, „Zmień” i „Dopasuj” w przepisie
 const planSec = (h) => { const i = h.indexOf('id="plan"'); return h.slice(i, h.indexOf('Plan dnia:', i)); };
 tryc('T2b Posiłki A: wiersz planu: pora, nazwa, kcal i Zjem; bez makr, „Zmień” i „zostanie N kcal”', () => {
   const s = planSec(view('meals', BASE({ lite: false }))), n = (s.match(/class="entry prow slim/g) || []).length;
@@ -3792,7 +3792,7 @@ tryc('T2b przepis dania z planu: „Zmień” i „Dopasuj makro”; „Zmień�
   const o = view('recipe', BASE({ lite: false, recipe: other, recipeBack: 'meals' }));
   return ok && nw && nw !== id && T.S().tab === 'recipe' && !o.includes('data-swap=') && !o.includes('data-dop=');
 });
-// U2a Ustawienia: „Twoje dane” z makiety v13 (27.11.2026): płeć, wiek i wzrost w jednym rzędzie; waga i talia typowe w Polsce (Eurostat EHIS 2019, WOBASZ II; mapa 67)
+// Ustawienia, „Twoje dane”: płeć, wiek i wzrost w jednym rzędzie; waga i talia typowe w Polsce (Eurostat EHIS 2019, WOBASZ II)
 const U2 = (o) => BASE({ sex: 'K', cm: '168', age: '35', mode: 'redukcja', loc: 'all', touched: { cm: true, age: true }, meas: {}, days: {}, ...o });
 tryc('U2a waga typowa: mediana BMI z EHIS 2019 dla płci, wieku i miejsca × wzrost² (K 35 lat 168 cm: 67,2 kg; M 30 lat 178 cm: 82,4 kg; K 45 lat wieś: 73,4 kg)', () => {
   view('set', U2()); const a = T.S().kg;
@@ -3819,7 +3819,7 @@ tryc('U2a talia w Ustawieniach zapisuje dzisiejszy pomiar (trend zostaje w pomia
   if (!R || R.start.v !== 86.5 || RM.start.v !== 97 || R.subStart !== 'typowo w Polsce, wpisz swoją') return false;
   view('set', U2()); const R2 = sandbox.pfRows().find((r) => r.key === 'waist'); R2.put(82); return T.S().meas[T.todayKey()].waist === '82';
 });
-// U2 (07.12.2026, makieta miara-talia-u1u2.html, wariant B): własny cel talii w „Twoich danych” pod Talią, od 0,4 do 0,5 wzrostu (BHF)
+// Własny cel talii w „Twoich danych” pod Talią, od 0,4 do 0,5 wzrostu (BHF)
 const WG = (o) => GB({ goalWay: 'talia', cm: '174', ...o });
 const wgNote = (h) => { const i = h.indexOf('Próg zdrowia: talia poniżej'); return i < 0 ? '' : h.slice(i, h.indexOf('</div>', i)); };
 tryc('U2 cel talii: wiersz „Twój cel talii” między Talią a Wagą docelową tylko przy celu z talii', () => {
@@ -3848,7 +3848,7 @@ tryc('U2 cel talii: w pełnej kopii, bez niego w kopii bez danych zdrowotnych', 
 tryc('U2a źródła wartości typowych w Ustawieniach: Eurostat EHIS i WOBASZ II', () => {
   const h = view('set', U2()); return h.includes('hlth_ehis_bm1u') && h.includes('pubmed.ncbi.nlm.nih.gov/27535012');
 });
-// U2b Ustawienia: „Plan na teraz” i „Gdy coś nie idzie” z makiety v13 (mapa powiązań 52, 64-66, 68-72); Shiose 2016 pominięty (brak wiersza, przegląd PMID 36615811: związek niejasny)
+// Ustawienia: „Plan na teraz” i „Gdy coś nie idzie”; Shiose 2016 pominięty (przegląd PMID 36615811: związek niejasny)
 const U2B = (o) => BASE({ sex: 'K', cm: '170', age: '35', kg: '90', goal: '85', mode: 'redukcja', loc: 'all', touched: { cm: true, age: true, kg: true, goal: true }, meas: { [T.todayKey()]: { waist: '95' } }, days: {}, seenNew: {}, ...o });
 const planU2b = (h) => { const i = h.indexOf('id="plan"'); return i < 0 ? '' : h.slice(i, h.indexOf('</ol>', i)); };
 tryc('U2b plan na teraz w redukcji: kalorie trybu, ruch 150 min (WHO 2020), siła 2 razy, talia co tydzień; pod wyborem celu', () => {
@@ -3870,7 +3870,7 @@ tryc('U2b plan: utrzymanie z talią poniżej połowy wzrostu: utrzymuj ruch; prz
 tryc('U2b plan: błędny cel w redukcji (wyższy niż waga) pokazuje tylko komunikat o celu, bez planu', () => {
   const h = view('set', U2B({ goal: '95' })); return h.includes('Cel wyższy niż waga') && !h.includes('id="plan"');
 });
-tryc('U2b „Gdy coś nie idzie”: 4 problemy z tytułami użytkownika, źródła z mapy; cykl tylko u kobiet', () => {
+tryc('U2b „Gdy coś nie idzie”: 4 problemy z tytułami użytkownika, ze źródłami; cykl tylko u kobiet', () => {
   const h = view('set', U2B()), m = view('set', U2B({ sex: 'M' }));
   const t = ['Jem mało, a waga stoi', 'Waga rośnie mimo diety', 'Po dużym spadku idzie wolniej', 'Talia spada, waga nie'];
   return t.every((x) => h.includes(x)) && h.includes('data-fold="prb"') && /47%/.test(h) && h.includes('1454084') && h.includes('32353079') && h.includes('27136388') && h.includes('21845193') && !m.includes('21845193') && !/miesiączk/.test(m);
@@ -3882,7 +3882,7 @@ tryc('U2b plan oznaczony NOWE do pierwszego otwarcia „Gdy coś nie idzie”', 
   const a = planU2b(view('set', U2B())), b = planU2b(view('set', U2B({ seenNew: { plan: true } })));
   return a.includes('NOWE') && !b.includes('NOWE');
 });
-// Ekran po wejściu (makieta „Pierwsze kroki”, zaakceptowana): Posiłki albo Mój dzień w prostym widoku, nie ostatnia zakładka; nowa osoba: wprowadzenie; skrót z ekranu głównego ma pierwszeństwo
+// Ekran po wejściu: Posiłki albo Mój dzień w prostym widoku, nie ostatnia zakładka; nowa osoba: wprowadzenie; skrót z ekranu głównego ma pierwszeństwo
 const bootWith = (st, hash) => {
   const E = {}, mkE = (id) => E[id] || (E[id] = { id, innerHTML: '', textContent: '', value: '', checked: false, style: {}, dataset: {}, classList: { add() {}, remove() {}, toggle() {} }, insertAdjacentHTML(p, h) { this.innerHTML = h + this.innerHTML; } });
   const sb = { document: { getElementById: mkE, querySelector: () => null, querySelectorAll: () => [], addEventListener() {}, documentElement: { dataset: {} } }, window: { scrollTo() {} },
@@ -3895,7 +3895,7 @@ const bootWith = (st, hash) => {
 tryc('start: po wprowadzeniu Posiłki (pełny widok) albo Mój dzień (prosty widok), nie ostatnio otwarta zakładka', () =>
   ['set', 'day', 'health', 'recipe'].every((t) => bootWith({ onb: true, lite: false, tab: t }) === 'meals') && ['set', 'meals'].every((t) => bootWith({ onb: true, lite: true, tab: t }) === 'day'));
 tryc('start: nowa osoba widzi wprowadzenie', () => bootWith(null) === 'intro' && bootWith({ onb: false, tab: 'meals' }) === 'intro');
-// Powitanie W1 (makieta „Pierwsze kroki”, zaakceptowana): 3 plansze przed danymi; dane są drugim krokiem albo później
+// Powitanie W1: 3 plansze przed danymi; dane są drugim krokiem albo później
 tryc('powitanie: nowa osoba (pusty telefon) zaczyna od planszy 1 z 3', () => {
   const E = {}, mkE = (id) => E[id] || (E[id] = { id, innerHTML: '', textContent: '', value: '', checked: false, style: {}, dataset: {}, classList: { add() {}, remove() {}, toggle() {} }, insertAdjacentHTML(p, h) { this.innerHTML = h + this.innerHTML; } });
   const sb = { document: { getElementById: mkE, querySelector: () => null, querySelectorAll: () => [], addEventListener() {}, documentElement: { dataset: {} } }, window: { scrollTo() {} },
@@ -3929,7 +3929,7 @@ tryc('W3a znaki NOWE wyłączone: przełącznik odznaczony, strona dostaje znacz
   const h = view('set', BASE({ nowe: false })); const css = fs.readFileSync(path.join(root, 'app.css'), 'utf8'); T.S().nowe = true;
   return /id="nowe" data-k="nowe" >/.test(h) && css.includes('[data-nowe="0"] .nowe{display:none}') && code.includes("dataset.nowe=S.nowe===false?'0':''");
 });
-// W2 samouczek z latarką i komunikat „Co nowego” po aktualizacji (makieta „Pierwsze kroki”, zaakceptowana)
+// W2 samouczek z latarką i komunikat „Co nowego” po aktualizacji
 const bootE = (st) => {
   const E = {}, mkE = (id) => E[id] || (E[id] = { id, innerHTML: '', textContent: '', value: '', checked: false, style: {}, dataset: {}, classList: { add() {}, remove() {}, toggle() {} }, insertAdjacentHTML(p, h) { this.innerHTML = h + this.innerHTML; } });
   const sb = { document: { getElementById: mkE, querySelector: () => null, querySelectorAll: () => [], addEventListener() {}, documentElement: { dataset: {} } }, window: { scrollTo() {} },
@@ -3957,7 +3957,7 @@ tryc('W2 po aktualizacji: raz komunikat „N nowe funkcje” z „Pokaż” (tyl
   const c = bootE({ onb: true, lite: false, seenNew: {}, nowe: false }), d = bootE({ onb: true, lite: true, seenNew: {} });
   return a.toast.includes('2 nowe funkcje') && a.toast.includes('data-tourstart="new"') && a.S.updToast === true && b.toast === '' && c.toast === '' && d.toast === '';
 });
-// U3 karta tempa (rada 27.11, cel „odsłonięty brzuch”, działanie 5; mapa 74 Helms 2014): średnia z 7 dni spada o ponad 1% względem tygodnia wcześniej; ostrzeżenie, nie cel; tylko redukcja
+// U3 karta tempa (Helms 2014): średnia z 7 dni spada o ponad 1% względem tygodnia wcześniej; ostrzeżenie, nie cel; tylko redukcja
 const TEMPO = (now, prev, o) => BASE({ mode: 'redukcja', meas: { [dk(0)]: { w: now }, [dk(2)]: { w: now }, [dk(4)]: { w: now }, [dk(8)]: { w: prev }, [dk(10)]: { w: prev }, [dk(12)]: { w: prev } }, ...o });
 tryc('U3 karta tempa: spadek ponad 1% tygodniowo w redukcji (79 z 80,0 kg), nie przy 0,9% ani w utrzymaniu, ani przy 2 ważeniach', () => {
   const a = cards(view('health', TEMPO('79', '80'))), b = cards(view('health', TEMPO('79,3', '80'))), c = cards(view('health', TEMPO('79', '80', { mode: 'utrzymanie' })));
@@ -3978,7 +3978,7 @@ tryc('demo: tryb pokazowy bez scenariusza: jeden krótki wiersz z „Wyjdź”',
   T.setDemo(true); let h = ''; try { h = view('day', {}); } finally { T.setDemo(false); }
   const n = h.slice(h.indexOf('class="note demo'), h.indexOf('data-demoexit')); return n.includes('Tryb pokazowy') && !n.includes('Zmiany się nie zapisują') && n.length < 200;
 });
-// Ekran startowy 0,2 s (makieta „Pierwsze kroki”, zaakceptowana): znak w HTML przed skryptami, potem przejście zależne od ekranu
+// Ekran startowy 0,2 s: znak w HTML przed skryptami, potem przejście zależne od ekranu
 tryc('ekran startowy: w index.html przed nagłówkiem, ukryty dla czytnika, bez przechwytywania dotyku; w CSS ruch wyłączany', () => {
   const i = html.indexOf('id="splash"'), sp = html.slice(html.lastIndexOf('<div', i), html.indexOf('</div>', i));
   return i > 0 && i < html.indexOf('<header') && sp.includes('aria-hidden="true"') && sp.includes('Miara') && /\.splash\{[^}]*pointer-events:none/.test(sysCss) && /prefers-reduced-motion:reduce\)\{\.splash/.test(sysCss);
@@ -4000,7 +4000,7 @@ tryc('ekran startowy: po 0,2 s nowa osoba przechodzi do powitania (znak rośnie 
 // Wynik H pierwszy na ekranie (01.12.2026): wskazówka „Pierwszy raz tutaj?” pod wynikiem, nie nad nim; opis obok liczby zawija się we własnej kolumnie
 tryc('wskazówka „Pierwszy raz tutaj?” stoi pod wynikiem H w Posiłkach, wynik jest pierwszy', () => { const h = view('meals', BASE({ tips: {} })), r = h.indexOf('<section class="hres"'), w = h.indexOf('Pierwszy raz tutaj?'); return r === 0 && w > r; });
 tryc('wynik H: liczba i opis w jednym wierszu (bez zawijania wiersza), opis zawija się we własnej kolumnie', () => /\.hkc\{(?![^}]*flex-wrap:wrap)[^}]*\}/.test(CSS9) && /\.hsub\{[^}]*min-width:0/.test(CSS9) && /\.hbig\{[^}]*flex:none/.test(CSS9));
-// Trening A + B (makieta miara-trening-nowoczesny.html, wybór 01.12.2026)
+// Trening A + B
 const TRD = (o) => BASE({ tr: { ...T.S().tr, min: '45', cat: 'silownia', wk: '' }, ...o });
 tryc('Trening H: na górze minuty ruchu dziś, niżej 7 słupków tygodnia z planem; bez treningu spokojne zdanie', () => {
   view('train', TRD({ days: { [dk(0)]: [{ kind: 't', label: 'Siłownia: plecy', min: 45, gross: 300, net: 250 }] } })); const a = barH(), aw = mainHtml();
@@ -4008,8 +4008,8 @@ tryc('Trening H: na górze minuty ruchu dziś, niżej 7 słupków tygodnia z pla
   return a.includes('<span class="hbig">45</span>') && a.includes('min ruchu dziś') && (aw.match(/class="hwd/g) || []).length === 7 && /Plan tygodnia: \d+ z 160 min \(start: połowa czasu\)/.test(aw) && a.includes('data-trinfo="1"')
     && b.includes('bez treningu, to też w porządku') && b.includes('<span class="hbig">Dziś</span>');
 });
-// Trening wariant A (makieta miara-trening-zegarek.html, wybór 08.12.2026): „Zapisz trening” na górze (plan dnia i 3 najczęstsze z 30 dni),
-// pod nim tydzień z planem w pasku i znakiem sauny; „Sauna” jako wiersz obok jogi (plan 2026-12-08-trening-spalanie §10, §13; mapa 105, 110, 116)
+// Trening wariant A: „Zapisz trening” na górze (plan dnia i 3 najczęstsze z 30 dni),
+// pod nim tydzień z planem w pasku i znakiem sauny; „Sauna” jako wiersz obok jogi
 const TPL = () => { try { return vm.runInContext('TR_PLAN', sandbox); } catch (e) { return null; } }, TPM = (p) => vm.runInContext('trPlanMin', sandbox)(p), WD = (k) => (new Date(k + 'T12:00:00').getDay() + 6) % 7;
 const LOGP = (h) => (h.match(/<section class="panel trrep"[\s\S]*?<\/section>/) || [''])[0];
 tryc('Trening A: plan tygodnia 7 dni z §10, na start połowa czasu w górę do 5 min (razem 160), sauna we wtorek, piątek i niedzielę', () => {
@@ -4017,8 +4017,8 @@ tryc('Trening A: plan tygodnia 7 dni z §10, na start połowa czasu w górę do 
   return P.length === 7 && P.map(TPM).join() === '35,20,25,25,15,40,0' && P.map(TPM).reduce((a, x) => a + x, 0) === 160
     && P.map((p, i) => (p.sauna ? i : '')).join('') === '146' && P.filter((p) => p.min).every((p) => p.l && p.met > 0);
 });
-// Polecane pod cel (makieta miara-trening-polecane.html P3, wybór 08.12.2026): zamiast najczęstszych 3 treningi pod cel z Ustawień,
-// czas: plan, jak ostatnio albo polecany; druga część przycisku „N min ⌄” otwiera − / +, „Dlaczego?” ze źródłem i „Nie dla mnie” (mapa 71, 94, 95, 97, 107, 109)
+// Polecane pod cel: zamiast najczęstszych 3 treningi pod cel z Ustawień,
+// czas: plan, jak ostatnio albo polecany; druga część przycisku „N min ⌄” otwiera − / +, „Dlaczego?” ze źródłem i „Nie dla mnie”
 const TREC = () => vm.runInContext('trRec()', sandbox);
 tryc('polecane: redukcja: tytuł „Polecane na redukcję”, plan dnia pierwszy, razem 3 wiersze bez powtórzeń rodzaju; przycisk dzielony „Zapisz | N min”', () => {
   const h = view('train', TRD({ mode: 'redukcja', days: {} })), L = LOGP(h), R = TREC(), P = vm.runInContext('trPlanDay()', sandbox);
@@ -4099,8 +4099,8 @@ tryc('Trening B: 5 kafelków rodzaju z aria-pressed w grupie z nazwą, wybór zm
   click({ cat: 'plywanie' }); return (g.match(/data-cat="/g) || []).length === 5 && g.includes('data-cat="silownia" aria-pressed="true"') && T.S().tr.cat === 'plywanie';
 });
 tryc('Trening: „i” w wyniku otwiera zwiniętą sekcję „Jak liczymy kalorie treningu” ze źródłem i uwagą o zegarku', () => { view('train', TRD()); click({ trinfo: '1' }); const h = mainHtml(); return /data-fold="trinfo" open/.test(h) && h.includes('Źródło wartości') && h.includes('błąd bywa większy niż 20%'); });
-// Joga i rozciąganie w Treningu (makieta miara-joga.html, 02.12.2026): pozycje z Health and Wellbeing Queensland i NHS, rysunki silnikiem sylwetki,
-// 3 poziomy jogi ok. 20-30 min (reguła aplikacji: 5 s na oddech, mapa 80), sesja zapisuje minuty ruchu bez kcal (brak sprawdzonego MET dla jogi)
+// Joga i rozciąganie w Treningu: pozycje z Health and Wellbeing Queensland i NHS, rysunki silnikiem sylwetki,
+// 3 poziomy jogi ok. 20-30 min (reguła aplikacji: 5 s na oddech), sesja zapisuje minuty ruchu bez kcal (brak sprawdzonego MET dla jogi)
 const YG = () => sandbox.YOGA;
 tryc('joga: 3 poziomy po 20-30 min oraz rozciąganie po treningu i szybkie, każda pozycja ze źródłem z linku', () => {
   const Y = YG(); if (!Y) return false; const mins = (k) => Y.prog[k].seq.reduce((a, [id, s]) => a + s, 0) / 60;
@@ -4119,7 +4119,7 @@ tryc('joga: sesja pokazuje pozycję z rysunkiem i źródłem, Dalej przechodzi, 
   view('train', BASE({ days: {} })); click({ yopen: '1' }); click({ ygo: '1' }); click({ yexit: '1' }); const z = (T.S().days[dk(0)] || []).length;
   return a.includes('data-yoga="step"') && a.includes('class="yfig"') && a.includes('Źródło:') && e.kind === 't' && e.yoga === 1 && e.gross === 0 && e.net === 0 && e.min >= 3 && z === 0;
 });
-// Widok z przodu (02.12.2026, prośba właściciela: „pozy gdzie trzeba pokaż frontem”): szyja, skłon w bok i wojownicy są nieczytelne z boku
+// Widok z przodu: szyja, skłon w bok i wojownicy są nieczytelne z boku
 tryc('joga: obrót i skłon głowy, skłon w bok, wojownik II, odwrócony wojownik i rozciągnięcie boczne rysowane z przodu; reszta z boku', () => {
   const Y = YG(), fr = (id) => !!Y.fig[Y.pose[id].fig].fr, F = ['neckr', 'neckt', 'sideb', 'war2', 'rev', 'side'];
   return F.every(fr) && ['catcow', 'dog', 'sav', 'calf', 'hams'].every((id) => !fr(id)) && new Set(F.map((id) => Y.pose[id].fig)).size === F.length;
@@ -4133,7 +4133,7 @@ tryc('joga: postać z przodu z median ANSUR II (źródło w kodzie): mężczyzna
   return /openlab\.psu\.edu\/ansur2/.test(code) && A.m.biac > A.m.hip && A.k.hip > A.k.waist && A.m.stature > A.k.stature && n >= 13;
 });
 tryc('joga: strzałka tylko przy obrocie głowy; wojownik II patrzy nad przednią dłoń bez strzałki', () => { const Y = YG(); return Y.fig.fneckr.p.arrow === 1 && Y.fig.fwar.p.turn > 0 && !sandbox.yogaFront(Y.fig.fwar.p, 'm').includes('class="yarr"'); });
-tryc('joga: strój z przodu przylega (02.12.2026, właściciel: „to nie żadna oponka”): brzegi topu i szortów z szerokości tułowia (tw), dolny brzeg i pas proste, nogawki od biodra bez wystawania', () => {
+tryc('joga: strój z przodu przylega, bez „oponki”: brzegi topu i szortów z szerokości tułowia (tw), dolny brzeg i pas proste, nogawki od biodra bez wystawania', () => {
   const f = code.slice(code.indexOf('function yogaFront'), code.indexOf('var YOGA=(function(){'));
   return /const tw = \(y\) =>/.test(f) && /hemS\(yShd \+ 13, yHem, 4\)\.map\(\(y\) => up\(sd \* \(tw\(y\) \+ 0\.5\), y\)\)/.test(f) && /pelvis = P\.sit \?[\s\S]*?: path\(\[\.\.\.pS\(-1\)[\s\S]*?\], true\) \+ 'Z'/.test(f) && /const top = path\(\[\.\.\.cL, \.\.\.neckline, \.\.\.cR\], true\) \+ 'Z'/.test(f) && !/W\.thigh \+ 0\.9/.test(f);
 });
@@ -4152,12 +4152,12 @@ tryc('joga: postać z przodu: szyja na stołku (sit), ręka przechodząca przez 
   const Y = YG(), f = code.slice(code.indexOf('function yogaFront'), code.indexOf('var YOGA=(function(){')), h = sandbox.yogaFront(Y.fig.fneckt.p, 'k');
   return Y.fig.fneckr.p.sit === 1 && Y.fig.fneckt.p.sit === 1 && h.includes('var(--koFar)') && /cross\(aL, -1\)/.test(f) && /const SPH = /.test(f) && Y.fig.fwar.p.sc === 0.9;
 });
-// Wejście B (makieta miara-wejscie.html, wybór 01.12.2026): paski ekranu startowego lecą w paski makro wyniku H, paski się wypełniają,
+// Wejście B: paski ekranu startowego lecą w paski makro wyniku H, paski się wypełniają,
 // liczba dolicza tylko przy pierwszym wejściu danego dnia, zwierzak się pojawia, reszta ekranu wchodzi warstwami; przy ograniczonym ruchu od razu
 tryc('wejście B: osoba wracająca: ekran startowy przechodzi w wynik (to-day i to-res), znika; nowa osoba bez zmian (powitanie)', () => { const a = bootSp(null), b = bootSp({ onb: true, lite: false }); return a.cls.includes('to-welcome') && !a.cls.includes('to-res') && b.cls.includes('to-res') && b.gone; });
 tryc('wejście B: doliczanie liczby tylko przy pierwszym wejściu danego dnia (zapisany dzień wejścia)', () => { const S = T.S(); delete S.inDay; const a = sandbox.entryFirstToday(), b = sandbox.entryFirstToday(); return a === true && b === false && S.inDay === T.todayKey(); });
 tryc('wejście B: style przelotu, wypełniania pasków, pojawienia zwierzaka i warstw; przy ograniczonym ruchu bez animacji', () => /@keyframes hgrow/.test(CSS9) && /\.hres\.grow \.hbar i\{[^}]*animation:hgrow/.test(CSS9) && /\.hres\.pop \.hpet\{[^}]*animation/.test(CSS9) && /body\.entering #main > :not\(\.hres\)/.test(CSS9) && /prefers-reduced-motion:reduce\)\{[^}]*\.hres\.grow \.hbar i/.test(CSS9));
-// U2c „Twoja sylwetka” w Ustawieniach (makieta v13, zaakceptowana 27.11.2026): ta sama postać co w ilustracjach ćwiczeń (silnik v33),
+// U2c „Twoja sylwetka” w Ustawieniach: ta sama postać co w ilustracjach ćwiczeń (silnik v33),
 // brzuch z talii do wzrostu, masa z wagi; ilustracja kierunku, nie prognoza
 tryc('U2c: silnik postaci w sylwetka.js, wczytany przed app.js i w pamięci service workera', () => {
   const sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
@@ -4194,7 +4194,7 @@ tryc('U2c: „Zatrzymaj ruch” przełącza na dwie postacie i zapamiętuje wyb�
   view('set', BASE({ mode: 'redukcja', kg: '80', cm: '170', goal: '72', still: false, silAnim: true })); click({ silanim: '1' }); const h = mainHtml(); const v = T.S().silAnim;
   return v === false && h.includes('id="silNow"') && h.includes('Pokaż ruch');
 });
-// Motyw A „Szałwia” (makieta „Motywy Miary”, wybrana 28.11.2026): jeden kolor działania (zieleń marki), karty wyraźnie oddzielone od tła, obrys „Mam ochotę” 3:1
+// Motyw A „Szałwia”: jeden kolor działania (zieleń marki), karty wyraźnie oddzielone od tła, obrys „Mam ochotę” 3:1
 tryc('motyw A: przycisk główny w zieleni marki w obu motywach (--accent = --green, napis jak na zieleni)', () => {
   const b = themeBlocks(); return [b.light, b.dark].every((x) => tok(x, 'accent').toUpperCase() === tok(x, 'green').toUpperCase() && tok(x, 'on-accent').toUpperCase() === tok(x, 'on-green').toUpperCase());
 });
@@ -4227,20 +4227,20 @@ tryc('AAA 2.5.5: link źródła ma co najmniej 44 px wysokości', () => /\.srcl 
 tryc('AAA 3.1.4: skróty z ekranu dostają objaśnienie, bez skrótów nic się nie dopisuje', () => { const h = sandbox.skrotyHtml('BMI 24, FFM 50 kg, 300 kcal, MET 3,5, BMI'); return h.includes('class="fold skroty"') && (h.match(/<dt>/g) || []).length === 4 && h.includes('<dt>BMI</dt><dd>wskaźnik masy ciała') && sandbox.skrotyHtml('Waga 80 kg, kroki 9000') === '' && sandbox.skrotyHtml('METODA') === ''; });
 tryc('AAA 2.5.3: dzień tygodnia ma w nazwie widoczny skrót, przycisk dopasowania makra bez etykiety zastępującej treść', () => !/aria-label="\$\{f\}"/.test(fs.readFileSync(path.join(root, "app.js"), "utf8")) && !/class="dopbtn"[^>]*aria-label=/.test(fs.readFileSync(path.join(root, "app.js"), "utf8")));
 tryc('AAA 1.4.6/1.4.8: kafelki czasu bez przezroczystości tekstu, notka pokazowa z interlinią 1,5', () => !/\.trio \.(min|sub)\{[^}]*opacity/.test(sysCss) && /\.note\.demo\{[^}]*line-height:1\.5/.test(sysCss) && !/\.trio \.cell\{[^}]*background:rgba/.test(sysCss));
-// Punkt 2 (30.11.2026, makieta miara-posilki-filtry.html): rodzaj dania z głównego źródła białka, filtry zwinięte do jednej linii, pastylki aktywnych filtrów, objaśnienia pod „i”
+// Punkt 2: rodzaj dania z głównego źródła białka, filtry zwinięte do jednej linii, pastylki aktywnych filtrów, objaśnienia pod „i”
 const PFD = (o) => ({ f: { ...JSON.parse(JSON.stringify(T.DEF().f)), ...o } });
 const KM = (id) => sandbox.katOf(T.MEALS.find((m) => m.id === id));
 tryc('Posiłki: każde danie ma rodzaj z głównego źródła białka (sałatka z szynką to Mięso), każdy rodzaj ma dania', () => { const K = T.KAT.map((x) => x[0]); return K.length === 7 && KM('k15') === 'mieso' && KM('o24') === 'drob' && T.MEALS.every((m) => K.includes(sandbox.katOf(m))) && KM('o1') === 'drob' && KM('o4') === 'ryba' && KM('o3') === 'roslinne' && KM('s2') === 'jajka' && KM('s4') === 'nabial' && KM('s1') === 'slodkie' && K.every((k) => T.MEALS.some((m) => sandbox.katOf(m) === k)); });
 tryc('Posiłki: filtr rodzaju zawęża listę, „Każdy rodzaj” pokazuje wszystkie', () => { const S = T.S(); view('meals', BASE(PFD({ type: 'obiad', kat: 'ryba' }))); const a = T.filtered(); S.f.kat = 'all'; const b = T.filtered(); return a.length > 0 && a.every((o) => sandbox.katOf(o.m) === 'ryba') && b.length > a.length; });
 tryc('Posiłki: karta dania pokazuje rodzaj zamiast znacznika Słodkie; stary filtr Słodkie przechodzi w rodzaj Na słodko', () => { let h = view('meals', BASE(PFD({ kat: 'all', type: 'obiad' }))); const a = els.mlist.innerHTML.includes('<div class="meta">Drób, 15 min, z zapasu'); view('meals', BASE(PFD({ kat: 'all', type: 'sniadanie', tags: { sw: true } }))); h = els.mlist.innerHTML; const S = T.S(); const r = a && S.f.kat === 'slodkie' && !S.f.tags.sw && !/class="mtag[^"]*"[^>]*>Słodkie</.test(h) && h.includes('Na słodko, '); delete S.f.kat; return r; });
-// Punkt 3 (30.11.2026, makieta miara-posilki-filtry.html, menu C1+): 5 miejsc, „Dodaj” w środku, „Ja” = Zdrowie i Ustawienia, bez skróconych podpisów
+// Punkt 3: 5 miejsc, „Dodaj” w środku, „Ja” = Zdrowie i Ustawienia, bez skróconych podpisów
 const NAVB = () => [...els.tabs.innerHTML.matchAll(/<button([^>]*)>([\s\S]*?)<\/button>/g)].map((m) => ({ a: m[1], l: (/<span class="l">([^<]*)<\/span>/.exec(m[2]) || [])[1] }));
 tryc('menu C1+: 5 miejsc w kolejności Posiłki, Trening, Dodaj, Dzień, Ja; bez skróconych podpisów', () => { view('meals', BASE()); const b = NAVB(); return b.length === 5 && b.map((x) => x.l).join('|') === 'Posiłki|Trening|Dodaj|Dzień|Ja' && /data-addsheet="1"/.test(b[2].a) && /data-tab="day" aria-label="Mój dzień/.test(b[3].a) && !els.tabs.innerHTML.includes('class="s"') && !els.tabs.innerHTML.includes('Ustaw.'); });
 tryc('menu C1+: aktywne miejsce ma aria-current="page", tylko jedno', () => { view('train', BASE()); const t = els.tabs.innerHTML; return (t.match(/aria-current="page"/g) || []).length === 1 && /data-tab="train"[^>]*aria-current="page"/.test(t); });
 tryc('menu C1+: „Ja” aktywne na Zdrowiu, Ustawieniach, badaniach i liście na wizytę; nazwa zawiera podpis', () => ['health', 'set', 'labs', 'visit'].every((k) => { view(k, BASE()); return /class="on" data-tab="(health|set)" aria-label="Ja: Zdrowie i Ustawienia" aria-current="page"/.test(els.tabs.innerHTML); }));
 tryc('menu C1+: „Ja” prowadzi do ostatnio otwartego z Zdrowia i Ustawień (domyślnie Zdrowie)', () => { const S = T.S(); delete S.jaTab; view('meals', BASE()); const a = /data-tab="health" aria-label="Ja:/.test(els.tabs.innerHTML); click({ tab: 'set' }); click({ tab: 'meals' }); const b = /data-tab="set" aria-label="Ja:/.test(els.tabs.innerHTML); click({ tab: 'health' }); click({ tab: 'day' }); const c = /data-tab="health" aria-label="Ja:/.test(els.tabs.innerHTML); return a && b && c; });
 tryc('menu C1+: Zdrowie i Ustawienia zaczynają się przełącznikiem „Zdrowie | Ustawienia” (aria-pressed)', () => { const h = view('health', BASE()), s = view('set', BASE()); const sw = (x, on) => new RegExp(`^(?:<div class="note demo">[\\s\\S]*?</div>)?[\\s\\S]{0,400}<div class="seg jasw" role="group" aria-label="Ja: Zdrowie i Ustawienia"><button class="${on === 'health' ? 'on' : ''}" data-tab="health" aria-pressed="${on === 'health'}">Zdrowie</button><button class="${on === 'set' ? 'on' : ''}" data-tab="set" aria-pressed="${on === 'set'}">Ustawienia</button></div>`).test(x); return sw(h, 'health') && sw(s, 'set'); });
-// Kolacje 1 (30.11.2026, makieta miara-posilki-forma.html): forma dania zapisana przy daniu, drugi rząd „Forma” w grupie Rodzaj (tylko formy z co najmniej 5 daniami przy porze), 18 sałatek z planów
+// Kolacje 1: forma dania zapisana przy daniu, drugi rząd „Forma” w grupie Rodzaj (tylko formy z co najmniej 5 daniami przy porze), 18 sałatek z planów
 const SAL = { o22: 'obiad', o23: 'obiad', o24: 'obiad', o25: 'obiad', o26: 'obiad', o27: 'obiad', o28: 'obiad', o29: 'obiad', k6: 'kolacja', k7: 'kolacja', k8: 'kolacja', k9: 'kolacja', k10: 'kolacja', k11: 'kolacja', k12: 'kolacja', k13: 'kolacja', k14: 'kolacja', k15: 'kolacja' };
 const FM = (id) => T.MEALS.find((m) => m.id === id);
 tryc('Kolacje 1: 18 sałatek z planów, każda 405-520 kcal i co najmniej 20 g białka ze składników, z krokami i formą Sałatki', () => Object.entries(SAL).every(([id, t]) => { const m = FM(id); if (!m) return false; const x = T.macros(m, 1, 1); return m.t === t && /^Sałatka /.test(m.n) && m.fo === 'salatka' && x.k >= 405 && x.k <= 520 && x.p >= 20 && T.STEPS[id] && T.STEPS[id].length >= 2; }));
@@ -4258,15 +4258,15 @@ const K3 = { k29: '', k30: '', k31: '', k32: '', k33: '', k34: 'omlet', k35: 'om
 tryc('Kolacje 3: 13 słodkich ciepłych kolacji, każda 405-520 kcal i co najmniej 25 g białka ze składników, z krokami, formą i sprzętem (płyta albo piekarnik)', () => Object.entries(K3).every(([id, fo]) => { const m = FM(id); if (!m) return false; const x = T.macros(m, 1, 1), e = sandbox.eqOf(m); return m.t === 'kolacja' && m.sw === 1 && m.fo === fo && x.k >= 405 && x.k <= 520 && x.p >= 25 && T.STEPS[id] && T.STEPS[id].length >= 2 && (e.includes('płyta') || e.includes('piekarnik')); }));
 tryc('Kolacje 3: każde danie ma jeden składnik węglowodanowy z porcją, rodzaj „słodkie” i słodycz tylko z owoców (bez cukru, miodu i syropu w nazwie, opisie i krokach)', () => Object.keys(K3).every((id) => { const m = FM(id); const txt = [m.n, m.how, ...(T.STEPS[id] || [])].join(' '); return m.ing.filter((x) => x[2]).length === 1 && sandbox.katOf(m) === 'slodkie' && !/cukr|miód|miod|syrop|ksylit|erytryt|słodzik/i.test(txt) && m.ing.some(([k]) => ['jablko', 'banan', 'maliny', 'borowki', 'mango', 'gruszka', 'granat', 'owoce'].includes(k)); }));
 tryc('Kolacje 3: przy kolacji co najmniej 42 dania, a Omlety mają co najmniej 5 dań i pokazują się jako forma przy kolacji', () => T.MEALS.filter((m) => m.t === 'kolacja').length >= 42 && sandbox.formyPory('kolacja').some(([k]) => k === 'omlet'));
-// Obiady 1 (01.12.2026): 13 obiadów z planów, przewaga ryb i roślin nad drobiem (uwaga rady po Kolacjach 2); nazwy bez sosów i produktów bez źródła w tabelach
+// Obiady 1 (01.12.2026): 13 obiadów z planów, przewaga ryb i roślin nad drobiem; nazwy bez sosów i produktów bez źródła w tabelach
 const O1 = { o30: ['', 'ryba'], o31: ['', 'ryba'], o32: ['', 'ryba'], o33: ['', 'ryba'], o34: ['', 'ryba'], o35: ['', 'ryba'], o36: ['jednogarnkowe', 'roslinne'], o37: ['jednogarnkowe', 'roslinne'], o38: ['', 'roslinne'], o39: ['', 'roslinne'], o40: ['makaron', 'nabial'], o41: ['jednogarnkowe', 'roslinne'], o42: ['', 'roslinne'] };
 tryc('Obiady 1: 13 obiadów, każdy 405-520 kcal i co najmniej 25 g białka ze składników, z krokami, formą i sprzętem (płyta albo piekarnik)', () => Object.entries(O1).every(([id, [fo]]) => { const m = FM(id); if (!m) return false; const x = T.macros(m, 1, 1), e = sandbox.eqOf(m); return m.t === 'obiad' && !m.sw && m.fo === fo && x.k >= 405 && x.k <= 520 && x.p >= 25 && T.STEPS[id] && T.STEPS[id].length >= 2 && (e.includes('płyta') || e.includes('piekarnik')); }));
 tryc('Obiady 1: każde danie ma jeden składnik węglowodanowy z porcją i rodzaj z głównego źródła białka: 6 rybnych i 5 roślinnych, bez drobiu', () => Object.entries(O1).every(([id, [, kat]]) => { const m = FM(id); return m && m.ing.filter((x) => x[2]).length === 1 && sandbox.katOf(m) === kat; }));
 tryc('Obiady 1: przy obiedzie co najmniej 42 dania, w tym co najmniej 9 z ryb i co najmniej 8 roślinnych', () => { const O = T.MEALS.filter((m) => m.t === 'obiad' && !m.q); return O.length >= 42 && O.filter((m) => sandbox.katOf(m) === 'ryba').length >= 9 && O.filter((m) => sandbox.katOf(m) === 'roslinne').length >= 8; });
-// Dzień przestronny, etap W2 planu wyglądu (01.12.2026, makieta miara-moj-dzien-przestronny.html, wariant B): wynik dnia z pierścieniami na górze,
+// Dzień przestronny, etap W2 planu wyglądu: wynik dnia z pierścieniami na górze,
 // pasek nad menu tylko w Posiłkach (Z10), Pierwsze kroki jako pasek następnego kroku (Z15a), wskazówki w jednym zdaniu (Z15)
 const DZ = () => BASE({ days: { [T.todayKey()]: [{ kind: 'm', id: 'x', label: 'Owsianka', k: 430, p: 30, f: 12, c: 50, fib: 6 }] } });
-// W3 wariant H (makieta miara-rytm-odstepow.html, wybór 01.12.2026): wynik zamiast tytułu, zwierzak, 4 paski makro (ikony albo nazwy), „i” w prawym górnym rogu
+// Wynik zamiast tytułu, zwierzak, 4 paski makro (ikony albo nazwy), „i” w prawym górnym rogu
 // przełącznik zostało / zjedzone (BAR_K2) bywa włączony przez wcześniejsze testy paska: wynik czytany w stanie „zostało”
 const HS = () => { if (/data-k2="1" aria-pressed="true"/.test(barH())) click({ k2: '1' }); return barH(); };
 tryc('W3 H: Mój dzień zaczyna się wynikiem: „kcal zostało” jako przycisk, 4 paski makro w kolorach --mB/--mT/--mW/--mBl z gramami, bez pierścieni', () => {
@@ -4283,7 +4283,7 @@ tryc('W3 H: „i” w rogu otwiera arkusz „Dziś”, w arkuszu objaśnienie ik
   view('day', DZ()); const x = HS(); click({ today: '1' }); const sh = sheetH(); click({ todayclose: '1' });
   return /<button class="hinfo" data-today="1" aria-label="Szczegóły wyniku dnia"/.test(x) && sh.includes('data-tab="help"') && (sh.match(/<svg class="hico"/g) || []).length === 4;
 });
-// Przejście do zwierzaka z nagłówka, wariant A (makieta miara-zwierzak-naglowek.html, wybór 08.12.2026): pogłaskanie jak dotąd,
+// Przejście do zwierzaka z nagłówka, wariant A: pogłaskanie jak dotąd,
 // potem komunikat „<imię> się cieszy.” z przyciskiem „Zobacz ›” do ekranu zwierzaka (5 s), w Posiłkach, Treningu i Moim dniu
 tryc('A zwierzak: pogłaskanie w nagłówku pokazuje „<imię> się cieszy.” z „Zobacz ›” (data-tab="pet"); Zobacz otwiera ekran zwierzaka', () => {
   const ok = ['day', 'meals', 'train'].every((tb) => { view(tb, DZ()); click({ petpat: '1' }); const nm = sandbox.PET.nameOf(T.S().pet), h = toastHtml();
@@ -4310,12 +4310,12 @@ tryc('Dzień przestronny: Pierwsze kroki jako pasek „Następny krok” z jedny
 });
 tryc('Dzień przestronny: wynik H jest nad paskiem następnego kroku', () => { const h = view('day', NEWU()); return h.indexOf('class="hres"') >= 0 && h.indexOf('class="hres"') < h.indexOf('Następny krok:'); });
 tryc('Dzień przestronny: wskazówki „Pierwszy raz tutaj?” mają po jednym zdaniu, najwyżej 12 słów', () => Object.values(T.TIPS()).every((x) => (x.match(/[\p{L}\p{N}]+/gu) || []).length <= 12 && (x.match(/[.!?](\s|$)/g) || []).length === 1));
-// Obiady 2 (02.12.2026): 13 obiadów z planów z makaronem, tortellini, orzo i kaszą; sałatka z tortellini z przepisu właściciela (pół przepisu, sos z jogurtu)
+// Obiady 2: 13 obiadów z planów z makaronem, tortellini, orzo i kaszą; sałatka z tortellini z przepisu domowego (pół przepisu, sos z jogurtu)
 const NOCLAIM = /\bfit\b|zdrow|odchudz|przeciwzapal|detoks|dietetycz|light/i;
 const O2 = { o43: ['salatka', 'drob'], o44: ['makaron', 'roslinne'], o45: ['makaron', 'drob'], o46: ['makaron', 'nabial'], o47: ['makaron', 'drob'], o48: ['makaron', 'drob'], o49: ['makaron', 'drob'], o50: ['makaron', 'nabial'], o51: ['jednogarnkowe', 'drob'], o52: ['', 'drob'], o53: ['', 'drob'], o54: ['', 'nabial'], o55: ['', 'nabial'] };
 tryc('Obiady 2: 13 obiadów, każdy 405-520 kcal i co najmniej 25 g białka ze składników, z krokami, formą i sprzętem (płyta albo piekarnik)', () => Object.entries(O2).every(([id, [fo]]) => { const m = FM(id); if (!m) return false; const x = T.macros(m, 1, 1), e = sandbox.eqOf(m); return m.t === 'obiad' && !m.sw && m.fo === fo && x.k >= 405 && x.k <= 520 && x.p >= 25 && T.STEPS[id] && T.STEPS[id].length >= 2 && (e.includes('płyta') || e.includes('piekarnik')); }));
 tryc('Obiady 2: każde danie ma jeden składnik węglowodanowy z porcją (makaron, tortellini albo kasza), rodzaj z głównego źródła białka i nazwę bez haseł zdrowotnych', () => Object.entries(O2).every(([id, [, kat]]) => { const m = FM(id); const c = m && m.ing.filter((x) => x[2]); return m && c.length === 1 && ['makaron', 'tortellini', 'kasza_jecz', 'kuskus'].includes(c[0][0]) && sandbox.katOf(m) === kat && !NOCLAIM.test(m.n); }));
-tryc('Obiady 2: sałatka z tortellini z przepisu właściciela: tortellini z serem ważone przed gotowaniem, szynka z indyka, sos z jogurtu zamiast majonezu, pół przepisu w gramach', () => { const m = FM('o43'), g = Object.fromEntries(m.ing.map((x) => [x[0], x[1]])), txt = [m.n, m.how, ...T.STEPS.o43].join(' '); return m.n === 'Sałatka z tortellini, szynką i warzywami' && /z serem/.test(T.ING.tortellini.n) && /przed gotowaniem/.test(T.ING.tortellini.n) && g.tortellini && g.szynka_ind && g.jogurt && g.kukurydza && g.ogorek && g.papryka && g.rukola && !/majonez/i.test(txt) && /czosnk/.test(txt); });
+tryc('Obiady 2: sałatka z tortellini z przepisu domowego: tortellini z serem ważone przed gotowaniem, szynka z indyka, sos z jogurtu zamiast majonezu, pół przepisu w gramach', () => { const m = FM('o43'), g = Object.fromEntries(m.ing.map((x) => [x[0], x[1]])), txt = [m.n, m.how, ...T.STEPS.o43].join(' '); return m.n === 'Sałatka z tortellini, szynką i warzywami' && /z serem/.test(T.ING.tortellini.n) && /przed gotowaniem/.test(T.ING.tortellini.n) && g.tortellini && g.szynka_ind && g.jogurt && g.kukurydza && g.ogorek && g.papryka && g.rukola && !/majonez/i.test(txt) && /czosnk/.test(txt); });
 tryc('Obiady 2: nowe składniki ze źródłem (Frida: szynka z indyka 729, kukurydza 1164, parmezan 309, bakłażan 69; CoFID: halloumi 12-496; USDA: tortellini 172094) i link USDA w spisie', () => ['tortellini', 'szynka_ind', 'kukurydza', 'parmezan', 'baklazan', 'halloumi'].every((k) => T.ING[k] && T.ING[k].k > 0) && /Frida FoodID[^\n]*szynka_ind 729[^\n]*kukurydza 1164[^\n]*parmezan 309[^\n]*baklazan 69/.test(code) && /CoFID 2021 Food Code[^\n]*halloumi 12-496/.test(code) && /USDA SR Legacy[^\n]*tortellini 172094/.test(code) && T.SRC.fdcTortellini[0] === 'https://fdc.nal.usda.gov/food-details/172094/nutrients' && T.ING.tortellini.k === 307 && T.ING.tortellini.c === 45.1 && T.ING.szynka_ind.p === 21 && T.ING.halloumi.p === 23.9);
 tryc('Obiady 2: przy obiedzie co najmniej 55 dań, w tym co najmniej 9 makaronów', () => { const O = T.MEALS.filter((m) => m.t === 'obiad' && !m.q); return O.length >= 55 && O.filter((m) => m.fo === 'makaron').length >= 9; });
 // Obiady 3 (02.12.2026): 13 obiadów z planów z ryżem, ziemniakami, batatami i kaszą; 4 rybne (w tym krewetki i pstrąg), wołowina, jajka, drób
@@ -4324,9 +4324,9 @@ tryc('Obiady 3: 13 obiadów, każdy 405-520 kcal i co najmniej 25 g białka ze s
 tryc('Obiady 3: każde danie ma jeden składnik węglowodanowy z porcją (ryż, ziemniaki, bataty albo kasza), rodzaj z głównego źródła białka i nazwę bez haseł zdrowotnych', () => Object.entries(O3).every(([id, [, kat]]) => { const m = FM(id); const c = m && m.ing.filter((x) => x[2]); return m && c.length === 1 && ['ryz', 'ziemniaki', 'bataty', 'kasza_jecz'].includes(c[0][0]) && sandbox.katOf(m) === kat && !NOCLAIM.test(m.n); }));
 tryc('Obiady 3: nowe składniki ze źródłem (Frida: krewetki 1548, pstrąg 713, wołowina 5-10% 1611, por 824, dynia 366, pomarańcza 70, sałata 591); krewetki i pstrąg to Ryba, wołowina to Mięso', () => ['krewetki', 'pstrag', 'wolowina', 'por', 'dynia', 'pomarancza', 'salata'].every((k) => T.ING[k] && T.ING[k].k > 0) && /Frida FoodID[^\n]*krewetki 1548[^\n]*pstrag 713[^\n]*wolowina 1611[^\n]*por 824[^\n]*dynia 366[^\n]*pomarancza 70[^\n]*salata 591/.test(code) && T.ING.krewetki.p === 15.7 && T.ING.wolowina.k === 163.5 && T.ING.pstrag.f === 6.4);
 tryc('Obiady 3: przy obiedzie co najmniej 68 dań, w tym co najmniej 13 z ryb', () => { const O = T.MEALS.filter((m) => m.t === 'obiad' && !m.q); return O.length >= 68 && O.filter((m) => sandbox.katOf(m) === 'ryba').length >= 13; });
-// Przekąski 1 (02.12.2026): 13 wytrawnych przekąsek z planów; zakres przekąski to reguła aplikacji (mapa powiązań 77: ok. ±10% wokół 350 kcal z planów): 315-400 kcal i co najmniej 15 g białka, jedna porcja pieczywa
-// Rada F6 (02.12.2026, działanie 3): Miara nie liczy sodu ani cukru (ING bez tych pól), więc żadna nazwa, opis ani krok dania nie obiecuje mało soli ani cukru
-tryc('F6: nazwy, opisy i kroki dań bez obietnic o soli i cukrze („bez cukru”, „mało soli”, „niskosodowe”), dopóki ING nie ma sodu i cukrów (mapa 78-79)', () => T.MEALS.every((m) => !/bez (dodatku )?cukru|bez soli|mało (soli|słon)|niskocukrow|niskosod|low.?(sugar|salt|sodium)|sugar.?free/i.test([m.n, m.how || '', ...(T.STEPS[m.id] || [])].join(' '))));
+// Przekąski 1 (02.12.2026): 13 wytrawnych przekąsek z planów; zakres przekąski to reguła aplikacji (ok. ±10% wokół 350 kcal z planów): 315-400 kcal i co najmniej 15 g białka, jedna porcja pieczywa
+// Miara nie liczy sodu ani cukru (ING bez tych pól), więc żadna nazwa, opis ani krok dania nie obiecuje mało soli ani cukru
+tryc('F6: nazwy, opisy i kroki dań bez obietnic o soli i cukrze („bez cukru”, „mało soli”, „niskosodowe”), dopóki ING nie ma sodu i cukrów', () => T.MEALS.every((m) => !/bez (dodatku )?cukru|bez soli|mało (soli|słon)|niskocukrow|niskosod|low.?(sugar|salt|sodium)|sugar.?free/i.test([m.n, m.how || '', ...(T.STEPS[m.id] || [])].join(' '))));
 const PR1 = { p7: ['kanapka', 'ryba'], p8: ['kanapka', 'ryba'], p9: ['kanapka', 'drob'], p10: ['kanapka', 'ryba'], p11: ['', 'drob'], p12: ['kanapka', 'ryba'], p13: ['kanapka', 'ryba'], p14: ['', 'drob'], p15: ['kanapka', 'ryba'], p16: ['', 'nabial'], p17: ['kanapka', 'nabial'], p18: ['', 'nabial'], p19: ['', 'drob'] };
 const PRZEK = (id, fo, sw) => { const m = FM(id); if (!m) return false; const x = T.macros(m, 1, 1); return m.t === 'przekaska' && !!m.sw === sw && m.fo === fo && x.k >= 315 && x.k <= 400 && x.p >= 15 && T.STEPS[id] && T.STEPS[id].length >= 2 && sandbox.eqOf(m).length >= 1 && !NOCLAIM.test(m.n); };
 tryc('Przekąski 1: 13 wytrawnych przekąsek, każda 315-400 kcal i co najmniej 15 g białka ze składników, z krokami, formą i sprzętem, nazwy bez haseł zdrowotnych', () => Object.entries(PR1).every(([id, [fo]]) => PRZEK(id, fo, false)));
@@ -4347,8 +4347,8 @@ tryc('Przekąski 3: 13 przekąsek, każda 315-400 kcal i co najmniej 15 g białk
 tryc('Przekąski 3: każda ma płatki owsiane jako jedyną porcję węglowodanów, rodzaj „słodkie” i słodycz tylko z owoców', () => Object.keys(PR3).every((id) => SLODKO(id) && FM(id).ing.find((x) => x[2])[0] === 'platki'));
 tryc('Przekąski 3: nowy składnik ze źródłem (Frida: ananas 1855)', () => T.ING.ananas && T.ING.ananas.k === 46.4 && /Frida FoodID[^\n]*ananas 1855/.test(code));
 tryc('Przekąski 3: przy przekąsce co najmniej 45 dań, a Koktajle mają co najmniej 5 dań i pokazują się jako forma przy przekąsce', () => T.MEALS.filter((m) => m.t === 'przekaska').length >= 45 && sandbox.formyPory('przekaska').some(([k]) => k === 'koktajl'));
-// Wzór zaznaczenia W2 (30.11.2026, makieta miara-zaznaczenie-filtry.html): wypełnienie w kolorze tekstu (--sel), jasny napis (--on-sel), znacznik ✓ i pogrubienie;
-// zieleń zostaje dla działań (przyciski główne, „Dodaj”), więc zaznaczenie nie wygląda jak przycisk (uwaga rady 30.11, WCAG 1.4.1)
+// Wzór zaznaczenia W2: wypełnienie w kolorze tekstu (--sel), jasny napis (--on-sel), znacznik ✓ i pogrubienie;
+// zieleń zostaje dla działań (przyciski główne, „Dodaj”), więc zaznaczenie nie wygląda jak przycisk (WCAG 1.4.1)
 const ruleW = (sel) => { const i = sysCss.indexOf(sel + '{'); return i < 0 ? '' : sysCss.slice(i + sel.length + 1, sysCss.indexOf('}', i)); };
 tryc('W2: tokeny --sel i --on-sel w każdym motywie; napis 7:1, wypełnienie 3:1 do tła i powierzchni, inne niż zieleń działania', () => {
   const b = themeBlocks(), bad = [];
@@ -4363,7 +4363,7 @@ tryc('W2: tokeny --sel i --on-sel w każdym motywie; napis 7:1, wypełnienie 3:1
 tryc('W2: kafelek, żeton „chcę”, „Mam tylko” i przełącznik długości zaznaczone wypełnieniem --sel z napisem --on-sel i pogrubieniem', () => ['.chip.inc,.seg button.on', '.eqf button[aria-pressed="true"]', '.warm-mode button[aria-pressed="true"]', '.vsel button[aria-pressed="true"]', '.doptile.on'].every((sel) => { const r = ruleW(sel); return /background:var\(--sel\)/.test(r) && /color:var\(--on-sel\)/.test(r) && /border-color:var\(--sel\)/.test(r) && /font-weight:700/.test(r); }));
 tryc('W2: znacznik ✓ w rogu zaznaczonego kafelka (bez zmiany rozmiaru i położenia napisu), z pustym tekstem dla czytnika; warianty dania z ✓ przed nazwą', () => /:is\(\.chip\.inc,\.seg button\.on,[^)]*\)::after\{content:"✓" \/ "";position:absolute;/.test(sysCss) && /\.vsel button::before\{content:"✓" \/ "";/.test(sysCss));
 tryc('W2: w menu bieżące miejsce w pastylce --sel z ikoną --on-sel; „Dodaj” zostaje zielony', () => /background:var\(--sel\)/.test(ruleW('nav.tabs button.on:not(.add) svg')) && /color:var\(--on-sel\)/.test(ruleW('nav.tabs button.on:not(.add) svg')) && /background:var\(--green\)/.test(ruleW('nav.tabs button.add svg')));
-// Pasek filtrów (30.11.2026, makieta miara-zaznaczenie-filtry.html): „Filtry (N)” i „Sortuj” przypięte, szybkie filtry przewijane, dotknięcie otwiera dolny arkusz
+// Pasek filtrów: „Filtry (N)” i „Sortuj” przypięte, szybkie filtry przewijane, dotknięcie otwiera dolny arkusz
 const SH = () => (els.sheet || { innerHTML: '' }).innerHTML, FSHP = (o) => BASE(PFD(o));
 tryc('Pasek filtrów: Filtry i Sortuj przypięte, szybkie filtry Pora, Białko, Forma, Czas, Produkty otwierają arkusz; bez starego paska i pastylek', () => {
   let h = view('meals', FSHP({ type: 'kolacja' }));
@@ -4393,7 +4393,7 @@ tryc('Arkusz: forma tylko przy porze z co najmniej 5 daniami (śniadanie: owsian
   const b = new RegExp(`data-kat="ryba" aria-pressed="false">Ryba <small>${n}</small>`).test(s); click({ fshclose: '1' });
   S.f.type = 'przekaska'; view('meals'); click({ fsh: 'all' }); s = SH(); const c = s.includes('aria-label="Forma dania"') && /data-fo="kanapka"/.test(s) && /data-fo="koktajl"/.test(s) && !/data-fo="omlet"/.test(s) && s.includes('data-kat="drob"') && !s.includes('data-kat="mieso"'); click({ fshclose: '1' }); S.f.type = 'obiad'; return a && b && c; });
 tryc('Arkusz: link z objaśnienia albo przewodnika (fui:sh) otwiera „Wszystkie filtry” z sekcją', () => { view('meals', FSHP({})); click({ nav: 'meals#makro#fui:sh' }); const s = SH(); click({ fshclose: '1' }); return /id="fsh_t">Wszystkie filtry</.test(s) && s.includes('id="makro"'); });
-// Uwaga rady 30.11.2026 (QA): testy, które czytają Posiłki razem z arkuszem filtrów (viewF, allChoiceHtml), mają przedrostek „filtry:”,
+// Testy, które czytają Posiłki razem z arkuszem filtrów (viewF, allChoiceHtml), mają przedrostek „filtry:”,
 // żeby po zmianie arkusza od razu było widać, których testów to dotyczy
 tryc('filtry: każdy test czytający arkusz filtrów (viewF, allChoiceHtml) ma przedrostek „filtry:”', () => {
   const src = fs.readFileSync(__filename, 'utf8'), bad = [];
@@ -4401,8 +4401,8 @@ tryc('filtry: każdy test czytający arkusz filtrów (viewF, allChoiceHtml) ma p
   if (bad.length) throw new Error(bad.join(' | '));
   return true;
 });
-// Stoper w Treningu (makieta miara-trening-nowoczesny.html, model C, 02.12.2026): Start zapisuje czas startu w S (liczy się po zamknięciu aplikacji),
-// Stop pyta o rodzaj jednym dotknięciem i dodaje trening z policzonymi minutami; po 4 h pytanie, czy trening trwa (reguła aplikacji, mapa powiązań 81)
+// Stoper w Treningu: Start zapisuje czas startu w S (liczy się po zamknięciu aplikacji),
+// Stop pyta o rodzaj jednym dotknięciem i dodaje trening z policzonymi minutami; po 4 h pytanie, czy trening trwa (reguła aplikacji)
 const SWV = (o) => view('train', BASE({ days: {}, ...o }));
 tryc('stoper: bez stopera jedna linia ze Start; Start zapisuje czas startu w S i zapisuje stan', () => {
   const a = SWV({ sw: null }); click({ swgo: '1' }); const S = T.S(), b = mainHtml();
@@ -4429,7 +4429,7 @@ tryc('stoper: po 4 h pytanie, czy trening trwa; „Trwa” odkłada pytanie o ko
 });
 tryc('stoper: pytanie po 4 h z krótkimi etykietami w jednym wierszu (Z18; publiczne CI 02.12: „Nie, zakończ” obcięte przy 320 px w Chromium na Linuksie)', () => { const a = view('train', BASE({ days: {}, sw: { t0: Date.now() - 245 * 60000 } })); return a.includes('>Tak, trwa<') && a.includes('>Zakończ<') && !a.includes('Nie, zakończ') && /\.trsw \.swrow \.btn\{[^}]*padding:12px 12px/.test(CSS9); });
 tryc('stoper: przycisk Start i Stop co najmniej 44 px i w stylu przycisków aplikacji; czas cyframi o stałej szerokości', () => /\.trsw \.swt\{[^}]*font-variant-numeric:tabular-nums/.test(CSS9) && /\.trsw \.btn\{[^}]*min-height:44px/.test(CSS9));
-// W4 wariant C (makieta miara-tydzien-k1.html, wybór 02.12.2026): przycisk z datą w karcie wyniku, arkusz z tygodniem i miesiącem,
+// Przycisk z datą w karcie wyniku, arkusz z tygodniem i miesiącem,
 // tryb innego dnia (wszystko, co dodasz, trafia do wybranego dnia), edycja porcji wpisu 50-200% i usuwanie z „Cofnij” w arkuszu wpisu
 const W4R = () => { sandbox.DSEL = null; sandbox.CAL = null; sandbox.MEDIT = null; };
 const W4V = (tab, o) => { W4R(); return view(tab, BASE({ days: {}, ...o })); };
@@ -4487,7 +4487,7 @@ tryc('W4: znaczek „NOWE” w karcie wyniku tylko dziś, w trybie innego dnia u
   W4R(); return a.includes('dbnew') && !b.includes('dbnew') && !c.includes('dbnew');
 });
 tryc('W4: przycisk daty, dni w arkuszu i wiersz wpisu mają co najmniej 44 px', () => /\.hdzb\{[^}]*min-height:44px/.test(CSS9) && /\.wk button\{[^}]*min-height:48px/.test(CSS9) && /\.mon button\{[^}]*min-height:44px/.test(CSS9) && /\.entry\.ment\{[^}]*min-height:52px/.test(CSS9));
-// Styl D „Kompozycja” w Treningu (makieta miara-plasko.html, wdrażanie ekran po ekranie, polecenie 02.12.2026):
+// Styl D „Kompozycja” w Treningu:
 // te same reguły co w Moim dniu i Posiłkach, karty Treningu (rozgrzewka, joga, stoper, Jak ostatnio, wynik treningu) jako sekcje z linią, bez tła
 tryc('styl D: reguły Kompozycji obejmują Trening, Zdrowie, Ustawienia i Pomoc (jedno tło, nagłówki wersalikami, poświata wyniku)', () => {
   const sel = ':root:is([data-tab="day"],[data-tab="meals"],[data-tab="train"],[data-tab="health"],[data-tab="set"],[data-tab="help"])';
@@ -4498,7 +4498,7 @@ tryc('styl D w Treningu: karty rozgrzewki, jogi, stopera i Jak ostatnio bez tła
   /:root\[data-tab="train"\] #main :is\(\.warm,\.yoga,\.trsw,\.trrep\)\{[^}]*background:transparent[^}]*border-top:1px solid var\(--line\)[^}]*border-radius:0/.test(CSS9)
   && /:root\[data-tab="train"\] #main \.readout\{[^}]*background:transparent[^}]*color:var\(--ink\)/.test(CSS9)
   && /:root\[data-tab="train"\] #main \.readout \.btn:not\(\.ghost\):not\(\.small\):not\(\.sos\)\{[^}]*background:var\(--accent\);color:var\(--on-accent\)/.test(CSS9));
-// Medycyna chińska (rada 2026-12-02_medycyna-chinska.md, mapa 82-83): tai chi i qigong jako ruch z MET z Compendium 2024; ostrzeżenie o ziołach
+// Medycyna chińska: tai chi i qigong jako ruch z MET z Compendium 2024; ostrzeżenie o ziołach
 tryc('TCM T1: tai chi i qigong w Treningu (Inne) z MET i kodami Compendium 2024: ogólnie 3,3, na siedząco 1,5, styl Yang 6,0', () => {
   const o = (T.ACTD.inne || {}).opts || [], f = (id) => o.find((x) => x.id === id) || {};
   return f('taichi').met === 3.3 && /Compendium 2024, kod 15670/.test(f('taichi').src) && f('taichi_s').met === 1.5 && /kod 15672/.test(f('taichi_s').src) && f('taichi_y').met === 6.0 && /kod 15674/.test(f('taichi_y').src)
@@ -4509,7 +4509,7 @@ tryc('TCM T3: mieszanki ziołowe na liście suplementów jako „Może szkodzić
   const s = SID('ziola'); if (!s) return false; const t = STXT(s), u = (s.src || []).map((k) => (T.SRC[k] || [])[0]);
   return s.v === 'Może szkodzić' && /wątrob/.test(t) && /nerk/.test(t) && /lekarz/.test(t) && u.includes('https://pubmed.ncbi.nlm.nih.gov/34382132/') && u.includes('https://pubmed.ncbi.nlm.nih.gov/28146082/');
 });
-// T2 wariant B (makieta miara-zasady-neijing.html, wybór 02.12.2026; mapa 84): zasada z Huangdi Neijing jedną linią przy funkcji, „i” rozwija źródło
+// Zasada z Huangdi Neijing jedną linią przy funkcji, „i” rozwija źródło
 tryc('T2: Mój dzień ma pod kartą wpisów zasady 起居有常 (sen) i 久坐傷肉 (kroki) jedną linią z przyciskiem i', () => {
   const h = view('day', BASE());
   return /<p class="zas"><span class="zo" lang="zh-Hant">起居有常<\/span> <span class="zt">Stałe pory wstawania i snu<\/span><button class="tipb" data-tip="zas_sen"/.test(h) && h.includes('<span class="zo" lang="zh-Hant">久坐傷肉</span> <span class="zt">Długie siedzenie szkodzi mięśniom</span>');

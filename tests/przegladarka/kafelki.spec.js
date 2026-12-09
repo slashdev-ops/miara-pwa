@@ -117,7 +117,7 @@ for (const w of [320, 390]) for (const scheme of ['light', 'dark']) {
   });
 }
 
-// Strażnik wzoru zaznaczenia (W2, 30.11.2026): każdy widoczny wybrany przycisk (aria-pressed="true") ma wypełnienie i ramkę --sel,
+// Kontrola wzoru zaznaczenia: każdy widoczny wybrany przycisk (aria-pressed="true") ma wypełnienie i ramkę --sel,
 // napis --on-sel i znacznik ✓ (nie sam kolor, WCAG 1.4.1), więc nowy element nie wprowadzi kolejnego wzoru i nie będzie wyglądał jak zielony przycisk główny
 for (const scheme of ['light', 'dark']) {
   test(`jeden wzór zaznaczenia (${scheme}): wybrany ma wypełnienie --sel, napis --on-sel i ✓ na każdym ekranie`, async ({ page }) => {
@@ -144,7 +144,7 @@ for (const scheme of ['light', 'dark']) {
   });
 }
 
-// Uwaga rady 30.11.2026 (dostępność): ✓ w rogu zaznaczonego kafelka nie nachodzi na napis, także przy dwuwierszowych napisach w 320 px.
+// Dostępność: ✓ w rogu zaznaczonego kafelka nie nachodzi na napis, także przy dwuwierszowych napisach w 320 px.
 // Wszystkie kafelki na ekranie dostają zaznaczenie; ✓ mierzony próbką z tymi samymi wartościami co ::after (top, right, rozmiar), napis przez Range.
 const checkOverlap = (page) => page.evaluate(() => {
   const tiles = [...document.querySelectorAll('#main .chip:not(.rec .chip), #main .seg button')].filter((t) => t.offsetParent);
@@ -168,7 +168,7 @@ const checkOverlap = (page) => page.evaluate(() => {
   }
   return [...new Set(out)];
 });
-// 640 px = ekran 1280 px powiększony do 200% (WCAG 1.4.4, uwaga rady 30.11.2026): ✓ rośnie razem z napisem i dalej go nie zasłania
+// 640 px = ekran 1280 px powiększony do 200% (WCAG 1.4.4): ✓ rośnie razem z napisem i dalej go nie zasłania
 for (const [hash, name] of CASES) for (const w of [320, 390, 640]) {
   test(`kafelki ${name} ${w}px: ✓ w rogu nie nachodzi na napis`, async ({ page }) => {
     await open(page, hash, w, 'light');

@@ -1,5 +1,5 @@
 // Tryb skupienia (F1a planu ADHD, 22.11.2026, wersja B): jedna karta zadania w Moim dniu, „Później”, zapis przechodzi dalej z fokusem
-// i ogłoszeniem, „Gotowe na dziś”, „Pokaż resztę dnia”, bez ruchu; 320 px bez przewijania w poziomie, cele dotyku 44 px (strażnik F0).
+// i ogłoszeniem, „Gotowe na dziś”, „Pokaż resztę dnia”, bez ruchu; 320 px bez przewijania w poziomie, cele dotyku 44 px.
 const { test, expect } = require('@playwright/test');
 
 async function open(page, prep) {
@@ -111,7 +111,7 @@ test('skupienie F1b: przejście do miejsca w zwiniętej sekcji otwiera ją i daj
   await expect(page.locator('#' + id)).toBeVisible();
 });
 
-// F1c (23.11.2026, rada: projektant wpisu na telefonie): w Skupieniu karta planu posiłków ma jedno danie, reszta w „Reszta planu dnia”
+// W Skupieniu karta planu posiłków ma jedno danie, reszta w „Reszta planu dnia”
 test('skupienie F1c: Posiłki: jedno danie na wierzchu, „Zjem” zostawia je z „Cofnij”, reszta planu zwinięta i pamięta otwarcie', async ({ page }) => {
   const errors = await open(page);
   await page.evaluate(() => { S.days[todayKey()] = []; OPEN_F.delete('skupplan'); });

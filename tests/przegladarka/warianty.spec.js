@@ -1,4 +1,4 @@
-// P4a Warianty dań (27.11.2026, makieta „Dania z wariantami” v6): wybór wariantu nie przesuwa karty ani przycisku pod palcem i nie zmienia wysokości karty (Z12);
+// P4a Warianty dań: wybór wariantu nie przesuwa karty ani przycisku pod palcem i nie zmienia wysokości karty (Z12);
 // przyciski wariantów co najmniej 44 px; przy 320 px bez przewijania w poziomie; fokus zostaje na wybranym przycisku.
 const { test, expect } = require('@playwright/test');
 

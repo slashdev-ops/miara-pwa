@@ -1,4 +1,4 @@
-// Zdrowie i Ustawienia, etap W5 planu wyglądu (03.12.2026, makieta miara-zdrowie-ustawienia-w5.html, wariant B w obu):
+// Zdrowie i Ustawienia, etap W5 planu wyglądu:
 // Zdrowie bez pustego „Twój plan”, pierwszy widok do 40 słów (Z14; decyzja D1 07.12.2026: kafelki wyboru .chip to opcje do dotknięcia, nie tekst, i nie liczą się);
 // Zdrowie z chorobami bez progu słów (D1: plan to treść, o którą osoba prosiła, ostrzeżeń nie zwijamy): plan nad profilem, bez przewijania w poziomie;
 // Ustawienia do 6 ekranów (320x640: 5,7) i najwyżej 70% wysokości rozwiniętej strony, ze zwiniętym „Więcej ustawień” (cel dotyku 44 px), „Pokaż” z Pomocy otwiera sekcję i daje fokus na miejscu.

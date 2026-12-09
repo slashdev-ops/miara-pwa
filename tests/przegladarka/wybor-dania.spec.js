@@ -1,4 +1,4 @@
-// Pasek filtrów Posiłków (30.11.2026, makieta miara-zaznaczenie-filtry.html, wzór paska z listy produktów w sklepie):
+// Pasek filtrów Posiłków:
 // „Filtry (N)” i „Sortuj” przypięte, szybkie filtry przewijane z zanikaniem przy prawej krawędzi, dotknięcie otwiera dolny arkusz.
 // Arkusz: fokus na wybranej opcji, wybór zostaje w arkuszu i zmienia „Pokaż N dań”, Esc, Wstecz i ✕ zamykają, fokus wraca na przycisk paska.
 const { test, expect } = require('@playwright/test');

@@ -1,6 +1,6 @@
-// Etap 1: „Co się wydarzyło” i jeden cel aktywny (docs/specs/2026-11-10-etap1-zdarzenia-i-cel-design.md).
+// Etap 1: „Co się wydarzyło” i jeden cel aktywny.
 // Czyste funkcje bez DOM: dostają stan aplikacji (S), dzień (klucz RRRR-MM-DD) i ctx z app.js (cel białka, estrogen).
-// Wpływy i działania tylko z wierszy mapy powiązań ze statusem „Sprawdzone: tak”; opis okresu „w tym czasie”, nigdy przyczyna.
+// Wpływy i działania tylko z powiązań o sprawdzonym źródle; opis okresu „w tym czasie”, nigdy przyczyna.
 var ZD = (function () {
   const DAY = 864e5;
   const num = (v) => { const x = parseFloat(String(v == null ? '' : v).replace(',', '.')); return Number.isFinite(x) ? x : 0; };
@@ -32,7 +32,7 @@ var ZD = (function () {
   }
   const count = (S, k, days, test) => { let n = 0; for (let i = 0; i < days; i++) if (test(S, back(k, i))) n++; return n; };
 
-  // Wiersze mapy powiązań ze statusem „Sprawdzone: tak” (rada/mapa_powiazan.md, cytaty w rada/2026-11-08_zrodla.md)
+  // Powiązania o sprawdzonym źródle
   const SRC = {
     4: { sila: 'umiarkowane', url: 'https://pubmed.ncbi.nlm.nih.gov/27804960/' },
     5: { sila: 'umiarkowane', url: 'https://pubmed.ncbi.nlm.nih.gov/17403039/' },
@@ -147,7 +147,7 @@ var ZD = (function () {
     return false;
   }
 
-  // Pierwszy pasujący cel w kolejności rady: ból, sen, białko, ruch, siła, zapisy, waga; skip pomija podane cele
+  // Pierwszy pasujący cel w kolejności ważności: ból, sen, białko, ruch, siła, zapisy, waga; skip pomija podane cele
   function suggest(S, k, ctx, skip) {
     const c = ctx || {}, sk = skip || [], io = !!((S.prof || {}).cond || {}).io;
     const p = protDays(S, k, c.pT || 0), a = avg(S, k, 0, 6, steps);

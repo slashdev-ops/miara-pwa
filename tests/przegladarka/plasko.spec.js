@@ -1,4 +1,4 @@
-// Wariant D „Kompozycja” w Moim dniu (makieta miara-plasko.html, wybór 02.12.2026): jedno tło, bez kart i pasów sekcji,
+// Wariant D „Kompozycja” w Moim dniu: jedno tło, bez kart i pasów sekcji,
 // nagłówki sekcji małymi wersalikami (prawdziwe h2), wynik dnia bez karty z poświatą, „Stan dziś” bez zielonego pasa,
 // ostrzeżenia z kreską zamiast bloku tła, „Boli mnie głowa” jako wiersz listy. Trening, Zdrowie, Ustawienia i Pomoc od 02.12.2026 (wdrożenie ekran po ekranie zakończone).
 const { test, expect } = require('@playwright/test');

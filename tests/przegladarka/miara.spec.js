@@ -250,7 +250,7 @@ test('wszystkie schorzenia i Yaz: sygnał UKMEC, następny cel, schorzenia razem
   expect(errors).toEqual([]);
 });
 
-// Paleta 2+1 (rada/2026-11-10_kolory-2-1.md): piasek i las jako bazy, terakota jako akcent; tło z charakterem; stany
+// Paleta 2+1: piasek i las jako bazy, terakota jako akcent; tło z charakterem; stany
 const PAL_JS = () => {
   const { rgba, ratio } = eval(`(${window.__CJS})`)();
   const v = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
@@ -351,7 +351,7 @@ test('każdy stan ma reakcję: dotknięcie, fokus z klawiatury w akcencie, wybra
   expect(errors).toEqual([]);
 });
 
-// Strażnik prostoty (rada/2026-11-11_prostota.md): ramka tylko na kafelku najwyższego poziomu, nigdy ramka w ramce
+// Strażnik prostoty: ramka tylko na kafelku najwyższego poziomu, nigdy ramka w ramce
 test('bez ramki w ramce: wewnątrz kafelka panel, sekcja, notka, żeton i przełącznik bez obramowania i cienia', async ({ page }) => {
   const errors = await open(page);
   const bad = [];

@@ -1,4 +1,4 @@
-// W4 wariant C (makieta miara-tydzien-k1.html, wybór 02.12.2026): data w karcie wyniku otwiera arkusz „Wybierz dzień”,
+// Data w karcie wyniku otwiera arkusz „Wybierz dzień”,
 // tryb innego dnia zapisuje posiłek w wybranym dniu, arkusz wpisu zmienia porcję (suwak 50-200%) i usuwa wpis z „Cofnij”.
 const { test, expect } = require('@playwright/test');
 

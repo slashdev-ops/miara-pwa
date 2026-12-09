@@ -1,4 +1,4 @@
-// Rozgrzewka (plan rada/plany/2026-11-24-rozgrzewka-plan.md, testy 7-11): ruch tylko krok po kroku, zatrzymanie ruchu,
+// Rozgrzewka: ruch tylko krok po kroku, zatrzymanie ruchu,
 // licznik bez automatycznego przejścia, fokus na nazwie ćwiczenia, cele dotyku, odmowa blokady ekranu bez fałszywego napisu.
 const { test, expect } = require('@playwright/test');
 
