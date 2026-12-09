@@ -1,4 +1,4 @@
-// P3 Dania z planów F1 (27.11.2026, makieta „Dania z wariantami” v6): filtr „Mam tylko” i szybkie dania z nazwą zależną od pory.
+// P3 Dania z planów F1: filtr „Mam tylko” i szybkie dania z nazwą zależną od pory.
 // Cele dotyku co najmniej 44 px; przełączenie filtra nie przesuwa przycisku pod palcem (Z12); przy 320 px bez przewijania strony w poziomie
 // (pas szybkich dań przewija się sam); karta szybkiego dania otwiera przepis; NOWE nie zasłania nazwy sekcji.
 const { test, expect } = require('@playwright/test');

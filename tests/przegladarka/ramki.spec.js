@@ -59,7 +59,7 @@ for (const tab of ['day', 'meals', 'train', 'health', 'set', 'add', 'pet']) {
 
 // „Zjem” ze stanem: przyciski.spec.js (20.11.2026, wspólny automat z kartą „Dziś”: „✓ Zjedzone · Cofnij”, potem „Zjem jeszcze raz”)
 
-// 320 px (rada P2, 15.11.2026): etykieta kalorii z zegarka najwyżej w 2 wierszach, jednostka „kcal” co najmniej 8 px od krawędzi ramki.
+// 320 px: etykieta kalorii z zegarka najwyżej w 2 wierszach, jednostka „kcal” co najmniej 8 px od krawędzi ramki.
 // Zadanie 5 (20.11.2026): kalorie to wiersz wartości; jednostka jest w wartości, więc od ramki liczy się − + (ostatni element wiersza)
 test('320 px: Trening, kalorie z zegarka: etykieta najwyżej 2 wiersze, jednostka 8 px od ramki', async ({ page }) => {
   test.skip((page.viewportSize() || {}).width > 359, 'tylko najwęższy ekran');

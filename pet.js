@@ -143,7 +143,7 @@ var PET = (function () {
       `<path d="M49 22q-3 -10 7 -10q-6 3 -3 10" fill="var(--duck)" stroke="${v('duck-ln')}" stroke-width="2" stroke-linejoin="round"/>`
       + `<circle cx="50" cy="46" r="26"${fill}/>` + zEyes('kaczka', m, 39, 61, 44, 4.4) + blush(31, 69, 53)
       + beak(open(m) ? 'M40 52Q50 46 60 52Q50 55 40 52ZM43 55Q50 62 57 55Q50 57 43 55Z' : 'M40 52Q50 46 60 52Q60 58 50 58Q40 58 40 52Z')],
-    // Kapibara (rada 20.11): dłuższy pyszczek i małe uszka wysoko
+    // Kapibara: dłuższy pyszczek i małe uszka wysoko
     kapibara: (m, fill) => {
       const ln = v('capy-ln');
       return [`<rect x="34" y="84" width="10" height="8" rx="4" fill="${v('capy-sh')}" stroke="${ln}" stroke-width="1.4"/><rect x="56" y="84" width="10" height="8" rx="4" fill="${v('capy-sh')}" stroke="${ln}" stroke-width="1.4"/>`
@@ -367,7 +367,7 @@ var PET = (function () {
   }
 
   // ---------- Ścieżka kamieni: kamień za zaliczony tydzień celu, 7 na jezioro, przeszkody to pogoda (nic nie przepada) ----------
-  // Styl postaci (rada/plany/2026-11-20-jezioro-brief.md): kamienie z gradientem z tokenów i konturem, postać gatunku na kamieniu,
+  // Styl postaci: kamienie z gradientem z tokenów i konturem, postać gatunku na kamieniu,
   // jezioro zależne od numeru (odcień wody i rośliny), wiatr pochyla trzcinę, mgła to półprzezroczysta warstwa. Ruch tylko w CSS (no-preference).
   const LAKE = [['a', 'v0'], ['b', 'v1'], ['c', 'v2']];
   function plants(v, wind) {

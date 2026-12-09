@@ -1,4 +1,4 @@
-// Powitanie W1 (makieta „Pierwsze kroki”, zaakceptowana): nowa osoba, pusty telefon, 3 plansze przed danymi.
+// Powitanie W1: nowa osoba, pusty telefon, 3 plansze przed danymi.
 const { test, expect } = require('@playwright/test');
 
 async function fresh(page, w) {
@@ -92,7 +92,7 @@ test('W2 po aktualizacji: komunikat „N nowe funkcje” z Pokaż prowadzi tylko
   expect(errors).toEqual([]);
 });
 
-// Ekran startowy 0,2 s (makieta „Pierwsze kroki”): znika po przejściu, nie zasłania ekranu i nie przechwytuje dotyku
+// Ekran startowy 0,2 s: znika po przejściu, nie zasłania ekranu i nie przechwytuje dotyku
 for (const w of [320, 390]) {
   test(`ekran startowy ${w}px: znak widoczny na starcie, znika po przejściu (ok. 0,85 s); nowa osoba bez ramki fokusu po wejściu (zgłoszenie 01.12)`, async ({ page }) => {
     const errors = [];

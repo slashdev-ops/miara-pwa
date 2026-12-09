@@ -1,4 +1,4 @@
-// Mniej tekstu na pierwszy rzut oka (rada 11.11.2026, działania 6-7; plan „Łatwość” 20.11.2026, zadanie 7).
+// Mniej tekstu na pierwszy rzut oka (plan „Łatwość” 20.11.2026, zadanie 7).
 // Słowa widoczne na każdej zakładce (scenariusz #demo-pokaz, #main.innerText bez tekstu tylko dla czytnika .sr; zwinięte sekcje się nie liczą) poniżej progu.
 // Pomiar 20.11.2026 (390 px, Chromium), przed → po: Posiłki 413 → 401, Ustawienia 805 → 427, Ruch 535 → 504, Zdrowie 485 → 470, Mój dzień 395 → 378.
 // Ruch zostaje blisko 500: opisy ćwiczeń i ostrzeżenie z numerem 112 są potrzebne w trakcie ćwiczeń, więc nie są zwijane.
@@ -6,7 +6,7 @@
 const { test, expect } = require('@playwright/test');
 
 const VIEWS = ['meals', 'train', 'day', 'health', 'set', 'sos', 'labs', 'review', 'knee', 'impact', 'challenge', 'pet', 'krok', 'mob'];
-const LIMIT = 520; // żadna zakładka nie wraca powyżej ok. 500 słów (rada 11.11: Posiłki 857, Ustawienia 819)
+const LIMIT = 520; // żadna zakładka nie wraca powyżej ok. 500 słów (wcześniej Posiłki 857, Ustawienia 819)
 const LIMIT_TAB = { set: 460, meals: 440 }; // zakładki z zadania 7: próg z pomiaru po zmianie z zapasem ok. 35 słów
 
 async function open(page) {

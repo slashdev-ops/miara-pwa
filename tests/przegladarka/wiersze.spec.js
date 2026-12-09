@@ -166,7 +166,7 @@ test('trend: talia i FFM z punktami i średnią 4 tygodni bez pasa wahania; waga
   expect(errors).toEqual([]);
 });
 
-// U2a (27.11.2026, makieta Ustawień v13): wiek i wzrost w nagłówku „Twoje dane” obok płci jako dwie komórki „dotknij i wpisz” w jednym rzędzie
+// Wiek i wzrost w nagłówku „Twoje dane” obok płci jako dwie komórki „dotknij i wpisz” w jednym rzędzie
 for (const w of [320, 390]) test(`Ustawienia ${w}px: wiek i wzrost w jednym rzędzie, przyciski wartości co najmniej 44 px, bez przewijania w bok`, async ({ page }) => {
   const errors = await open(page, w, 'light');
   await page.evaluate(() => { S.tab = 'set'; SHEET = false; render(); });

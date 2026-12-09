@@ -1,4 +1,4 @@
-// Wejście B (makieta miara-wejscie.html, wybór 01.12.2026): u osoby wracającej paski ekranu startowego lecą w paski makro wyniku H,
+// Wejście B: u osoby wracającej paski ekranu startowego lecą w paski makro wyniku H,
 // paski się wypełniają, liczba dolicza (tylko pierwsze wejście dnia), zwierzak się pojawia, reszta ekranu wchodzi warstwami;
 // po wejściu liczba jest prawdziwa, nic nie jest ukryte, bez przewijania w poziomie. Przy ograniczonym ruchu treść od razu.
 // Nowa osoba: plansza powitania bez nagłówka aplikacji, po wejściu bez przenoszenia fokusu (bez ramki), przyciski z obrysem przy klawiaturze.

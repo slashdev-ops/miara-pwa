@@ -1,4 +1,4 @@
-// Stoper w Treningu (model C z makiety miara-trening-nowoczesny.html, 02.12.2026): Start, licznik co sekundę, Stop z wyborem rodzaju,
+// Stoper w Treningu: Start, licznik co sekundę, Stop z wyborem rodzaju,
 // pytanie po 4 h w jednym wierszu także przy 320 px (Z18), cele dotyku 44 px, bez przewijania w poziomie.
 const { test, expect } = require('@playwright/test');
 

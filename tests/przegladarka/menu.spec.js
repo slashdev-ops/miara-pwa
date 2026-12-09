@@ -1,4 +1,4 @@
-// Menu C1+ (30.11.2026, makieta miara-posilki-filtry.html): 5 miejsc z podpisem 13 px na każdej szerokości, wybór w pastylce
+// Menu C1+: 5 miejsc z podpisem 13 px na każdej szerokości, wybór w pastylce
 // (W2 od 30.11.2026: wypełnienie --sel, ikona --on-sel, pogrubienie), „Dodaj” wypełniony w środku, „Ja” = Zdrowie i Ustawienia z przełącznikiem na górze ekranu.
 const { test, expect } = require('@playwright/test');
 
@@ -53,8 +53,8 @@ test('„Ja” otwiera Zdrowie, przełącznik prowadzi do Ustawień, a „Ja” 
   await expect(page.locator('nav.tabs [aria-current="page"]')).toHaveAttribute('aria-label', 'Ja: Zdrowie i Ustawienia');
 });
 
-// Uwaga rady 30.11 (specjalista dostępności, WCAG 2.5.3 Label in Name): nazwa każdego miejsca zawiera widoczny podpis,
-// a czytnik dostaje przycisk z tą nazwą i stanem „bieżąca strona” (aria-current). Ręczny odsłuch VoiceOver zostaje po stronie właściciela.
+// WCAG 2.5.3 Label in Name: nazwa każdego miejsca zawiera widoczny podpis,
+// a czytnik dostaje przycisk z tą nazwą i stanem „bieżąca strona” (aria-current). Odsłuch VoiceOver wymaga ręcznego sprawdzenia.
 test('nazwy dla czytnika: każda zawiera widoczny podpis, bieżące miejsce ma aria-current', async ({ page }) => {
   await open(page, 'set');
   const r = await page.evaluate(() => [...document.querySelectorAll('nav.tabs button')].map((b) => ({ n: b.getAttribute('aria-label'), l: b.querySelector('span.l').textContent, c: b.getAttribute('aria-current') })));
@@ -64,7 +64,7 @@ test('nazwy dla czytnika: każda zawiera widoczny podpis, bieżące miejsce ma a
   await expect(page.getByRole('group', { name: 'Ja: Zdrowie i Ustawienia' }).getByRole('button', { name: 'Ustawienia' })).toHaveAttribute('aria-pressed', 'true');
 });
 
-// Uwaga rady 30.11 (inżynier jakości): licznik „do zrobienia” przy „Dzień” nie zasłania środka ikony ani podpisu i nie wychodzi poza przycisk i ekran.
+// Licznik „do zrobienia” przy „Dzień” nie zasłania środka ikony ani podpisu i nie wychodzi poza przycisk i ekran.
 test('licznik przy „Dzień”: nie zasłania środka ikony ani podpisu, mieści się w przycisku', async ({ page }) => {
   await open(page, 'meals');
   await page.evaluate(() => { S.meas[todayKey()] = {}; S.days[todayKey()] = []; S.pain = {}; render(); });

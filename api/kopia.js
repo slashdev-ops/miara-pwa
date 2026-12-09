@@ -1,4 +1,4 @@
-// Funkcja Vercel: przyjmuje zaszyfrowaną kopię danych z telefonu (rada projektu 06.11.2026, „kopia w chmurze”).
+// Funkcja Vercel: przyjmuje zaszyfrowaną kopię danych z telefonu.
 // Serwer nie zna hasła ani klucza. Sprawdza token urządzenia, rozmiar i kształt koperty (bez jawnej treści),
 // zapisuje plik jako prywatny pod losową nazwą, pilnuje limitu wysyłek na dobę i trzyma 4 ostatnie kopie.
 'use strict';

@@ -1,4 +1,4 @@
-// Strażnik WCAG 2.1 AAA (29.11.2026): kryteria mierzalne automatycznie na każdym ekranie, w motywie jasnym i ciemnym, przy 390 px.
+// Kontrola WCAG 2.1 AAA: kryteria mierzalne automatycznie na każdym ekranie, w motywie jasnym i ciemnym, przy 390 px.
 // 1.4.6 kontrast tekstu 7:1 (duży 4,5:1) liczony z rzeczywistym tłem i przezroczystością; 2.5.5 cele dotyku 44x44
 // (wyjątek: link w zdaniu); 2.5.3 nazwa dla czytnika zawiera widoczny podpis; 1.4.8 interlinia akapitu co najmniej 1,5;
 // 3.1.4 każdy skrót z ekranu ma objaśnienie w „Skróty na tym ekranie”.

@@ -1,5 +1,5 @@
 /* Motyw A „Szałwia” (28.11.2026): jeden kolor działania (zieleń marki), białe karty na rozjaśnionym lnie, ciemny grafit z zielonym odcieniem.
-   System wyglądu Miary (rada projektu 06.11.2026): jasny, funkcjonalny, nowoczesny organiczny.
+   System wyglądu Miary: jasny, funkcjonalny, nowoczesny organiczny.
    Paleta z logo jak materiały: szałwiowa zieleń, mosiądz, przygaszony błękit, len, glina. Siatka 8 px,
    dwa zaokrąglenia (16 karty, 12 przyciski i pola) i pigułki, cienie zamiast ramek, szeryf w nagłówkach i liczbach.
    Kontrast tekstu sprawdza tests/smoke.js (WCAG AA) dla obu motywów. */
@@ -110,7 +110,7 @@ button{font:inherit;color:inherit}
 .readout .unit{font-size:13px;opacity:.9;margin-top:12px}
 .custom{display:flex;gap:12px;align-items:center;margin-top:12px;flex-wrap:wrap}
 .custom .res{flex:1;font-size:15px}
-/* Przyciski: jeden kształt dla działań (jak pola, 12 px), tekst w jednej linii; pigułka tylko dla chipów; zasady: rada/przyciski */
+/* Przyciski: jeden kształt dla działań (jak pola, 12 px), tekst w jednej linii; pigułka tylko dla chipów */
 .btn{border:0;border-radius:var(--r-s);padding:12px 20px;font-weight:600;min-height:48px;line-height:1.25;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;background:var(--green);color:var(--on-green)}
 main p > .btn:not(.small){display:block;width:100%}
 /* Przyciski, które reagują (20.11.2026): napis .act-l i miarka .act-z w tej samej komórce siatki; miarka z napisów wszystkich stanów
@@ -396,7 +396,7 @@ ul.zd{list-style:none;padding:0;margin:0 0 8px}
 ul.zd li{padding:8px 0;border-top:1px solid var(--line)}
 ul.zd li:first-child{border-top:0}
 
-/* ---------- Paleta 2+1 (rada/2026-11-10_kolory-2-1.md): piasek i las jako bazy, terakota jako jedyny akcent ---------- */
+/* ---------- Paleta 2+1: piasek i las jako bazy, terakota jako jedyny akcent ---------- */
 /* Tło z charakterem w body::before, żeby body miało jednolity kolor tła (test kontrastu liczy tekst na body) */
 body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
   background:radial-gradient(60% 45% at 10% 6%,var(--blob1),transparent 70%),radial-gradient(55% 40% at 95% 92%,var(--blob2),transparent 70%),repeating-linear-gradient(135deg,var(--blob3) 0 2px,transparent 2px 16px)}
@@ -421,7 +421,7 @@ button:disabled{opacity:.55;cursor:not-allowed;filter:none;transform:none}
   button,summary,.chip,.opt{transition:none}
 }
 
-/* ---------- Prostota (rada/2026-11-11_prostota.md): ramka tylko na kafelku najwyższego poziomu ---------- */
+/* ---------- Prostota: ramka tylko na kafelku najwyższego poziomu ---------- */
 /* :not(#_) podnosi specyficzność ponad regułę palety .note:not(.warn):not(.demo) */
 :is(.panel,.fold,.note,.petcard,.card) :is(.panel,.fold,.note,.card,.seg,.chip):not(#_){border:0;box-shadow:none}
 :is(.panel,.fold,.note,.petcard,.card) .seg button:not(#_){border:0}
@@ -431,7 +431,7 @@ button:disabled{opacity:.55;cursor:not-allowed;filter:none;transform:none}
 :is(.panel,.fold,.note,.petcard,.card) :is(.chip.inc,.seg button.on):not(#_){border:1px solid var(--sel)}
 :is(.panel,.fold,.note,.petcard,.card) .chip.exc:not(#_){border:1px solid var(--clay)}
 
-/* Ścieżka kamieni (rada/2026-11-11_zwierzak-droga.md): kamienie z palety, skok tylko bez ograniczenia ruchu */
+/* Ścieżka kamieni: kamienie z palety, skok tylko bez ograniczenia ruchu */
 .stones{padding:8px 16px}
 .stones svg{width:100%;height:auto;display:block}
 /* Jezioro (pet.js path): kolory w atrybutach z tokenów --zw-*; podskok na nowym kamieniu i fala tylko bez ograniczenia ruchu */
@@ -703,11 +703,11 @@ p>label:has(>input[type="checkbox"]){display:flex;align-items:center;gap:8px;min
 .dbm .kcell b{text-decoration:underline dotted;text-underline-offset:3px}
 .dbm .dbpl{display:inline-flex;align-items:center;gap:2px;font-size:12px;color:var(--muted)}
 .dbic{width:12px;height:12px}
-/* NOWE na górnej krawędzi paska, nad wartościami: nie zasłania liczb (uwaga właściciela 26.11.2026) */
+/* NOWE na górnej krawędzi paska, nad wartościami: nie zasłania liczb */
 .dbnew{position:absolute;top:-9px;right:2px;z-index:2}
 .tdg{display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:baseline;font-size:15px}
 .tdg .s{font-weight:700}.tdg b{font-variant-numeric:tabular-nums}
-/* P3 dania z planów F1: filtr „Mam tylko” (styl Z11: odcień i kreska 2 px), szybkie dania w poziomym pasie, główne składniki w kolorze makra (makieta v6) */
+/* P3 dania z planów F1: filtr „Mam tylko” (styl Z11: odcień i kreska 2 px), szybkie dania w poziomym pasie, główne składniki w kolorze makra */
 .eqh,.qh{display:flex;align-items:center;gap:8px}
 .eqf{display:flex;gap:4px;margin:4px 0}
 .eqf button{flex:1 1 0;min-width:0;min-height:44px;padding:0 2px;border:1px solid var(--edge);border-radius:var(--r-s);background:var(--surface);color:var(--ink);font:inherit;font-size:13px;font-weight:600;white-space:nowrap;cursor:pointer}
@@ -778,7 +778,7 @@ p>label:has(>input[type="checkbox"]){display:flex;align-items:center;gap:8px;min
 /* Karta dania: „Przepis” w wierszu z nazwą, po prawej (uwaga użytkownika 27.11) */
 .mhead .ntop{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
 .mhead .mlnk{flex:none;font-size:13px;color:var(--green);text-decoration:underline;text-underline-offset:3px}
-/* Ekran startowy: 0,2 s, potem przejście zależne od celu (makieta „Pierwsze kroki”); nie przechwytuje dotyku */
+/* Ekran startowy: 0,2 s, potem przejście zależne od celu; nie przechwytuje dotyku */
 .splash{position:fixed;inset:0;z-index:80;pointer-events:none;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;transition:opacity .38s ease,transform .38s cubic-bezier(.2,.8,.2,1)}
 .splash .logo{font-family:var(--serif);font-weight:600;font-size:32px;color:var(--ink);transition:transform .38s cubic-bezier(.2,.8,.2,1),opacity .25s}
 .splash .stripes{display:flex;gap:4px;width:150px;transition:transform .42s cubic-bezier(.2,.8,.2,1),width .42s cubic-bezier(.2,.8,.2,1)}
@@ -804,7 +804,7 @@ p>label:has(>input[type="checkbox"]){display:flex;align-items:center;gap:8px;min
 .sil-cap2{display:grid;grid-template-columns:1fr 1fr}
 .sil-t{display:flex;flex-direction:column;gap:4px;min-width:0}
 .sil-t .btn{align-self:flex-start;min-height:44px}
-/* Wybór dania (makieta miara-posilki-filtry.html, 29.11.2026): pasek w jednej linii, rozwinięta grupa i aktywne filtry w tym samym wzorze zaznaczenia */
+/* Wybór dania: pasek w jednej linii, rozwinięta grupa i aktywne filtry w tym samym wzorze zaznaczenia */
 /* od 360 px w jednej linii; na węższym ekranie zawija się, żeby żaden przycisk nie chował się za przewijaniem (WCAG 1.4.10) */
 .seg button small{font-size:13px;font-weight:400}
 .tiph{display:flex;align-items:center;gap:4px}
@@ -820,14 +820,14 @@ nav.tabs button.on{color:var(--ink);font-weight:700}
 nav.tabs button.on:not(.add) svg{background:var(--sel);color:var(--on-sel)}
 nav.tabs button.add svg{background:var(--green);color:var(--on-green);padding:2px 12px}
 .seg.jasw{margin:0 0 12px}
-/* Wzór zaznaczenia W2 (30.11.2026, makieta miara-zaznaczenie-filtry.html): wypełnienie --sel, napis --on-sel, pogrubienie i znacznik ✓ (nie sam kolor, WCAG 1.4.1);
+/* Wzór zaznaczenia: wypełnienie --sel, napis --on-sel, pogrubienie i znacznik ✓ (nie sam kolor, WCAG 1.4.1);
    zieleń zostaje dla działań. Czytnik zna stan z aria-pressed, więc ✓ ma pusty tekst alternatywny. ✓ w prawym górnym rogu, żeby wybór nie zmieniał rozmiaru
    kafelka ani położenia napisu; warianty dania rezerwują miejsce na ✓ przed nazwą. */
 :is(.chip,.seg button,.warm-mode button,.eqf button){position:relative}
 :is(.chip.inc,.seg button.on,.warm-mode button[aria-pressed="true"],.eqf button[aria-pressed="true"])::after{content:"✓" / "";position:absolute;top:2px;right:3px;font-size:12px;line-height:1.2;font-weight:700}
 .vsel button::before{content:"✓" / "";margin-right:4px;visibility:hidden}.vsel button[aria-pressed="true"]::before{visibility:visible}
-/* Pasek filtrów (30.11.2026, makieta miara-zaznaczenie-filtry.html): „Filtry” i „Sortuj” przypięte, szybkie filtry przewijane z zanikaniem przy prawej krawędzi
-   (podpowiedź, że jest ich więcej; uwaga rady), aktywny w W2 z ✓ przed wartością; dolny arkusz z opcjami w wierszach 48 px i stopką „Wyczyść” / „Pokaż N dań” */
+/* Pasek filtrów: „Filtry” i „Sortuj” przypięte, szybkie filtry przewijane z zanikaniem przy prawej krawędzi
+   (podpowiedź, że jest ich więcej), aktywny we wzorze zaznaczenia z ✓ przed wartością; dolny arkusz z opcjami w wierszach 48 px i stopką „Wyczyść” / „Pokaż N dań” */
 .fbar2{display:flex;gap:8px;align-items:center;margin:8px 0 4px}
 .fpin{display:flex;gap:8px;flex:none;padding-right:8px;border-right:1px solid var(--line)}
 .fscr{position:relative;display:flex;gap:8px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none;padding:2px 32px 2px 2px;-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 32px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 32px),transparent)}
@@ -844,7 +844,7 @@ nav.tabs button.add svg{background:var(--green);color:var(--on-green);padding:2p
 .sheetbox .seg.fsl .lbl{justify-items:start;text-align:start}
 .fshf{position:sticky;bottom:calc(-16px - env(safe-area-inset-bottom,0px));display:flex;gap:8px;margin:12px -16px calc(-16px - env(safe-area-inset-bottom,0px));padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:1px solid var(--line)}
 .fshf .btn{flex:1;margin:0}
-/* Mój dzień przestronny, W2 (makieta wariant B): wynik dnia z pierścieniami, pasek następnego kroku; odstępy z rytmu Z16 (8, 16, 24, 40) */
+/* Mój dzień przestronny, W2: wynik dnia z pierścieniami, pasek następnego kroku; odstępy z rytmu Z16 (8, 16, 24, 40) */
 .dres{padding:16px 16px 24px;margin:16px 0 24px}
 .dhead{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .dkc{margin:0;display:flex;align-items:baseline;flex-wrap:wrap;gap:0 8px;min-width:0}
@@ -944,7 +944,7 @@ body.entered #main > *{transition:opacity .32s ease}
 .warm-meta{font-weight:400}
 .warm{position:relative}
 .warm-zw{position:absolute;top:8px;right:8px}
-/* Wariant D „Kompozycja” w Moim dniu, Posiłkach i Treningu (makieta miara-plasko.html, wybór 02.12.2026; Trening, Zdrowie, Ustawienia i Pomoc 02.12.2026): jedno tło, bez kart i pasów sekcji;
+/* Styl „Kompozycja” w Moim dniu, Posiłkach, Treningu, Zdrowiu, Ustawieniach i Pomocy: jedno tło, bez kart i pasów sekcji;
    hierarchię niosą nagłówki małymi wersalikami, duże liczby i linie; wszystkie zakładki główne przeszły ekran po ekranie */
 :root:is([data-tab="day"],[data-tab="meals"],[data-tab="train"],[data-tab="health"],[data-tab="set"],[data-tab="help"]) #main :is(.panel,details.fold,.note:not(.demo),.stan,.wp-card,.wp-band,.hres,article.meal,ol.steps){background:transparent;box-shadow:none}
 :root:is([data-tab="day"],[data-tab="meals"],[data-tab="train"],[data-tab="health"],[data-tab="set"],[data-tab="help"]) #main .stan{color:var(--ink);padding:0 16px}
@@ -993,7 +993,7 @@ body.entered #main > *{transition:opacity .32s ease}
 .yring{position:absolute;inset:0}.yring circle{fill:none;stroke-width:6}.yring .tr{stroke:var(--surface2)}.yring .pr{stroke:var(--green);stroke-linecap:round}
 .ytm{position:absolute;inset:0;display:grid;place-items:center;margin:0;font-family:var(--serif);font-weight:600;font-size:24px;font-variant-numeric:tabular-nums}
 .yoga-step h2{padding-left:0}.yoga-step h2::before{display:none}
-/* W4 wariant C (makieta miara-tydzien-k1.html, 02.12.2026): data w karcie wyniku, arkusz „Wybierz dzień”, tryb innego dnia, arkusz wpisu */
+/* Data w karcie wyniku, arkusz „Wybierz dzień”, tryb innego dnia, arkusz wpisu */
 .hdz{margin:0 0 4px;padding-right:40px}
 .hdzb{min-height:44px;padding:0 12px;border-radius:var(--pill);border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:13px;font-weight:600}
 .dpast{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0;padding:8px 0 8px 12px;border-left:2px solid var(--green)}
@@ -1032,7 +1032,7 @@ body.entered #main > *{transition:opacity .32s ease}
 .zas .zo{flex:none;font-family:"Noto Serif TC","Songti TC","PMingLiU","MingLiU",serif;font-size:15px;letter-spacing:.04em}
 .zas .zt{min-width:0}
 .zas .tipb{margin-left:auto}
-/* T2b (07.12.2026): wiersz planu w Posiłkach (makieta M2 wariant A: pora, nazwa, kcal, Zjem obok) i karta „Teraz” w Moim dniu osoby wracającej (makieta M1 wariant C) */
+/* Wiersz planu w Posiłkach i karta „Teraz” w Moim dniu osoby wracającej */
 .entry.prow.slim{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:12px;padding-block:8px}
 .prow.slim .pmain{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0}
 .slim .pname{max-width:100%;overflow-wrap:anywhere;hyphens:auto}
@@ -1062,7 +1062,7 @@ body.entered #main > *{transition:opacity .32s ease}
 .trsave{flex:1 1 auto;margin:0;min-height:44px;min-width:0}
 .trhid{margin:8px 0 0}.trhid .btn{min-height:44px;margin:0}
 .trother{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:8px 0 0}.trother .btn{min-height:44px;margin:0}
-/* Ciaśniej w Treningu (wybór 08.12.2026): bez pustego pasa nad kartą polecanych; nagłówek karty przebija regułę #main h2 (40 px) */
+/* Ciaśniej w Treningu: bez pustego pasa nad kartą polecanych; nagłówek karty przebija regułę #main h2 (40 px) */
 :root[data-tab="train"] #main .hres{margin-bottom:0;padding-bottom:8px}
 /* Nagłówek tuż pod wynikiem: mniejszy margines niż ogólna reguła #main h2 (40 px), test: odstep.spec.js */
 :root:is([data-tab="day"],[data-tab="meals"],[data-tab="train"]) #main .hres+h2{margin-top:32px}
