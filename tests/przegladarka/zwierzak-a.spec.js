@@ -1,4 +1,4 @@
-// Przejście do zwierzaka z nagłówka, wariant A: pogłaskanie jak dotąd,
+// Przejście do zwierzaka z nagłówka: pogłaskanie jak dotąd,
 // potem komunikat na dole z „Zobacz ›” (44 px), który otwiera ekran zwierzaka i znika; nic nie zasłania wyniku.
 const { test, expect } = require('@playwright/test');
 

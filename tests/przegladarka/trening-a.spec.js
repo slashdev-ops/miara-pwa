@@ -1,4 +1,4 @@
-// Trening wariant A: karta pod wynikiem, od 08.12 „Polecane na cel”,
+// Trening: karta pod wynikiem z „Polecane na cel”,
 // tydzień z obrysem planu i znakiem sauny, „Sauna” zwinięta jak joga; cele dotyku 44 px, bez przewijania w poziomie.
 const { test, expect } = require('@playwright/test');
 

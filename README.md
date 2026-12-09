@@ -195,4 +195,4 @@ Zostały bez zmian, żeby działały istniejące dane i kopie. Zmiana wymaga mig
 
 - Treści zdrowotne mają charakter informacyjny, ze źródłami i oznaczeniem siły dowodów. Aplikacja nie zastępuje lekarza.
 - Śledzenie objawów nóg i program kolana włącza użytkownik; dane domyślne w kodzie to wartości przykładowe.
-- Funkcja „Wspólne wyzwanie” korzysta ze środowiska artefaktów claude.ai; na własnym adresie pokazuje, że jest niedostępna.
+- Funkcja „Wspólne wyzwanie” wymaga środowiska hostingu z API do zapisu wspólnych danych; na własnym adresie pokazuje, że jest niedostępna.

@@ -1,5 +1,5 @@
 // Kafelki wyboru zamiast pigułek (20.11.2026): .chips i .seg to siatka równych kolumn, kafelek 12 px, min. 48 px,
-// wybrany we wzorze W2 (30.11.2026: wypełnienie --sel, napis --on-sel, ✓, pogrubienie); przełączenie nie zmienia rozmiaru kafelka.
+// wybrany we wzorze (30.11.2026: wypełnienie --sel, napis --on-sel, ✓, pogrubienie); przełączenie nie zmienia rozmiaru kafelka.
 const { test, expect } = require('@playwright/test');
 
 // Test sam ustawia szerokość i schemat kolorów, więc wystarczy jedna przeglądarka-projekt na silnik
@@ -89,7 +89,7 @@ test('kafelki: karta Dziś, wybór 4 gatunków zwierzaka, skala nóg i tydzień 
 });
 
 for (const w of [320, 390]) for (const scheme of ['light', 'dark']) {
-  test(`kafelki ${w}px ${scheme}: przełączenie wyboru nie zmienia rozmiaru, wybrany wypełniony (W2) z ✓ i pogrubieniem`, async ({ page }) => {
+  test(`kafelki ${w}px ${scheme}: przełączenie wyboru nie zmienia rozmiaru, wybrany wypełniony z ✓ i pogrubieniem`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' }); // bez przejść: stan wybrany od razu, bez stałego czekania
     await open(page, '#demo-prosty', w, scheme);
     for (const sel of ['#lite [data-lite^="redz:"]', '#lite [data-lite^="feel:"]']) {
@@ -105,7 +105,7 @@ for (const w of [320, 390]) for (const scheme of ['light', 'dark']) {
         expect(Math.abs(after.height - before.height), sel + i).toBeLessThanOrEqual(1);
         const st = await b2.evaluate((e) => { const s = getComputedStyle(e); return { on: e.getAttribute('aria-pressed'), bs: s.boxShadow, bw: parseFloat(s.borderTopWidth), fw: +s.fontWeight, bg: s.backgroundColor, sel: (() => { const d = document.createElement('i'); d.style.color = getComputedStyle(document.documentElement).getPropertyValue('--sel'); document.body.appendChild(d); const c = getComputedStyle(d).color; d.remove(); return c; })(), mk: getComputedStyle(e, '::after').content.includes('✓') }; });
         expect(st.on).toBe('true');
-        // Wybrany (W2, 30.11.2026): wypełnienie --sel, ✓ w rogu, pogrubienie, bez zmiany rozmiaru
+        // Wybrany (30.11.2026): wypełnienie --sel, ✓ w rogu, pogrubienie, bez zmiany rozmiaru
         expect(st.bg, 'wypełnienie --sel').toBe(st.sel);
         expect(st.mk, 'znacznik ✓').toBe(true);
         expect(st.fw).toBeGreaterThanOrEqual(700);

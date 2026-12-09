@@ -1,4 +1,4 @@
-// Silnik postaci Miary (wzorzec ilustracji v33, ten sam co w makiecie Ustawień v13). Używa go „Twoja sylwetka” w Ustawieniach (U2c).
+// Silnik postaci Miary. Używa go „Twoja sylwetka” w Ustawieniach.
 // Dodatki: P.mass (domyślnie 1 = rysunek jak w treningu) skaluje głębokość tułowia i ud, żeby pokazać zmianę masy przy wadze docelowej;
 // P.gut (domyślnie 0 = jak w treningu) wysuwa przód brzucha między żebrami a biodrem, żeby było widać zmianę talii.
 (function () {

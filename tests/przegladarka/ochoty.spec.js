@@ -1,4 +1,4 @@
-// F2c (23.11.2026): usuwanie ochoty w „Zapisane dziś”. Pokaz nie ma dzisiejszych ochot, więc ogólny test celów dotyku
+// Usuwanie ochoty w „Zapisane dziś”. Pokaz nie ma dzisiejszych ochot, więc ogólny test celów dotyku
 // nie widzi przycisku usuwania: tu wpisujemy dwie ochoty na dziś i sprawdzamy cel 44 px, fokus po usunięciu i „Cofnij”.
 const { test, expect } = require('@playwright/test');
 

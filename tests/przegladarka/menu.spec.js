@@ -1,5 +1,5 @@
 // Menu C1+: 5 miejsc z podpisem 13 px na każdej szerokości, wybór w pastylce
-// (W2 od 30.11.2026: wypełnienie --sel, ikona --on-sel, pogrubienie), „Dodaj” wypełniony w środku, „Ja” = Zdrowie i Ustawienia z przełącznikiem na górze ekranu.
+// (od 30.11.2026: wypełnienie --sel, ikona --on-sel, pogrubienie), „Dodaj” wypełniony w środku, „Ja” = Zdrowie i Ustawienia z przełącznikiem na górze ekranu.
 const { test, expect } = require('@playwright/test');
 
 async function open(page, tab) {
@@ -25,7 +25,7 @@ test('5 miejsc, podpisy 13 px w całości, cele dotyku co najmniej 44 px, nic po
   }
 });
 
-test('aktywne miejsce: pastylka wypełniona (W2) i pogrubienie; „Dodaj” wypełniony zielenią, inaczej niż pastylka', async ({ page }) => {
+test('aktywne miejsce: pastylka wypełniona i pogrubienie; „Dodaj” wypełniony zielenią, inaczej niż pastylka', async ({ page }) => {
   await open(page, 'train');
   const s = await page.evaluate(() => {
     const on = document.querySelector('nav.tabs button.on'), add = document.querySelector('nav.tabs [data-addsheet] svg'), cs = getComputedStyle(on.querySelector('svg'));

@@ -1,5 +1,5 @@
 // Stoper w Treningu: Start, licznik co sekundę, Stop z wyborem rodzaju,
-// pytanie po 4 h w jednym wierszu także przy 320 px (Z18), cele dotyku 44 px, bez przewijania w poziomie.
+// pytanie po 4 h w jednym wierszu także przy 320 px (etykiety w jednej linii), cele dotyku 44 px, bez przewijania w poziomie.
 const { test, expect } = require('@playwright/test');
 
 async function open(page, time) {

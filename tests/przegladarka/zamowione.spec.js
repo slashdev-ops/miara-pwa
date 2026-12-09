@@ -1,4 +1,4 @@
-// Zamówione jedzenie (02.12.2026): typowe dania z dostawy, w tym ramen; wybór dania przewijany w jednym wierszu (Z18), bez przewijania strony w poziomie.
+// Zamówione jedzenie (02.12.2026): typowe dania z dostawy, w tym ramen; wybór dania przewijany w jednym wierszu (etykiety w jednej linii), bez przewijania strony w poziomie.
 const { test, expect } = require('@playwright/test');
 
 async function open(page) {
@@ -17,7 +17,7 @@ test('zamówione: ramen w wyborze dania, porcja słowami, zapis z etykietą; bez
   await ramen.scrollIntoViewIfNeeded();
   await ramen.click();
   await expect(page.locator('#zamowione [data-orddish="ramen"]')).toHaveAttribute('aria-pressed', 'true');
-  // dania w siatce (wybór jak kafelki), porcje w jednym wierszu bez zawijania (Z18)
+  // dania w siatce (wybór jak kafelki), porcje w jednym wierszu bez zawijania (etykiety w jednej linii)
   const tops = await page.locator('#zamowione [data-ordn]').evaluateAll((b) => b.map((x) => Math.round(x.getBoundingClientRect().top)));
   expect(new Set(tops).size).toBe(1);
   expect(await page.locator('#zamowione [data-ordn]').evaluateAll((b) => b.filter((x) => x.getBoundingClientRect().height > 60).length)).toBe(0);

@@ -1,5 +1,5 @@
 // Zasada z Huangdi Neijing jedną linią przy funkcji (sen, kroki, plan dnia),
-// „i” rozwija dopisek „tekst klasyczny, nie badanie” i źródło; jedna linia także przy 320 px (Z18), cel dotyku 44 px, bez przewijania w poziomie.
+// „i” rozwija dopisek „tekst klasyczny, nie badanie” i źródło; jedna linia także przy 320 px (etykiety w jednej linii), cel dotyku 44 px, bez przewijania w poziomie.
 const { test, expect } = require('@playwright/test');
 
 async function open(page, tab) {
