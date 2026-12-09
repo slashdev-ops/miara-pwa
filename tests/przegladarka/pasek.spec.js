@@ -1,6 +1,6 @@
-// Wynik dnia H (W3, 01.12.2026; dawniej P2 pasek nad menu z 27.11.2026): na górze Posiłków i Mojego dnia zamiast tytułu, tytuł zostaje dla czytnika;
-// kcal, makra, „i” i zwierzak jako cele dotyku co najmniej 44 px; przełączenie K1/K2 nie przesuwa liczby pod palcem (Z12);
-// przy 320 px bez przewijania w poziomie; arkusz „Dziś” zamyka Wstecz i oddaje fokus temu, co go otworzyło (Z13); dotknięcie zwierzaka = pogłaskanie.
+// Wynik dnia H (01.12.2026; dawniej pasek nad menu z 27.11.2026): na górze Posiłków i Mojego dnia zamiast tytułu, tytuł zostaje dla czytnika;
+// kcal, makra, „i” i zwierzak jako cele dotyku co najmniej 44 px; przełączenie K1/K2 nie przesuwa liczby pod palcem (stabilny układ);
+// przy 320 px bez przewijania w poziomie; arkusz „Dziś” zamyka Wstecz i oddaje fokus temu, co go otworzyło (gesty systemu); dotknięcie zwierzaka = pogłaskanie.
 const { test, expect } = require('@playwright/test');
 
 async function open(page, tab) {
@@ -33,7 +33,7 @@ for (const tab of ['meals', 'day']) {
   });
 }
 
-test('kcal: przełączenie na zjedzone z celu nie przesuwa liczby (Z12); w Zdrowiu wyniku nie ma, tytuł widoczny', async ({ page }) => {
+test('kcal: przełączenie na zjedzone z celu nie przesuwa liczby (stabilny układ); w Zdrowiu wyniku nie ma, tytuł widoczny', async ({ page }) => {
   const errors = await open(page, 'meals');
   await page.evaluate(() => { BAR_K2 = false; render(); });
   const k = page.locator('#main .hres [data-k2]');

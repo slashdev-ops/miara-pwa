@@ -1,4 +1,4 @@
-// Tryb skupienia (F1a planu ADHD, 22.11.2026, wersja B): jedna karta zadania w Moim dniu, „Później”, zapis przechodzi dalej z fokusem
+// Tryb skupienia: jedna karta zadania w Moim dniu, „Później”, zapis przechodzi dalej z fokusem
 // i ogłoszeniem, „Gotowe na dziś”, „Pokaż resztę dnia”, bez ruchu; 320 px bez przewijania w poziomie, cele dotyku 44 px.
 const { test, expect } = require('@playwright/test');
 
@@ -71,14 +71,14 @@ test('skupienie: bez ruchu, 320 px bez przewijania w poziomie, cele dotyku co na
   }
 });
 
-// F1b (23.11.2026): główna karta zakładki w Skupieniu, reszta w zwiniętym „Więcej na tym ekranie”; Cała Miara bez zmian
+// Główna karta zakładki w Skupieniu, reszta w zwiniętym „Więcej na tym ekranie”; Cała Miara bez zmian
 async function tab(page, t, focus, prof) {
   await page.evaluate(([tt, f, pr]) => { SHEET = false; S.lite = f; S.focus = f; S.tab = tt; S.guide = { hidden: true, dataOk: true, seenPet: true }; OPEN_F.delete('skupmore-' + tt); if (pr != null) S.prof = { cond: pr ? { hashi: true } : {}, pill: '' }; render(); window.scrollTo(0, 0); }, [t, focus, prof == null ? null : prof]);
 }
 const shown = (page) => page.evaluate(() => { const m = document.querySelector('#main'); return { words: (m.innerText.match(/\S+/g) || []).length, h2: [...m.querySelectorAll('h2')].filter((h) => (h.checkVisibility ? h.checkVisibility() : h.getClientRects().length > 0)).map((h) => h.textContent.trim()) }; });
 
 for (const [t, title, prof] of [['meals', 'Dziś według planu', null], ['train', 'Polecane na redukcję', null], ['health', 'Twój plan', true], ['health', 'Mój profil zdrowia', false]]) {
-  test(`skupienie F1b: ${t}${prof === false ? ' bez profilu' : ''}: na wierzchu „${title}”, reszta w „Więcej na tym ekranie”, Cała Miara bez zmian`, async ({ page }) => {
+  test(`skupienie: ${t}${prof === false ? ' bez profilu' : ''}: na wierzchu „${title}”, reszta w „Więcej na tym ekranie”, Cała Miara bez zmian`, async ({ page }) => {
     const errors = await open(page);
     await tab(page, t, false, prof); const full = await shown(page);
     await expect(page.locator('.skup-more')).toHaveCount(0);
@@ -100,7 +100,7 @@ for (const [t, title, prof] of [['meals', 'Dziś według planu', null], ['train'
   });
 }
 
-test('skupienie F1b: przejście do miejsca w zwiniętej sekcji otwiera ją i daje fokus', async ({ page }) => {
+test('skupienie: przejście do miejsca w zwiniętej sekcji otwiera ją i daje fokus', async ({ page }) => {
   await open(page);
   await tab(page, 'health', true, true);
   const id = await page.evaluate(() => { const el = document.querySelector('details.skup-more [id]:not(details):not(summary)'); return el && el.id; });
@@ -112,7 +112,7 @@ test('skupienie F1b: przejście do miejsca w zwiniętej sekcji otwiera ją i daj
 });
 
 // W Skupieniu karta planu posiłków ma jedno danie, reszta w „Reszta planu dnia”
-test('skupienie F1c: Posiłki: jedno danie na wierzchu, „Zjem” zostawia je z „Cofnij”, reszta planu zwinięta i pamięta otwarcie', async ({ page }) => {
+test('skupienie: Posiłki: jedno danie na wierzchu, „Zjem” zostawia je z „Cofnij”, reszta planu zwinięta i pamięta otwarcie', async ({ page }) => {
   const errors = await open(page);
   await page.evaluate(() => { S.days[todayKey()] = []; OPEN_F.delete('skupplan'); });
   await tab(page, 'meals', true, null);

@@ -11,7 +11,7 @@
   --warn-ink:#663E00; --warn-bg:#FBF0DA;
   --shadow:0 1px 2px rgba(34,37,31,.06),0 8px 24px rgba(34,37,31,.05);
   --p:#1F5C48; --f:#C08A2E; --c:#5563B0; --duck:#F2D45C;
-  /* Makra W6, paleta A′ (krok 9a, 26.11.2026; walidator palety: kontrast z kartą i torem co najmniej 3:1, daltonizm co najmniej 6,5 przy literach B, T, W, Bł) */
+  /* Makra, paleta A′ (26.11.2026; walidator palety: kontrast z kartą i torem co najmniej 3:1, daltonizm co najmniej 6,5 przy literach B, T, W, Bł) */
   --mB:#187A52;--mT:#97660F;--mW:#4F5FB5;--mBl:#C2477E;--fm:26%;
   --zw-eye:#2A211E; --zw-hi:#FFFFFF; --zw-blush:#F28B8B; --zw-mouth:#9E3D3D; --zw-heart:#E2506A; --zw-nose:#E07A86; --zw-pink:#F7B2B2; --zw-shadow:rgb(60 45 30 / .24); --zw-beak:#F0963C; --zw-beak-ln:#B4601E;
   --zw-goose-hi:#FFFFFF; --zw-goose:#F7F2E8; --zw-goose-sh:#DCD2C0; --zw-goose-ln:#857A63; --zw-duck-hi:#FFF2A8; --zw-duck-sh:#E2AE2E; --zw-duck-ln:#A87A12;
@@ -168,7 +168,7 @@ main p > .btn:not(.small) + .btn:not(.small){margin-top:8px}
 .mhead .meta{font-size:13px;color:var(--muted);margin-top:4px}
 .mnum{display:flex;gap:16px;padding:0 16px;font-size:15px;align-items:baseline;flex-wrap:wrap}
 .mnum>span>b{font-family:var(--serif);font-size:20px;font-weight:600}
-/* Makra W6: tekst w kolorze tekstu (co najmniej 7:1), jasne tło koloru makra i kreska 2 px u dołu, szerokość według treści (Z3, Z11) */
+/* Makra: tekst w kolorze tekstu (co najmniej 7:1), jasne tło koloru makra i kreska 2 px u dołu, szerokość według treści (jeden język wizualny, styl zwarty) */
 .mml>[aria-hidden="true"]{display:flex;flex-wrap:wrap;gap:3px 4px;align-items:center}
 .mc{padding:1px 5px;border-radius:0;color:var(--ink);background:color-mix(in srgb,var(--c) var(--fm),var(--surface));box-shadow:inset 0 -2px 0 var(--c);white-space:nowrap;line-height:1.4}
 .mbar{gap:2px;background:none}
@@ -222,7 +222,7 @@ ol.src li{margin:8px 0}
 .entry .btn{padding:8px 16px;min-height:44px}
 .btn.sos{width:100%;background:transparent;color:var(--brass-ink);box-shadow:inset 0 0 0 1.5px var(--brass)}
 .linkbtn{border:0;background:none;padding:0;display:inline-flex;align-items:center;min-height:44px;color:var(--ink);font:inherit;font-size:17px;font-weight:600;text-align:left;text-decoration:underline;text-decoration-color:var(--line);text-decoration-thickness:1px;text-underline-offset:4px;cursor:pointer}
-/* Linki do źródeł w osobnych wierszach listy: cel dotyku 44 px (WCAG 2.5.5, plan ADHD F0) */
+/* Linki do źródeł w osobnych wierszach listy: cel dotyku 44 px (WCAG 2.5.5) */
 ol.src a{display:inline-flex;align-items:center;min-height:44px}
 .rec .rt{font-family:var(--serif);font-weight:600;font-size:24px;line-height:1.25;margin:8px 8px 8px}
 .rec .rh{font-size:20px;margin:24px 8px 8px}
@@ -458,7 +458,7 @@ nav.tabs .badge{position:absolute;top:4px;left:calc(50% + 6px);min-width:18px;he
 .entry.prow{display:block}
 .prow .ptop{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .prow .pname{display:block;text-align:left;margin:2px 0 8px}
-/* Karta posiłku (krok 9b): nazwa i kcal w jednym wierszu; Zmień węższy po lewej, Zjem szerszy po prawej ze skutkiem (Z4, Z8) */
+/* Karta posiłku: nazwa i kcal w jednym wierszu; Zmień węższy po lewej, Zjem szerszy po prawej ze skutkiem (skutek przed akcją, cel dotyku i kciuk) */
 .prow .prow2{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:2px 0 6px}
 .prow .prow2 .pname{margin:0;min-width:0}
 .prow .pk{white-space:nowrap;color:var(--muted)}.prow .pk b{color:var(--ink)}
@@ -593,7 +593,7 @@ html[data-pm="l"] .wp-f .wp-hint{grid-column:auto}
 @keyframes zwbob{50%{transform:translateY(-3px)}}
 @keyframes zwfloat{0%{transform:translateY(6px) scale(.6);opacity:0}25%{opacity:1}100%{transform:translateY(-16px) scale(1);opacity:0}}
 @media (prefers-reduced-motion:reduce){.pet,.pet *{animation:none!important}.petfx{animation:none;transform:translate(-50%,0)}}
-/* Tryb skupienia (F1a planu ADHD, 22.11.2026): jedna karta zadania, lista zrobionych, bez ruchu */
+/* Tryb skupienia (22.11.2026): jedna karta zadania, lista zrobionych, bez ruchu */
 .skup-n{margin:12px 0 0;font-size:13px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
 .skup-card,.skup-fin{padding:4px 16px 12px}
 .skup-card h2,.skup-fin h2{margin:4px 0 12px}
@@ -667,7 +667,7 @@ p>label:has(>input[type="checkbox"]){display:flex;align-items:center;gap:8px;min
 @keyframes wrock{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
 @keyframes wtuck{from{transform:translateX(0) rotate(0)}to{transform:translateX(4px) rotate(-6deg)}}
 @media (prefers-reduced-motion:reduce){.wf .an{animation:none}}
-/* Dopasuj danie (P1, 27.11.2026): makra na karcie jako przycisk; arkusz z górą stałą, kafelkami i suwakami; Z11 (jasna powierzchnia, akcent jako tło i kreska 2 px), cele 44 px */
+/* Dopasuj danie (27.11.2026): makra na karcie jako przycisk; arkusz z górą stałą, kafelkami i suwakami; styl zwarty (jasna powierzchnia, akcent jako tło i kreska 2 px), cele 44 px */
 .dopbtn{display:flex;flex-wrap:wrap;align-items:center;gap:6px;width:100%;min-height:44px;margin:0;padding:4px 0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
 .nowe{font:700 11px/1 var(--sans,system-ui);letter-spacing:.06em;padding:3px 5px 4px;background:var(--surface);box-shadow:inset 0 -2px 0 var(--green);border-radius:0;color:var(--ink)}
 .dopbox{padding-top:0}
@@ -678,7 +678,7 @@ p>label:has(>input[type="checkbox"]){display:flex;align-items:center;gap:8px;min
 .dopscope{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;margin:0}
 #dop_save{width:100%;min-height:48px}
 .doptiles{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}
-/* Kafelki własnej klasy (nie .chip: tileLabels przepisuje treść .chip); zaznaczony jak akcent Z11: jasne tło koloru i kreska 2 px */
+/* Kafelki własnej klasy (nie .chip: tileLabels przepisuje treść .chip); zaznaczony jak akcent stylu zwartego: jasne tło koloru i kreska 2 px */
 .doptile{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;min-height:56px;padding:8px 10px;border:1px solid var(--line);border-radius:var(--r-s);background:var(--surface);color:var(--ink);font:inherit;font-size:15px;font-weight:600;text-align:left;cursor:pointer}
 .doptile>small{font-weight:400;font-size:12px;color:var(--muted)}
 .doptile.on{background:var(--sel);color:var(--on-sel);border-color:var(--sel);font-weight:700}
@@ -691,7 +691,7 @@ p>label:has(>input[type="checkbox"]){display:flex;align-items:center;gap:8px;min
 .dopsl.ch .doptop2>span:first-child{background:color-mix(in srgb,var(--green) var(--fm,26%),var(--surface));box-shadow:inset 0 -2px 0 var(--green);padding:0 4px}
 .dopsl input[type=range]{width:100%;margin:0;height:44px;accent-color:var(--green);touch-action:pan-y}
 .dopfold{margin-top:8px}
-/* Pasek nad menu (P2, krok 9c): nad zakładkami w Dzień i Posiłki; kcal i makra z kreską 2 px pod wartością (długość = część celu), cele dotyku 44 px */
+/* Pasek nad menu: nad zakładkami w Dzień i Posiłki; kcal i makra z kreską 2 px pod wartością (długość = część celu), cele dotyku 44 px */
 .dbm{display:flex;gap:4px;min-height:44px;align-items:stretch;padding:0 10px;background:var(--surface);border-top:1px solid var(--line)}
 .dbm .cell{position:relative;border:0;background:transparent;color:var(--ink);font:inherit;font-size:13px;display:flex;align-items:center;gap:4px;padding:0 4px;min-height:44px;cursor:pointer;white-space:nowrap;font-variant-numeric:tabular-nums}
 .dbm .mcells{flex:1;justify-content:flex-end}
@@ -707,7 +707,7 @@ p>label:has(>input[type="checkbox"]){display:flex;align-items:center;gap:8px;min
 .dbnew{position:absolute;top:-9px;right:2px;z-index:2}
 .tdg{display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:baseline;font-size:15px}
 .tdg .s{font-weight:700}.tdg b{font-variant-numeric:tabular-nums}
-/* P3 dania z planów F1: filtr „Mam tylko” (styl Z11: odcień i kreska 2 px), szybkie dania w poziomym pasie, główne składniki w kolorze makra */
+/* Dania z planów: filtr „Mam tylko” (styl zwarty: odcień i kreska 2 px), szybkie dania w poziomym pasie, główne składniki w kolorze makra */
 .eqh,.qh{display:flex;align-items:center;gap:8px}
 .eqf{display:flex;gap:4px;margin:4px 0}
 .eqf button{flex:1 1 0;min-width:0;min-height:44px;padding:0 2px;border:1px solid var(--edge);border-radius:var(--r-s);background:var(--surface);color:var(--ink);font:inherit;font-size:13px;font-weight:600;white-space:nowrap;cursor:pointer}
@@ -720,18 +720,18 @@ p>label:has(>input[type="checkbox"]){display:flex;align-items:center;gap:8px;min
 .qc .k{font-size:13px;font-variant-numeric:tabular-nums}
 .gl{display:flex;flex-wrap:wrap;gap:3px 4px;margin-top:4px;font-size:13px;line-height:1.35;font-weight:400}
 .gl span{padding:0 4px;color:var(--ink);background:color-mix(in srgb,var(--c) var(--fm),var(--surface));box-shadow:inset 0 -2px 0 var(--c);white-space:nowrap}
-/* P4a warianty: wybór wariantu (styl Z11: odcień i kreska 2 px, ta sama grubość pisma, żeby wybór nie przesuwał zawijania) i stos wariantów w jednej komórce siatki (Z12) */
+/* Warianty: wybór wariantu (styl zwarty: odcień i kreska 2 px, ta sama grubość pisma, żeby wybór nie przesuwał zawijania) i stos wariantów w jednej komórce siatki (stabilny układ) */
 .vsel{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin:6px 0}
 .vsel button{min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:var(--r-s);background:var(--surface);color:var(--ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
 .vsel button[aria-pressed="true"]{background:var(--sel);color:var(--on-sel);border-color:var(--sel);font-weight:700}
 .vstk{display:grid}
 .vstk>.stk{grid-area:1/1;min-width:0}
 .vstk>.stk.off{visibility:hidden}
-/* P4b polecanie: powód polecenia = wyróżniony znacznik (bez osobnej linii tekstu, Z10) */
+/* Polecanie: powód polecenia = wyróżniony znacznik (bez osobnej linii tekstu, scalone elementy) */
 .mtag.pw{color:var(--ink);text-decoration:underline 2px var(--green);text-underline-offset:3px}
 .mc.pw{box-shadow:inset 0 -3px 0 var(--c)}
 .rech{margin:12px 0 6px}
-/* U2a Twoje dane: płeć, wiek i wzrost w jednym rzędzie; wiek i wzrost jako komórki „dotknij i wpisz” (bez suwaka i − +) */
+/* Twoje dane: płeć, wiek i wzrost w jednym rzędzie; wiek i wzrost jako komórki „dotknij i wpisz” (bez suwaka i − +) */
 .dhead{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .dhead h2{margin-right:auto}
 .dhead .dsex{margin:0}
@@ -742,11 +742,11 @@ p>label:has(>input[type="checkbox"]){display:flex;align-items:center;gap:8px;min
 .dcells .wp-r{display:grid;grid-template-columns:minmax(0,1fr);justify-items:start}
 .dcells .wp-r::before{display:none}
 .dcells .wp-ctl{margin-left:0}
-/* U2b Plan na teraz: krótka lista kroków pod celem */
+/* Plan na teraz: krótka lista kroków pod celem */
 .plan h3{margin:0 0 6px;display:flex;align-items:center;gap:8px}
 .plan ol{margin:0;padding-left:20px}
 .plan li+li{margin-top:4px}
-/* Powitanie W1: 3 plansze, kropki postępu, przyciski na dole w zasięgu kciuka */
+/* Powitanie: 3 plansze, kropki postępu, przyciski na dole w zasięgu kciuka */
 .wel{min-height:70vh;display:flex;flex-direction:column;gap:12px}
 .weltop{display:flex;justify-content:space-between;align-items:center;min-height:44px}
 .weltop .btn{min-height:44px;min-width:44px}
@@ -759,9 +759,9 @@ p>label:has(>input[type="checkbox"]){display:flex;align-items:center;gap:8px;min
 .wdoc{width:48px;height:60px;border:3px solid var(--green);border-radius:var(--r-s)}
 .welacts{display:flex;flex-direction:column;gap:8px;margin-top:auto}
 .welacts .btn{width:100%;min-height:48px}
-/* W3a: znaki NOWE wyłączone w Ustawieniach */
+/* Znaki NOWE wyłączone w Ustawieniach */
 [data-nowe="0"] .nowe{display:none}
-/* W2 samouczek z latarką: ekran przygasa cieniem wokół podświetlonego elementu, dymek nad albo pod nim */
+/* Samouczek z latarką: ekran przygasa cieniem wokół podświetlonego elementu, dymek nad albo pod nim */
 .tourw{display:none}
 .tourw.on{display:block;position:fixed;inset:0;z-index:60}
 .thole{position:fixed;pointer-events:none;border-radius:var(--r-s);box-shadow:0 0 18px 9999px rgb(0 0 0 / .55),0 0 0 2px var(--brass);transition:left .3s,top .3s,width .3s,height .3s}
@@ -790,7 +790,7 @@ p>label:has(>input[type="checkbox"]){display:flex;align-items:center;gap:8px;min
 .splash.gone{opacity:0}
 @media (prefers-reduced-motion:reduce){.splash,.splash *{transition:none!important}}
 [data-still="1"] .splash,[data-still="1"] .splash *{transition:none!important}
-/* U2c „Twoja sylwetka”: scena jasna w obu motywach (postać rysowana ciemną linią na papierze), podpis pod postacią */
+/* „Twoja sylwetka”: scena jasna w obu motywach (postać rysowana ciemną linią na papierze), podpis pod postacią */
 :root{--fl:#1F2A24;--paper:#FFFFFF;--inkS:#151515;--koHair:#151515;--koFar:#D6D2CA;--cloth:#9AA6AE;--clothF:#7E8990;--workFill:#D9480F;--workLine:#7A1F05;--stretchFill:#1D5FA8;--stretchLine:#0B3A70;--move:#B03A0A;--stage:#E8E1D3;--mat:#DCD3C1;--floorsh:rgb(31 42 36 / .14)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--stage:#C9C2B4;--mat:#ADA594;--floorsh:rgb(0 0 0 / .35)}}
 :root[data-theme="dark"]{--stage:#C9C2B4;--mat:#ADA594;--floorsh:rgb(0 0 0 / .35)}
@@ -844,7 +844,7 @@ nav.tabs button.add svg{background:var(--green);color:var(--on-green);padding:2p
 .sheetbox .seg.fsl .lbl{justify-items:start;text-align:start}
 .fshf{position:sticky;bottom:calc(-16px - env(safe-area-inset-bottom,0px));display:flex;gap:8px;margin:12px -16px calc(-16px - env(safe-area-inset-bottom,0px));padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:1px solid var(--line)}
 .fshf .btn{flex:1;margin:0}
-/* Mój dzień przestronny, W2: wynik dnia z pierścieniami, pasek następnego kroku; odstępy z rytmu Z16 (8, 16, 24, 40) */
+/* Mój dzień przestronny, wynik dnia z pierścieniami, pasek następnego kroku; odstępy z rytmu odstępów (8, 16, 24, 40) */
 .dres{padding:16px 16px 24px;margin:16px 0 24px}
 .dhead{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .dkc{margin:0;display:flex;align-items:baseline;flex-wrap:wrap;gap:0 8px;min-width:0}
@@ -864,7 +864,7 @@ nav.tabs button.add svg{background:var(--green);color:var(--on-green);padding:2p
 .gnext{display:flex;align-items:center;justify-content:space-between;gap:16px;background:var(--tint);border-radius:var(--r);padding:8px 8px 8px 16px;margin:0 0 16px;min-height:56px;box-shadow:none}
 .gnext .gtx{font-size:15px}
 
-/* W3 wariant H (01.12.2026): wynik dnia zamiast tytułu na górze Posiłków i Mojego dnia; paleta ciemna Grafit w tokenach wyżej */
+/* Wynik dnia zamiast tytułu na górze Posiłków i Mojego dnia; paleta ciemna Grafit w tokenach wyżej */
 body.hrestop header{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;padding:0}
 .hres{position:relative;background:var(--surface);margin:0 -16px 16px;padding:calc(8px + env(safe-area-inset-top,0px)) 16px 16px;border-radius:var(--r)}
 .htop{display:flex;align-items:flex-start;gap:16px;padding-right:40px}
@@ -908,7 +908,7 @@ body.hrestop header{position:absolute;width:1px;height:1px;overflow:hidden;clip:
 .hres.grow .hbar i{transform-origin:left;animation:hgrow .5s cubic-bezier(.2,.8,.2,1) both}
 @keyframes hpop{from{opacity:0}to{opacity:1}}
 .hres.pop .hpet{animation:hpop .45s ease both}
-/* tylko przenikanie: położenie i rozmiar bez zmian, nic nie ucieka spod palca w trakcie wejścia (Z12) */
+/* tylko przenikanie: położenie i rozmiar bez zmian, nic nie ucieka spod palca w trakcie wejścia (stabilny układ) */
 body.entering #main > :not(.hres):not(.note){opacity:0}
 body.entered #main > *{transition:opacity .32s ease}
 @media (prefers-reduced-motion:reduce){.hres.grow .hbar i,.hres.pop .hpet{animation:none}body.entering #main > *{opacity:1}}
@@ -932,7 +932,7 @@ body.entered #main > *{transition:opacity .32s ease}
 .trsw .swrow{display:flex;gap:8px;flex-wrap:nowrap;margin:0 0 8px}.trsw .swrow .btn{flex:1 1 0;min-width:0;padding:12px 12px}
 .trtile{position:relative}
 .trtile.on{background:var(--sel);color:var(--on-sel);border-color:var(--sel);font-weight:700}
-/* wzór zaznaczenia W2: znacznik ✓ w rogu, nie sam kolor (WCAG 1.4.1) */
+/* wzór zaznaczenia: znacznik ✓ w rogu, nie sam kolor (WCAG 1.4.1) */
 .trtile.on::after{content:"✓" / "";position:absolute;top:4px;right:8px;font-weight:700}
 .trk{margin:0 0 16px}.trk .big{font-family:var(--serif);font-size:32px;font-weight:600}.trg{font-size:13px;opacity:.9}
 .wp-ticks{position:relative;height:16px;margin:-8px 0 8px;font-size:11px;color:var(--muted)}
@@ -966,15 +966,15 @@ body.entered #main > *{transition:opacity .32s ease}
 :root[data-tab="train"] #main .readout{background:transparent;color:var(--ink);border-top:1px solid var(--line);border-radius:0;padding:16px 0}
 :root[data-tab="train"] #main .readout :is(h3,.unit){opacity:1}
 :root[data-tab="train"] #main .readout .btn:not(.ghost):not(.small):not(.sos){background:var(--accent);color:var(--on-accent)}
-/* Pomoc W5 (03.12.2026): na telefonie „Wszystkie tematy” sięga krawędzi ekranu jak każda sekcja zwijana; nagłówki i opisy w środku wracają na krawędź treści (16 px), jak „Najczęściej” */
-/* to samo dla „Więcej ustawień” (W5 Ustawienia, 03.12.2026), także wybór segmentowy (.seg) bezpośrednio w sekcji */
+/* Pomoc (03.12.2026): na telefonie „Wszystkie tematy” sięga krawędzi ekranu jak każda sekcja zwijana; nagłówki i opisy w środku wracają na krawędź treści (16 px), jak „Najczęściej” */
+/* to samo dla „Więcej ustawień” (Ustawienia, 03.12.2026), także wybór segmentowy (.seg) bezpośrednio w sekcji */
 @media (max-width:600px){:root #main details.fold:is([data-fold="help_all"],[data-fold="set_more"])>:is(h2,h3,.seg,p:not(:has(>.btn))){margin-left:16px;margin-right:16px}}
 /* „Wszystkie tematy” to ostatnia sekcja wyników, a zaraz po niej „Skróty na tym ekranie”: stykają się jedną linią jak details.fold + details.fold */
 #main #helpres>details.fold:last-child{margin-bottom:0;border-bottom-width:0;border-bottom-left-radius:0;border-bottom-right-radius:0}
 #main #helpres:has(>details.fold:last-child)+details.fold{margin-top:0;border-top-left-radius:0;border-top-right-radius:0}
 /* Posiłki i Zdrowie D: karta dania to wiersz z cienką linią u góry, bez zaokrągleń i bez wcięcia od krawędzi */
 :root:is([data-tab="meals"],[data-tab="health"]) #main article.meal{border:0;border-top:1px solid var(--line);border-radius:0}
-/* Joga i rozciąganie (02.12.2026): sekcja w jednej linii jak rozgrzewka, programy jako wiersze, dźwięk w jednym wierszu (Z18), sesja z rysunkiem silnika sylwetki */
+/* Joga i rozciąganie (02.12.2026): sekcja w jednej linii jak rozgrzewka, programy jako wiersze, dźwięk w jednym wierszu (etykiety w jednej linii), sesja z rysunkiem silnika sylwetki */
 .yoga{position:relative;background:var(--surface);margin:0 0 16px;padding:12px 16px 16px;border-radius:var(--r)}
 .yoga-c{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:44px;padding-top:6px;padding-bottom:6px;font-weight:600}
 .yoga-c .small{font-weight:400}
@@ -1027,7 +1027,7 @@ body.entered #main > *{transition:opacity .32s ease}
 .medticks{display:flex;justify-content:space-between;font-size:12px;line-height:18px;margin:0 0 12px}
 .medres{margin:0 0 16px;font-size:15px;line-height:22px;font-variant-numeric:tabular-nums}
 .medrow{display:flex;gap:8px}.medrow .btn{flex:1 1 0;min-width:0}
-/* T2 wariant B (02.12.2026): zasada z Huangdi Neijing jedną linią przy funkcji; oryginał pismem chińskim, „i” z prawej (Z18: bez zawijania) */
+/* Zasada z Huangdi Neijing jedną linią przy funkcji; oryginał pismem chińskim, „i” z prawej (etykiety w jednej linii: bez zawijania) */
 .zas{display:flex;align-items:center;gap:8px;margin:4px 0 0;font-size:13px;line-height:20px;min-height:44px}
 .zas .zo{flex:none;font-family:"Noto Serif TC","Songti TC","PMingLiU","MingLiU",serif;font-size:15px;letter-spacing:.04em}
 .zas .zt{min-width:0}
@@ -1042,7 +1042,7 @@ body.entered #main > *{transition:opacity .32s ease}
 .teraz .tdone{margin:4px 16px 12px}
 .entry.wyj{display:block;padding:10px 12px}.wyj p{margin:0 0 4px}.wyjh{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px}
 .wyjs{font-size:13px;font-weight:600;padding:2px 8px;border-radius:var(--pill);border:1px solid var(--line)}
-/* Trening wariant A (08.12.2026): „Zapisz trening” jako wiersze z przyciskiem, tydzień z obrysem planu i znakiem sauny, sauna jak joga */
+/* Trening: „Zapisz trening” jako wiersze z przyciskiem, tydzień z obrysem planu i znakiem sauny, sauna jak joga */
 .trrow{display:flex;align-items:center;gap:12px;min-height:52px;padding:4px 0;border-top:1px solid var(--line)}
 .trrep .trh+.trrow{border-top:0}
 .trrn{flex:1;min-width:0;overflow-wrap:anywhere}

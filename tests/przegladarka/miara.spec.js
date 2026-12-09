@@ -153,7 +153,7 @@ test('ekran główny: kroki w Ustawieniach, iPhone najpierw na iPhonie', async (
   expect(sec.t).toContain('Do ekranu głównego');
   expect(sec.t).toContain('Zainstaluj i utwórz skrót');
   if (sec.ua.includes('iPhone')) expect(sec.t.indexOf('iPhone')).toBeLessThan(sec.t.indexOf('Android'));
-  // od W5 (03.12.2026) „Na ekran główny” jest w zwiniętym „Więcej ustawień”
+  // od 03.12.2026 „Na ekran główny” jest w zwiniętym „Więcej ustawień”
   await page.locator('#main details[data-fold="set_more"] > summary').click();
   await expect(page.locator('#ekran')).toBeVisible();
   expect(errors).toEqual([]);
@@ -204,7 +204,7 @@ test('wybór towarzysza: dotknięcie to podgląd, zatwierdza przycisk „Wybiera
 test('usunięcie wpisu ma „Cofnij” w komunikacie i przywraca wpis', async ({ page }) => {
   const errors = await open(page);
   await show(page, 'day');
-  // W4 (02.12.2026): posiłek usuwa się w arkuszu wpisu („Usuń”), × zostaje przy treningach
+  // Posiłek usuwa się w arkuszu wpisu („Usuń”), × zostaje przy treningach
   await page.evaluate(() => { OPEN_F.add('zapisane'); render(); });
   const n = await page.evaluate(() => day().length);
   await page.locator('#main [data-medit]').first().scrollIntoViewIfNeeded();
@@ -341,7 +341,7 @@ test('każdy stan ma reakcję: dotknięcie, fokus z klawiatury w akcencie, wybra
   expect(f.style).not.toBe('none');
   const hex = (c) => { const m = c.match(/\d+(\.\d+)?/g).slice(0, 3).map(Number); return '#' + m.map((x) => Math.round(x).toString(16).padStart(2, '0')).join(''); };
   expect(hex(f.c)).toBe(f.acc.toLowerCase());
-  // Wybrany (W2, 30.11.2026): wypełnienie --sel i ramka --sel, inaczej niż zielony przycisk główny; wyłączony: przygaszony
+  // Wybrany (30.11.2026): wypełnienie --sel i ramka --sel, inaczej niż zielony przycisk główny; wyłączony: przygaszony
   const sel = await page.evaluate(() => { const b = document.querySelector('.seg button[aria-pressed="true"]'), root = getComputedStyle(document.documentElement), cv = document.createElement('canvas').getContext('2d'), hex = (c) => '#' + c.match(/\d+/g).slice(0, 3).map((x) => (+x).toString(16).padStart(2, '0')).join(''), norm = (v) => { cv.fillStyle = v.trim(); return cv.fillStyle.toLowerCase(); }, s = getComputedStyle(b); return { bg: hex(s.backgroundColor), tint: norm(root.getPropertyValue('--sel')), bc: hex(s.borderTopColor), g: norm(root.getPropertyValue('--sel')), green: norm(root.getPropertyValue('--green')) }; });
   expect(sel.bg).toBe(sel.tint);
   expect(sel.bc).toBe(sel.g);
@@ -434,7 +434,7 @@ test.describe('po akcji wszystko na miejscu', () => {
   test('przycisk na tym samym ekranie zostaje w miejscu i ma fokus', async ({ page }) => {
     const errors = await open(page);
     await show(page, 'day');
-    // T2b: w Posiłkach wiersz planu ma tylko Zjem (Zmień jest w przepisie)
+    // W Posiłkach wiersz planu ma tylko Zjem (Zmień jest w przepisie)
     for (const sel of ['button[data-cyc="2"]', '#main .prow.slim:first-child button[data-addmeal]']) {
       if (sel.includes('addmeal')) await show(page, 'meals');
       const y0 = await at(page, sel);
@@ -494,7 +494,7 @@ test.describe('po akcji wszystko na miejscu', () => {
     await page.waitForTimeout(300);
     expect(await page.evaluate(() => document.activeElement.tagName)).toMatch(/^H[123]$/);
   });
-  test('Mój dzień: karta „Teraz” (osoba wracająca, T2b) widoczna bez przewijania', async ({ page }) => {
+  test('Mój dzień: karta „Teraz” (osoba wracająca) widoczna bez przewijania', async ({ page }) => {
     await open(page);
     await show(page, 'day');
     const top = await page.evaluate(() => document.querySelector('#main .teraz').getBoundingClientRect().top);

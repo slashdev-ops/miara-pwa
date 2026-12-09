@@ -1,5 +1,5 @@
-// Zdrowie i Ustawienia, etap W5 planu wyglądu:
-// Zdrowie bez pustego „Twój plan”, pierwszy widok do 40 słów (Z14; decyzja D1 07.12.2026: kafelki wyboru .chip to opcje do dotknięcia, nie tekst, i nie liczą się);
+// Zdrowie i Ustawienia:
+// Zdrowie bez pustego „Twój plan”, pierwszy widok do 40 słów (limit słów pierwszego widoku; kafelki wyboru .chip to opcje do dotknięcia, nie tekst, i nie liczą się);
 // Zdrowie z chorobami bez progu słów (D1: plan to treść, o którą osoba prosiła, ostrzeżeń nie zwijamy): plan nad profilem, bez przewijania w poziomie;
 // Ustawienia do 6 ekranów (320x640: 5,7) i najwyżej 70% wysokości rozwiniętej strony, ze zwiniętym „Więcej ustawień” (cel dotyku 44 px), „Pokaż” z Pomocy otwiera sekcję i daje fokus na miejscu.
 const { test, expect } = require('@playwright/test');

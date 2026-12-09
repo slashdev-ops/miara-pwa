@@ -1,4 +1,4 @@
-// P1 Dopasuj danie (27.11.2026): arkusz otwierany z przepisu dania z planu (T2b, 07.12.2026; wcześniej z makr na karcie posiłku); Wstecz zamyka (Z13); suwak i kafelki nie przesuwają układu (Z12);
+// Dopasuj danie (27.11.2026): arkusz otwierany z przepisu dania z planu (07.12.2026; wcześniej z makr na karcie posiłku); Wstecz zamyka (gesty systemu); suwak i kafelki nie przesuwają układu (stabilny układ);
 // cele dotyku co najmniej 44 px; przy 320 px bez przewijania w poziomie; zapis na dziś zmienia kcal na karcie.
 const { test, expect } = require('@playwright/test');
 
@@ -27,7 +27,7 @@ test('„Dopasuj makro” w przepisie otwiera „Dopasuj danie”; Wstecz zamyka
   expect(errors).toEqual([]);
 });
 
-test('kafelek i suwak nie przesuwają elementu pod palcem (Z12); zapis na dziś zmienia kcal w wierszu planu', async ({ page }) => {
+test('kafelek i suwak nie przesuwają elementu pod palcem (stabilny układ); zapis na dziś zmienia kcal w wierszu planu', async ({ page }) => {
   const errors = await open(page);
   const card = page.locator('#main .prow').first();
   await page.evaluate(() => { S.tab = 'meals'; render(); });
