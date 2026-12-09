@@ -1,5 +1,5 @@
 // Kafelki wyboru zamiast pigułek (20.11.2026): .chips i .seg to siatka równych kolumn, kafelek 12 px, min. 48 px,
-// wybrany we wzorze W2 (30.11.2026: wypełnienie --sel, napis --on-sel, ✓, pogrubienie); przełączenie nie zmienia rozmiaru kafelka.
+// wybrany we wzorze (30.11.2026: wypełnienie --sel, napis --on-sel, ✓, pogrubienie); przełączenie nie zmienia rozmiaru kafelka.
 const { test, expect } = require('@playwright/test');
 
 // Test sam ustawia szerokość i schemat kolorów, więc wystarczy jedna przeglądarka-projekt na silnik
@@ -89,7 +89,8 @@ test('kafelki: karta Dziś, wybór 4 gatunków zwierzaka, skala nóg i tydzień 
 });
 
 for (const w of [320, 390]) for (const scheme of ['light', 'dark']) {
-  test(`kafelki ${w}px ${scheme}: przełączenie wyboru nie zmienia rozmiaru, wybrany wypełniony (W2) z ✓ i pogrubieniem`, async ({ page }) => {
+  test(`kafelki ${w}px ${scheme}: przełączenie wyboru nie zmienia rozmiaru, wybrany wypełniony z ✓ i pogrubieniem`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' }); // bez przejść: stan wybrany od razu, bez stałego czekania
     await open(page, '#demo-prosty', w, scheme);
     for (const sel of ['#lite [data-lite^="redz:"]', '#lite [data-lite^="feel:"]']) {
       const loc = page.locator(sel), n = await loc.count();
@@ -98,13 +99,13 @@ for (const w of [320, 390]) for (const scheme of ['light', 'dark']) {
         const before = await b.boundingBox();
         await b.click();
         const b2 = page.locator(sel).nth(i);
-        await page.waitForTimeout(300); // przejście box-shadow .15 s
+        await expect(b2).toHaveAttribute('aria-pressed', 'true');
         const after = await b2.boundingBox();
         expect(Math.abs(after.width - before.width), sel + i).toBeLessThanOrEqual(1);
         expect(Math.abs(after.height - before.height), sel + i).toBeLessThanOrEqual(1);
         const st = await b2.evaluate((e) => { const s = getComputedStyle(e); return { on: e.getAttribute('aria-pressed'), bs: s.boxShadow, bw: parseFloat(s.borderTopWidth), fw: +s.fontWeight, bg: s.backgroundColor, sel: (() => { const d = document.createElement('i'); d.style.color = getComputedStyle(document.documentElement).getPropertyValue('--sel'); document.body.appendChild(d); const c = getComputedStyle(d).color; d.remove(); return c; })(), mk: getComputedStyle(e, '::after').content.includes('✓') }; });
         expect(st.on).toBe('true');
-        // Wybrany (W2, 30.11.2026): wypełnienie --sel, ✓ w rogu, pogrubienie, bez zmiany rozmiaru
+        // Wybrany (30.11.2026): wypełnienie --sel, ✓ w rogu, pogrubienie, bez zmiany rozmiaru
         expect(st.bg, 'wypełnienie --sel').toBe(st.sel);
         expect(st.mk, 'znacznik ✓').toBe(true);
         expect(st.fw).toBeGreaterThanOrEqual(700);
@@ -116,7 +117,7 @@ for (const w of [320, 390]) for (const scheme of ['light', 'dark']) {
   });
 }
 
-// Strażnik wzoru zaznaczenia (W2, 30.11.2026): każdy widoczny wybrany przycisk (aria-pressed="true") ma wypełnienie i ramkę --sel,
+// Kontrola wzoru zaznaczenia: każdy widoczny wybrany przycisk (aria-pressed="true") ma wypełnienie i ramkę --sel,
 // napis --on-sel i znacznik ✓ (nie sam kolor, WCAG 1.4.1), więc nowy element nie wprowadzi kolejnego wzoru i nie będzie wyglądał jak zielony przycisk główny
 for (const scheme of ['light', 'dark']) {
   test(`jeden wzór zaznaczenia (${scheme}): wybrany ma wypełnienie --sel, napis --on-sel i ✓ na każdym ekranie`, async ({ page }) => {
@@ -143,7 +144,7 @@ for (const scheme of ['light', 'dark']) {
   });
 }
 
-// Uwaga rady 30.11.2026 (dostępność): ✓ w rogu zaznaczonego kafelka nie nachodzi na napis, także przy dwuwierszowych napisach w 320 px.
+// Dostępność: ✓ w rogu zaznaczonego kafelka nie nachodzi na napis, także przy dwuwierszowych napisach w 320 px.
 // Wszystkie kafelki na ekranie dostają zaznaczenie; ✓ mierzony próbką z tymi samymi wartościami co ::after (top, right, rozmiar), napis przez Range.
 const checkOverlap = (page) => page.evaluate(() => {
   const tiles = [...document.querySelectorAll('#main .chip:not(.rec .chip), #main .seg button')].filter((t) => t.offsetParent);
@@ -167,7 +168,7 @@ const checkOverlap = (page) => page.evaluate(() => {
   }
   return [...new Set(out)];
 });
-// 640 px = ekran 1280 px powiększony do 200% (WCAG 1.4.4, uwaga rady 30.11.2026): ✓ rośnie razem z napisem i dalej go nie zasłania
+// 640 px = ekran 1280 px powiększony do 200% (WCAG 1.4.4): ✓ rośnie razem z napisem i dalej go nie zasłania
 for (const [hash, name] of CASES) for (const w of [320, 390, 640]) {
   test(`kafelki ${name} ${w}px: ✓ w rogu nie nachodzi na napis`, async ({ page }) => {
     await open(page, hash, w, 'light');

@@ -1,12 +1,12 @@
 // ---------- Dane: produkty (wartości na 100 g, orientacyjne, typowe wartości z tabel) ----------
 // Błonnik (fib, g/100 g): duńska baza Frida 6.1 (DTU, CC BY 4.0), hummus z CoFID 2021; mieszanka warzyw bez wartości w obu tabelach.
 // Frida FoodID: kurczak_piers 907, kurczak_udko 882, indyk_piers 732, indyk_miel 1613, dorsz 72, losos 30, makrela 1220, tunczyk 825, jajko 1663, twarog 1678, skyr 1693, jogurt 1597, mleko 33, tofu 272, soczewica 1799, ciecierzyca 1812, fasola 1810, kasza_gr 67, bulgur 283, jaglana 385, kasza_jecz 1730, ryz 156, ziemniaki 4, bataty 714, platki 480, chleb 379, makaron 377, brokul 17, fasolka 764, szpinak 50, kapusta 26, papryka 38, pomidor 52, pom_puszka 596, ogorek 388, cukinia 56, cebula 716, marchew 24, pieczarki 961, rzodkiewka 39, oliwa 1467, orzechy 647, siemie 149, maslo_orz 1162, hummus CoFID 13-556, owoce 1831, jablko 2, banan 3, mandarynka 560
-// Kolejność źródeł (decyzja właściciela 27.11.2026): Frida (UE) najpierw, CoFID (Wielka Brytania) tylko gdy Frida nie ma produktu w tej postaci, USDA w ostateczności.
-// Frida FoodID (P3, plik FCDB_6.1_Dataset.xlsx, odczyt 27.11.2026): ciabatta 1521 (pieczywo pszenne białe), feta 73 (40% tł. w s.m.), serek_wiejski 517 (20% tł. w s.m.), rukola 1492, borowki 1848; węglowodany przyswajalne.
+// Kolejność źródeł: Frida (UE) najpierw, CoFID (Wielka Brytania) tylko gdy Frida nie ma produktu w tej postaci, USDA w ostateczności.
+// Frida FoodID (plik FCDB_6.1_Dataset.xlsx, odczyt 27.11.2026): ciabatta 1521 (pieczywo pszenne białe), feta 73 (40% tł. w s.m.), serek_wiejski 517 (20% tł. w s.m.), rukola 1492, borowki 1848; węglowodany przyswajalne.
 // CoFID 2021 Food Code (brak w Fridzie): bajgiel 11-970, tortilla 11-925, burak 13-633 (gotowany w wodzie; Frida ma tylko surowy i z puszki); błonnik AOAC.
-// Frida FoodID (P4a, odczyt 27.11.2026): mango 1859, kiwi 1858, maliny 1850, gruszka 9, kakao 1256, wiorki 704, chia 1728 (węglowodany przyswajalne 0, błonnik 40,9), pistacje 328, awokado 616, losos_wedz 1552 (hodowlany, wędzony na zimno).
-// CoFID 2021 Food Code (P4a, brak w Fridzie w tej postaci): pomidorki 13-519 (Frida bez pomidorków koktajlowych), mozzarella 12-360 (świeża; Frida ma tylko półtwardą do pizzy).
-// Frida FoodID (P4d, odczyt 27.11.2026): ser_zolty 161 (ser półtwardy 45% tł. w s.m., najbliższy goudzie; Frida bez goudy).
+// Frida FoodID (odczyt 27.11.2026): mango 1859, kiwi 1858, maliny 1850, gruszka 9, kakao 1256, wiorki 704, chia 1728 (węglowodany przyswajalne 0, błonnik 40,9), pistacje 328, awokado 616, losos_wedz 1552 (hodowlany, wędzony na zimno).
+// CoFID 2021 Food Code (brak w Fridzie w tej postaci): pomidorki 13-519 (Frida bez pomidorków koktajlowych), mozzarella 12-360 (świeża; Frida ma tylko półtwardą do pizzy).
+// Frida FoodID (odczyt 27.11.2026): ser_zolty 161 (ser półtwardy 45% tł. w s.m., najbliższy goudzie; Frida bez goudy).
 // Frida FoodID (Kolacje 1, plik FCDB_6.1_Dataset.xlsx, odczyt 30.11.2026): granat 632 (surowy), suszone_pom 169 (suszone, nie w oleju), szynka_dojrz 1918 (szynka suszona typu serrano).
 // CoFID 2021 Food Code (Kolacje 1, brak w Fridzie): kuskus 11-901 (suchy); błonnik AOAC.
 // Frida FoodID (Obiady 2, plik FCDB_6.1_Dataset.xlsx, odczyt 02.12.2026): szynka_ind 729 (pierś indyka gotowana lub wędzona, w plastrach), kukurydza 1164 (ziarna z puszki), parmezan 309 (ser twardy 32% tł. w s.m.), baklazan 69 (surowy); węglowodany przyswajalne.
@@ -116,7 +116,7 @@ const ING={
 };
 // S1 (08.12.2026): pora roku według kalendarza KOWR („Poradnik świadomego konsumenta” 2025, s. 60-61: wiosna III-V, lato VI-VIII, jesień IX-XI, zima XII-II;
 // jabłka i gruszki z przechowywania całoroczne, warzywa korzeniowe całoroczne, rukola i pieczarki poza kalendarzem). Poza sezonem: zamiennik (zam) albo ten sam mrożony (zam 'm', nazwa zn).
-// skl 2 = zwykle tylko w większym sklepie: reguła aplikacji, nie dane (mapa powiązań, wiersz S1).
+// skl 2 = zwykle tylko w większym sklepie: reguła aplikacji, nie dane.
 const SEZ_KOWR={truskawki:[[5,6,7,8],'owoce'],maliny:[[6,7,8],'owoce'],borowki:[[6,7,8],'owoce'],wisnie:[[6,7,8],'owoce'],sliwki:[[6,7,8,9,10,11]],
   cukinia:[[6,7,8]],fasolka:[[6,7,8]],baklazan:[[6,7,8]],pomidor:[[6,7,8,9,10,11],'pom_puszka'],pomidorki:[[6,7,8,9,10,11],'pom_puszka'],ogorek:[[6,7,8,9,10,11]],papryka:[[6,7,8,9,10,11]],
   dynia:[[9,10,11],'m','Dynia mrożona'],brokul:[[6,7,8],'m','Brokuł mrożony'],szpinak:[[3,4,5],'m','Szpinak mrożony'],rzodkiewka:[[3,4,5]],salata:[[3,4,5,6,7,8]],
@@ -286,7 +286,7 @@ const MEALS=[
   {id:'o40',t:'obiad',fo:'makaron',n:'Makaron ze szpinakiem i twarogiem',min:20,ing:[['makaron',70,1],['szpinak',150],['twarog',120],['oliwa',5],['cebula',40]],how:'Makaron z garnka, cebula i szpinak na patelni, twaróg z czosnkiem, wymieszać z makaronem.'},
   {id:'o41',t:'obiad',fo:'jednogarnkowe',n:'Curry z ciecierzycą, batatem i szpinakiem',min:30,ing:[['ciecierzyca',150],['bataty',160,1],['szpinak',100],['pom_puszka',150],['skyr',100],['cebula',40],['oliwa',5]],how:'Cebula z curry w garnku, batat i pomidory 15 min, ciecierzyca i szpinak, skyr na wierzch.'},
   {id:'o42',t:'obiad',fo:'',n:'Grzybowa zapiekanka ziemniaczana',min:45,ing:[['ziemniaki',250,1],['pieczarki',250],['jajko',60],['ser_zolty',20],['jogurt',80],['cebula',50]],how:'Pieczarki z cebulą na patelni, z ziemniakami w plastrach w naczyniu, jogurt z jajkiem, ser, 30 min w 200°C.'},
-  // Obiady 2 (02.12.2026): makarony, tortellini, orzo i kasze z planów, gramatury własne pod cel około 450-500 kcal; sałatka z tortellini z przepisu właściciela (pół przepisu, sos z jogurtu zamiast majonezu)
+  // Obiady 2: makarony, tortellini, orzo i kasze z planów, gramatury własne pod cel około 450-500 kcal; sałatka z tortellini z przepisu domowego (pół przepisu, sos z jogurtu zamiast majonezu)
   {id:'o43',t:'obiad',fo:'salatka',n:'Sałatka z tortellini, szynką i warzywami',min:20,ing:[['tortellini',70,1],['szynka_ind',60],['rukola',60],['kukurydza',70],['ogorek',100],['papryka',70],['jogurt',40]],how:'Tortellini z garnka, ostudzone; z szynką, ogórkiem, papryką, kukurydzą, rukolą i sosem jogurtowym z czosnkiem.'},
   {id:'o44',t:'obiad',fo:'makaron',n:'Tortellini z pieczarkami i szpinakiem',min:20,ing:[['tortellini',90,1],['pieczarki',150],['szpinak',100],['twarog',80],['mleko',50],['parmezan',5]],how:'Tortellini z garnka, pieczarki na patelni, szpinak do zwiędnięcia, sos z twarogu i mleka, parmezan na wierzch.'},
   {id:'o45',t:'obiad',fo:'makaron',n:'Lasagne z patelni',min:30,ing:[['makaron',60,1],['indyk_miel',100],['pom_puszka',200],['cebula',50],['mozzarella',25]],how:'Mięso z cebulą na patelni, pomidory i połamany makaron duszone 15 min, mozzarella na wierzch.'},
@@ -378,7 +378,7 @@ const ACT={
     {id:'rekr',n:'Pływanie rekreacyjne',met:6.0,src:'Compendium 2011, niesprawdzone'},
     {id:'aqua',n:'Aqua aerobik',met:5.5,src:'Compendium 2011, niesprawdzone'}
   ]},
-  // Tai chi i qigong (rada 2026-12-02_medycyna-chinska.md, mapa 82): MET z Compendium 2024 s. 19; dowody: ciśnienie (PMID 32171586), równowaga i upadki u starszych (PMID 36223875)
+  // Tai chi i qigong: MET z Compendium 2024 s. 19; dowody: ciśnienie (PMID 32171586), równowaga i upadki u starszych (PMID 36223875)
   inne:{label:'Inne',note:'Tai chi i qigong: w badaniach obniżały ciśnienie u osób z nadciśnieniem i poprawiały równowagę oraz zmniejszały liczbę upadków u osób starszych; masy mięśni nie zwiększały.',opts:[
     {id:'nordic',n:'Nordic walking',met:4.8,src:'Compendium 2011, niesprawdzone'},
     {id:'orbitrek',n:'Orbitrek, umiarkowanie',met:5.0,src:'Compendium 2011, niesprawdzone'},
@@ -423,7 +423,7 @@ function sleepFmt(v){const [H,M]=hm(v);return `${H}:${String(M).padStart(2,'0')}
 // Ostatnia zapisana wartość pomiaru przed dniem k: [dzień, wartość]; karta „Dziś” zaczyna od niej (wpisy.js)
 function lastMeasK(f,k){const ks=Object.keys(S.meas||{}).filter(x=>x<k&&String((S.meas[x]||{})[f]||'').trim()!=='').sort();return ks.length?[ks[ks.length-1],String(S.meas[ks[ks.length-1]][f])]:null}
 // Szybkie wpisy (11.11.2026): rano, gdy brakuje dzisiejszej wagi albo snu, pomiary są pod listą Dziś
-// Reakcja zwierzaka na wpis w Zdrowiu (rada 20.11.2026): bez nagradzania bólu, bez oceny wyników badań, tryb dyskretny.
+// Reakcja zwierzaka na wpis w Zdrowiu: bez nagradzania bólu, bez oceny wyników badań, tryb dyskretny.
 // key: data-k pola (meas.<dzień>.ffm, frame.wrist, vo2…) albo pain, cyc, gutb, gutu, guta, leg:b, leg:c, lab; o={discreet, due, out}.
 // Wynik 'note' | 'rest' | 'series' | null; reakcja nie zmienia punktów, serii ani nastroju.
 const HR_NOTE=['ffm','fat','waist','hip','thigh','frame.wrist','frame.ankle','vo2','hrRest','hrMax'],HR_BODY=['ffm','fat','waist','hip','thigh'];
@@ -500,7 +500,7 @@ function wpOnSaved(key,v){if(key==='w')PET.react('weigh');if(key==='s'&&v>=420)P
 function wpGrace(){return S.toastLen==='stay'?Infinity:Math.max(5000,toastMs('✓ Zapisane · Cofnij'))}
 const WP_API={commit:wpCommit,restore:wpRestore,onSaved:wpOnSaved,summary:()=>wpSummary(),grace:wpGrace,say:t=>{const sr=document.getElementById('sr');if(sr)sr.textContent=t}};
 function wpCardHtml(){return typeof WPISY!=='undefined'&&wpRows().length?WPISY.card(wpCfg()):''}
-// T2 wariant B (makieta miara-zasady-neijing.html, wybór 02.12.2026; mapa 84): zasada z Huangdi Neijing jedną linią przy funkcji, która ją wspiera.
+// Zasada z Huangdi Neijing jedną linią przy funkcji, która ją wspiera.
 // Tekst klasyczny, nie badanie: bez zaleceń spoza Miary; „i” rozwija dopisek i od razu link do źródła (bez drugiego zwijania). Bez prostego widoku i trybu innego dnia (uzupełnianie).
 const ZAS={sen:['起居有常','Stałe pory wstawania i snu','Suwen 1','neijing1'],kroki:['久坐傷肉','Długie siedzenie szkodzi mięśniom','Suwen 23','neijing7'],posilki:['食飲有節','Jedz z umiarem i o stałych porach','Suwen 1','neijing1']};
 function zasHtml(id){const z=ZAS[id];if(!z||S.lite||pastOn())return '';
@@ -617,7 +617,7 @@ function promoHtml(){const t=todayKey(),ref=nextShop(t)||t,st=Array.isArray(S.st
   const ds=promoDishes(ref);
   if(ds.length)h+='<h3 class="rh">Dania z produktów w promocji</h3><div class="panel">'+ds.map(o=>`<div class="entry"><span class="txt">${o.m.n}<span class="pnote">w promocji: ${o.hit.map(k=>ING[k].n).join(', ')}</span></span><button class="btn ghost small" data-recipe="${o.m.id}">Przepis</button></div>`).join('')+'</div>';
   return h+'<p class="small muted">Ceny wpisujesz sam z gazetki lub półki. Miara nic nie pobiera z internetu; promocje usuwają się po terminie.</p></div>'}
-// ---------- Zamówione: jedzenie z dostawy jednym dotknięciem; wartości orientacyjne dietetyka, przedział ±30% (rada/2026-11-08_zamowione-i-zakresy) ----------
+// ---------- Zamówione: jedzenie z dostawy jednym dotknięciem; wartości orientacyjne dietetyka, przedział ±30% ----------
 const plN=(n,a,b,c)=>n===1?a:(n%10>=2&&n%10<=4&&(n%100<10||n%100>=20))?b:c;
 const ORD={
   sushi:{n:'Sushi',opts:[6,8,12,16,24],def:12,lab:x=>`${x} szt.`,per:{k:28,p:0.9,f:0.2,c:5.5},ref:'fdcMaki',alt:{lab:'nigiri',per:{k:35,p:3.4,f:0.1,c:4.7},ref:'fdcNigiri'},
@@ -642,7 +642,7 @@ const ORD={
     tip:'Wartości dla pierogów (sztuka ok. 40 g) z bazy USDA; okrasa i smażenie dodają tłuszczu.'},
   curry:{n:'Curry z ryżem',opts:[['1.5','mała','mała porcja (ok. 300 g)'],['2','zwykła','zwykła porcja (ok. 400 g)'],['2.5','duża','duża porcja (ok. 500 g)']],def:'2',per:{k:232,p:9.9,f:8,c:30.2},ref:'fdcCurry',
     tip:'Wartości dla curry z kurczakiem i ryżem (szklanka ok. 200 g) z bazy USDA; wielkość porcji to założenie aplikacji.'}};
-// Danie z porcjami opisanymi słowami (tofu, ramen, kebab…): wybór zapisany jako tekst mnożnika; [mnożnik, krótko na przycisku (Z18), opis z gramami]
+// Danie z porcjami opisanymi słowami (tofu, ramen, kebab…): wybór zapisany jako tekst mnożnika; [mnożnik, krótko na przycisku (etykiety w jednej linii), opis z gramami]
 const ordWords=dk=>Array.isArray(ORD[dk].opts[0]);
 function ordOpt(dk,q){const d=ORD[dk];return d.opts.find(x=>x[0]===q)||d.opts.find(x=>x[0]===String(d.def))}
 const ORD_ADD=[['ryz','ryż',{k:258,p:5.3,f:0.6,c:56},'ryżem','fdcRice'],['fry','frytki',{k:468,p:5.1,f:22.1,c:62.2},'frytkami','fdcFries'],['sal','coleslaw',{k:239,p:1.3,f:17.7,c:18.5},'coleslawem','fdcSlaw']];
@@ -669,7 +669,7 @@ const ACT_L={meal:l=>[l,'✓ Zjedzone · Cofnij','Zjem jeszcze raz'],train:['Dod
   lab:['Zapisz wynik',ACT_OK,'Dodaj następny wynik'],ord:['Zapisz zamówione',ACT_OK,'Zapisz kolejne'],plan:['Według planu',ACT_OK,'✓ Plan zapisany']};
 function actOf(key){let a=ACTS[key];if(a&&a.live&&!a.live()){delete ACTS[key];a=null}const o=AB[key]||{L:['','',''],saved:false};
   return WPISY.actBtn({ms:a?(a.end?Infinity:Date.now()-a.at):null,saved:o.saved||!!a,grace:wpGrace(),idle:o.L[0],done:o.L[1],again:o.L[2]})}
-// sub: skutek przed zapisem (Z4), tylko przed pierwszym zapisem; jest częścią nazwy przycisku dla czytnika ekranu
+// sub: skutek przed zapisem (skutek przed akcją), tylko przed pierwszym zapisem; jest częścią nazwy przycisku dla czytnika ekranu
 function actHtml(key,attr,L,saved,cls,sub){AB[key]={L,saved:!!saved};const r=actOf(key);
   return `<button class="btn ab${cls||''}" ${attr} data-ab="${esc(key)}"><span class="act-l">${esc(r.label)}</span><span class="act-z" aria-hidden="true">${L.map(x=>`<i data-l="${esc(x)}"></i>`).join('')}</span>${sub&&r.st==='idle'?`<small class="act-s">${esc(sub)}</small>`:''}</button>`}
 // Po zapisie i cofnięciu: przerysowanie, przycisk wraca pod palec, napis ogłaszany razem z reakcją zwierzaka (PET.flush w render)
@@ -701,22 +701,22 @@ function planHtml(){
   const left=targetKcal()-ms.reduce((a,e)=>a+e.k,0),now=slotNow();
   const rec=ids.map(id=>MEALS.find(m=>m.id===id)).find(m=>m.t===now&&!logged.has(m.id));
   const sos=`<p><button class="btn sos" data-tab="sos">Mam ochotę coś przekąsić</button></p>`,note=`<p class="small muted">${S.focus?'':([0,6].includes(new Date().getDay())?'Weekend: jedno większe danie, jest więcej czasu. ':'Dzień roboczy: obiad do 20 min. ')}${left>=0?`Zostało ok. ${fmt(left)} kcal na dziś.`:`Cel dnia przekroczony o ok. ${fmt(-left)} kcal.`}</p>`;
-  // T2b (makieta M2 wariant A): w całej Miarze opis dnia, zasada i podsumowanie planu w zwiniętym „Plan dnia: liczby”, „Mam ochotę” pod planem
+  // W całej Miarze opis dnia, zasada i podsumowanie planu w zwiniętym „Plan dnia: liczby”, „Mam ochotę” pod planem
   let h=(S.focus?sos:'')+repeatHtml()+'<h2 id="plan">Dziś według planu</h2>'+(S.focus?note+zasHtml('posilki'):'')+'<div class="panel">';
   const pk=ids.map(id=>macros(MEALS.find(m=>m.id===id),cm,por,dopOf(id))),tk=pk.reduce((a,b)=>a+b.k,0),tp=pk.reduce((a,b)=>a+b.p,0),tf=pk.reduce((a,b)=>a+b.fib,0),tfNA=pk.some(b=>b.fibNA),room=targetKcal()-tk;
-  const base=planFor(new Date().getDay()),orig=PLAN[new Date().getDay()],ioP=planFor(new Date().getDay(),true); // zamiana sezonowa bez etykiety (S1 wariant A)
-  // Karta posiłku według „Wersji zwartej” (krok 9b, 26.11.2026): nazwa i kcal w jednym wierszu, makra W6, Zmień i Zjem obok siebie;
-  // Zjem pokazuje skutek przed zapisem (Z4): ile zostanie do celu, a po przekroczeniu neutralnie „razem X z Y” (Z6)
+  const base=planFor(new Date().getDay()),orig=PLAN[new Date().getDay()],ioP=planFor(new Date().getDay(),true); // zamiana sezonowa bez etykiety
+  // Karta posiłku według „Wersji zwartej” (26.11.2026): nazwa i kcal w jednym wierszu, makra, Zmień i Zjem obok siebie;
+  // Zjem pokazuje skutek przed zapisem (skutek przed akcją): ile zostanie do celu, a po przekroczeniu neutralnie „razem X z Y” (neutralny ton)
   const eaten=ms.reduce((a,e)=>a+e.k,0),goal=targetKcal();
   const rows=ids.map((id,i)=>{const m=MEALS.find(x=>x.id===id),dj=dopOf(id),x=macros(m,cm,por,dj),dz=dj?((((S.adj||{})[todayKey()]||{})[id])?', zmienione dziś':', Twoja wersja'):'',done=logged.has(id),lk=goal-eaten-x.k,sub=lk>=0?`zostanie ${fmt(lk)} kcal`:`razem ${fmt(eaten+x.k)} z ${fmt(goal)} kcal`;
-    // T2b (07.12.2026, makieta M2 wariant A): wiersz planu: pora, nazwa, kcal i Zjem; makra, „Zmień”, „Dopasuj” i „zostanie N kcal” w przepisie (dotknięcie nazwy).
-    // W Skupieniu jedno danie na wierzchu zostaje pełną kartą (krok 9b): makra W6, Zmień i Zjem ze skutkiem (Z4).
+    // Wiersz planu: pora, nazwa, kcal i Zjem; makra, „Zmień”, „Dopasuj” i „zostanie N kcal” w przepisie (dotknięcie nazwy).
+    // W Skupieniu jedno danie na wierzchu zostaje pełną kartą: makra, Zmień i Zjem ze skutkiem (skutek przed akcją).
     const lab=`${SLOT_T[m.t]}${m.t==='kolacja'&&postTrain()?', po treningu':''}${id!==base[i]?', Twój wybór':ioP[i]!==orig[i]&&base[i]===ioP[i]?', dopasowane do IO':''}${rec&&rec.id===id?', polecane teraz':''}${dz}`;
     if(!S.focus)return `<div class="entry prow slim${ATE_FLASH===id?' ate':''}"><div class="pmain"><span class="small muted">${lab}</span><button class="linkbtn pname" data-recipe="${id}">${m.n}</button><span class="pk"><b>${fmt(x.k)}</b> kcal</span></div>${eatBtn(id,'Zjem','','')}${eatLine(id)}</div>`;
     return `<div class="entry prow${ATE_FLASH===id?' ate':''}"><div class="ptop"><span class="small muted">${lab}</span></div><div class="prow2"><button class="linkbtn pname" data-recipe="${id}">${m.n}</button><span class="pk"><b>${fmt(x.k)}</b> kcal</span>${sezLine(m)}</div><button class="dopbtn" data-dop="${esc(id)}"><span class="sr">Dopasuj makro dania: ${esc(m.n)}. </span>${macChips(x)}${(S.seenNew||{}).dop?'':'<span class="nowe" aria-hidden="true">NOWE</span>'}</button><div class="pbot">${done?'<span class="pz" aria-hidden="true"></span>':`<button class="btn ghost pz" data-swap="${i}">Zmień</button>`}${eatBtn(id,'Zjem','',done?'':sub)}</div>${eatLine(id)}</div>`});
   const tot=`<p class="small muted" style="padding:0 16px 12px">Plan dnia: ${fmt(tk)} kcal, ${fmt(tp)} g białka i ${tfNA?'co najmniej ':''}${fmt(tf)} g błonnika (EFSA: 25 g dziennie) przy celu ${fmt(targetKcal())} kcal${tgtApx()?' ('+tgtApx()+')':''}.${room>=50?` Zostaje ok. ${fmt(room)} kcal na dodatek albo większą porcję.`:''}</p>`;
   if(!S.focus)return h+rows.join('')+'</div>'+fold('plandzien','Plan dnia: liczby',note+(sezOn()?`<p class="small muted">Plan na ${['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'][new Date().getMonth()]}: dania z produktów w sezonie i z każdego marketu. Poza sezonem owoce mrożone i pomidory z puszki.</p>${sezPlan(ids)}`+srcHtml('kowr'):'')+zasHtml('posilki')+tot)+sos;
-  // Skupienie (F1c, rada 23.11.2026): na wierzchu jedno danie: zapisane przed chwilą (zostaje w oknie „Cofnij”), polecane teraz albo pierwsze niezjedzone; reszta i podsumowanie dnia zwinięte
+  // Skupienie: na wierzchu jedno danie: zapisane przed chwilą (zostaje w oknie „Cofnij”), polecane teraz albo pierwsze niezjedzone; reszta i podsumowanie dnia zwinięte
   const g=wpGrace(),fresh=id=>{const a=ACTS['meal:'+id];return !!a&&!a.end&&(!a.live||a.live())&&Date.now()-a.at<g};
   let top=ids.findIndex(fresh);if(top<0&&rec)top=ids.indexOf(rec.id);if(top<0)top=ids.findIndex(id=>!logged.has(id));
   const rest=ids.map((_,i)=>i).filter(i=>i!==top);
@@ -840,7 +840,7 @@ const SUPP=[
     kiedy:'Dla leku z samym siarczanem chondroityny ChPL podaje: przed posiłkiem, w trakcie lub po nim; jeśli inny lek podrażnił wcześniej żołądek, po posiłku.',nie:SUPP_BRAK,
     w:SUPP_AK+'glukozamina i siarczan chondroityny mogą zwiększać wskaźnik INR (ChPL warfaryny), a NCCIH wiąże je z większym ryzykiem krwawienia. Glukozamina może u części osób podnosić poziom cukru we krwi (NCCIH).',
     src:['s_chplChon','s_chplWarf','s_nccihGlu']},
-  // Mieszanki ziołowe (rada 2026-12-02_medycyna-chinska.md, mapa 83): ostrzeżenie, nie zalecenie; bez nazw ziół i produktów
+  // Mieszanki ziołowe: ostrzeżenie, nie zalecenie; bez nazw ziół i produktów
   {id:'ziola',n:'Mieszanki ziołowe (np. z medycyny chińskiej)',v:'Może szkodzić',typ:'suplement',pora:'brak',
     e:'W 9-letnim badaniu z Tajwanu zioła i suplementy wywołały 22% polekowych uszkodzeń wątroby, częściej ciężkich niż po lekach. Rośliny z kwasem arystolochiowym uszkadzają nerki; mimo zakazów nadal zdarzają się w mieszankach.',
     w:'Powiedz lekarzowi o każdej mieszance ziół, zwłaszcza gdy bierzesz leki albo masz chorobę wątroby lub nerek. Ziół nie traktuj jako zamiennika leczenia.',kiedy:SUPP_BRAK,nie:SUPP_LEK,src:['s_hili','s_aan']},
@@ -1023,7 +1023,7 @@ function onceHtml(){const k=todayKey(),m=S.meas[k]||{},ms=day().filter(e=>e.kind
     +row(tr,'Trening',tr?'zapisany':'Tylko jeśli dziś był','<button class="btn small ghost" data-tab="train">Z zegarka</button>')
     +row(st,'Kroki',st?fmt(num(m.steps))+' kroków':'Liczba z telefonu','<button class="btn small ghost" data-goto="m_steps">Wpisz</button>')+'</div>'
     +(ms>0&&(tr||st)?'<div class="note">✓ Dzień zapisany. Do jutra wieczorem.</div><p class="nextbar"><button class="btn" data-tab="pet">Zobacz zwierzaka</button></p>':'')}
-// T2b (07.12.2026, makieta M1 wariant C): osoba wracająca (bez aktywnych pierwszych kroków) widzi jedną rzecz „Teraz” bez podpowiedzi i licznik zrobionych
+// Osoba wracająca (bez aktywnych pierwszych kroków) widzi jedną rzecz „Teraz” bez podpowiedzi i licznik zrobionych
 function focusHtml(teraz){if(S.once)return onceHtml();const k=todayKey(),m=S.meas[k]||{},ms=day().filter(e=>e.kind==='m').length,tr=day().some(isMove),st=num(m.steps)>0;const items=[[num(m.w)>0,'Zważ się rano',num(m.w)>0?fmt1(num(m.w))+' kg':'','goto','m_w','Wpisz wagę w Pomiarach dnia niżej'],[ms>=3,'Zapisz 3 posiłki',ms+' z 3','tab','meals','Otwórz Posiłki i naciśnij Zjem przy daniu'],[tr||st,(S.knee&&S.knee.start&&S.knee.days.includes(new Date().getDay())?'Ruch: dziś sesja kolana':'Ruch: trening albo kroki'),tr?'trening':(st?fmt(num(m.steps))+' kroków':''),'tab','train','Dodaj trening albo wpisz kroki w Pomiarach dnia']];const done=items.filter(x=>x[0]).length,nx=items.findIndex(x=>!x[0]);
   if(teraz){const x=items[nx];return '<div class="panel teraz">'+(x?`<p class="small muted tlab">Teraz</p><button class="opt hab next" data-${x[3]}="${x[4]}"><span class="box"></span><span class="lab">${x[1]}</span><span class="met">${x[2]}</span><span class="chev" aria-hidden="true">›</span></button>`:'')+`<p class="small muted tdone">✓ Zrobione ${done} z 3</p></div>`}
   return `<h2>Dziś: ${done} z 3</h2><div class="panel">`+items.map(([ok,lab,val,act,arg,hint],i)=>`<button class="opt hab ${ok?'on':(i===nx?'next':'')}" data-${act}="${arg}"><span class="box">${ok?'✓':''}</span><span class="lab">${lab}${ok?'':`<small class="hint">${hint}</small>`}</span><span class="met">${val}</span><span class="chev" aria-hidden="true">›</span></button>`).join('')+'</div>'}
@@ -1035,7 +1035,7 @@ function reviewKey(){const d=new Date();return d.getDay()===0?mondayOf(d):monday
 function weekStats(mk){const base=Date.parse(mk+'T12:00:00'),ks=Array.from({length:7},(_,i)=>keyOf(new Date(base+i*864e5))),pk=Array.from({length:7},(_,i)=>keyOf(new Date(base+(i-7)*864e5)));const aw=a=>{const v=a.map(k=>num((S.meas[k]||{}).w)).filter(x=>x>0);return v.length?v.reduce((s,x)=>s+x,0)/v.length:null};let md=0,pts=0,ur=0,uok=0;ks.forEach(k=>{if((S.days[k]||[]).filter(e=>e.kind==='m').length>=3)md++;pts+=dayPts(k);(S.urges[k]||[]).forEach(u=>{ur++;if(u.out!=='inne')uok++})});return {ks,w:aw(ks),pw:aw(pk),md,pts,ur,uok}}
 function reviewPromptHtml(){const dw=new Date().getDay();if(![0,1,2].includes(dw)||(S.reviews||{})[reviewKey()])return '';return '<p><button class="btn" data-tab="review">Przegląd tygodnia, 2 minuty</button></p>'}
 function changeHtml(){const r=Object.entries(S.reviews||{}).sort((a,b)=>b[0].localeCompare(a[0]))[0];if(!r||!r[1].c||Date.now()-Date.parse(r[0]+'T12:00:00')>14*864e5)return '';return `<div class="note"><b>Twoja zmiana na ten tydzień:</b> ${esc(r[1].c)}</div>`}
-// ---------- Krok po kroku: rozpoznanie przeszkód i ścieżka gotowania, jeden krok na tydzień (rada/2026-11-08_sciezka-krokow) ----------
+// ---------- Krok po kroku: rozpoznanie przeszkód i ścieżka gotowania, jeden krok na tydzień ----------
 const DQ=[['cook','Jak często przygotowujesz posiłek?',[['0','prawie nigdy'],['1','1-3 razy w tygodniu'],['2','prawie codziennie']]],
   ['bar','Co najbardziej przeszkadza w gotowaniu?',[['umiej','nie wiem, co i jak'],['czas','brak czasu'],['sila','brak siły wieczorem'],['skl','brak składników w domu'],['nie','nic nie przeszkadza']]],
   ['ord','Ile razy w tygodniu zamawiasz albo jesz na mieście?',[['0','0-1'],['1','2-3'],['2','4 i więcej']]],
@@ -1107,10 +1107,10 @@ function krokRevHtml(mk,end){const k=S.krok;if(!k||!k.conf||k.fin||k.since>end)r
 // Sygnały brzucha (sygnaly.js): jeden sygnał na ekranie; alarm 112 także bez zwierzaka (zwykła karta note warn)
 const sygEm=t=>esc(t).replace(/\*([^*]+)\*/g,'<i>$1</i>'),sygPew=x=>x.rm?'reguła Miary':'z wytycznej';
 function sygCoHtml(x){const L=x.co.filter(c=>!x.x.includes(String(c).trim().replace(/\.$/,'')));return L.length?`<p><b>Działanie:</b></p><ul>${L.map(c=>`<li>${sygEm(c)}</li>`).join('')}</ul>`:''}
-// Alarm ogłaszany raz (rada P2, 15.11.2026): render() podmienia #main, więc role="alert" tylko przy pierwszym wyświetleniu w danym dniu
+// Alarm ogłaszany raz: render() podmienia #main, więc role="alert" tylko przy pierwszym wyświetleniu w danym dniu
 // w tej sesji strony; potem ten sam wygląd jako region „Pilne”, żeby czytnik ekranu nie powtarzał go po każdym dotknięciu
 let SYG_AL='';
-// Lista na wizytę jako przełącznik (rada P2, 15.11.2026): drugie dotknięcie zdejmuje sygnał z listy
+// Lista na wizytę jako przełącznik: drugie dotknięcie zdejmuje sygnał z listy
 function wizBtn(id){const on=Array.isArray(S.wizList)&&S.wizList.includes(id);return `<button class="btn ghost small" data-sygwiz="${esc(id)}" aria-pressed="${on}">${on?'✓ Na liście na wizytę':'Dodaj do listy na wizytę'}</button>`}
 function sygHtml(){if(typeof SYG==='undefined')return '';const x=SYG.visible(S,todayKey())[0];if(!x)return '';const al=x.lvl==='112',pet=!!S.pet;
   if(al){const body=`<p><b>${pet?esc(PET.nameOf(S.pet))+':':esc(x.t)}</b> ${sygEm(x.x)}</p><p><b>Dane:</b> ${sygEm(x.d)}</p><p class="cardact"><a class="btn" href="tel:112">Zadzwoń 112</a> albo jedź na SOR</p>`;
@@ -1126,7 +1126,7 @@ function sygCardHtml(){if(!((S.prof||{}).cond||{}).gut||typeof SYG==='undefined'
 function petSay(ks){if(!S.pet)return '';const n=ks.filter(k=>(S.days[k]||[]).length||Object.values(S.meas[k]||{}).some(v=>num(v)>0)).length;
   const t=n===0?'Jestem tu. Jeden wpis w nowym tygodniu i znów rosnę.':n===7?'Wszystkie 7 dni z wpisami: to był nasz wspólny tydzień.':n>=4?`${n} dni z wpisami: rosnę razem z Tobą.`:`${n} ${n===1?'dzień':'dni'} z wpisami: każdy taki dzień to dla mnie krok do przodu.`;
   return `<div class="petsay">${PET.svg(S.pet.kind,'chick','happy',null)}<p><b>${esc(PET.nameOf(S.pet))}:</b> ${t}</p></div>`}
-// ---------- Dane ze Skrótu (Apple Zdrowie): adres #import?w=…&kroki=…&sen=…&data=… albo tekst w schowku (rada/2026-11-09_integracja-zdrowie) ----------
+// ---------- Dane ze Skrótu (Apple Zdrowie): adres #import?w=…&kroki=…&sen=…&data=… albo tekst w schowku ----------
 // Część adresu po „#” nie trafia na serwer (MDN); zapis dopiero po potwierdzeniu, te same zakresy co wpis ręczny
 const IMP_K={w:'w',waga:'w',weight:'w',kroki:'steps',steps:'steps',sen:'sleep',sleep:'sleep'},IMP_N={w:'Waga',steps:'Kroki',sleep:'Sen'};
 function parseImport(t){const r={date:todayKey(),vals:{},bad:[]};
@@ -1163,7 +1163,7 @@ function renderReview(){
   h+='<p><button class="btn" data-revsave="1">Zapisz przegląd</button></p><p class="small muted">Jedna zmiana naraz. Zobaczysz ją przez tydzień na górze Mojego dnia.</p>';
   document.getElementById('main').innerHTML=h;
 }
-// Wprowadzenie (rada/2026-11-09_pierwsze-uruchomienie): jeden ekran danych, bez kart z samym opisem (NN/g odradza);
+// Wprowadzenie: jeden ekran danych, bez kart z samym opisem (NN/g odradza);
 // „3 rzeczy dziennie” prowadzą Pierwsze kroki, a zwierzaka zapowiada komunikat po Zaczynam
 // Na ekran główny: kroki z Podręcznika użytkownika iPhone'a (Safari) i Pomocy Google Chrome (Android), otwarte 10.11.2026
 function isApp(){try{return navigator.standalone===true||(typeof matchMedia==='function'&&matchMedia('(display-mode: standalone)').matches)}catch(e){return false}}
@@ -1176,7 +1176,7 @@ function ekranHtml(inner){
   const an=ef('and','Android (Chrome)','<ol class="steps"><li>Otwórz tę stronę w Chrome.</li><li>Na prawo od paska adresu stuknij w Więcej (⋮), potem w „Zainstaluj i utwórz skrót”, a potem w „Zainstaluj”.</li><li>Postępuj zgodnie z instrukcjami na ekranie.</li></ol><p class="srcl">Źródło: <a href="https://support.google.com/chrome/answer/9658361?hl=pl&amp;co=GENIE.Platform%3DAndroid" target="_blank" rel="noopener">Pomoc Google Chrome</a></p>',and);
   return (inner?'':'<h2 id="ekran">Na ekran główny</h2>')+'<p class="small">Z ikony Miara otwiera się jak aplikacja i działa bez internetu. Otwieraj ją zawsze z ikony: ikona i przeglądarka mogą mieć osobne dane.</p>'+(and?an+ios:ios+an)+'<p class="small muted">Masz już dane w przeglądarce? Przenieś je plikiem kopii (Ustawienia, Kopia danych).</p>';
 }
-// Powitanie W1 (makieta „Pierwsze kroki”, zaakceptowana): 3 plansze przed danymi; Pomiń przechodzi do ostatniej, dane są drugim krokiem albo później
+// Powitanie: 3 plansze przed danymi; Pomiń przechodzi do ostatniej, dane są drugim krokiem albo później
 const WEL=[['Miara podpowiada, co zjeść','Pokazuje posiłki pasujące do Twojego dnia i liczy kalorie z Twoich danych.','card'],
   ['Dane zostają w tym telefonie','Kopię zrobisz w Ustawieniach jednym przyciskiem i przeniesiesz ją plikiem.','file'],
   ['Zacznij od jednej rzeczy','Szybki wpis dnia zajmuje kilka sekund. Swoje dane ustawisz potem, kiedy zechcesz.','']];
@@ -1281,7 +1281,7 @@ function pfRows(compact){const b=START[S.sex]||START.K,fb={kg:typKg(),cm:b.cm,ag
     after:()=>{S.seenNew=Object.assign({},S.seenNew,{wg:true})},x:{subStart:'pod progiem zdrowia',greyLab:'',
     parse:t=>{const r=checkNum('waistGoal',String(t==null?'':t));if(r.err)return {err:r.err+'.'};if(r.s==='')return {err:'Wpisz liczbę.'};const v=num(r.s);return v<wb.lo||v>wb.hi?{err:`Cel talii od ${wb.lo} do ${wb.hi} cm (0,4-0,5 wzrostu).`}:{v}}}});
   return [one('kg','Waga',.1),one('cm','Wzrost',1,[140,210],5),one('age','Wiek',1,[16,90],5),one('goal','Waga docelowa',.5),waist,waistGoal]}
-// U2 (L12, 07.12.2026): własny cel talii od 0,4 do 0,5 wzrostu (BHF: „0.4 to 0.49 Healthy range”; poniżej 0,4 źródło nic nie mówi); start tuż pod progiem
+// Własny cel talii od 0,4 do 0,5 wzrostu (BHF: „0.4 to 0.49 Healthy range”; poniżej 0,4 źródło nic nie mówi); start tuż pod progiem
 function wgBounds(){const c=num(S.cm)||165;return {lo:Math.ceil(c*0.4),hi:Math.floor(c/2),def:Math.ceil(c/2)-1}}
 function waistGoalOf(){const g=num(S.waistGoal),b=wgBounds();return g>0&&g>=b.lo&&g<=b.hi?g:null}
 function rowSpecs(g){return g==='tr'?trRows():g==='ms'?msRows():g==='pf'?pfRows():g==='pfh'?pfRows(true):[]}
@@ -1546,8 +1546,8 @@ const STEPS={
 };
 function eqOf(m){const s=(STEPS[m.id]||[m.how]).join(' '),e=[];if(/patelni|garnk|płyt/i.test(s))e.push('płyta');if(/°C/.test(s))e.push('piekarnik');if(/mikrofal/i.test(s))e.push('mikrofala');if(/blender/i.test(s))e.push('blender');return e.length?e:['bez gotowania']}
 function hhm(id,g){const r=Math.round(g/5)*5,half=v=>Math.round(v*2)/2,f=n=>String(n).replace('.',','),pl=(n,a,b)=>n===1?a:b;if(id==='jajko'){const n=Math.max(1,half(g/60));return `${f(n)} szt. (${r} g)`}if(id==='oliwa'){const n=Math.max(0.5,half(g/10));return `${f(n)} ${pl(n,'łyżka','łyżki')} (${r} g)`}if(id==='chleb'){const n=Math.max(0.5,half(g/40));return `${f(n)} ${pl(n,'kromka','kromki')} (${r} g)`}return `${r} g`}
-// Ruch dnia: wpis treningu bez rozgrzewki i mobilności (decyzje 24.11.2026: obie są dodatkiem do treningu albo kroków, nie zastępują ich)
-function isMove(e){return !!e&&e.kind==='t'&&!e.warm&&!e.mob}
+// Ruch dnia: wpis treningu bez rozgrzewki i mobilności (obie są dodatkiem do treningu albo kroków, nie zastępują ich)
+function isMove(e){return !!e&&e.kind==='t'&&!e.warm&&!e.mob&&!e.sauna}
 function postTrain(){const dw=new Date().getDay();return day().some(isMove)||dw===2||dw===4}
 function tipsHtml(m,x){
   const oven=eqOf(m).includes('piekarnik'),s=(STEPS[m.id]||[m.how]).join(' '),t=[];
@@ -1559,7 +1559,7 @@ function tipsHtml(m,x){
 }
 function leftTxt(k){const l=targetKcal()-eatenToday()-k;return l>=0?`Po tym posiłku zostanie ok. ${fmt(l)} kcal na dziś.`:`Ten posiłek przekroczy dzisiejszy cel o ok. ${fmt(-l)} kcal. Jeden dzień nie zmienia trendu; ważny jest zapis.`}
 function renderRecipe(){
-  // T2b: przepis pokazuje wersję z „Dopasuj makro” (jak wiersz planu), bo „Dopasuj” otwiera się teraz z przepisu
+  // Przepis pokazuje wersję z „Dopasuj makro” (jak wiersz planu), bo „Dopasuj” otwiera się teraz z przepisu
   const m=MEALS.find(x=>x.id===S.recipe)||MEALS[0],cm=carbMult(),por=num(S.f.portion)||1,x=macros(m,cm,por,dopOf(m.id)),tot=x.p*4+x.f*9+x.c*4||1,steps=STEPS[m.id]||[m.how];
   let h=`<p><button class="btn ghost" data-tab="${S.recipeBack||'meals'}">Wróć</button></p><div class="rec"><h2 class="rt">${m.n}</h2><div class="chips">`+[`${m.min} min`,...eqOf(m),...(m.prep?['z zapasu']:[]),...mealTags(m,x).map(t=>t[0])].map(t=>`<span class="chip">${t}</span>`).join('')+'</div>';
   h+=`<div class="panel" style="padding:12px 16px"><div class="mnum" style="padding:0"><span><b>${fmt(x.k)}</b> kcal</span>${macChips(x)}</div>${propBar(x,'margin:10px 0 0')}</div>`;
@@ -1599,7 +1599,7 @@ function renderKnee(){
   document.getElementById('main').innerHTML=h;
 }
 
-// ---------- Rutyna mobilności (decyzja 11.11.2026): opisy z NHS i CSP, częstotliwość z ACSM 2011 i NHS ----------
+// ---------- Rutyna mobilności: opisy z NHS i CSP, częstotliwość z ACSM 2011 i NHS ----------
 // Tekst ćwiczeń to opis własnymi słowami stron źródłowych; dawka tylko tam, gdzie źródło ją podaje
 const MOB=[
   {id:'m_mied',part:'hip',n:'Pochylenie miednicy',src:'csp',dose:'powoli, bez bólu',how:'Leżąc na plecach z ugiętymi kolanami napnij dół brzucha i dno miednicy, przechyl miednicę, spłaszczając plecy, i powoli wróć. Potem lekko wygnij plecy w drugą stronę i wróć do środka. Zatrzymaj się na chwilę w pozycji środkowej.'},
@@ -1615,7 +1615,7 @@ const MOB=[
   {id:'m_obrot',part:'flex',n:'Obrót szyi',src:'nhsflex',dose:'5 s, 3 razy na stronę',how:'Siedząc prosto, ramiona w dół, powoli obróć głowę w stronę ramienia, na ile wygodnie, zatrzymaj i wróć. Potem druga strona.'},
   {id:'m_szyja',part:'flex',n:'Rozciąganie szyi',src:'nhsflex',dose:'5 s, 3 razy na stronę',how:'Siedząc prosto, dłonią przytrzymaj przeciwne ramię w dół i powoli przechyl głowę w bok. Potem druga strona.'}];
 const MOB_PART={hip:'Biodra i miednica, leżąc',str:'Siła bioder i pośladków, przy krześle',flex:'Rozciąganie'};
-// ---------- Rozgrzewka w Treningu (plan rada/plany/2026-11-24-rozgrzewka-plan.md; mapa powiązań 59-62) ----------
+// ---------- Rozgrzewka w Treningu ----------
 // Opisy własnymi słowami stron źródłowych; dawka tylko tam, gdzie podaje ją źródło. short = tryb krótki (domyślny).
 const WARM_SRC={nhsw:{t:'NHS, rozgrzewka',u:'https://www.nhs.uk/live-well/exercise/how-to-warm-up-before-exercising/',map:59},
   borders:{t:'NHS Borders, rozejście mięśni brzucha',u:'https://www.rightdecisions.scot.nhs.uk/patient-information-leaflets/primary-community-services/physiotherapy/separation-of-the-abdominal-muscles-in-pregnancy-and-beyond',map:60},
@@ -1792,7 +1792,7 @@ function renderChallenge(){
 
 // ---------- UX: zwijane sekcje z zapamiętanym stanem ----------
 const OPEN_F=new Set(['zapisane']);
-// bare: bez wewnętrznego marginesu, gdy w środku są całe sekcje ekranu (T2b: Pomiary dnia, Więcej na dziś), żeby miały tę samą szerokość co bez zwinięcia
+// bare: bez wewnętrznego marginesu, gdy w środku są całe sekcje ekranu (Pomiary dnia, Więcej na dziś), żeby miały tę samą szerokość co bez zwinięcia
 function fold(id,title,inner,bare){return `<details class="fold" id="fold_${id}" data-fold="${id}"${OPEN_F.has(id)?' open':''}><summary>${title}</summary>${bare?inner:`<div style="padding:0 12px 12px">${inner}</div>`}</details>`}
 document.addEventListener('toggle',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.fold){t.open?OPEN_F.add(t.dataset.fold):OPEN_F.delete(t.dataset.fold);const nk={prb:'plan',wyjscie:'wyj'}[t.dataset.fold];if(t.open&&nk&&!(S.seenNew||{})[nk]){S.seenNew=Object.assign({},S.seenNew,{[nk]:true});save()}}},true);
 // toggle przychodzi w osobnym zadaniu po kliknięciu: stan sekcji zapisany już przy kliknięciu nagłówka, więc przerysowanie zaraz po nim jej nie zwija
@@ -1801,8 +1801,8 @@ document.addEventListener('click',e=>{const s=e.target&&e.target.closest&&e.targ
 
 // ---------- Kopia danych: eksport i import pliku (np. przez iCloud Drive) ----------
 const BK_SKIP=['imp','tab','introStep','sosStep','sosTrig','recipe','recipeBack','labSel'];
-// Kopia bez danych o zdrowiu: lista tego, co zostaje; każde nowe pole stanu jest domyślnie pomijane (rada 09.11.2026, kopia bez danych o zdrowiu)
-const BK_NH_KEEP=['zegOn','toastLen','tips','discreet','pet','prices','ord','shopDay','stores','promos','lite','unlock','unlockAt','unlockSnooze','pmLeft','vibr','petNames','focus','still','sez'];
+// Kopia bez danych o zdrowiu: lista tego, co zostaje; każde nowe pole stanu jest domyślnie pomijane
+const BK_NH_KEEP=['zegOn','trPlan','trHide','toastLen','tips','discreet','pet','prices','ord','shopDay','stores','promos','lite','unlock','unlockAt','unlockSnooze','pmLeft','vibr','petNames','focus','still','sez'];
 let BK_PENDING=null;
 function bkBuild(noHealth){let d=JSON.parse(JSON.stringify(S));BK_SKIP.forEach(k=>delete d[k]);if(d.kopia)delete d.kopia.token;if(d.knee){d.knee.tmpPain=null;d.knee.tmpCramp=null}if(noHealth){const o={};BK_NH_KEEP.forEach(k=>{if(k in d)o[k]=d[k]});d=o}return JSON.stringify({app:'talerz-i-trening',v:1,created:new Date().toISOString(),noHealth:!!noHealth,data:d})}
 function bkParse(text){try{const o=JSON.parse(text);if(!o||o.app!=='talerz-i-trening'||o.v!==1||!o.data||typeof o.data!=='object'||Array.isArray(o.data))return null;return o}catch(e){return null}}
@@ -1820,23 +1820,23 @@ function bkHtml(){
   h+=fold('bkpaste','albo wklej tekst kopii','<textarea id="bk_text" rows="3" aria-label="Tekst kopii" style="width:100%;font:inherit;border:1px solid var(--field);border-radius:10px;padding:8px;background:var(--bg);color:var(--ink)"></textarea><p><button class="btn ghost" data-bkpaste="1">Sprawdź kopię</button></p>');
   if(BK_PENDING)h+=`<div class="note warn"><b>Kopia z ${fmtDate(String(BK_PENDING.created||'').slice(0,10))}${BK_PENDING.noHealth?', tylko ustawienia i ceny':''}:</b> ${BK_PENDING.noHealth?'Wczytanie zmieni tylko ustawienia i ceny; Twoje dane w tym telefonie zostaną.':bkSummary(BK_PENDING.data)+'. Wczytanie zastąpi wszystkie dane w tym telefonie.'}<p><button class="btn" data-bkapply="1">${BK_PENDING.noHealth?'Wczytaj ustawienia':'Zastąp dane'}</button> <button class="btn ghost" data-bkcancel="1">Anuluj</button></p></div>`;
   h+='<p class="small muted">Plik nie jest zaszyfrowany i zawiera dane o zdrowiu: trzymaj go w prywatnym folderze.</p></div>';
-  return h+radaKopiaHtml();
+  return h+kopiaHtml();
 }
 document.addEventListener('change',e=>{const t=e.target;if(!t||t.id!=='bk_file'||!t.files||!t.files[0])return;const r=new FileReader();r.onload=()=>{const o=bkParse(String(r.result));if(!o){BK_PENDING=null;toast('To nie jest kopia tej aplikacji');return}BK_PENDING=o;render()};r.readAsText(t.files[0])});
 
 // ---------- Stan ----------
 const LS='talerz-trening-v1';
-const DEF={zegOn:false,zeg:[],zegSeen:[],petNames:1,focus:false,still:false,frame:{wrist:'',ankle:''},kg:'70',cm:'165',age:'35',sex:'K',goal:'66,5',touched:{},wizyta:{hp:'brak'},sygSeen:{},wizList:[],suppTake:[],goalWay:'proc',goalRule:null,waistGoal:'',sez:true,loc:'all',muscle:false,muscleAuto:true,muscleAutoLast:null,bmiCut:'auto',korekta:true,tab:'meals',
+const DEF={zegOn:false,zeg:[],zegSeen:[],trPlan:true,trHide:[],petNames:1,focus:false,still:false,frame:{wrist:'',ankle:''},kg:'70',cm:'165',age:'35',sex:'K',goal:'66,5',touched:{},wizyta:{hp:'brak'},sygSeen:{},wizList:[],suppTake:[],goalWay:'proc',goalRule:null,waistGoal:'',sez:true,loc:'all',muscle:false,muscleAuto:true,muscleAutoLast:null,bmiCut:'auto',korekta:true,tab:'meals',
   f:{type:'obiad',chips:{},tags:{},minP:0,maxK:1000,maxC:130,carb:'auto',portion:1,sort:'p',noeq:[]},
   tr:{wmin:'',wk:'',cat:'silownia',opt:{silownia:'nogi',plywanie:'kraul1',inne:'nordic'},bMode:'marsz',speed:'5',grade:'3',sMode:'w',watts:'100',sClass:'spin',min:'45'},
   days:{},swaps:{},cel:null,modeKeep:'',mob:{done:{}},plan:{items:[],done:{}},insole:{days:{},pain:{}},gut:{},tmpPlan:{n:'',dose:'',days:[1,2,3,4,5,6,0]},hab:{},urges:{},meas:{},labs:[],labSel:'tsh',onb:false,introStep:0,reviews:{},pet:null,lite:false,unlock:[],unlockAt:'',unlockSnooze:'',body:false,once:false,toastLen:'std',pmLeft:false,vibr:true,ord:{dish:'sushi',sushi:12,kurczak:5,tofu:'1',alt:false,add:{}},prof:{cond:{},pill:''},tips:{},pain:{},cardsOk:{},discreet:false,consent:null,kopia:null,visit:null,petSeen:[],petCeleb:null,krok:null,guide:{hidden:false,dataOk:false,seenPet:false},legs:{},lip:false,mode:'redukcja',maintRef:0,maintSince:'',knee:{start:'',sessions:[],morning:{},days:[2,4,6],tmpPain:null,tmpCramp:null},wi:{snack:0,steps:0,train:0},chMode:'wspolpraca',bkNoHealth:false,lastBackup:'',prices:{twarog:{p:'',g:'250'},jajka:{p:'',g:'600'},skyr:{p:'',g:'150'},kurczak:{p:'',g:'1000'},soczewica:{p:'',g:'400'},tunczyk:{p:'',g:'120'},tofu:{p:'',g:'180'},wpc:{p:'',g:'700'}},shopDay:null,stores:[],promos:[],sosStep:'trig',sosTrig:'',ifthen:'Jeśli w pracy czuję stres i ochotę na przekąskę, to najpierw piję herbatę i wychodzę na 5 minut, a potem, jeśli dalej chcę, jem przygotowaną przekąskę białkową.'};
 function clone(o){return JSON.parse(JSON.stringify(o))}
 function merge(a,b){for(const k in b){if(b[k]&&typeof b[k]==='object'&&!Array.isArray(b[k])&&a[k]&&typeof a[k]==='object'&&!Array.isArray(a[k]))merge(a[k],b[k]);else a[k]=b[k];}return a}
-// Wartości startowe (rada/2026-11-09_wartosci-startowe): punkt startowy do ustawiania przyciskami, zależny od płci; to założenie
+// Wartości startowe: punkt startowy do ustawiania przyciskami, zależny od płci; to założenie
 // aplikacji, nie średnia (GUS 2019 podaje dla dorosłych tylko rozkład BMI). Cel startowy: 5% mniej niż waga (NHLBI: 5-10% w ok. 6 miesięcy).
 // Nieustawione wartości nie są potwierdzonymi danymi: podpis „wartość startowa”, krok „Sprawdź swoje dane” niezaliczony.
 const START={K:{kg:70,cm:165,age:35},M:{kg:85,cm:178,age:35}},START_K=['kg','cm','age','goal'];
-// Wartości typowe w Polsce (U2a, mapa powiązań 67): waga = mediana BMI × wzrost²; BMI z Eurostat EHIS 2019 (hlth_ehis_bm1u, Polska) według płci,
+// Wartości typowe w Polsce: waga = mediana BMI × wzrost²; BMI z Eurostat EHIS 2019 (hlth_ehis_bm1u, Polska) według płci,
 // grupy wieku (18-24 … 75+) i stopnia urbanizacji (ogółem, miasto, miasteczko, wieś); mediany z interpolacji odsetków w przedziałach (reguła aplikacji).
 // Talia: WOBASZ II (Stepaniak i in. 2016), mediana dla płci. „Typowe” nie znaczy „zdrowe”: mediany są w nadwadze.
 const AGE_G=[18,25,35,45,55,65,75];
@@ -1857,7 +1857,7 @@ const goalOf=p=>Math.round(num(S.kg)*(1-p/100)*2)/2;
 function goalPctHtml(){if(S.mode!=='redukcja')return '';return '<div class="chips">'+[5,7,10].map(p=>{const on=Math.abs(num(S.goal)-goalOf(p))<0.01;return `<button class="chip${on?' inc':''}" data-goalpct="${p}" aria-pressed="${on}">${p}% mniej</button>`}).join('')+'</div>'+srcHtml(['nhlbi','dpp'])}
 // Gotowe wartości kalorii przy szacunku (NN/g: wartości domyślne zmniejszają wysiłek); wpis zostaje
 const kcalChips=id=>'<div class="chips quick">'+[100,200,300,500].map(v=>`<button class="chip" data-kcalset="${id}:${v}">${v} kcal</button>`).join('')+'</div>';
-// Cel z BMI i składu ciała (rada/2026-11-09_cel-bmi-sklad-ciala): trzy drogi celu; progi BMI WHO (25, 30) albo NHS (23, 27,5),
+// Cel z BMI i składu ciała: trzy drogi celu; progi BMI WHO (25, 30) albo NHS (23, 27,5),
 // automatycznie z regionu telefonu; najniższa śmiertelność przy BMI 20-25, zależnie od wieku 22/23/24 (Lancet 2016); talia poniżej połowy wzrostu (NHS)
 const BMI_LOW=['IN','PK','BD','LK','NP','BT','MV','AF','CN','HK','MO','TW','JP','KR','KP','MN','SG','MY','TH','VN','PH','ID','KH','LA','MM','BN','TL','SA','AE','QA','KW','BH','OM','YE','IR','IQ','JO','LB','SY','PS','IL','EG','NG','GH','KE','ET','ZA','SN','CI','CM','UG','TZ','JM','TT','BB','HT'];
 function bmiCutFor(lang){const r=(String(lang||'').split(/[-_]/)[1]||'').toUpperCase();return BMI_LOW.includes(r)?'nhs':'who'}
@@ -1865,7 +1865,7 @@ function bmiCut(){return S.bmiCut==='who'||S.bmiCut==='nhs'?S.bmiCut:bmiCutFor(t
 const bmiOf=kg=>num(kg)/Math.pow((num(S.cm)||165)/100,2);
 function bmiCat(b){const n=bmiCut()==='nhs',[o,ob]=n?[23,27.5]:[25,30];return b<18.5?'niedowaga':b<o?'norma':b<ob?'nadwaga':'otyłość'}
 const fmt2=x=>(Math.round(x*100)/100).toFixed(2).replace('.',',');
-// Talia do wzrostu (L13): w odległości do 0,01 od progu 0,5 trzy miejsca, żeby 0,497 nie wyglądało jak 0,50
+// Talia do wzrostu: w odległości do 0,01 od progu 0,5 trzy miejsca, żeby 0,497 nie wyglądało jak 0,50
 const whtrFmt=x=>Math.abs(x-0.5)<0.01?(Math.round(x*1000)/1000).toFixed(3).replace('.',','):fmt2(x);
 function lastM(key){const k=Object.keys(S.meas||{}).filter(x=>num(S.meas[x][key])>0).sort().pop();return k?num(S.meas[k][key]):0}
 const lastWaist=()=>lastM('waist');
@@ -1873,7 +1873,7 @@ function wskTxt(){const b=bmiOf(S.kg),w=lastWaist();return `BMI ${fmt1(b)}: ${bm
 // Skład ciała z wagi BIA: FFMI z medianą odniesienia (Schutz 2002, 5635 osób), tłuszcz % jako trend, bo uznanych zakresów brak (Gallagher 2000)
 function bodyCompTxt(){const ffm=lastM('ffm'),fat=lastM('fat');if(!ffm&&!fat)return '';const h2=Math.pow((num(S.cm)||165)/100,2);
   return (ffm?` FFMI ${fmt1(ffm/h2)} (beztłuszczowa masa ciała na m²; mediana w wieku 18-34 lat: ${S.sex==='M'?'18,9 u mężczyzn':'15,4 u kobiet'}).`:'')+(fat?` Tłuszcz ${fmt1(fat)}%: pokazujemy jako trend, bo uznanych zakresów procentu tłuszczu brak.`:'')+srcHtml(['schutz','gallagher'])}
-// L17: w redukcji cel musi być niższy niż waga; komunikat przy celu z dwiema drogami
+// W redukcji cel musi być niższy niż waga; komunikat przy celu z dwiema drogami
 function goalErrHtml(){if(S.mode!=='redukcja')return '';const w=num(S.kg),g=num(S.goal);if(!(w>0)||!(g>0)||g<w)return '';return `<div class="note"><b>${g>w?'Cel wyższy niż waga':'Cel równy wadze'}.</b> W redukcji cel jest niższy niż obecna waga. Popraw cel albo wybierz utrzymanie.<p><button class="btn ghost" data-mode="utrzymanie">Przejdź na utrzymanie</button></p></div>`}
 function goalWayHtml(){if(S.mode!=='redukcja')return '';const w=S.goalWay||'proc',h2=Math.pow((num(S.cm)||165)/100,2);
   let h='<p style="margin:12px 4px 4px"><b>Jak ustalić cel?</b></p>'+seg([['proc','5-10% mniej'],['bmi','Zdrowe BMI'],['talia','Obwód talii']],w,'goalway','','Sposób ustalenia celu');
@@ -1885,7 +1885,7 @@ function goalWayHtml(){if(S.mode!=='redukcja')return '';const w=S.goalWay||'proc
   const prog=lw?`Ostatni pomiar: ${fmt1(lw)} cm, talia do wzrostu ${whtrFmt(lw/c)}. `+(lw<=t?(wg?'Cel osiągnięty. ':''):`${wg?'Do Twojego celu':'Do progu zdrowia'}: ${fmt1(lw-t)} cm. `)+(wg&&lw<c/2&&lw>wg?`Próg zdrowia (${fmt(c/2)} cm) już za Tobą. `:''):'Talię wpiszesz wyżej, w wierszu Talia. ';
   return h+`<div class="note">Próg zdrowia: talia poniżej ${fmt(c/2)} cm (połowa wzrostu). ${wg?`Twój cel: ${fmt(wg)} cm.`:'Twój cel: próg zdrowia; niższy ustawisz wyżej, w wierszu Twój cel talii.'}${nw} ${prog}Waga docelowa jest tu opcjonalna: postęp pokaże talia.</div>`
     +whyFold('celtalii',`<p>Talia do wzrostu 0,4-0,49 to zakres zdrowy, od 0,5 rośnie ryzyko (BHF za NICE). Dlatego własny cel jest między 0,4 a 0,5 wzrostu: przy Twoim wzroście od ${b.lo} do ${b.hi} cm. Poniżej 0,4 źródło nic nie mówi, więc Miara niżej nie schodzi.</p>`+srcHtml('bhfw'))+srcHtml('nhsob')}
-// U2b „Plan na teraz” i „Gdy coś nie idzie” (makieta v13, 27.11.2026; mapa powiązań 52, 64-66, 68-72). Bez planu przy błędnym celu (komunikat celu wystarczy).
+// „Plan na teraz” i „Gdy coś nie idzie”. Bez planu przy błędnym celu (komunikat celu wystarczy).
 // Glikogen i woda (Shiose 2016) pominięte: brak wiersza w mapie, przegląd z 2022 (PMID 36615811) nazywa związek niejasnym.
 function planNowHtml(){if(goalErrHtml())return '';
   const c=num(S.cm)||165,lw=lastWaist(),wa=lw||typWaist(),sn=S.seenNew||{},L=[];let mv=false;
@@ -1910,11 +1910,11 @@ function muscleRec(){const ffm=lastM('ffm'),cm=num(S.cm);if(!(ffm>0)||!(cm>0)||i
 // Automat (S.muscleAuto, domyślnie włączony): „Dużo mięśni” idzie za zaleceniem; ręczna zmiana przełącznika go wyłącza.
 // Działa tylko przy zmianie zalecenia względem ostatnio zastosowanego (S.muscleAutoLast): −/+ wokół mediany nie powtarza komunikatu
 // i nie nadpisuje sposobu celu wybranego ręcznie. Zwraca komunikat ('' bez zmiany); import i kopia dokładają go do własnego komunikatu.
-// Potencjał mięśniowy (rada 18.11.2026): pułap FFMI 25 z korektą wzrostu (Kouri 1995, PMID 7496846) i wzór Butta ze źródła wtórnego (nadgarstek, kostka, tłuszcz); tylko mężczyźni, wzrost spoza wartości startowej
+// Potencjał mięśniowy: pułap FFMI 25 z korektą wzrostu (Kouri 1995, PMID 7496846) i wzór Butta ze źródła wtórnego (nadgarstek, kostka, tłuszcz); tylko mężczyźni, wzrost spoza wartości startowej
 function potKouri(){const ffm=lastM('ffm'),cm=num(S.cm);if(S.sex!=='M'||!(ffm>0)||!(cm>0)||isStart('cm'))return null;const h=cm/100,h2=h*h,ffmi=ffm/h2,adj=6.3*(1.8-h),cap=25,ffmCap=(cap-adj)*h2;return {ffm,ffmi,ffmiN:ffmi+adj,cap,ffmCap,gap:Math.max(0,ffmCap-ffm),pct:100*ffm/ffmCap}}
 function potButt(){const ffm=lastM('ffm'),cm=num(S.cm),w=num((S.frame||{}).wrist),a=num((S.frame||{}).ankle),f=lastM('fat');if(S.sex!=='M'||!(ffm>0)||!(cm>0)||isStart('cm')||!(w>0)||!(a>0)||!(f>0))return null;const m=Math.pow(cm,1.5)*(Math.sqrt(w)/322.4+Math.sqrt(a)/241.9)*(f/224+1);return {m,m95:0.95*m,gap:Math.max(0,m-ffm),gap95:Math.max(0,0.95*m-ffm),pct:100*ffm/m,f}}
 function potDate(key){const d=Object.keys(S.meas||{}).filter(x=>num(S.meas[x][key])>0).sort().pop();return d?fmtDate(d):''}
-// Karta „Potencjał mięśniowy” (rada 18.11.2026): oś FFM w kg z markerami; pułap to granica z badań, nie cel. Liczby także w liście tekstowej pod osią.
+// Karta „Potencjał mięśniowy”: oś FFM w kg z markerami; pułap to granica z badań, nie cel. Liczby także w liście tekstowej pod osią.
 function potHtml(){const ffm=lastM('ffm');if(!(ffm>0))return '';
   const head='<section id="potencjal"><h3>Potencjał mięśniowy</h3>',E='</section>';
   if(S.sex!=='M')return head+'<div class="panel"><p class="small muted" style="padding:8px 16px;margin:0">Oba modele (pułap FFMI i wzór Butta) opisano tylko u mężczyzn, więc ich tu nie liczę. Sprawdź swoje FFMI wobec mediany: przełącznik „Dużo mięśni” w Ustawieniach.</p></div>'+E;
@@ -1941,7 +1941,7 @@ function potHtml(){const ffm=lastM('ffm');if(!(ffm>0))return '';
   const over=k.gap===0||(b&&b.gap===0)?' Powyżej pułapu z badania: sprawdź pomiar lub zapytaj specjalistę.':'';const note=`<p class="small muted">Pułap to górna granica z badań, nie cel. Wiele osób łączy siłę z wytrzymałością i świadomie zostaje poniżej. Twoje FFMI: ${fmt1(k.ffmi)} kg/m², z korektą wzrostu ${fmt1(k.ffmiN)}. Masa beztłuszczowa z pomiaru z ${dF}${b&&dT?`, tłuszcz (${fmt1(b.f)}%) z ${dT}`:''}. Liczby są szacunkiem z badań na wybranych grupach, nie wynikiem dla Ciebie.${over}</p>`;
   const bh=b?'<p class="small muted">Wzór Butta pochodzi ze źródła wtórnego: wzór przepisany przez kalkulator, strona autora niedostępna.</p>':'<p class="small muted">Wpisz nadgarstek i kostkę w Pomiarach dnia, w obwodach, a Miara doliczy też wzór Butta.</p>';
   return head+'<div class="panel" style="padding:12px 16px">'+g+ul+note+bh+srcHtml(b?['kouri','butt']:['kouri'])+'</div>'+E}
-// Sprawność (rada 18.11.2026): VO2max z zegarka albo szacunek Uth 2004 (PMID 14624296): 15,3 x HRmax / HRspoczynkowe, SEE około 4,5% przy zmierzonym HRmax i 7,8% przy HRmax z wieku;
+// Sprawność: VO2max z zegarka albo szacunek Uth 2004 (PMID 14624296): 15,3 x HRmax / HRspoczynkowe, SEE około 4,5% przy zmierzonym HRmax i 7,8% przy HRmax z wieku;
 // HRmax z wieku: 208 - 0,7 x wiek (Tanaka 2001); 1 MET = 3,5 ml/kg/min (Jetté 1990); progi 7,9 i 10,9 MET z metaanalizy Kodama 2009 (PMID 19454641)
 function fitNow(){const ds=Object.keys(S.meas||{}).sort(),last=key=>{const d=ds.filter(x=>num(S.meas[x][key])>0).pop();return d?{d,v:num(S.meas[d][key])}:null};
   const z=last('vo2');let vo2,src,date,hs=null;
@@ -1959,7 +1959,7 @@ function fitHtml(){const head='<section id="sprawnosc"><h3>Sprawność</h3>',E='
     p+=`<p class="small muted">To szacunek, nie pomiar. ${mx} Badanie objęło tylko wytrenowanych mężczyzn, więc wzór jest sprawdzony tylko u nich.${S.sex!=='M'?' Dlatego wynik jest u Ciebie mniej pewny.':''} Wpisz VO2max z zegarka, a Miara użyje go zamiast szacunku.</p>`}
   p+=`<p class="small muted">Z wpisu z ${fmtDate(r.date)}.</p>`;
   return head+'<div class="panel" style="padding:12px 16px">'+p+srcHtml(est?['uth','tanaka','jette','kodama']:['jette','kodama'])+'</div>'+E}
-// L2 (27.11.2026): automat wyłączony do czasu źródła z centylami FFMI; FFMI zostaje jako informacja, przełącznik ręczny działa
+// Automat wyłączony do czasu źródła z centylami FFMI; FFMI zostaje jako informacja, przełącznik ręczny działa
 const MUSCLE_AUTO=false;
 function muscleSync(){const r=muscleRec();if(!MUSCLE_AUTO||S.muscleAuto===false||!r||S.muscleAutoLast===r.above)return '';S.muscleAutoLast=r.above;if(!!S.muscle===r.above)return '';S.muscle=r.above;
   if(r.above){S.goalWay='talia';return 'Masa beztłuszczowa powyżej mediany: włączono „Dużo mięśni”, cel liczony z talii. Zmienisz to w Ustawieniach.'}
@@ -1979,7 +1979,7 @@ function muscleHtml(){const r=muscleRec(),on=!!S.muscle,a=num(S.age);
   return h+srcHtml(['schutz'])+'</div></div>'}
 function goalHint(){return S.mode!=='redukcja'||!isStart('goal')?'':'<p class="small muted">Cel startowy: 5% mniej niż obecna waga. Specjaliści zalecają na początek 5-10% w około 6 miesięcy; ustaw własny albo wybierz niżej.</p>'}
 function fixTouched(o){if(o&&!o.touched)o.touched={kg:true,cm:true,age:true,goal:true};return o}
-// S.goalRule = {pct} albo {bmi}: cel pochodny z wagi i wzrostu (L15, 27.11.2026); ręczna zmiana celu usuwa regułę
+// S.goalRule = {pct} albo {bmi}: cel pochodny z wagi i wzrostu (27.11.2026); ręczna zmiana celu usuwa regułę
 function goalOfRule(r){return r.pct?goalOf(r.pct):Math.round(r.bmi*Math.pow((num(S.cm)||165)/100,2)*2)/2}
 function startSync(){const b=START[S.sex]||START.K;['cm','age'].forEach(k=>{if(isStart(k))S[k]=String(b[k])});if(isStart('kg'))S.kg=stpFmt(typKg(),.1);if(isStart('goal'))S.goal=stpFmt(lowBmi()?num(S.kg):Math.round(num(S.kg)*0.95*2)/2,.5);else if(S.goalRule&&(S.goalRule.pct||S.goalRule.bmi))S.goal=stpFmt(goalOfRule(S.goalRule),.5)}
 // Rodzaj zwierzaka z kopii: tylko znane gatunki (stare kaczka zostaje kaczuszką), nieznany to gąska
@@ -2075,7 +2075,7 @@ function rmr(){return bmrMeasured()||(10*kg()+6.25*(num(S.cm)||165)-5*(num(S.age
 function baseH(){return S.korekta?rmr()/24:kg()}
 function todayKey(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function day(){const k=selKey();if(!S.days[k])S.days[k]=[];return S.days[k]}
-// W4 wariant C (makieta miara-tydzien-k1.html, wybór 02.12.2026): przycisk z datą w karcie wyniku otwiera arkusz z tygodniem i miesiącem.
+// Przycisk z datą w karcie wyniku otwiera arkusz z tygodniem i miesiącem.
 // Tryb innego dnia: wszystko, co dodasz, trafia do wybranego dnia; stan tylko w pamięci (po ponownym otwarciu znowu dziś).
 // Granica 56 dni: wpisy starsze niż 60 dni są usuwane przy starcie, więc starszego dnia nie da się uzupełnić.
 var DSEL=null,CAL=null,MEDIT=null;const DSEL_MAX=56;
@@ -2111,7 +2111,7 @@ function dayPts(k){const h=(S.hab&&S.hab[k])||{},ents=S.days[k]||[];return HABIT
 function weekPts(){const d=new Date(),dow=(d.getDay()+6)%7;let s=0;for(let i=0;i<=dow;i++){const x=new Date(d);x.setDate(d.getDate()-i);s+=dayPts(keyOf(x))}return s}
 function level(p){let l=LEVELS[0];for(const x of LEVELS)if(p>=x[0])l=x;return l}
 // Wskazówki pierwszego wejścia: jedna na ekran, raz, do „Rozumiem”
-// Z15 (plan wyglądu 01.12.2026): jedno zdanie, najwyżej 12 słów; szczegóły w Pomocy
+// Jedno zdanie wskazówki: jedno zdanie, najwyżej 12 słów; szczegóły w Pomocy
 const TIPS={day:'Tu widzisz, ile zostało na dziś i co zrobić dalej.',
   meals:'Przy daniu, które jesz, naciśnij Zjem.',
   train:'Wpisz czas i kalorie z zegarka albo wybierz rodzaj treningu.',
@@ -2161,7 +2161,7 @@ function macros(m,cm,por,adj){
   const items=m.ing.map(([id,g,isC])=>{const gg=g*(isC?cm:1)*por*((adj&&adj[id])||1),i=ING[ingNow(id)];k+=i.k*gg/100;p+=i.p*gg/100;f+=i.f*gg/100;c+=i.c*gg/100;if(typeof i.fib==='number')fib+=i.fib*gg/100;else fibNA=true;return {n:ingName(id),g:gg,isC:!!isC}});
   return {k,p,f,c,fib,fibNA,items};
 }
-// ---------- Dopasuj danie (P1, makieta zaakceptowana 26.11.2026; plan rada/plany/2026-11-27-wdrozenie-posilki-trening-plan.md) ----------
+// ---------- Dopasuj danie ----------
 // Dopasowanie to mnożniki gramów składników (1 = przepis, zakres 0,5-2): S.adj[dzień][danie] tylko na ten dzień, S.ver[danie] „Twoja wersja” na kolejne dni.
 // Dźwignie (reguła aplikacji): białko: składnik z największym udziałem białka; tłuszcz i węglowodany: największy udział z pominięciem dźwigni białka
 // i węglowodanów (żeby suwaki nie ruszały tego samego składnika); dźwignią tłuszczu tylko składnik tłusty (co najmniej 10 g tłuszczu na 100 g), bez niego suwaka tłuszczu nie ma (f = null). Węglowodany najpierw porcja z przepisu.
@@ -2177,12 +2177,12 @@ function dopShift(m,adj,mac,d,cm,por){const id=dopLevers(m)[mac];if(!id)return n
 function dopLighter(m,adj,cm,por){const L=dopLevers(m),o=Object.assign({},adj);let need=100;
   [L.c,L.f].filter(Boolean).forEach(id=>{if(need<=0)return;const b=dopBase(m,id,cm,por),per=ING[id].k/100,f0=o[id]||1,f=dopClamp(b,b*f0-need/per);need-=(f0-f)*b*per;o[id]=f});return o}
 function dopOf(id){const a=((S.adj||{})[todayKey()]||{})[id]||(S.ver||{})[id];return a&&Object.keys(a).length?a:null}
-// Wpisy „tylko dziś” starsze niż 7 dni są zbędne (rada 27.11.2026)
+// Wpisy „tylko dziś” starsze niż 7 dni są zbędne
 function dopPrune(){if(!S.adj)return;const lim=nAgo(7);Object.keys(S.adj).forEach(k=>{if(k<lim)delete S.adj[k]})}
 // Makro jednym wierszem: skróty widoczne, pełne słowa dla czytnika ekranu
 function fibG(x){return `${fmt(x.fib)}${x.fibNA?'+':''} g`}
-// Makra W6 (krok 9a, 26.11.2026): litera i liczba na jasnym tle koloru makra z kreską 2 px, „g” raz po błonniku; czytnik ekranu dostaje pełne słowa z jednostką
-// pw: białko jest powodem polecenia przy redukcji (co najmniej 30 g w porcji: reguła aplikacji; białko a sytość i mięśnie: Leidy i in. 2015, mapa 13)
+// Makra (26.11.2026): litera i liczba na jasnym tle koloru makra z kreską 2 px, „g” raz po błonniku; czytnik ekranu dostaje pełne słowa z jednostką
+// pw: białko jest powodem polecenia przy redukcji (co najmniej 30 g w porcji: reguła aplikacji; białko a sytość i mięśnie: Leidy i in. 2015)
 function macChips(x,pw){const c=(l,v,t,g)=>`<span class="mc${pw&&l==='B'?' pw':''}" style="--c:var(--${t})">${l}\u00a0<b>${v}</b>${g?'\u00a0g':''}</span>`;
   return `<span class="mml"><span aria-hidden="true">${c('B',fmt(x.p),'mB')}${c('T',fmt(x.f),'mT')}${c('W',fmt(x.c),'mW')}${c('Bł',fmt(x.fib)+(x.fibNA?'+':''),'mBl',1)}</span><span class="sr">białko ${fmt(x.p)} g${pw?' (powód polecenia: białko przy redukcji)':''}, tłuszcz ${fmt(x.f)} g, węglowodany ${fmt(x.c)} g, błonnik ${x.fibNA?'co najmniej ':''}${fmt(x.fib)} g</span></span>`}
 // Pasek proporcji kalorii z makr w kolorach makr, odstęp 2 px między odcinkami
@@ -2190,20 +2190,20 @@ function propBar(x,st){const tot=x.p*4+x.f*9+x.c*4||1;return `<div class="bar mb
 const FIBE=x=>({fib:x.fib,...(x.fibNA?{fibNA:1}:{})});
 const CHIPS=[...new Set(Object.values(ING).map(i=>i.chip).filter(Boolean))];
 function chipsOf(m){return new Set(m.ing.map(x=>ING[x[0]].chip).filter(Boolean))}
-// Rodzaj dania (makieta miara-posilki-filtry.html, 29.11.2026): z głównego źródła białka w składnikach. Mięso i ryba przed oznaczeniem „Słodkie”,
+// Rodzaj dania: z głównego źródła białka w składnikach. Mięso i ryba przed oznaczeniem „Słodkie”,
 // potem grupa z największą ilością białka (jajka, nabiał, reszta = roślinne). Reguła aplikacji
 const KAT=[['drob','Drób'],['mieso','Mięso'],['ryba','Ryba'],['jajka','Jajka'],['nabial','Nabiał'],['roslinne','Roślinne'],['slodkie','Na słodko']];
 const KAT_G={kurczak_piers:'drob',kurczak_udko:'drob',indyk_piers:'drob',indyk_miel:'drob',dorsz:'ryba',losos:'ryba',losos_wedz:'ryba',makrela:'ryba',tunczyk:'ryba',jajko:'jajka',twarog:'nabial',skyr:'nabial',jogurt:'nabial',mleko:'nabial',serek_wiejski:'nabial',feta:'nabial',mozzarella:'nabial',ser_zolty:'nabial',szynka_dojrz:'mieso',szynka_ind:'drob',parmezan:'nabial',halloumi:'nabial',krewetki:'ryba',pstrag:'ryba',wolowina:'mieso'};
 function katOf(m){const p={drob:0,mieso:0,ryba:0,jajka:0,nabial:0,roslinne:0};m.ing.forEach(([k,g])=>{p[KAT_G[k]||'roslinne']+=g*ING[k].p/100});
   if(p.drob+p.mieso+p.ryba>0)return ['drob','mieso','ryba'].reduce((b,k)=>p[k]>p[b]?k:b,'drob');if(m.sw)return 'slodkie';return ['jajka','nabial','roslinne'].reduce((b,k)=>p[k]>p[b]?k:b,'jajka')}
-// Forma dania (makieta miara-posilki-forma.html, 30.11.2026): zapisana przy daniu (pole fo, '' = świadomie bez formy), nie zgadywana z nazwy.
+// Forma dania: zapisana przy daniu (pole fo, '' = świadomie bez formy), nie zgadywana z nazwy.
 // W grupie Rodzaj forma pokazuje się tylko przy porze, w której ma co najmniej FORMA_MIN dań (reguła aplikacji: bez kafelków prowadzących do 1-2 dań).
 const FORMY=[['salatka','Sałatki'],['owsianka','Owsianki'],['omlet','Omlety'],['kanapka','Kanapki'],['jednogarnkowe','Jednogarnkowe'],['koktajl','Koktajle'],['zupa','Zupy'],['makaron','Makarony']],FORMA_MIN=5;
 function formName(k){const x=FORMY.find(y=>y[0]===k);return x?x[1]:''}
 function formyPory(t){return FORMY.filter(([k])=>MEALS.filter(m=>!m.q&&(t==='all'||m.t===t)&&m.fo===k).length>=FORMA_MIN)}
 function katName(k){const x=KAT.find(y=>y[0]===k);return x?x[1]:''}
-// Oznaczenia przepisów liczone z reguł (rada/2026-11-06_oznaczenia-przepisow); tylko oznaczenia pozytywne
-// „Dla mnie”: zasady jedzenia z profilu; dziś tylko IO ma regułę dla składu dań, reszta schorzeń nie (rada/2026-11-06_posilki-dla-mnie)
+// Oznaczenia przepisów liczone z reguł; tylko oznaczenia pozytywne
+// „Dla mnie”: zasady jedzenia z profilu; dziś tylko IO ma regułę dla składu dań, reszta schorzeń nie
 function forMe(){return !!((S.prof||{}).cond||{}).io&&S.f.forme!==false}
 function forMeHtml(){const c=(S.prof||{}).cond||{};if(!Object.values(c).some(Boolean))return '';
   if(!c.io)return '<p class="small muted" style="margin:4px 8px">Twój profil nie zmienia doboru dań: dla Hashimoto, migreny i lipodemii nie ma diety z dowodami. Liczą się regularne posiłki i cały plan; soję przy Hashimoto oznaczamy.</p>';
@@ -2214,21 +2214,21 @@ function mealTags(m,x){const t=[];if(m.sw)t.push(['Słodkie','danie na słodko, 
   const fr=x.k>0?x.fib/x.k*100:0;if(fr>=3)t.push(['Dużo błonnika','co najmniej 3 g błonnika na 100 kcal (próg UE dla wysokiej zawartości)']);else if(fr>=1.5)t.push(['Źródło błonnika','co najmniej 1,5 g błonnika na 100 kcal (próg UE dla źródła błonnika)']);
   if(((S.prof||{}).cond||{}).gut&&m.ing.some(i=>i[0]==='kiwi'))t.push(['Kiwi','kiwi przy zaparciach: w badaniach 2-3 sztuki dziennie przez co najmniej 4 tygodnie (BDA 2025)']);
   if(((S.prof||{}).cond||{}).hashi&&m.ing.some(i=>i[0]==='tofu'))t.push(['Soja: odstęp od leku','soja może zmniejszać wchłanianie lewotyroksyny (opisy przypadków, wytyczne ATA)']);return t}
-// Polecanie (P4b): IO 3 (reguła Przy IO), jelita 2 (dużo błonnika albo kiwi, mapa 25), redukcja 2 (białko 30+ g, mapa 13), błonnik 1 (mapa 29-30); powody w kolejności: problem, cel, błonnik. Wagi: reguła aplikacji
+// Polecanie: IO 3 (reguła Przy IO), jelita 2 (dużo błonnika albo kiwi), redukcja 2 (białko 30+ g), błonnik 1; powody w kolejności: problem, cel, błonnik. Wagi: reguła aplikacji
 function recOf(m,x){const c=(S.prof||{}).cond||{},fr=x.k>0?x.fib/x.k*100:0,r=[];
   if(c.io&&ioFit(m,x))r.push(['Przy IO',3]);if(c.gut&&(fr>=3||m.ing.some(i=>i[0]==='kiwi')))r.push([fr>=3?'Dużo błonnika':'Kiwi',2]);
   if(S.mode==='redukcja'&&x.p>=30)r.push(['Białko 30+ g',2]);if(fr>=3&&!r.some(y=>y[0]==='Dużo błonnika'))r.push(['Dużo błonnika',1]);
   return {s:r.reduce((a,y)=>a+y[1],0),why:r.map(y=>y[0])}}
 // Polecane na górze według punktów (stabilnie: przy remisie kolejność sortowania listy), potem pozostałe
-// Punkty pozycji listy: rodzina liczy się najlepszym wariantem, żeby wybór wariantu nie przesuwał karty (Z12)
+// Punkty pozycji listy: rodzina liczy się najlepszym wariantem, żeby wybór wariantu nie przesuwał karty (stabilny układ)
 function recScore(o){return o.vs?Math.max(...o.vs.map(v=>recOf(v.m,v.x).s)):recOf(o.m,o.x).s}
 function recSort(L){const sc=new Map(L.map(o=>[o,recScore(o)]));return L.filter(o=>sc.get(o)>0).sort((a,b)=>sc.get(b)-sc.get(a)).concat(L.filter(o=>!sc.get(o)))}
 function tagsHtml(m,x){const W=new Set(recOf(m,x).why);return mealTags(m,x).filter(t=>t[0]!=='Słodkie').map(([l,w])=>`<span class="msep"><span aria-hidden="true"> | </span><span class="sr">, </span></span><span class="mtag${W.has(l)?' pw':''}" title="${w}">${l}</span>`).join('')}
-// ---------- P3 dania z planów F1 (makieta „Dania z wariantami” v6, 27.11.2026): filtr sprzętu, szybkie dania, główne składniki ----------
+// ---------- dania z planów: filtr sprzętu, szybkie dania, główne składniki ----------
 // [klucz filtra, etykieta, znacznik z eqOf]; blender poza filtrem
 const EQF=[['plyta','Płyta','płyta'],['piekarnik','Piekarnik','piekarnik'],['mikro','Mikrofala','mikrofala'],['zimne','Na zimno','bez gotowania']];
 function eqOk(m){const no=S.f.noeq||[];return !EQF.some(([k,,e])=>no.includes(k)&&eqOf(m).includes(e))}
-// Szybkie dania z produktów z jednego sklepu: nazwa sekcji zależna od pory (decyzja właściciela 26.11.2026)
+// Szybkie dania z produktów z jednego sklepu: nazwa sekcji zależna od pory
 const QUICK_N={rano:'W drodze do pracy',dzien:'Na szybko w przerwie',wieczor:'W drodze do domu',weekend:'Na szybko ze sklepu'};
 function quickSlot(d){const w=d.getDay(),h=d.getHours();return w===0||w===6?'weekend':h<10?'rano':h<16?'dzien':'wieczor'}
 function quickList(){const sl=quickSlot(new Date());return MEALS.filter(m=>m.q&&m.q.includes(sl))}
@@ -2237,7 +2237,7 @@ function eqHidden(){return filtered({noEq:1}).length-filtered().length+quickList
 function mainIng(m){const L=m.ing.filter(x=>x[1]>=15).map(([id,g])=>({id,g:ING[id].g,s:ING[id].s,gr:g,kc:ING[id].k*g/100})).sort((a,b)=>b.kc-a.kc),top=L.slice(0,3);
   if(!top.some(x=>x.g==='v')){const v=L.filter(x=>x.g==='v'&&x.gr>=50).sort((a,b)=>b.gr-a.gr)[0];if(v)top.push(v)}return top.map(({id,g,s})=>({id,g,s}))}
 const GL_C={p:'mB',c:'mW',f:'mT',v:'mBl'},GL_N={p:'białko',c:'węglowodany',f:'tłuszcz',v:'warzywa i owoce'};
-// Na liście (Z10): tylko gdy nazwa dania nie wymienia wszystkich głównych składników (porównanie po pierwszych 4 literach)
+// Na liście (scalone elementy): tylko gdy nazwa dania nie wymienia wszystkich głównych składników (porównanie po pierwszych 4 literach)
 function glNeed(m){const n=m.n.toLowerCase();return mainIng(m).some(x=>!n.includes(x.s.toLowerCase().slice(0,4)))}
 // nm: widoczna nazwa; składnik już w niej wymieniony nie powtarza się w kolorowych etykietach (czytnik dostaje pełną listę)
 function glHtml(m,nm){const L=mainIng(m),q=(nm||'').toLowerCase();return `<span class="gl" aria-hidden="true">${L.filter(x=>!q||!q.includes(x.s.toLowerCase().slice(0,4))).map(x=>`<span style="--c:var(--${GL_C[x.g]})">${x.s}</span>`).join('')}</span><span class="sr">Główne składniki: ${L.map(x=>`${x.s} (${GL_N[x.g]})`).join(', ')}.</span>`}
@@ -2247,7 +2247,7 @@ function eqHtml(){const no=S.f.noeq||[],hid=eqHidden(),sn=S.seenNew||{};
 function quickHtml(){const sl=quickSlot(new Date()),Q=quickList().filter(eqOk),cm=carbMult(),por=num(S.f.portion)||1,sn=S.seenNew||{};
   return `<h2 class="qh">${QUICK_N[sl]}${sn.quick?'':NOWE_H}</h2>`+(Q.length?'<div class="qstrip">'+Q.map(m=>{const x=macros(m,cm,por,dopOf(m.id));
     return `<button class="qc" data-recipe="${m.id}" aria-label="${m.n}, ${fmt(x.k)} kcal, białko ${fmt(x.p)} g, ${eqOf(m).join(', ')}, ${m.min} min"><b class="n">${m.s}</b>${glHtml(m,m.s)}<span class="k">${eqOf(m).includes('bez gotowania')?'':eqOf(m).join(', ')+', '}${m.min} min, <b>${fmt(x.k)}</b> kcal</span></button>`}).join('')+'</div>':'<p class="small muted">Brak szybkich dań dla wybranego sprzętu.</p>')}
-// ---------- P4a warianty dań (makieta „Dania z wariantami” v6): rodzina = jedna karta, każdy wariant to pełne danie w MEALS (plan, Zjem, Dopasuj, przepis bez zmian) ----------
+// ---------- warianty dań: rodzina = jedna karta, każdy wariant to pełne danie w MEALS (plan, Zjem, Dopasuj, przepis bez zmian) ----------
 const FAM={nocna:'Nocna owsianka',owsianka:'Owsianka na ciepło',chia:'Pudding chia',omlet:'Omlet',szak:'Szakszuka',bajgiel:'Bajgiel',awokado:'Tosty z awokado',placuszki:'Placuszki',jajecznica:'Jajecznica i jajka',kanapki:'Kanapki',frittata:'Frittata z piekarnika',koktajl:'Koktajl śniadaniowy',tosty:'Tosty francuskie',serniczki:'Serniczki z piekarnika',quesadilla:'Quesadilla',bowl:'Miska śniadaniowa'};
 // Jedna pozycja na rodzinę w miejscu jej pierwszego wariantu; wybrany wariant z S.vsel, gdy przechodzi filtry, inaczej pierwszy pasujący. o.vs = warianty rodziny po filtrach
 function famPick(L){const seen=new Set(),out=[];for(const o of L){const f=o.m.fam;if(!f){out.push(o);continue}if(seen.has(f))continue;seen.add(f);
@@ -2270,13 +2270,13 @@ function filtered(o){
 // ---------- Zwierzak (pet.js): dane dla PET.state, karta, wybór, ekran postępu ----------
 function petPts(k){const x=HABITS.find(h=>h.id==='pasmo');return dayPts(k)-(habOn(x,(S.hab||{})[k]||{},S.days[k]||[],k)?x.pts:0)}
 function petCtx(now){return {now:now||new Date(),lite:!!S.lite,liteFull:k=>liteFull(k),pet:S.pet,once:!!S.once,pain:k=>!!(S.pain||{})[k],seen:S.petSeen||[],celeb:S.petCeleb&&S.petCeleb.day===todayKey()?S.petCeleb.id:null,key:keyOf,dayPts:k=>(S.once&&onceDone(k))||liteFull(k)?Math.max(30,petPts(k)):petPts(k),entries:k=>S.days[k]||[],meas:k=>S.meas[k]||{},habs:k=>(S.hab||{})[k]||{},urges:k=>(S.urges||{})[k]||[],reviewed:Object.keys(S.reviews||{}).length>0,streak,weekPts,level,stage:stageInfo,avgW:(a,b)=>avgAgo(a,b,'w'),startW:(stageInfo()||{}).start||null,num,goalDone:!!(celWeek()||{}).done,goal:petGoal(),nextLevel:(()=>{const wp=weekPts(),nx=LEVELS.find(x=>x[0]>wp);return nx?{name:nx[1],need:nx[0]-wp}:null})()}}
-// Cel dla zapowiedzi zwierzaka: nazwa, stan z ZD.progress i pierwszy wpływ z mapy powiązań
+// Cel dla zapowiedzi zwierzaka: nazwa, stan z ZD.progress i pierwszy wpływ z listy powiązań
 function petGoal(){const g=S.cel&&ZD.goalOf(S.cel.id);if(!g)return null;const wk=celWeek(),im=ZD.impact(g.id,S.prof)[0];const ok=!!(wk&&wk.done),nx=ok?ZD.goalOf(ZD.suggest(S,todayKey(),zdCtx(),[g.id])):null;return {t:g.t,left:ok?'tydzień zaliczony':'teraz '+ZD.progress(S,g.id,todayKey(),zdCtx()).txt,nx:nx?nx.t:'',gain:im?im.t:''}}
 // Kamień milowy zaliczany poza przerysowaniem przy wpisywaniu (REDRAW); świętowanie widoczne do obejrzenia ekranu zwierzaka
 function petState(){if(DEMO&&!DEMO_N){const fr=PET.demo().frames,f=fr[DEMO_I%fr.length];S.pet.kind=f.kind;return PET.state(Object.assign(petCtx(),{force:f}))}const st=PET.state(petCtx());let ch=false;if(st.milestone&&!REDRAW){S.petSeen=(S.petSeen||[]).concat(st.milestone);S.petCeleb={id:st.milestone,day:todayKey()};ch=true}if(S.pet&&st.active>(S.pet.peak||0)){S.pet.peak=st.active;ch=true}const wk=celWeek();if(S.pet&&wk&&wk.done){const id=S.cel.id+':'+wk.end;S.pet.stones=S.pet.stones||[];if(S.pet.pathSeen==null)S.pet.pathSeen=S.pet.stones.length;if(!S.pet.stones.includes(id)){S.pet.stones.push(id);ch=true}}if(ch)save();return st}
 // Pogoda na ścieżce kamieni: wiatr w dzień z bólem głowy, mgła po 2 krótkich nocach; nigdy kara
 function petWeather(){if((S.pain||{})[todayKey()])return 'wiatr';const a=sleepAt(todayKey()),b=sleepAt(nAgo(1));return a!=null&&b!=null&&a<6&&b<6?'mgla':''}
-// Jajko pęka z Pierwszymi krokami (dane, waga, posiłek, ruch): rada/2026-11-09_pierwsze-uruchomienie, punkt 2
+// Jajko pęka z Pierwszymi krokami (dane, waga, posiłek, ruch):, punkt 2
 function liteDays(from){return Object.keys(S.meas||{}).filter(k=>(!from||k>from)&&liteFull(k)).length}
 function eggCrack(){return Math.max(guideSteps().filter(x=>['data','weight','meal','move'].includes(x.id)&&x.done).length,Math.min(4,liteDays()))}
 // Prosty widok: karta „Szybki wpis dnia”. Kroki z suwaka (liczba) albo dawny zakres stepsB; liczba ma pierwszeństwo.
@@ -2292,7 +2292,7 @@ function unlockHtml(){const k=todayKey(),m=(S.meas||{})[k]||{},u=S.unlock||[];le
   const nx=unlockNext();
   if(nx)h+=unlockPropHtml(nx);
   return h}
-// ---------- Tryb skupienia (F1a planu ADHD, 22.11.2026, wersja B): jedno zadanie naraz w Moim dniu ----------
+// ---------- Tryb skupienia: jedno zadanie naraz w Moim dniu ----------
 // Kolejka: wiersze szybkiego wpisu i odkryte elementy; wpisane już (np. kroki ze Skrótu) od razu zrobione. „Później” i „Pokaż resztę dnia”
 // to stan widoku (bez zapisu); mine = zadania zrobione na tej karcie, do licznika „N z M”. Bez reakcji zwierzaka, wskazówek i ruchu.
 function unlockPropHtml(nx){return `<div class="note"><p style="margin:0 0 8px">${UNLOCK_TXT[nx]}</p><p style="margin:0"><button class="btn small" data-unlock="${nx}">${nx==='cala'?'Pokaż':'Dodaj'}</button> <button class="btn ghost small" data-unlocklater="1">Nie teraz</button></p></div>`}
@@ -2325,8 +2325,8 @@ function skupDayHtml(){const v=skupView();if(SKUP_UI.rest===v.k)return null;
   return `<section class="panel skup-card" id="skup" aria-labelledby="skup_h"><p class="skup-n">${pos} z ${n}</p><h2 id="skup_h" tabindex="-1">${SKUP_Q[id]}</h2>${it.html()}`
     +`<p class="skup-act"><button class="btn ghost" data-skuplater="${id}">Później</button></p></section>`+skupDoneHtml(v)}
 // Po zmianie zadania: fokus na nagłówku nowej karty i jedno ogłoszenie w #sr (WCAG 2.4.3, 4.1.3); bez przewijania strony
-// F1b: tytuł głównej karty zakładki w Skupieniu; pusty = zakładka bez zmian (Ustawienia to lista wyborów przeglądana celowo)
-function skupMain(tab){return tab==='meals'?'Dziś według planu':tab==='train'?(trRecent().length?'Jak ostatnio':'Dodaj trening'):tab==='health'?(profSet()?'Twój plan':'Mój profil zdrowia'):''}
+// Tytuł głównej karty zakładki w Skupieniu; pusty = zakładka bez zmian (Ustawienia to lista wyborów przeglądana celowo)
+function skupMain(tab){return tab==='meals'?'Dziś według planu':tab==='train'?(trRec().length?'Polecane na '+TR_GOAL[trMode()]:'Dodaj trening'):tab==='health'?(profSet()?'Twój plan':'Mój profil zdrowia'):''}
 function skupAfter(){const t=SKUP_UI.say;if(!t||typeof document==='undefined'||!document.querySelector)return;SKUP_UI.say='';const sr=document.getElementById('sr');if(sr)sr.textContent=t;const h=document.getElementById('skup_h');if(h&&h.focus)h.focus({preventScroll:true})}
 // Podsumowanie po szybkim wpisie (plan łatwości 20.11.2026, zadanie 4): pełny dzień zwija kartę w miejscu do „✓ Zapisane na dziś”;
 // „Twój stan” rozwija się w miejscu, bez zmiany ekranu (WCAG 3.2.2). Same liczby, ten sam neutralny wygląd dla każdej wartości.
@@ -2397,7 +2397,7 @@ function guideSteps(){const g=S.guide||{},anyMeas=f=>Object.values(S.meas||{}).s
     {id:'move',label:'Dodaj ruch',hint:'Zapisz trening albo wpisz kroki w Pomiarach dnia.',btn:'Trening',act:'tab',arg:'train',done:anyDay('t')||anyMeas('steps')},
     {id:'seepet',label:'Poznaj zwierzaka',hint:'Zobacz, jak rośnie i co zdobywa.',btn:'Mój zwierzak',act:'tab',arg:'pet',done:!!g.seenPet}]}
 function guideActive(){return !S.lite&&!(S.guide||{}).hidden&&guideSteps().some(x=>!x.done)}
-// Z15a (plan wyglądu 01.12.2026, makieta wariant B): na wierzchu tylko następny krok z jednym przyciskiem; lista z podpowiedziami i Ukryj w zwiniętej sekcji
+// Na wierzchu tylko następny krok z jednym przyciskiem; lista z podpowiedziami i Ukryj w zwiniętej sekcji
 function guideHtml(){if(!guideActive())return '';const st=guideSteps(),n=st.filter(x=>x.done).length,nx=st.find(x=>!x.done);
   return `<div class="guide gnext"><span class="gtx">Następny krok: ${nx.label}</span><button class="btn small" data-${nx.act}="${nx.arg}">${nx.btn}</button></div>`
     +`<details class="fold" data-fold="kroki"${OPEN_F.has('kroki')?' open':''}><summary>Pierwsze kroki: ${n} z ${st.length}</summary><div style="padding:0 16px 12px">`
@@ -2415,8 +2415,12 @@ function wAvg(a,b){const v=[];for(let i=a;i<=b;i++){const x=wAt(nAgo(i));if(x)v.
 function painAt(k){return (S.pain||{})[k]||null}
 function auraDays(){return Object.entries(S.pain||{}).filter(([k,p])=>p&&p.aura&&k>=nAgo(90)).length}
 function urges3(){return [0,1,2].reduce((a,i)=>a+((S.urges||{})[nAgo(i)]||[]).length,0)}
-// ---------- Źródła sprawdzone 08.11.2026 (rada/2026-11-08_zrodla.md): link otwarty w sesji, wartość zgodna z cytatem ----------
+// ---------- Źródła sprawdzone 08.11.2026: link otwarty w sesji, wartość zgodna z cytatem ----------
 const SRC={
+  sau_lee:['https://pmc.ncbi.nlm.nih.gov/articles/PMC9394774/','Lee 2022 (PMC9394774): sauna po treningu, kondycja i ciśnienie, 47 osób'],
+  sau_rev:['https://pmc.ncbi.nlm.nih.gov/articles/PMC10989710/','Laukkanen i Kunutsor 2024 (PMC10989710): przegląd, czas i przeciwwskazania'],
+  sau_hyp:['https://pmc.ncbi.nlm.nih.gov/articles/PMC11913669/','PMID 40104529 (PMC11913669): sauna po treningu a przyrost mięśni'],
+  sau_sem:['https://pubmed.ncbi.nlm.nih.gov/23411620/','Garolla 2013 (PMID 23411620): sauna a nasienie, zmiana odwracalna'],
   kowr:['https://www.kupujswiadomie.gov.pl/wp-content/uploads/2026/02/Poradnik_Swiadomego_Konsumenta.pdf','KOWR: Poradnik świadomego konsumenta 2025, s. 60-61'],
   bhfw:['https://www.bhf.org.uk/informationsupport/heart-matters-magazine/medical/measuring-your-waist','BHF: pomiar talii'],
   nhsthy:['https://www.nhs.uk/conditions/underactive-thyroid-hypothyroidism/treatment/','NHS: niedoczynność tarczycy, leczenie'],
@@ -2450,7 +2454,7 @@ const SRC={
   s_hili:['https://pubmed.ncbi.nlm.nih.gov/34382132/','Uszkodzenia wątroby po ziołach i suplementach (Tajwan, 2021)'],
   s_aan:['https://pubmed.ncbi.nlm.nih.gov/28146082/','Nefropatia po kwasie arystolochiowym (przegląd, 2017)'],
   s_nhsFe:['https://www.nhs.uk/medicines/ferrous-sulfate/how-and-when-to-take-ferrous-sulfate/','NHS: siarczan żelaza'],
-  // Wyjątek od zasady bez nazw handlowych (decyzja 17.11.2026): jedyne działające źródło NHS o łusce babki jajowatej; nazwa jest tylko w adresie i nie dotyczy listy preparatów właściciela
+  // Wyjątek od zasady bez nazw handlowych: jedyne działające źródło NHS o łusce babki jajowatej; nazwa jest tylko w adresie
   s_nhsIspT:['https://www.nhs.uk/medicines/fybogel-ispaghula-husk/taking-fybogel-with-other-medicines-and-herbal-supplements','NHS: łuska babki jajowatej i inne leki'],
   s_nhsIspW:['https://www.nhs.uk/medicines/fybogel-ispaghula-husk/how-and-when-to-take-fybogel','NHS: łuska babki jajowatej, jak i kiedy'],
   s_nccihProb:['https://www.nccih.nih.gov/health/probiotics-usefulness-and-safety','NCCIH: probiotyki'],
@@ -2567,6 +2571,11 @@ const SRC={
   who2020:['https://pubmed.ncbi.nlm.nih.gov/33239350/','Bull i in. 2020: wytyczne WHO dotyczące aktywności fizycznej'],
   vissers:['https://pubmed.ncbi.nlm.nih.gov/23409182/','Vissers i in. 2013: trening tlenowy a tłuszcz trzewny (metaanaliza)'],
   ohkawara:['https://pubmed.ncbi.nlm.nih.gov/17637702/','Ohkawara i in. 2007: dawka ruchu a tłuszcz trzewny (przegląd)'],
+  willis12:['https://pubmed.ncbi.nlm.nih.gov/23019316/','Willis i in. 2012: trening tlenowy, siłowy i połączony a tłuszcz (badanie z losowym przydziałem)'],
+  wewege17:['https://pubmed.ncbi.nlm.nih.gov/28401638/','Wewege i in. 2017: interwały a ruch ciągły (metaanaliza)'],
+  bellicha21:['https://pubmed.ncbi.nlm.nih.gov/33955140/','Bellicha i in. 2021: ruch przy redukcji (przegląd metaanaliz)'],
+  acsm09:['https://pubmed.ncbi.nlm.nih.gov/19204579/','ACSM 2009: trening siłowy (stanowisko)'],
+  milanovic15:['https://pubmed.ncbi.nlm.nih.gov/26243014/','Milanović i in. 2015: interwały a kondycja (metaanaliza)'],
   schoenfeld:['https://pubmed.ncbi.nlm.nih.gov/27102172/','Schoenfeld i in. 2016: częstość treningu siłowego (metaanaliza)'],
   vispute:['https://pubmed.ncbi.nlm.nih.gov/21804427/','Vispute i in. 2011: ćwiczenia brzucha a tłuszcz brzucha'],
   lichtman:['https://pubmed.ncbi.nlm.nih.gov/1454084/','Lichtman i in. 1992: „oporność na dietę” a zapis jedzenia'],
@@ -2585,9 +2594,9 @@ function srcHtml(keys){const k=[].concat(keys||[]).filter(x=>SRC[x]),id='src_'+k
 const SKROTY={BMI:'wskaźnik masy ciała: waga w kg podzielona przez wzrost w metrach do kwadratu',FFM:'masa beztłuszczowa: wszystko poza tłuszczem, czyli mięśnie, kości i woda',MET:'równoważnik metaboliczny: ile razy więcej energii niż w spoczynku',WHtR:'obwód talii podzielony przez wzrost',ECW:'woda poza komórkami',TBW:'cała woda w organizmie',kcal:'kilokalorie, jednostka energii z jedzenia i ruchu',RPE:'odczuwany wysiłek w skali liczbowej',BMR:'podstawowa przemiana materii: energia zużywana w spoczynku',TDEE:'całkowity dzienny wydatek energii'};
 function skrotyHtml(text){const f=[...new Set(String(text||'').match(/\b(BMI|FFM|MET|WHtR|ECW|TBW|kcal|RPE|BMR|TDEE)\b/g)||[])];return f.length?`<details class="fold skroty" data-fold="skroty"${OPEN_F.has('skroty')?' open':''}><summary>Skróty na tym ekranie</summary><dl class="panel">${f.map(k=>`<dt>${k}</dt><dd>${SKROTY[k]}</dd>`).join('')}</dl></details>`:''}
 const EV={m:'dowody mocne',u:'dowody umiarkowane',s:'dowody słabe',w:'wiedza ogólna'};
-// ---------- Profil zdrowia i plan działań: reguły z dowodami (rada/2026-11-06_profil-zdrowia-plan) ----------
+// ---------- Profil zdrowia i plan działań: reguły z dowodami ----------
 const CONDS=[['hashi','Hashimoto'],['lip','Lipodemia'],['aura','Migrena z aurą'],['mig','Migrena lub silne bóle głowy'],['io','Insulinooporność'],['flat','Płaskostopie'],['acl','Po rekonstrukcji ACL'],['gut','Wzdęcia i jelita']];
-// W7 (07.12.2026): jak wygląda wyjście z choroby z profilu; teksty z cytatów ze stron otwartych 07.12.2026 (mapa powiązań, wiersze W7)
+// Jak wygląda wyjście z choroby z profilu; teksty z cytatów ze stron otwartych 07.12.2026
 const WYJ={hashi:['Kontrola','Jeśli Hashimoto dało niedoczynność tarczycy, leczenie ją kontroluje. Lek zwykle bierze się do końca życia, żeby objawy nie wróciły, a przy dobrym leczeniu można żyć normalnie.','samopoczucie i TSH w Wynikach badań',['nhsthy']],
   lip:['Zatrzymanie','Lipodemii nie da się dziś wyleczyć, ale są sposoby, które pomagają i powstrzymują pogarszanie, na przykład kompresja. U części osób objawy są łagodne i nie utrudniają życia.','ból i ciężkość w dzienniku nóg, talia i uda osobno',['nhslip']],
   aura:['Rzadsze napady','Migreny nie da się wyleczyć, ale leczenie pomaga. U większości osób napady z wiekiem powoli słabną, u kobiet często po menopauzie.','dni z bólem w 30 dniach w dzienniku bólu',['nhsmig']],
@@ -2645,7 +2654,7 @@ function profHtml(){const p=S.prof||{},c=p.cond||{},body=profBody();if(!profSet(
 const GPROF=[['g45','45 lat lub więcej'],['nlpz','regularnie biorę ibuprofen lub aspirynę'],['rodzRak','rak żołądka u rodzica, rodzeństwa lub dziecka']];
 function profBody(){const p=S.prof||{},c=p.cond||{};return '<div class="chips">'+CONDS.map(([id,n])=>`<button class="chip${c[id]?' inc':''}" data-cond="${id}" aria-pressed="${!!c[id]}">${n}</button>`).join('')
   +'</div>'+(c.gut?'<div class="chips" role="group" aria-label="Brzuch: dodatkowe pytania">'+GPROF.map(([id,n])=>`<button class="chip${p[id]?' inc':''}" data-gprof="${id}" aria-pressed="${!!p[id]}">${n}</button>`).join('')+'</div>':'')+`<div class="panel"><div class="field"><label for="pill">Tabletki antykoncepcyjne</label><select id="pill" data-k="prof.pill">${PILLS.map(([v,n])=>`<option value="${v}"${v===(p.pill||'')?' selected':''}>${n}</option>`).join('')}</select></div></div>`}
-// W5 Zdrowie (03.12.2026): bez zaznaczonych chorób i tabletek nie ma pustego „Twój plan”; zdanie zachęty powtarzało „Po co” profilu (Z10)
+// Zdrowie (03.12.2026): bez zaznaczonych chorób i tabletek nie ma pustego „Twój plan”; zdanie zachęty powtarzało „Po co” profilu (scalone elementy)
 function healthPlanHtml(){const A=planActs();if(!A.length)return '';
   return '<section class="plan" id="twojplan"><h2>Twój plan</h2>'+wyjHtml()+A.map((x,i)=>`<div class="act${i===0?' first':''}">${i===0?'<p class="tag">Najpierw</p>':''}<h3>${x.t}</h3><p>${x.why}</p><span class="ev">${EV[x.ev]}</span>${srcHtml(x.src)}</div>`).join('')+'</section>'}
 // 12 tygodni: waga w przedziale z deficytu planu (±25%), kamienie milowe z badań; wyniki badań, ból i samopoczucie tylko z wpisów
@@ -2683,7 +2692,7 @@ const CARDS=[
     t:'Skok wagi to zwykle woda',why:'Węglowodany wiążą wodę: każdy gram glikogenu to 2,7-4 g wody. Kilogram tłuszczu to ok. 7700 kcal, więc jeden dzień go nie zrobi.'},
   {id:'waga_stoi',ev:'u',ref:['glyc','meds'],when:()=>{const a=wAvg(0,6),b=wAvg(21,27);return a.n>=2&&b.n>=2&&Math.abs(a.avg-b.avg)<0.2},src:()=>{const a=wAvg(0,6),b=wAvg(21,27);return `średnia teraz ${fmt1(a.avg)} kg (${a.n} ważeń), 3 tygodnie temu ${fmt1(b.avg)} kg (${b.n} ważeń)`},
     t:'Waga stoi mimo starań',why:'Glikogen z wodą zmienia wagę niezależnie od tłuszczu, a część leków (np. na migrenę) zmienia masę ciała. Obwód talii pokazuje zmianę niezależnie od wody.',todo:['Wpisz obwód talii','goto','m_waist']},
-  // U3 karta tempa (rada 27.11, działanie 5; mapa 74): ostrzeżenie, nie cel; średnia 7 dni względem tygodnia wcześniej, po 3 ważenia; tylko redukcja
+  // Karta tempa: ostrzeżenie, nie cel; średnia 7 dni względem tygodnia wcześniej, po 3 ważenia; tylko redukcja
   {id:'tempo',ev:'s',ref:['helms'],when:()=>{if(S.mode!=='redukcja')return false;const a=wAvg(0,6),b=wAvg(7,13);return a.n>=3&&b.n>=3&&(b.avg-a.avg)/b.avg>0.01},src:()=>{const a=wAvg(0,6),b=wAvg(7,13);return `średnia teraz ${fmt1(a.avg)} kg (${a.n} ważeń), tydzień wcześniej ${fmt1(b.avg)} kg (${b.n} ważeń): spadek ${fmt1((b.avg-a.avg)/b.avg*100)}% w tydzień`},
     t:'Waga spada szybciej niż ok. 1% tygodniowo',why:'U zawodników kulturystyki tempo ok. 0,5-1% masy tygodniowo pomagało zachować mięśnie; szybszy spadek to większe ryzyko ich utraty (badania na zawodnikach). Nie dokręcaj diety: jedz do celu kalorii z Miary i trenuj siłowo 2 razy w tygodniu.',todo:['Trening','tab','train']}
 ];
@@ -2697,11 +2706,11 @@ function cardsHtml(where){const all=CARDS.filter(c=>c.when());
 function painHtml(){const k=todayKey(),p=painAt(k),py=painAt(nAgo(1));
   if(!p)return `<p class="painrow" id="painrow"><button class="btn ghost small" data-pain="today">Boli mnie głowa</button>${py?'':' <button class="btn ghost small" data-pain="yday">Wczoraj bolała mnie głowa</button>'}</p>`;
   return `<div class="note painrow" id="painrow"><b>Dzień z bólem głowy.</b> Dziś bez celu deficytu: jedz regularnie i pij wodę. Seria się nie przerywa.<p class="cardact"><button class="btn small${p.aura?'':' ghost'}" data-painaura="1" aria-pressed="${!!p.aura}">Była aura</button><button class="btn small${p.med?'':' ghost'}" data-painmed="1" aria-pressed="${!!p.med}">Lek przyjęty</button><button class="btn ghost small" data-painoff="1">Cofnij</button></p></div>`}
-// ---------- Kopia dla rady: zgoda (RODO art. 7 i 9 ust. 2 lit. a) i szyfrowanie w telefonie (AES-GCM 256, klucz z hasła PBKDF2) ----------
+// ---------- Zaszyfrowana kopia do przeglądu: zgoda (RODO art. 7 i 9 ust. 2 lit. a) i szyfrowanie w telefonie (AES-GCM 256, klucz z hasła PBKDF2) ----------
 const CONSENT_V=1,KDF_ITER=600000;
 const CONSENT_TXT=['<b>Co:</b> wszystkie dane z Miary w tym telefonie, w tym dane o zdrowiu (waga, sen, cykl, ból głowy, wizyty).',
-  '<b>Po co:</b> przegląd przez właściciela aplikacji i radę projektu, żeby dobrać wskazówki i ulepszać aplikację. Nie do innych celów i nie dla innych osób.',
-  '<b>Jak:</b> kopia jest szyfrowana w tym telefonie hasłem, które zna tylko właściciel aplikacji. Na serwerze (Vercel) leży wyłącznie zaszyfrowany plik.',
+  '<b>Po co:</b> przegląd przez autora aplikacji, żeby dobrać wskazówki i ulepszać aplikację. Nie do innych celów i nie dla innych osób.',
+  '<b>Jak:</b> kopia jest szyfrowana w tym telefonie hasłem, które zna tylko autor aplikacji. Na serwerze (Vercel) leży wyłącznie zaszyfrowany plik.',
   '<b>Jak długo:</b> najwyżej 4 ostatnie kopie; każda jest usuwana po przeglądzie.',
   '<b>Twoje prawa:</b> zgoda jest dobrowolna. Możesz ją wycofać w każdej chwili w tym miejscu; wycofanie zatrzymuje wysyłanie i jest prośbą o usunięcie kopii. Nie wpływa na zgodność z prawem wcześniejszego przetwarzania. Masz prawo dostępu do danych, ich sprostowania i usunięcia.'];
 function b64(u){let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)}
@@ -2726,7 +2735,7 @@ async function kopiaSetup(){const c=S.consent;if(!c||c.v!==CONSENT_V)throw new E
   g('k_p1').value='';g('k_p2').value='';g('k_tok').value='';S.kopia={salt:b64(salt),at:new Date().toISOString(),token:tok}}
 // Wysyłka na Vercel (api/kopia): przy otwarciu aplikacji, najwyżej raz na 7 dni, tylko przy ważnej zgodzie
 function kopiaDue(){const k=S.kopia,c=S.consent;return !DEMO&&!!c&&c.v===CONSENT_V&&!!k&&!!k.token&&(!k.sent||Date.now()-Date.parse(k.sent)>=7*864e5)}
-async function kopiaSend(){const k=S.kopia,c=S.consent;if(DEMO||!c||c.v!==CONSENT_V||!k||!k.token)throw new Error('Kopia dla rady nie jest skonfigurowana');
+async function kopiaSend(){const k=S.kopia,c=S.consent;if(DEMO||!c||c.v!==CONSENT_V||!k||!k.token)throw new Error('Kopia do przeglądu nie jest skonfigurowana');
   const key=await KS.get();if(!key)throw new Error('Brak klucza w tym telefonie: ustaw hasło kopii ponownie');
   const env=await kopiaEncrypt(key,unb64(k.salt),bkBuild(false));
   const r=await fetch('api/kopia',{method:'POST',headers:{'content-type':'application/json','x-miara-token':k.token},body:env});
@@ -2735,15 +2744,15 @@ async function kopiaSend(){const k=S.kopia,c=S.consent;if(DEMO||!c||c.v!==CONSEN
 function kopiaAuto(){if(!kopiaDue()||typeof fetch!=='function'||(typeof navigator!=='undefined'&&navigator.onLine===false))return Promise.resolve(false);
   return kopiaSend().then(()=>true,e=>{if(S.kopia){S.kopia.err=e.message;save()}return false})}
 
-function radaKopiaHtml(){const c=S.consent;let h='<h3>Kopia dla rady (zaszyfrowana)</h3>';
+function kopiaHtml(){const c=S.consent;let h='<h3>Zaszyfrowana kopia do przeglądu</h3>';
   // Bez zgody cała sekcja zwinięta (plan „Łatwość”, zadanie 7): po rozwinięciu pełna treść zgody i pole wyboru razem, nic nie jest skracane
-  if(!c||c.v!==CONSENT_V)return `<details class="fold" id="fold_radakopia" data-fold="radakopia"${OPEN_F.has('radakopia')?' open':''}><summary>Kopia dla rady (zaszyfrowana)</summary><div class="note"><p><b>Zgoda na zaszyfrowaną kopię danych dla rady (wersja ${CONSENT_V})</b></p><ul>${CONSENT_TXT.map(x=>`<li>${x}</li>`).join('')}</ul><p><label><input type="checkbox" id="c_ok"> Przeczytałam(-em) i wyrażam zgodę na przetwarzanie moich danych o zdrowiu w tym celu.</label></p><p><button class="btn small" data-consent="1">Wyrażam zgodę</button></p></div></details>`;
+  if(!c||c.v!==CONSENT_V)return `<details class="fold" id="fold_kopiaprzeglad" data-fold="kopiaprzeglad"${OPEN_F.has('kopiaprzeglad')?' open':''}><summary>Zaszyfrowana kopia do przeglądu</summary><div class="note"><p><b>Zgoda na zaszyfrowaną kopię danych do przeglądu (wersja ${CONSENT_V})</b></p><ul>${CONSENT_TXT.map(x=>`<li>${x}</li>`).join('')}</ul><p><label><input type="checkbox" id="c_ok"> Przeczytałam(-em) i wyrażam zgodę na przetwarzanie moich danych o zdrowiu w tym celu.</label></p><p><button class="btn small" data-consent="1">Wyrażam zgodę</button></p></div></details>`;
   h+=`<p class="small">Zgoda z ${fmtDate(String(c.at).slice(0,10))}, wersja ${c.v}. <button class="btn ghost small" data-consentshow="1">Pokaż treść</button></p>`;
   if(S.consentShow)h+=`<div class="note"><ul>${CONSENT_TXT.map(x=>`<li>${x}</li>`).join('')}</ul></div>`;
   h+=S.kopia?`<p class="small">Klucz zapisany w tym telefonie ${fmtDate(String(S.kopia.at).slice(0,10))}. Kopia wysyła się sama przy otwarciu aplikacji, najwyżej raz na 7 dni. Ostatnia wysyłka: ${S.kopia.sent?fmtDate(S.kopia.sent.slice(0,10)):'jeszcze nie było'}.</p>${S.kopia.err?`<div class="note warn">${esc(S.kopia.err)}</div>`:''}<p><button class="btn small" data-kopiasend="1">Wyślij teraz</button></p>`
-    :'<div class="panel"><div class="field"><label for="k_p1">Hasło kopii</label><input type="password" id="k_p1" autocomplete="new-password" style="width:170px"></div><div class="field"><label for="k_p2">Powtórz hasło</label><input type="password" id="k_p2" autocomplete="new-password" style="width:170px"></div><div class="field"><label for="k_tok">Token wysyłki</label><input type="password" id="k_tok" autocomplete="off" style="width:170px"></div><p class="small muted">Co najmniej 12 znaków. Hasło zna tylko właściciel aplikacji; bez niego kopii nie da się odczytać. Telefon zapisuje klucz, którego nie da się z niego odczytać, a nie hasło.</p><p><button class="btn small" data-kopiakey="1">Zapisz klucz w tym telefonie</button></p></div>';
+    :'<div class="panel"><div class="field"><label for="k_p1">Hasło kopii</label><input type="password" id="k_p1" autocomplete="new-password" style="width:170px"></div><div class="field"><label for="k_p2">Powtórz hasło</label><input type="password" id="k_p2" autocomplete="new-password" style="width:170px"></div><div class="field"><label for="k_tok">Token wysyłki</label><input type="password" id="k_tok" autocomplete="off" style="width:170px"></div><p class="small muted">Co najmniej 12 znaków. Hasło zna tylko autor aplikacji; bez niego kopii nie da się odczytać. Telefon zapisuje klucz, którego nie da się z niego odczytać, a nie hasło.</p><p><button class="btn small" data-kopiakey="1">Zapisz klucz w tym telefonie</button></p></div>';
   return h+'<p><button class="btn ghost small" data-consentoff="1">Wycofaj zgodę</button></p>'}
-// Umówiona wizyta i lista na wizytę z dziennika (rada: mapa powiązań nr 1-3, 5, 15)
+// Umówiona wizyta i lista na wizytę z dziennika
 function visitDays(){const v=S.visit;if(!v||!v.date||v.date<todayKey())return null;return Math.round((Date.parse(v.date+'T12:00:00')-Date.parse(todayKey()+'T12:00:00'))/864e5)}
 function visitHtml(){const v=S.visit||{};return `<h2>Wizyta u lekarza</h2><div class="panel"><div class="field"><label for="v_who">U kogo</label><input type="text" id="v_who" maxlength="40" value="${esc(v.who||'')}" placeholder="np. ginekolog" style="width:170px;text-align:left"></div><div class="field"><label for="v_date">Kiedy</label><input type="date" id="v_date" value="${esc(v.date||'')}"></div><p class="cardact"><button class="btn small" data-visitsave="1">Zapisz wizytę</button><button class="btn ghost small" data-tab="visit">Lista na wizytę</button></p></div>`}
 function visitLines(){const ks=Array.from({length:90},(_,i)=>nAgo(i)),P=S.pain||{},pk=ks.filter(k=>P[k]),a=pk.filter(k=>P[k].aura).length,m=pk.filter(k=>P[k].med).length,m30=ks.slice(0,30).filter(k=>P[k]&&P[k].med).length;
@@ -2771,7 +2780,7 @@ const TABS=[
   ['health','Zdrowie','<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/>'],
   ['set','Ustawienia','<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>']
 ];
-// Menu C1+ (30.11.2026, makieta miara-posilki-filtry.html): 5 miejsc, „Dodaj” w środku w zasięgu kciuka, „Ja” = Zdrowie i Ustawienia (wraca do ostatnio otwartego)
+// Menu C1+: 5 miejsc, „Dodaj” w środku w zasięgu kciuka, „Ja” = Zdrowie i Ustawienia (wraca do ostatnio otwartego)
 const JA=['health','set','labs','visit'],JA_IC='<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>';
 function jaSw(){return seg([['health','Zdrowie'],['set','Ustawienia']],S.tab,'tab','jasw','Ja: Zdrowie i Ustawienia')}
 function renderTabs(){const tb=document.getElementById('tabs');if(tb&&tb.style)tb.style.display=S.tab==='intro'?'none':'';
@@ -2785,7 +2794,7 @@ function renderTabs(){const tb=document.getElementById('tabs');if(tb&&tb.style)t
   document.getElementById('title').textContent=(TABS.find(x=>x[0]===S.tab)||[0,{help:'Pomoc',sos:'Ochota na przekąskę',labs:'Moje badania',visit:'Lista na wizytę',intro:'Wprowadzenie',review:'Przegląd tygodnia',krok:'Krok po kroku',import:'Dane ze Skrótu',recipe:'Przepis',knee:'Program kolana',mob:'Mobilność',impact:'Mój wpływ',challenge:'Wspólne wyzwanie',pet:'Mój zwierzak'}[S.tab]||''])[1];
   document.getElementById('who').textContent=new Date().toLocaleDateString('pl-PL',{weekday:'short',day:'numeric',month:'numeric'});
 }
-// Grupa wyboru jednej opcji: nazwa grupy (label) jest obowiązkowa, stan opcji w aria-pressed (test strażnika w smoke.js)
+// Grupa wyboru jednej opcji: nazwa grupy (label) jest obowiązkowa, stan opcji w aria-pressed
 function seg(items,cur,attr,cls,label){return `<div class="seg ${cls||''}" role="group" aria-label="${label}">`+items.map(([v,l])=>{const on=String(cur)===String(v);return `<button class="${on?'on':''}" data-${attr}="${v}" aria-pressed="${on}">${l}</button>`}).join('')+'</div>'}
 function optList(list,cur,attr){return '<div class="panel">'+list.map(o=>`<button class="opt ${o.id===cur?'on':''}" data-${attr}="${o.id}"><span class="dot"></span><span>${o.n}</span>${o.met?`<span class="met">MET ${fmt1(o.met)}</span>`:''}</button>`).join('')+'</div>'}
 
@@ -2796,7 +2805,7 @@ function renderMeals(){
   renderMealList();
   if(MEAL_UI.foc&&document.querySelector){const q=MEAL_UI.foc.split('|');MEAL_UI.foc='';for(const x of q){const b=document.querySelector('#main '+x);if(b&&b.focus){b.focus({preventScroll:true});break}}}
 }
-// Wybór dania (makieta miara-posilki-filtry.html, 29.11.2026): jeden pasek Pora / Rodzaj / Filtry; otwarta najwyżej jedna grupa (MEAL_UI.g),
+// Wybór dania: jeden pasek Pora / Rodzaj / Filtry; otwarta najwyżej jedna grupa (MEAL_UI.g),
 // po wyborze pory otwiera się rodzaj, gdy go jeszcze nie wybrano; po wyborze rodzaju wszystko się zwija. Wybór zapisany w S.f
 const MEAL_UI={g:undefined,foc:''};
 const TYP=[['sniadanie','Śniadanie'],['obiad','Obiad'],['kolacja','Kolacja'],['przekaska','Przekąska'],['all','Wszystkie']];
@@ -2820,7 +2829,7 @@ function tipBox(id,html){return `<div id="tip_${id}" class="tipx"${OPEN_F.has('t
 function tipH(tag,id,title,label,html,attr){return `<div class="tiph"><${tag}${attr||''}>${title}</${tag}>${tipBtn(id,label)}</div>`+tipBox(id,html)}
 function whyBody(id){const g=GLOSS.find(x=>x[0]===id);return g?`<p>${g[2]}</p>`+(g[4]?srcHtml(g[4]):''):''}
 function carbTxt(){const cm=carbMult(),n=trainNet();return S.f.carb==='auto'?(n>0?`Automatycznie z dzisiejszych treningów (${fmt(n)} kcal netto): węglowodany ×${fmt1(cm)}.`:'Automatycznie: brak treningu w dzienniku dnia, węglowodany ×1.'):`Ustawione ręcznie: węglowodany ×${fmt1(cm)}.`}
-// Pasek filtrów (makieta miara-zaznaczenie-filtry.html, 30.11.2026, wzór paska z listy produktów w sklepie): „Filtry (N)” i „Sortuj” przypięte z lewej,
+// Pasek filtrów: „Filtry (N)” i „Sortuj” przypięte z lewej,
 // szybkie filtry przewijane w poziomie; aktywny pokazuje wartość. Dotknięcie otwiera dolny arkusz (FSH) z opcjami, „Wyczyść” i „Pokaż N dań”.
 let FSH=null,FSH_FOC='';
 const PACE_L={quick:'Do 20 min',big:'Więcej czasu'},SORT_O=[['p','Najwięcej białka na kcal'],['k','Najmniej kcal'],['t','Najszybsze']];
@@ -2872,7 +2881,7 @@ function renderMealList0(){
   el.innerHTML=(recN?'':`<h2>${L.length} ${L.length===1?'propozycja':(L.length%10>=2&&L.length%10<=4&&(L.length%100<10||L.length%100>=20)?'propozycje':'propozycji')}</h2>`)+L.map((o,i)=>{const {m,x}=o;
     const tot=x.p*4+x.f*9+x.c*4||1,isOpen=open.has(m.id),meta=v=>`<div class="meta">${S.f.type==='all'?TN[v.m.t]+', ':''}${katName(katOf(v.m))}, ${v.m.min} min${v.m.prep?', z zapasu':''}${tagsHtml(v.m,v.x)}</div>`,NM=n=>`<div class="ntop"><div class="name">${n}</div><span class="mlnk">Przepis</span></div>`;
     const fam=o.vs&&FAM[m.fam]?o.vs:null,fn=fam&&FAM[m.fam],sn=S.seenNew||{};
-    // Karta rodziny (Z12): nazwa i wybór wariantu stoją w miejscu, warianty w jednym stosie (komórka siatki), widoczny wybrany
+    // Karta rodziny (stabilny układ): nazwa i wybór wariantu stoją w miejscu, warianty w jednym stosie (komórka siatki), widoczny wybrany
     const body=fam?`<button class="mhead" data-recipe="${m.id}">${NM(fn)}</button><div class="vsel" role="group" aria-label="Wariant: ${fn}">`+fam.map(v=>`<button data-vsel="${m.fam}:${v.m.id}" aria-pressed="${v.m.id===m.id}">${v.m.vn}</button>`).join('')+(sn.var?'':NOWE_H)+'</div><div class="vstk">'
       +fam.map(v=>{const on=v.m.id===m.id;return `<div class="stk${on?'':' off'}"${on?'':' aria-hidden="true"'}>${meta(v)}${glHtml(v.m,fn+' '+v.m.vn)}<div class="mnum"><span><b>${fmt(v.x.k)}</b> kcal</span>${macChips(v.x,PW(v))}</div>${propBar(v.x)}</div>`}).join('')+'</div>'
       :`<button class="mhead" data-recipe="${m.id}">${NM(m.n)}${glNeed(m)?glHtml(m):''}${meta(o)}</button>
@@ -2883,22 +2892,68 @@ function renderMealList0(){
     </article>`}).join('')+(L.length>6?'</details>':'')+fold('mlinfo','Skąd te wartości','<p class="small muted">Wartości odżywcze orientacyjne, z typowych tabel składu. Gramatury produktów suchych (kasza, ryż, makaron, soczewica) przed ugotowaniem. Kasza i ryż z mikrofali: 1 część na 2 części wody, duża miska pod przykryciem, ok. 12-20 min na średniej mocy z mieszaniem; czas zależy od mikrofali, więc przy pierwszym razie sprawdź miękkość.</p>'+'<p class="small muted">Błonnik (Bł) z duńskiej bazy składu żywności Frida 6.1, hummus, bajgiel, tortilla i gotowany burak z brytyjskiej CoFID 2021 (brak w Fridzie); polskie tabele składu nie są dostępne jako otwarte dane. Mrożona mieszanka warzyw nie ma wartości błonnika w żadnej z tych tabel, dlatego przy daniach z nią jest znak +: błonnika jest co najmniej tyle. Oznaczenia „Źródło błonnika” (od 1,5 g na 100 kcal) i „Dużo błonnika” (od 3 g na 100 kcal) to progi z rozporządzenia UE, tu liczone na porcję.</p>'+'<p class="small muted">Błonnik rozpuszczalny (owies, strączki, siemię) spowalnia opróżnianie żołądka i zmniejsza skok cukru po posiłku; pokazało to badanie na 40 osobach po jednym posiłku. EFSA uznaje 25 g błonnika dziennie za ilość wystarczającą dla prawidłowej pracy jelit, a w metaanalizach największe zmniejszenie ryzyka chorób serca i cukrzycy typu 2 wiązało się z 25-29 g dziennie.</p>'+srcHtml(['frida','cofid','eu1924','fibGE','efsaFib','reynolds']));
 }
 
-// Trening A + B (makieta miara-trening-nowoczesny.html, wybór 01.12.2026): wynik H z tygodniem na górze, „Powtórz ostatni” jednym dotknięciem,
+// Trening A + B: wynik H z tygodniem na górze, „Powtórz ostatni” jednym dotknięciem,
 // „Inny trening”: kafelki rodzajów, podtypy jak dotąd, czas suwakiem z punktami, szacunek na żywo; kcal z zegarka w tym samym kroku; objaśnienia pod „i”
-function trHist(){const out=[];Object.keys(S.days||{}).sort().reverse().forEach(k=>(S.days[k]||[]).slice().reverse().forEach(e=>{if(isMove(e)&&num(e.min)>0)out.push(e)}));return out}
-function trRecent(){const seen=new Set(),r=[];for(const e of trHist()){const id=e.label+'|'+num(e.min);if(seen.has(id))continue;seen.add(id);r.push(e);if(r.length>=4)break}return r}
 const trShort=l=>{const s=String(l||'').split(' (')[0];return s.length>44?s.slice(0,43)+'…':s};
 const TR_IC={silownia:'<path d="M4 9v6M7 7v10M17 7v10M20 9v6M7 12h10"/>',plywanie:'<path d="M3 17c2 0 2-1.5 4.5-1.5S10 17 12 17s2-1.5 4.5-1.5S19 17 21 17M14 6l3 4-5 3M10 9a2 2 0 1 0 0-.1"/>',
   bieznia:'<path d="M14 5a2 2 0 1 0 0-.1M9 20l2.5-5 3 2V21M6 12l3-3h4l2 3 3 1"/>',spinning:'<circle cx="6" cy="17" r="3.5"/><circle cx="18" cy="17" r="3.5"/><path d="M6 17l4-8h5l3 8M10 9H8"/>',inne:'<circle cx="12" cy="12" r="8"/><path d="M8 12h8M12 8v8"/>'};
-function resTrainHtml(){const mk=mondayOf(new Date()),b=Date.parse(mk+'T12:00:00'),key=i=>keyOf(new Date(b+i*864e5)),mins=k=>(S.days[k]||[]).filter(isMove).reduce((a,e)=>a+num(e.min),0);
-  const D=['pn','wt','śr','cz','pt','so','nd'],W=D.map((_,i)=>mins(key(i))),prev=D.reduce((a,_,i)=>a+mins(key(i-7)),0),tot=W.reduce((a,x)=>a+x,0),ti=(new Date().getDay()+6)%7,td=W[ti],mx=Math.max(60,...W);
+// Trening: „Zapisz trening” (plan dnia i 3 najczęstsze z 30 dni), tydzień z planem, sauna.
+// Plan tygodnia: reguła aplikacji; min = pełny czas z §10, na start połowa
+// zaokrąglona w górę do 5 min (zaczynać od połowy i dokładać stopniowo). MET z Compendium 2024 (§2): 02054, 18290, 17190, 02210.
+const TR_PLAN=[{n:'Siłownia, całe ciało',l:'Siłownia: całe ciało (FBW), 8-15 powtórzeń',min:65,met:3.5},{n:'Pływanie, kraul',l:'Pływanie: kraul, średnio',min:40,met:8.0,sauna:1},
+  {n:'Marsz',l:'Marsz, ok. 5 km/h',min:50,met:3.8},{n:'Siłownia, całe ciało',l:'Siłownia: całe ciało (FBW), 8-15 powtórzeń',min:45,met:3.5},
+  {n:'Interwały',l:'Interwały umiarkowane',min:25,met:7.0,sauna:1},{n:'Długi marsz',l:'Marsz, ok. 5 km/h',min:75,met:3.8},{n:'Odpoczynek',min:0,sauna:1}];
+const trPlanMin=p=>p&&p.min?Math.ceil(p.min/10)*5:0,trWd=k=>(new Date(k+'T12:00:00').getDay()+6)%7;
+function trPlanDay(){if(S.trPlan===false)return null;const k=selKey(),p=TR_PLAN[trWd(k)],m=trPlanMin(p);return m?{p,m,done:(S.days[k]||[]).some(e=>isMove(e)&&e.label===p.l)}:null}
+// Polecane pod cel: 3 treningi pod cel z Ustawień (reguła aplikacji).
+// Czas: plan dnia, ostatni zapis tego treningu albo polecany.
+// MET jak w TR_PLAN (Compendium 2024). „Nie dla mnie” ukrywa trening (S.trHide), przy planie wyłącza plan.
+const TR_K={marsz:{n:'Marsz',l:'Marsz, ok. 5 km/h',met:3.8},inter:{n:'Interwały',l:'Interwały umiarkowane',met:7.0},sil:{n:'Siłownia, całe ciało',l:'Siłownia: całe ciało (FBW), 8-15 powtórzeń',met:3.5}};
+const TR_REC={redukcja:[['marsz',30,'Tlenowy: mniej tłuszczu niż po samym siłowym',['willis12']],['inter',25,'Ten sam efekt na tłuszcz w ok. 40% krótszym czasie',['wewege17']],['sil',45,'Chroni mięśnie, gdy jesz mniej',['bellicha21']]],
+  utrzymanie:[['marsz',30,'150-300 min w tygodniu, tak zaleca WHO',['who2020']],['sil',45,'Siłowy 2 dni w tygodniu, tak zaleca WHO',['who2020']],['inter',20,'Minuta intensywnie liczy się jak dwie spokojnie',['who2020']]],
+  masa:[['sil',45,'8-12 powtórzeń, 2-3 razy w tygodniu: buduje mięśnie',['acsm09','schoenfeld']],['marsz',30,'Serce i kondycja: 150 min w tygodniu',['who2020']],['inter',20,'Kondycja rośnie trochę szybciej niż przy marszu',['milanovic15']]]};
+const TR_GOAL={redukcja:'redukcję',utrzymanie:'utrzymanie',masa:'przyrost masy'},TR_UI={open:-1,min:{}};
+const trMode=()=>TR_REC[S.mode]?S.mode:'redukcja',trKind=p=>/^Siłownia/.test(p.n)?'sil':p.n==='Interwały'?'inter':'marsz';
+function trLast(it){const ks=Object.keys(S.days||{}).sort().reverse();for(const k of ks){const e=(S.days[k]||[]).slice().reverse().find(x=>isMove(x)&&num(x.min)>0&&(x.label===it.l||x.label===it.n||trShort(x.label)===it.n));if(e)return num(e.min)}return 0}
+function trRec(){const L=TR_REC[trMode()],P=trPlanDay(),hide=S.trHide||[],out=[],today=selKey()===todayKey();
+  if(P){const k=trKind(P.p),r=L.find(x=>x[0]===k);out.push({k,n:P.p.n,l:P.p.l,met:P.p.met,min:P.m,plan:1,done:P.done,from:`w planie${today?' na dziś':''}${P.p.sauna?', potem sauna':''}`,why:r?r[2]:'Dziś w planie tygodnia',src:r?r[3]:[]})}
+  L.forEach(([k,m,why,src])=>{if(out.some(o=>o.k===k))return;const it=TR_K[k];if(hide.includes(it.l))return;const last=trLast(it);out.push({k,n:it.n,l:it.l,met:it.met,min:last||m,from:last?'jak ostatnio':'polecane',why,src})});
+  return out.slice(0,3)}
+const trMinOf=(r)=>TR_UI.min[r.l]||r.min;
+function trLogHtml(){const R=trRec(),hidN=(S.trHide||[]).filter(l=>TR_REC[trMode()].some(x=>TR_K[x[0]].l===l)).length;if(!R.length&&!hidN)return '';
+  const dn='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>',up=dn.replace('M6 9l6 6 6-6','M6 15l6-6 6 6');
+  const h=R.map((r,i)=>{const n=esc(r.n),m=trMinOf(r),op=TR_UI.open===i,sv=r.plan?'data-trplan="1"':`data-trrec="${i}"`;
+    const head=`<span class="trrn"><b>${n}</b> <span class="small muted">${r.done?'zapisane, w planie':r.from}</span></span>`;
+    const act=r.done?'<span class="trok" role="img" aria-label="zapisane">✓</span>'
+      :`<span class="trsplit"><button class="btn small trs1" ${sv} aria-label="Zapisz: ${n}, ${m} min">Zapisz</button><button class="btn small trs2" data-trmin="${i}" aria-expanded="${op}" aria-label="Czas: ${m} min, zmień">${m} min${op?up:dn}</button></span>`;
+    const menu=op&&!r.done?`<div class="trmenu" role="group" aria-label="${n}: czas i więcej"><div class="trstep"><button class="btn ghost trpm" data-trstep="${i}" data-by="-5" aria-label="5 minut mniej">−</button><span class="trval" aria-live="polite"><b>${m}</b> min</span><button class="btn ghost trpm" data-trstep="${i}" data-by="5" aria-label="5 minut więcej">+</button><button class="btn trsave" ${sv}>Zapisz ${m} min</button></div>`
+      +`<div class="trmi"><span><b>Dlaczego?</b> ${esc(r.why)}.</span>${srcHtml(r.src)}</div><button class="trmi" data-trhide="${i}">${r.plan?'Nie dla mnie: wyłącz plan':'Nie dla mnie: nie polecaj'}</button></div>`:'';
+    return `<div class="trrow trrec">${head}${act}<span class="small trwhy">${esc(r.why)}</span></div>${menu}`}).join('');
+  const hid=hidN?`<p class="small muted trhid">Ukryte polecane: ${hidN}. <button class="btn ghost small" data-trunhide="*">Pokaż wszystkie</button></p>`:'';
+  return `<section class="panel trrep"><h2 class="trh">Polecane na ${TR_GOAL[trMode()]}</h2>${h}${hid}<p class="trother"><button class="btn ghost small" data-trother="1">Inny trening ›</button><span class="small muted">Cel zmienisz w Ustawieniach.</span></p></section>`}
+function trWeekHtml(){const mk=mondayOf(new Date()),b=Date.parse(mk+'T12:00:00'),key=i=>keyOf(new Date(b+i*864e5)),day7=D=>D.map((_,i)=>S.days[key(i)]||[]);
+  const D=['pn','wt','śr','cz','pt','so','nd'],E=day7(D),W=E.map(es=>es.filter(isMove).reduce((a,e)=>a+num(e.min),0)),SA=E.map(es=>es.some(e=>e.sauna)),on=S.trPlan!==false,PM=TR_PLAN.map(p=>on?trPlanMin(p):0),PS=TR_PLAN.map(p=>on&&p.sauna);
+  const ti=(new Date().getDay()+6)%7,tot=W.reduce((a,x)=>a+x,0),pt=PM.reduce((a,x)=>a+x,0),mx=Math.max(60,...W,...PM),pc=x=>Math.round(Math.min(x,mx)/mx*100);
+  const lab=D.map((d,i)=>`${d} ${on?(PM[i]?'plan '+PM[i]:'odpoczynek'):(W[i]?'':'bez ruchu')}${W[i]?(on?', ':'')+'zapisane '+W[i]:''}${PS[i]||SA[i]?', sauna':''}`).join('; ');
+  const sv='<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 2c-1 1.5 1 2.5 0 4M6 2c-1 1.5 1 2.5 0 4M9 2c-1 1.5 1 2.5 0 4M2 9h8" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>';
+  return `<section class="trweek"><h2>Tydzień</h2><div class="hwk" role="img" aria-label="${on?'Plan i minuty':'Minuty'} ruchu w tym tygodniu: ${lab}">${D.map((d,i)=>`<span class="hwd${i===ti?' on':''}"><span class="hwb">${PM[i]?`<span class="hpl" style="height:${pc(PM[i])}%"></span>`:''}<i style="height:${pc(W[i])}%"></i></span>${d}${PS[i]||SA[i]?`<span class="hsa${SA[i]?' on':''}">${sv}</span>`:'<span class="hsx"></span>'}</span>`).join('')}</div>`
+    +`<p class="hwn">${on?`Plan tygodnia: ${fmt(tot)} z ${fmt(pt)} min (start: połowa czasu).`:`W tym tygodniu ${fmt(tot)} min.`}</p></section>`}
+// Sauna: wiersz jak joga; zapis 15 min bez kcal, nie liczy się do minut ruchu (isMove); „nie po siłowni” to reguła aplikacji
+const SAUNA_UI={open:false};
+function saunaHtml(){if(!SAUNA_UI.open)return '<section class="yoga yoga-c" aria-label="Sauna"><span>Sauna <span class="small muted">· 10-20 min, nie po siłowni</span></span><button class="btn ghost small" data-saopen="1" aria-expanded="false">Pokaż</button></section>';
+  const m=S.sex==='M';return `<section class="yoga trsauna" aria-label="Sauna"><h2>Sauna</h2><button class="btn ghost small warm-zw" data-saopen="0" aria-expanded="true">Zwiń</button>`
+    +'<p><b>10-20 min po basenie, interwałach albo w dzień bez siłowni.</b> Po ciężkiej siłowni sauna męczy bardziej, więc dłużej odpoczywaj przed następnym treningiem.</p>'
+    +'<ul class="small trul"><li>Pij wodę w trakcie i po. Kręci się w głowie: wyjdź i usiądź.</li><li>Nie po alkoholu. Choroba serca albo wysokie ciśnienie: najpierw lekarz.</li>'
+    +(m?'<li>Starasz się o dziecko: sauna obniża jakość nasienia, po przerwie wraca do normy.</li>':'<li>W ciąży: najpierw zapytaj lekarza.</li>')+'</ul>'
+    +'<p class="small muted">Nie spala tłuszczu: niższa waga zaraz po saunie to woda. Po treningu 3 razy w tygodniu poprawiała kondycję i obniżała ciśnienie (małe badanie, 47 osób), przyrostu mięśni nie zmniejszała.</p>'
+    +'<p><button class="btn" data-sauna="1">Zapisz saunę, 15 min</button></p>'+srcHtml(['sau_lee','sau_rev','sau_hyp'].concat(m?['sau_sem']:[]))+'<p class="small muted">„Nie po siłowni” to reguła Miary, nie wynik badania.</p></section>'}
+function resTrainHtml(){const mins=k=>(S.days[k]||[]).filter(isMove).reduce((a,e)=>a+num(e.min),0),td=mins(todayKey());
   return `<section class="hres" id="hres"><div class="htop">${resPetHtml()}<p class="hkc htr"><span class="hbig">${td?fmt(td):'Dziś'}</span> <span class="hsub">${td?'min ruchu dziś':'bez treningu, to też w porządku'}</span></p></div>`
     +`<button class="hinfo" data-trinfo="1" aria-label="Jak liczymy kalorie treningu"><span aria-hidden="true">i</span></button>`
-    +`<div class="hwk" role="img" aria-label="Minuty ruchu w tym tygodniu: ${D.map((d,i)=>`${d} ${W[i]}`).join(', ')}">${D.map((d,i)=>`<span class="hwd${i===ti?' on':''}"><span class="hwb"><i style="height:${Math.round(W[i]/mx*100)}%"></i></span>${d}</span>`).join('')}</div>`
-    +`<p class="hwn">W tym tygodniu ${fmt(tot)} min, w zeszłym ${fmt(prev)} min</p></section>`}
-// ---------- Joga i rozciąganie w Treningu (makieta miara-joga.html, 02.12.2026) ----------
+    +'</section>'}
+// ---------- Joga i rozciąganie w Treningu ----------
 // Pozycje: Health and Wellbeing Queensland „Yoga for beginners” (liczba oddechów) i NHS (rozciąganie po ćwiczeniach 15-20 s, ćwiczenia gibkości).
-// Czas: 5 s na oddech to reguła aplikacji (źródło podaje oddechy, nie sekundy; mapa powiązań 80). Rysunki: silnik postaci z „Twojej sylwetki” (sylwetka.js).
+// Czas: 5 s na oddech to reguła aplikacji (źródło podaje oddechy, nie sekundy). Rysunki: silnik postaci z „Twojej sylwetki” (sylwetka.js).
 // Sesja zapisuje minuty ruchu bez kcal (brak sprawdzonej wartości MET dla jogi). Bez deski i brzuszków (NHS po porodzie); poziom 1 bez stania na jednej nodze.
 // Postać z przodu (wersja 2, 02.12.2026): wymiary z ANSUR II (mediany z publicznych plików
 // https://www.openlab.psu.edu/ansur2/, 4082 mężczyzn i 1986 kobiet, odczyt 02.12.2026), w skali silnika sylwetki:
@@ -3080,8 +3135,8 @@ function yogaTick(){if(!YOGA_UI.run||YOGA_UI.paused)return;YOGA_UI.left=Math.max
   if(YOGA_UI.left===0&&YOGA_UI.i<pr.seq.length-1){yogaGo(YOGA_UI.i+1);const sr=document.getElementById('sr');if(sr)sr.textContent='Następna pozycja: '+YOGA.pose[pr.seq[YOGA_UI.i][0]].n}}
 function yogaGo(i){YOGA_UI.i=i;YOGA_UI.left=YOGA.prog[YOGA_UI.prog].seq[i][1];yogaChime();render()}
 function yogaStop(){YOGA_UI.run=false;YOGA_UI.paused=false;clearInterval(YOGA_T);yogaSound(false)}
-// Stoper w Treningu (makieta miara-trening-nowoczesny.html, model C, 02.12.2026): czas startu zapisany w S.sw.t0, więc liczy się także po zamknięciu aplikacji;
-// Stop pyta o rodzaj jednym dotknięciem; po 4 h pytanie, czy trening trwa (reguła aplikacji, mapa powiązań 81), „Tak” odkłada je o kolejne 4 h
+// Stoper w Treningu: czas startu zapisany w S.sw.t0, więc liczy się także po zamknięciu aplikacji;
+// Stop pyta o rodzaj jednym dotknięciem; po 4 h pytanie, czy trening trwa (reguła aplikacji), „Tak” odkłada je o kolejne 4 h
 const TR_CATS=[['silownia','Siłownia'],['plywanie','Pływanie'],['bieznia','Bieżnia'],['spinning','Spinning'],['inne','Inne']],SW_ASK=240;let SW_T=0;
 function swSec(){return S.sw?Math.max(0,Math.floor((Date.now()-S.sw.t0)/1000)):0}
 function swFmt(s){const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=String(s%60).padStart(2,'0');return h?`${h}:${String(m).padStart(2,'0')}:${x}`:`${m}:${x}`}
@@ -3096,7 +3151,7 @@ function swHtml(){
 }
 function swTick(){clearInterval(SW_T);SW_T=0;if(!S.sw||swAsk())return;SW_T=setInterval(()=>{const el=document.getElementById('sw_t');if(!el||!S.sw){clearInterval(SW_T);SW_T=0;return}if(swAsk()){render();return}el.textContent=swFmt(swSec())},1000)}
 function trAddNow(at){const sp=spec(),m=num(S.tr.min);if(m<=0){toast('Wpisz czas w minutach');return}const k=kcal(sp,m),e={kind:'t',label:sp.label,min:m,gross:k.gross,net:k.net};day().push(e);PET.react('train');actDay('train',selKey(),[e],at);actGuide('Dodano do dnia')}
-// ---------- Treningi z zegarka (Z1, 08.12.2026, makieta miara-trening-zegarek.html, mapa 115) ----------
+// ---------- Treningi z zegarka: plik ze skrótu w iPhonie, lista do zatwierdzenia ----------
 // Bez serwera: zegarek zapisuje treningi w aplikacji Zdrowie, skrót w iPhonie zapisuje je do pliku, „Wczytaj z zegarka” czyta plik.
 // Format pliku to reguła Miary: rodzaj; start; czas; kalorie, jeden trening w wierszu (separator ; tabulator albo przecinek).
 // Z wiersza brane tylko te 4 pola (bez trasy GPS i innych danych). Treningi z ostatnich 7 dni czekają na „Dodaj” albo „Pomiń”.
@@ -3145,14 +3200,11 @@ function zegSetHtml(){return `<div class="panel" id="zegarek"><div class="field"
 <li>Zapisz plik w aplikacji Pliki, np. Miara/treningi.txt, z zastępowaniem.</li>
 <li>W Miarze: Trening, „Wczytaj z zegarka”, wybierz ten plik.</li></ol><p class="small muted">Nazwy akcji w polskiej wersji mogą się różnić. Ten sam plik można wczytać wiele razy: treningi już dodane albo pominięte nie wracają.</p>`);}
 function renderTrain(){
-  const t=S.tr,R=trRecent(),a=R[0];
-  let h=resHtml()+zegHtml()+warmHtml();
+  const t=S.tr;
+  let h=resHtml()+zegHtml()+trLogHtml()+trWeekHtml()+warmHtml();
   if(YOGA_UI.run){document.getElementById('main').innerHTML=resHtml()+yogaHtml();yogaDraw();return}
-  h+=yogaHtml()+swHtml();
-  if(a)h+=`<section class="panel trrep"><h2 class="trh">Jak ostatnio</h2><p class="trl"><b>${esc(trShort(a.label))}, ${fmt(num(a.min))} min</b> <span class="small muted">ok. ${fmt(num(a.net))} kcal netto</span></p>`
-    +`<p><button class="btn" data-trrep="0">Zapisz jak ostatnio</button></p>`
-    +(R.length>1?`<div class="chips" role="group" aria-label="Ostatnie treningi">${R.slice(1).map((e,i)=>`<button class="chip" data-trrep="${i+1}">${esc(trShort(e.label))}, ${fmt(num(e.min))} min</button>`).join('')}</div>`:'')+'</section>';
-  h+=`<h2>${a?'Inny trening':'Dodaj trening'}</h2><div class="trtiles" role="group" aria-label="Rodzaj treningu">`
+  h+=yogaHtml()+saunaHtml()+swHtml();
+  h+=`<h2 id="tr_inny" tabindex="-1">${h.includes('class="panel trrep"')?'Inny trening':'Dodaj trening'}</h2><div class="trtiles" role="group" aria-label="Rodzaj treningu">`
     +TR_CATS.map(([k,n])=>`<button class="trtile${t.cat===k?' on':''}" data-cat="${k}" aria-pressed="${t.cat===k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TR_IC[k]}</svg>${n}</button>`).join('')+'</div>';
   if(t.cat==='bieznia'){
     h+=seg([['marsz','Marsz'],['bieg','Bieg']],t.bMode,'bmode','','Marsz czy bieg');
@@ -3248,14 +3300,14 @@ function renderDay(){
   const due=measDue();
   const gh=gutHtml(),sy=sygHtml(),gb=gh?sy+gh:'';
   const teraz=!guideActive()&&!S.once,rest=stanHtml()+celHtml()+razemHtml()+zdHtml()+krokCardHtml()+reviewPromptHtml()+petCardHtml()+sos;
-  // T2b: u osoby wracającej Pomiary dnia zwinięte dopiero po wpisaniu wagi i snu (rano zostają otwarte pod „Teraz”), reszta dnia w „Więcej na dziś”
+  // U osoby wracającej Pomiary dnia zwinięte dopiero po wpisaniu wagi i snu (rano zostają otwarte pod „Teraz”), reszta dnia w „Więcej na dziś”
   let h=resHtml()+(gh?'':sy)+guideHtml()+modePropHtml()+focusHtml(teraz)+painHtml()+(due?measHtml('top')+gb:'')+cardsHtml('day')+(teraz?(due?legHtml():fold('pomiary','Pomiary dnia',measHtml().replace('<h2>Pomiary dnia</h2>','')+legHtml(),1)):rest+(due?measHtml('rest'):measHtml())+legHtml())+(due?'':gb)+kneeBannerHtml();
   const top=h;if(teraz)h=rest+(due?measHtml('rest'):'');
   let more=modeHtml()+`<h3 class="rh" style="margin:4px 4px 8px">Energia i białko dziś</h3><div class="panel" style="padding:8px 16px">${bar('Energia z posiłków',eat.k,target,'kcal')}${bar('Białko',eat.p,pT,'g')}<p class="small muted">Tłuszcz ${fmt(eat.f)} g, węglowodany ${fmt(eat.c)} g. Treningi dziś: ${fmt(net)} kcal netto.${tgtApx()?' Cel: '+tgtApx()+'.':''}</p></div>`;
   more+=fold('nawyki','Nawyki i punkty: '+fmt(dayPts(todayKey()))+' pkt dziś',habitsHtml(tr.length>0));
   more+=fold('prognoza','Prognoza i Twój priorytet',projHtml()+sexHtml());
   more+=relHtml();
-  // F2c: ochoty z „Mam ochotę coś przekąsić” dają się usunąć tak jak posiłki (stare wpisy bez godziny i wyzwalacza: „bez godziny”)
+  // Ochoty z „Mam ochotę coś przekąsić” dają się usunąć tak jak posiłki (stare wpisy bez godziny i wyzwalacza: „bez godziny”)
   const ur=(S.urges||{})[todayKey()]||[],urLab=u=>(isFinite(u.h)&&u.h!==null?String(u.h).padStart(2,'0')+':00':'bez godziny')+((TRIG.find(x=>x[0]===u.trig)||[])[1]?', '+TRIG.find(x=>x[0]===u.trig)[1]:'');
   const urH=ur.length?'<h3 class="rh" style="margin:12px 16px 8px">Ochoty</h3><div class="panel">'+ur.map((u,i)=>`<div class="entry"><span class="txt">${esc(urLab(u))}</span><span class="val"></span><button class="del" data-delurge="${i}" aria-label="Usuń ochotę: ${esc(urLab(u))}">×</button></div>`).join('')+'</div>':'';
   h+='<details class="fold" data-fold="zapisane"'+(OPEN_F.has('zapisane')?' open':'')+'><summary>Zapisane dziś: posiłki '+ml.length+', treningi '+tr.length+(ur.length?', ochoty '+ur.length:'')+'</summary>'+(tr.length?'<h3 class="rh" style="margin:4px 16px 8px">Treningi</h3><div class="panel">'+tr.map(e=>`<div class="entry"><span class="txt">${e.label}, ${fmt(e.min)} min</span><span class="val">${fmt(e.gross)} kcal</span><button class="del" data-del="${d.indexOf(e)}" aria-label="Usuń">×</button></div>`).join('')+'</div>':'<p style="margin:4px 16px"><button class="btn ghost small" data-tab="train">Przejdź do Treningu</button></p>');
@@ -3286,8 +3338,8 @@ function nextHtml(cur){const g=guideActive()?guideSteps().find(x=>!x.done):null,
   if(g){if(cur==='set'&&g.id==='data'){a='goto';v='dane';t='Dalej: sprawdź i zapisz dane na górze'}else if(cur==='set'&&g.id==='pet'){a='goto';v='towarzysz';t='Dalej: wybierz towarzysza niżej'}else if(!(g.act==='tab'&&g.arg===cur)){a=g.act==='nav'?'nav':'tab';v=g.act==='goto'?'day':g.arg;t='Dalej: '+lc(g.label)}}
   else if(cur==='day')return '';
   return `<p class="nextbar"><button class="btn" data-${a}="${v}">${t}</button></p>`}
-// W3a (makieta „Pierwsze kroki”): powitanie, wskazówki, znaki NOWE i lista zmian w jednej zwiniętej sekcji (Z10)
-// W2 samouczek z latarką (makieta „Pierwsze kroki”, zaakceptowana): ekran przygasa, element podświetlony w swoim kształcie; tylko pełny widok na Posiłkach
+// Powitanie, wskazówki, znaki NOWE i lista zmian w jednej zwiniętej sekcji (scalone elementy)
+// Samouczek z latarką: ekran przygasa, element podświetlony w swoim kształcie; tylko pełny widok na Posiłkach
 // (prosty widok nie ma paska dnia). Gotowe albo Escape kończy i oznacza pokazane funkcje jako poznane; fokus wraca na element.
 const TOUR_S={kcal:['#main .hres .hkc','Liczba kcal da się dotknąć','Na wierzchu: ile zostaje do celu. Dotknięcie pokazuje, ile już zjedzone z celu; drugie wraca.'],
   mac:['#main .hres .hmac','Makra otwierają rachunek dnia','Dotknij makr w pasku: zobaczysz cel, zjedzone i ile zostaje, z gramami białka, tłuszczu, węglowodanów i błonnika.'],
@@ -3311,9 +3363,9 @@ function tourPlace(){const w=document.getElementById('tour');if(!TOUR||!w||typeo
   Object.assign(ho.style,{display:'',left:(r.left-4)+'px',top:(r.top-4)+'px',width:(r.width+8)+'px',height:(r.height+8)+'px'});
   if(r.top+r.height/2>ih/2){bu.style.bottom=(ih-r.top+(ho.firstChild?30:12))+'px';bu.style.top='auto'}else{bu.style.top=(r.bottom+18)+'px';bu.style.bottom='auto'}}
 // Po aktualizacji: raz komunikat o nowościach z „Pokaż” (samouczek tylko po nich); bez niego przy wyłączonych znakach NOWE i w prostym widoku
-// Ekran startowy (makieta „Pierwsze kroki”, zaakceptowana): znak z index.html stoi 0,2 s, potem do powitania rośnie i znika,
+// Ekran startowy: znak z index.html stoi 0,2 s, potem do powitania rośnie i znika,
 // a do pełnego widoku pasek kolorów zjeżdża na miejsce paska dnia; przy ograniczonym ruchu znika od razu po 0,2 s
-// Wejście B (makieta miara-wejscie.html, wybór 01.12.2026): u osoby wracającej cztery paski ekranu startowego lecą dokładnie w paski makro wyniku H
+// Wejście B: u osoby wracającej cztery paski ekranu startowego lecą dokładnie w paski makro wyniku H
 // (te same kolory i miejsce), paski makro wypełniają się do dzisiejszej wartości, liczba dolicza tylko przy pierwszym wejściu dnia, zwierzak się pojawia,
 // reszta ekranu wchodzi warstwami. Liczba w opisie przycisku jest zawsze prawdziwa (czytnik), doliczanie jest tylko obrazem. Ograniczony ruch: od razu.
 var ENTRY_ON=false; // var: render() bywa wołany przy starcie, zanim ta linia się wykona
@@ -3341,7 +3393,7 @@ function splashOut(){const sp=document.getElementById('splash');if(!sp||!sp.clas
 function updToast(){if(!S.onb||S.lite||S.nowe===false||S.updToast||DEMO)return;const u=tourUnseen();if(!u.length)return;S.updToast=true;save();toast(nFun(u.length),{act:'tourstart',arg:'new',label:'Pokaż',ms:12000})}
 const NOWE_L=['Liczba kcal w pasku przełącza: zostaje albo zjedzone z celu.','Makra w pasku otwierają rachunek dnia.','Makra w karcie dania otwierają „Dopasuj danie”.','Dania mają warianty: jedna karta, kilka wersji.','„Mam tylko”: dania na sprzęt, który masz, i szybkie dania bez gotowania.','Ustawienia: wartości typowe w Polsce i „Plan na teraz”.','Powitanie w 3 planszach.'];
 function firstHtml(){return `<details class="fold" data-fold="pierwsze"${OPEN_F.has('pierwsze')?' open':''}><summary>Pierwsze kroki i co nowego</summary><div class="panel" style="padding:4px 16px 12px"><p><button class="btn ghost" data-intro="1">Pokaż powitanie</button></p><p><button class="btn ghost" data-tourstart="all">Przejdź samouczek</button></p><p><button class="btn ghost" data-tipsreset="1">Pokaż wskazówki ponownie</button></p><div class="field"><label for="nowe">Oznaczaj nowe funkcje znakiem NOWE</label><input type="checkbox" class="switch" id="nowe" data-k="nowe" ${S.nowe!==false?'checked':''}></div><h3>Co nowego</h3><ul>${NOWE_L.map(x=>'<li>'+x+'</li>').join('')}</ul></div></details>`}
-// U2c „Twoja sylwetka” (makieta Ustawień v13, zaakceptowana 27.11.2026): ta sama postać co w ilustracjach ćwiczeń (sylwetka.js, wzorzec v33),
+// „Twoja sylwetka”: ta sama postać co w ilustracjach ćwiczeń (sylwetka.js, wzorzec v33),
 // stoi prosto w profilu; reguły rysunku, nie wiedza o ciele: brzuch z talii do wzrostu, masa i głębokość tułowia z BMI.
 // Ilustracja kierunku, nie prognoza. Ruch: Teraz → Cel w pętli; przy „Bez ruchu”, ograniczonym ruchu albo „Zatrzymaj ruch” dwie postacie obok siebie.
 const SIL_P={tor:0,hd:-2,shN:-10,elN:6,shF:-6,elF:6};
@@ -3384,7 +3436,7 @@ function renderSet(){
   let h='<div class="dhead"><h2 id="dane">Twoje dane</h2>'+seg([['K','K'],['M','M']],S.sex,'sex','dsex','Płeć: K kobieta, M mężczyzna')+'</div><div class="panel dcells">'+rwHtml('pfh',['age','cm'])+'</div>'
     +'<div class="panel">'+rwHtml('pf',['kg','waist'].concat(S.mode==='redukcja'&&S.goalWay==='talia'?['waistGoal']:[],['goal']))+RW_TIP+'</div>'+locHtml()+goalErrHtml()+silHtml()+goalWayHtml()+planNowHtml()+bmiSetHtml();
   h+=dataHtml();
-  // W5 Ustawienia (03.12.2026, makieta miara-zdrowie-ustawienia-w5.html, wariant B): na górze dane, plan, tryb z korektą i kopia;
+  // Ustawienia: na górze dane, plan, tryb z korektą i kopia;
   // wpisy, komunikaty, towarzysz, dane startowe, ekran główny, Fitatu, źródła, pierwsze kroki i reset w zwiniętym „Więcej ustawień” (jak „Wszystkie tematy” w Pomocy)
   h+='<h2 id="tryb">Tryb</h2>'+whyP('tryb')+seg([['redukcja','Redukcja'],['utrzymanie','Utrzymanie'],['masa','Przyrost masy']],S.mode,'mode','','Tryb')+modePropHtml();
   h+=`<div class="panel"><div class="field"><label for="korekta">Korekta na spoczynkowe zużycie energii</label><input type="checkbox" class="switch" id="korekta" data-k="korekta" ${S.korekta?'checked':''}></div>
@@ -3395,6 +3447,7 @@ ${S.sex==='K'?`<div class="field"><label for="lip">Śledź objawy nóg (lipodemi
   h+='<h2 id="wpisy">Wpisy</h2>'+seg([['prosty','Prosty'],['skup','Skupienie'],['cala','Cała Miara']],S.focus?'skup':S.lite?'prosty':'cala','view','','Mój dzień')+'<p class="small muted">Skupienie pokazuje jedną rzecz naraz, bez wskazówek i ruchu; dane zostają przy każdym widoku.</p>';
   h+=`<div class="panel"><div class="field"><label for="still">Bez ruchu</label><input type="checkbox" class="switch" id="still" data-k="still" ${S.still?'checked':''}></div></div><p class="small muted">Bez animacji w całej Miarze, a w Skupieniu zawsze.</p>`;
   h+=`<div class="panel"><div class="field"><label for="sez">Plan według pory roku i zwykłego sklepu</label><input type="checkbox" class="switch" id="sez" data-k="sez" ${S.sez!==false?'checked':''}></div></div><p class="small muted">Poza sezonem plan bierze owoce mrożone i pomidory z puszki, a dania ze składnikami z większego sklepu zamienia na inne.</p>`;
+  h+=`<div class="panel"><div class="field"><label for="trPlan">Plan tygodnia w Treningu</label><input type="checkbox" class="switch" id="trPlan" data-k="trPlan" ${S.trPlan!==false?'checked':''}></div></div><p class="small muted">Siłownia, basen, marsz i sauna, na start połowa czasu. Bez basenu albo siłowni wyłącz: zostaną najczęstsze treningi i minuty tygodnia.</p>`;
   h+='<h2 id="komunikaty">Komunikaty</h2>'+seg([['std','Zwykły czas'],['long','Dłużej'],['stay','Do zamknięcia']],S.toastLen||'std','toastlen','','Czas wyświetlania komunikatów')+'<p class="small muted">Jak długo widać dymek po zapisie.</p>';
   h+=`<div class="panel"><div class="field"><label for="discreet">Tryb dyskretny: karty o migrenie i antykoncepcji tylko w Zdrowiu</label><input type="checkbox" class="switch" id="discreet" data-k="discreet" ${S.discreet?'checked':''}></div></div>`;
   h+=`<div class="panel"><div class="field"><label for="pmLeft">Przyciski − i + po lewej</label><input type="checkbox" class="switch" id="pmLeft" data-k="pmLeft" ${S.pmLeft?'checked':''}></div>${typeof navigator!=='undefined'&&typeof navigator.vibrate==='function'?`<div class="field"><label for="vibr">Wibracja po zapisie</label><input type="checkbox" class="switch" id="vibr" data-k="vibr" ${S.vibr!==false?'checked':''}></div>`:''}</div>`;
@@ -3432,7 +3485,7 @@ const GLOSS=[
   ['cykl','Tydzień cyklu dziś','Tydzień cyklu albo opakowania; „Przerwa w tabletkach” to dni bez hormonów. ICHD-3: napady od 2 dni przed do 3. dnia miesiączki w 2 z 3 cykli.','day#cykl','mm'],
   ['profil','Mój profil zdrowia','Zaznacz choroby i tabletki, a Miara ułoży plan działań z Twoich wpisów i zaleceń. Profil zostaje w tym telefonie; kopia bez danych zdrowotnych go pomija.','health#profil'],
   ['dyskretny','Tryb dyskretny','Karty o migrenie i antykoncepcji pokazują się tylko w Zdrowiu, nie na ekranie Mój dzień.','set#discreet#set_more']];
-// „Dlaczego?” (rada 11.11.2026, działania 6-7): pod wyborem jedno zdanie, dłuższe wyjaśnienie i źródła w zwiniętej sekcji (stan otwarcia w OPEN_F)
+// „Dlaczego?”: pod wyborem jedno zdanie, dłuższe wyjaśnienie i źródła w zwiniętej sekcji (stan otwarcia w OPEN_F)
 function whyFold(id,inner,topic){return inner?`<details class="fold" data-fold="why_${id}"${OPEN_F.has('why_'+id)?' open':''}><summary aria-label="Dlaczego: ${esc(topic||WHY_T[id]||id)}">Dlaczego?</summary><div class="panel" style="padding:4px 16px 12px">${inner}</div></details>`:''}
 // Krótsze „Po co” tam, gdzie pierwsze zdanie opisu nie mówi całości; pełny opis zostaje w „Dlaczego?”
 // Temat „Dlaczego?” dla czytnika ekranu tam, gdzie nie wynika z hasła słowniczka (GLOSS)
@@ -3472,7 +3525,7 @@ function helpRes(q){const w=fold0(q||'').split(/\s+/).filter(x=>x.length>1),hit=
   if(G.length)h+='<h2>Co to znaczy?</h2><div class="panel" style="padding:0 16px">'+G.map(([,t,x,to])=>hStep(t,x,hNav(to),'Pokaż')).join('')+'</div>';
   if(C.length)h+='<h2>Sprawdź działanie</h2><p class="small muted">Dane przykładowe: nic się nie zapisuje, Twoje dane zostają. Wyjdź wraca do nich.</p><div class="panel" style="padding:0 16px">'+C.map(([n,x])=>hStep(x.t,x.chk,`data-scen="${n}"`,'Otwórz')).join('')+'</div>';
   return h}
-// Start Pomocy (W5, 03.12.2026, makieta miara-pomoc-start.html, wariant A): przy pustym polu 5 najczęstszych zadań bez opisów, cała reszta w zwiniętym „Wszystkie tematy”;
+// Start Pomocy: przy pustym polu 5 najczęstszych zadań bez opisów, cała reszta w zwiniętym „Wszystkie tematy”;
 // wpisane słowo pokazuje pełne wyniki z opisami, Skrót i „Od początku” jak wcześniej
 const HELP_TOP=['Zapisać zjedzony posiłek','Wpisać wagę','Dodać trening z zegarka','Zapisać jedzenie z dostawy','Zrobić kopię danych'];
 const helpTail=()=>skrotHelpHtml()+'<h2>Od początku</h2><p><button class="btn ghost" data-guideshow="1">Pokaż pierwsze kroki</button></p><p><button class="btn ghost" data-tipsreset="1">Pokaż wskazówki ponownie</button></p><p><button class="btn ghost" data-intro="1">Pokaż wprowadzenie</button></p>';
@@ -3505,7 +3558,7 @@ function toast(t,o){const el=document.getElementById('toast'),a=o&&typeof o==='o
   el.innerHTML=`<span class="tmsg">${esc(t)}</span><button class="tclose" data-toastclose="1" aria-label="Zamknij komunikat">×</button>`+(a?`<button class="btn small" data-${a.act}="${esc(a.arg)}">${esc(a.label)}</button>`:'');
   el.classList.add('show');clearTimeout(toast._t);const ms=toastMs(t);if(ms)toast._t=setTimeout(()=>el.classList.remove('show'),Math.max(ms,typeof o==='number'?o:0,(a&&a.ms)||0));
   if(o&&o.focus){const f=document.getElementById(o.focus);if(f&&f.scrollIntoView)f.scrollIntoView({behavior:'smooth',block:'center'});if(f&&f.focus)f.focus({preventScroll:true})}}
-// Cofanie: każde usunięcie danych jednym dotknięciem zapisuje stan sprzed zmiany i pokazuje „Cofnij” (test strażnika w smoke.js)
+// Cofanie: każde usunięcie danych jednym dotknięciem zapisuje stan sprzed zmiany i pokazuje „Cofnij”
 let UNDO=null;
 function undoable(msg){UNDO=JSON.stringify(S);toast(msg,{act:'undo',arg:'1',label:'Cofnij',ms:8000})}
 function setPath(p,v){const a=p.split('.');let o=S;for(let i=0;i<a.length-1;i++)o=o[a[i]];o[a[a.length-1]]=v}
@@ -3514,7 +3567,7 @@ function setPath(p,v){const a=p.split('.');let o=S;for(let i=0;i<a.length-1;i++)
 // ---------- Szybkie wpisy z każdego ekranu (11.11.2026) ----------
 // A: arkusz „Dodaj wpis” z paska; B: liczba braków z listy Dziś na zakładce; C: powtórz wczoraj; D: skróty ikony (#dodaj-…)
 let SHEET=false,QUICK_PENDING=false,QUICK_ID='';
-// Z13: gest i przycisk Wstecz systemu zamykają arkusz zamiast opuścić aplikację; wpis w historii istnieje tylko, gdy arkusz jest otwarty
+// Gesty systemu: gest i przycisk Wstecz systemu zamykają arkusz zamiast opuścić aplikację; wpis w historii istnieje tylko, gdy arkusz jest otwarty
 let SHEET_H=false;
 function sheetPush(){if(SHEET_H||typeof history==='undefined'||!history.pushState)return;try{history.pushState({miaraSheet:1},'');SHEET_H=true}catch(_){}}
 function sheetPop(){if(!SHEET_H)return;SHEET_H=false;try{if(history.state&&history.state.miaraSheet)history.back()}catch(_){}}
@@ -3529,7 +3582,7 @@ function sheetHtml(){const gut=!!((S.prof||{}).cond||{}).gut,y=yMeals(),it=(a,t,
     it('data-tab="meals"','Posiłek'),y.length?it('data-repeat="1"',`Powtórz wczorajsze posiłki (${y.length})`):'',it('data-tab="train"','Trening'),
     painAt(todayKey())?'':it('data-pain="today"','Boli mnie głowa','zapis jednym dotknięciem'),gut&&!lt?it('data-nav="day#fold_brzuch#brzuch"','Brzuch dziś'):''];
   return `<button class="sheetbg" data-sheetclose="1" aria-label="Zamknij" tabindex="-1"></button><div class="sheetbox" role="dialog" aria-modal="true" aria-labelledby="sheet_t"><h2 id="sheet_t">Dodaj wpis</h2><div class="panel">${L.join('')}</div><p><button class="btn ghost" data-sheetclose="1">Zamknij</button></p></div>`}
-// Arkusz „Dopasuj danie” (P1): DOP = {id, a: mnożniki albo null (przepis), keep: zapis jako Twoja wersja, t: zaznaczone kafelki}
+// Arkusz „Dopasuj danie”: DOP = {id, a: mnożniki albo null (przepis), keep: zapis jako Twoja wersja, t: zaznaczone kafelki}
 let DOP=null;
 const DOP_M={p:['Białko','mB'],c:['Węglowodany','mW'],f:['Tłuszcz','mT']};
 function dopCtx(){const m=MEALS.find(x=>x.id===DOP.id),cm=carbMult(),por=num(S.f.portion)||1;return {m,cm,por,x:macros(m,cm,por,DOP.a),o:macros(m,cm,por)}}
@@ -3551,7 +3604,7 @@ function dopHtml(){const c=dopCtx(),L=dopLevers(c.m),T=[['p','Więcej białka','
     +`<button class="btn" data-dopsave="1" id="dop_save">${dopSaveTxt()}</button></div>`
     +`<div class="doptiles">${T.map(t=>`<button class="doptile${DOP.t[t[0]]?' on':''}" data-doptile="${t[0]}" aria-pressed="${!!DOP.t[t[0]]}"><span>${t[1]}</span><small>${t[2]}</small></button>`).join('')}<button class="doptile" data-dopreset="1"><span>Jak w przepisie</span><small>bez zmian</small></button></div>`
     +`<h3 class="dopsh">Makro</h3>${mac}<details class="fold dopfold"><summary id="dop_ings">Składniki (${n?'zmienione: '+n:'bez zmian'})</summary>${ing}</details></div>`}
-// Przesuwanie suwaka: odświeżane tylko liczby, bez przerysowania arkusza (suwak zostaje pod palcem, Z12)
+// Przesuwanie suwaka: odświeżane tylko liczby, bez przerysowania arkusza (suwak zostaje pod palcem, stabilny układ)
 function dopRefresh(){if(!DOP||typeof document.getElementById!=='function')return;const c=dopCtx(),q=id=>document.getElementById(id);
   const sm=q('dop_sum');if(sm)sm.innerHTML=dopSum(c);
   ['p','c','f'].forEach(k=>{const e=q('dop_v'+k);if(e)e.innerHTML=`${fmt(c.x[k])} g${dopDelta(c.x[k],c.o[k])}`});
@@ -3560,7 +3613,7 @@ function dopRefresh(){if(!DOP||typeof document.getElementById!=='function')retur
   const n=dopChanged(c),su=q('dop_ings');if(su)su.textContent=`Składniki (${n?'zmienione: '+n:'bez zmian'})`;
   if(typeof document.querySelectorAll==='function')document.querySelectorAll('#sheet [data-doptile]').forEach(x=>{const on=!!DOP.t[x.dataset.doptile];x.setAttribute('aria-pressed',String(on));if(x.classList)x.classList.toggle('on',on)});
   const sv=q('dop_save');if(sv)sv.textContent=dopSaveTxt();const kp=q('dop_keep');if(kp){kp.checked=DOP.keep;kp.setAttribute('aria-checked',String(DOP.keep))}}
-// Zmiana w arkuszu: w przeglądarce tylko odświeżenie (Z12), w atrapie testów pełne rysowanie
+// Zmiana w arkuszu: w przeglądarce tylko odświeżenie (stabilny układ), w atrapie testów pełne rysowanie
 function dopUpd(){if(typeof document!=='undefined'&&typeof document.getElementById==='function'&&document.getElementById('dop_sum')&&document.getElementById('dop_sum').innerHTML!==undefined&&typeof document.querySelectorAll==='function'&&document.querySelectorAll('#sheet [data-doptile]').length)dopRefresh();else render()}
 function dopFromTiles(){const c=dopCtx();let a=null;if(DOP.t.p)a=dopShift(c.m,a,'p',10,c.cm,c.por)||a;if(DOP.t.c)a=dopShift(c.m,a,'c',-15,c.cm,c.por)||a;if(DOP.t.l)a=dopLighter(c.m,a,c.cm,c.por);return a}
 function dopOpen(id){S.seenNew=Object.assign({},S.seenNew,{dop:true});save();DOP={id,a:dopOf(id)?Object.assign({},dopOf(id)):null,keep:false,t:{}};sheetPush();render();dopFocus('#dop_t')}
@@ -3577,9 +3630,9 @@ if(typeof document!=='undefined'&&document.addEventListener)document.addEventLis
   const dt=(now-DOP_IN[0][0])/1000,px=(t.getBoundingClientRect?t.getBoundingClientRect().width:1)/((r.hi-r.lo)||1),sp=DOP_IN.length<2?0:dt>0.001?(raw-DOP_IN[0][1])/dt*px:0;
   const g=typeof WPISY!=='undefined'&&WPISY.snapBySpeed?WPISY.snapBySpeed(raw,sp,{step:r.s,coarse:r.s*5,range:[r.lo,r.hi]}):raw;
   DOP.a=Object.assign({},DOP.a,{[id]:g/r.b});DOP.t={};if(typeof document.querySelectorAll==='function')document.querySelectorAll('#sheet [data-doptile]').forEach(x=>{x.setAttribute('aria-pressed','false');x.classList.remove('on')});dopRefresh()});
-// ---------- Pasek nad menu (P2, krok 9c; makieta „Pierwsze kroki”, akcent: kreska pod wartością, decyzja 26.11.2026) ----------
+// ---------- Pasek nad menu ----------
 // Kcal: K1 „zostaje”, dotknięcie pokazuje K2 „zjedzone/cel”, po przekroczeniu celu K2 sam. Makra B/T/W/Bł: kreska 2 px pod wartością, długość = część celu.
-// Cele: białko z protTarget(), błonnik 25 g (EFSA), tłuszcz i węglowodany względem planu dnia (brak źródła celów dziennych, plan §12.1).
+// Cele: białko z protTarget(), błonnik 25 g (EFSA), tłuszcz i węglowodany względem planu dnia.
 let BAR_K2=false,TODAY=false;
 const DUMB='<svg class="dbic" viewBox="0 0 12 12" aria-hidden="true"><path d="M1.5 4.5v3M3.5 3v6M8.5 3v6M10.5 4.5v3M3.5 6h5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
 // Dodatek do celu kcal po dzisiejszym treningu (część targetKcal z trainNet); przy zmierzonym wydatku z wagi 0
@@ -3587,7 +3640,7 @@ function trainPlus(){if(measuredTdee())return 0;const R=rmr(),f=S.mode==='utrzym
 function dayEat(){return day().filter(e=>e.kind==='m').reduce((a,e)=>({k:a.k+(e.k||0),p:a.p+(e.p||0),f:a.f+(e.f||0),c:a.c+(e.c||0),b:a.b+(e.fib||0)}),{k:0,p:0,f:0,c:0,b:0})}
 function dayGoals(){const cm=carbMult(),por=num(S.f.portion)||1,pk=planIds().map(id=>macros(MEALS.find(m=>m.id===id),cm,por,dopOf(id)));
   return {k:targetKcal(),plus:trainPlus(),p:protTarget(),f:pk.reduce((a,x)=>a+x.f,0),c:pk.reduce((a,x)=>a+x.c,0),b:25}}
-// W3 wariant H (makieta miara-rytm-odstepow.html, wybór 01.12.2026): wynik dnia zamiast tytułu na górze Posiłków i Mojego dnia.
+// Wynik dnia zamiast tytułu na górze Posiłków i Mojego dnia.
 // Zwierzak (dotknięcie = pogłaskanie, nastrój ze stanu zwierzaka, nigdy z kalorii), liczba kcal (dotknięcie przełącza zostało / zjedzone z celu jak dawny pasek),
 // 4 paski makro (ikony u osoby wracającej, nazwy w Pierwszych krokach), „i” w prawym górnym rogu otwiera arkusz „Dziś”.
 const HICO=['<path d="M12 3c-3.6 0-6.5 5.4-6.5 9.8a6.5 6.5 0 0 0 13 0C18.5 8.4 15.6 3 12 3z"/>','<path d="M12 3s-6 6.7-6 11.2a6 6 0 0 0 12 0C18 9.7 12 3 12 3z"/><path d="M9.5 15a2.5 2.5 0 0 0 2.5 2.5"/>',
@@ -3609,7 +3662,7 @@ function resHtml(){if(S.tab==='train')return S.lite?'':resTrainHtml();if(!['day'
   const ml=HMAC.map(([n,k],i)=>`${i?n.toLowerCase():n} ${fmt(E[k])} z ${fmt(G[k])} g`).join(', ');
   return `<section class="hres" id="hres">${dzHtml()}<div class="htop">${resPetHtml()}${kc}</div><button class="hinfo" data-today="1" aria-label="Szczegóły wyniku dnia"><span aria-hidden="true">i</span></button>`
     +`<button class="hmac${names?' hn':''}" data-today="1" aria-label="${ml}. Pokaż rachunek dnia">${mc}${sn.mac?'':NW}</button></section>`}
-// W4: przycisk z datą nad wynikiem; „▾” mówi, że otwiera wybór dnia. W innym dniu bez znaczków „NOWE” (uwaga na uzupełnianiu, decyzja 02.12.2026)
+// Przycisk z datą nad wynikiem; „▾” mówi, że otwiera wybór dnia. W innym dniu bez znaczków „NOWE” (nie rozpraszają przy uzupełnianiu)
 function dzHtml(){const k=selKey();return `<p class="hdz"><button class="hdzb" data-cal="1" aria-haspopup="dialog">${pastOn()?esc(dShort(k)):'Dziś, '+esc(dShort(k))} <span aria-hidden="true">▾</span></button></p>`}
 function pastHtml(){return `<div class="dpast"><span>Uzupełniasz: ${esc(dShort(selKey()))}</span><button class="btn ghost small" data-dsel="${todayKey()}">Wróć do dziś</button></div>`}
 const plMeal=n=>n===1?'posiłek':n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?'posiłki':'posiłków';
@@ -3626,7 +3679,7 @@ function calHtml(){const t=todayKey(),k=selKey(),lim=keyAgo(DSEL_MAX),ks=weekKey
   for(let i=1;i<=n;i++){const x=keyOf(new Date(y,mo,i,12));mon+=db(x,`${i}${sr(x)}<span class="dot${has(x)?'':' no'}" aria-hidden="true"></span>`)}
   return `<button class="sheetbg" data-calclose="1" aria-label="Zamknij" tabindex="-1"></button><div class="sheetbox calbox" role="dialog" aria-modal="true" aria-labelledby="cal_t"><div class="dophd"><h2 id="cal_t" tabindex="-1">Wybierz dzień</h2><button class="btn ghost dopx" data-calclose="1" aria-label="Zamknij">×</button></div>${wk}<h3 class="rh calmh">${MON_N[mo]} ${y}</h3><div class="mon">${mon}</div></div>`}
 function calClose(){if(!CAL)return;CAL=null;sheetPop();render();dopFocus('#main .hdzb')}
-// Arkusz wpisu: porcja 50-200% co 25% (kalorie i białko na żywo), „Zapisz” i „Usuń” z „Cofnij” (krótkie etykiety, Z18)
+// Arkusz wpisu: porcja 50-200% co 25% (kalorie i białko na żywo), „Zapisz” i „Usuń” z „Cofnij” (krótkie etykiety, etykiety w jednej linii)
 function medRes(e,f){return `<b>${fmt(Math.round(e.k*f))} kcal</b>, białko ${fmt(Math.round(e.p*f))} g`}
 function editHtml(){const e=day()[MEDIT.i];if(!e||e.kind!=='m'){MEDIT=null;return ''}const f=MEDIT.por/100;
   return `<button class="sheetbg" data-medclose="1" aria-label="Zamknij" tabindex="-1"></button><div class="sheetbox" role="dialog" aria-modal="true" aria-labelledby="med_t"><div class="dophd"><h2 id="med_t" tabindex="-1">${esc(e.label)}</h2><button class="btn ghost dopx" data-medclose="1" aria-label="Zamknij">×</button></div>`
@@ -3636,7 +3689,7 @@ function editHtml(){const e=day()[MEDIT.i];if(!e||e.kind!=='m'){MEDIT=null;retur
 function medClose(f){if(!MEDIT)return;const i=MEDIT.i;MEDIT=null;sheetPop();render();dopFocus(f||`#main [data-medit="${i}"]`)}
 if(typeof document!=='undefined'&&document.addEventListener)document.addEventListener('input',e=>{const t=e.target;if(!MEDIT||!t||!t.dataset||!t.dataset.medsl)return;MEDIT.por=+t.value;const x=day()[MEDIT.i];if(!x)return;
   t.setAttribute('aria-valuetext',MEDIT.por+' procent porcji');const v=document.getElementById('med_v'),r=document.getElementById('med_r');if(v)v.textContent=MEDIT.por+'%';if(r)r.innerHTML=medRes(x,MEDIT.por/100)});
-// Pasek nad menu przeniesiony do wyniku H (W3); funkcja zostaje dla render() i ekranu startowego, który bez paska wybiera powitanie
+// Pasek nad menu przeniesiony do wyniku H; funkcja zostaje dla render() i ekranu startowego, który bez paska wybiera powitanie
 function todayHtml(){const G=dayGoals(),E=dayEat(),g=G.k,plus=G.plus,row=(a,b,s)=>`<span${s?' class="s"':''}>${a}</span><b${s?' class="s"':''}>${b}</b>`;
   let r='';if(plus>=1)r+=row('Cel bez treningu',`${fmt(g-plus)} kcal`)+row('Po treningu',`+${fmt(plus)} kcal`);
   r+=row('Cel dziś',`${fmt(g)} kcal`,1)+row('Zjedzone',`${fmt(E.k)} kcal`)+row(E.k>g?'Ponad cel':'Zostaje',`${fmt(Math.abs(g-E.k))} kcal`,1);
@@ -3656,7 +3709,7 @@ const QUICK={'#dodaj-waga':['day','m_w'],'#dodaj-posilek':['meals','plan'],'#dod
 function quickFromHash(h){const q=QUICK[String(h||'')];if(!q)return false;S.tab=q[0];QUICK_ID=q[1];SHEET=false;if(q[0]==='day'&&liteMiss(q[1])){QUICK_ID='';liteMissToast()}
   try{if(typeof history!=='undefined'&&history.replaceState)history.replaceState(null,'',location.pathname+location.search)}catch(_){}return true}
 function quickFocus(){if(typeof document.querySelector!=='function')return;window.scrollTo(0,0);const el=QUICK_ID&&document.getElementById(QUICK_ID);
-  // T2b: pole wagi u osoby wracającej bywa w zwiniętych „Pomiarach dnia”: skrót otwiera sekcje nad nim (jak data-goto)
+  // Pole wagi u osoby wracającej bywa w zwiniętych „Pomiarach dnia”: skrót otwiera sekcje nad nim (jak data-goto)
   if(el){SKUP.reveal(el);if(el.scrollIntoView)el.scrollIntoView({block:'center'});focusEl(el)}else focusEl(document.querySelector('header h1'))}
 document.addEventListener('keydown',e=>{if(TOUR&&e.key==='Escape'){tourEnd();return}if(DOP&&e.key==='Escape'){dopClose();return}if(TODAY&&e.key==='Escape'){todayClose();return}if(FSH&&e.key==='Escape'){fshClose();return}if(CAL&&e.key==='Escape'){calClose();return}if(MEDIT&&e.key==='Escape'){medClose();return}if(!SHEET&&!FSH&&!CAL&&!MEDIT)return;if(e.key==='Escape'){SHEET=false;sheetPop();render();addFocus();return}
   if(e.key==='Tab'){const bs=[...document.querySelectorAll('#sheet .sheetbox button:not([disabled]),#sheet .sheetbox input')];if(!bs.length)return;const i=bs.indexOf(document.activeElement);
@@ -3678,7 +3731,7 @@ function actDone(at){if(!document.querySelector)return;
     const fix=()=>{if(at.sy-window.scrollY>cut+1)window.scrollTo(0,Math.max(0,at.sy-cut))};
     // zakotwiczenie działa przy następnej klatce, więc sprawdzenie teraz i w dwóch kolejnych klatkach
     if(gone&&cut>0){fix();if(typeof requestAnimationFrame==='function')requestAnimationFrame(()=>{fix();requestAnimationFrame(fix)})}}
-  // Strona krótsza po usunięciu wiersza przy końcu: przeglądarka sama cofa przewinięcie do nowego końca. To nie jest przewinięcie przez akcję, fokus wraca (F2c, 23.11.2026).
+  // Strona krótsza po usunięciu wiersza przy końcu: przeglądarka sama cofa przewinięcie do nowego końca. To nie jest przewinięcie przez akcję, fokus wraca (23.11.2026).
   const de=document.documentElement,clamp=de&&window.scrollY<at.sy&&Math.abs(window.scrollY-(de.scrollHeight-window.innerHeight))<=1;
   // Przesunięcie w górę najwyżej o skrócenie strony po usuniętym wierszu to zakotwiczenie przewinięcia (WebKit), nie przewinięcie przez akcję: fokus wraca (29.11.2026)
   const anch=gone&&cut>0&&window.scrollY<at.sy&&at.sy-window.scrollY<=cut+1;
@@ -3687,7 +3740,7 @@ function actDone(at){if(!document.querySelector)return;
   // Przewinięcie o pełne piksele (połowa zawsze od zera), drugi przebieg poprawia resztę, gdy przeglądarka przewinęła inaczej (WebKit)
   if(b&&b.getBoundingClientRect&&at.y!=null){for(let i=0;i<2;i++){const dy=b.getBoundingClientRect().top-at.y;if(Math.abs(dy)>=0.5)window.scrollTo(0,window.scrollY+Math.sign(dy)*Math.round(Math.abs(dy)))}focusEl(b);return}
   const hs=typeof document.querySelectorAll==='function'?[...(document.querySelectorAll('#main h2,#main h3')||[])]:[],hh=at.head&&hs.find(x=>x.textContent===at.head);
-  // Sekcja z przyciskiem zniknęła razem z ostatnim wpisem: fokus na nagłówek zwijanej sekcji, w której była akcja, nie na górę strony (rada 24.11.2026, WCAG 2.4.3)
+  // Sekcja z przyciskiem zniknęła razem z ostatnim wpisem: fokus na nagłówek zwijanej sekcji, w której była akcja, nie na górę strony (WCAG 2.4.3)
   if(!hh&&at.fold){const s=document.querySelector(`#main details[data-fold="${at.fold}"] > summary`);if(s&&s.getBoundingClientRect){const r=s.getBoundingClientRect();if((r.top<0||r.bottom>innerHeight)&&s.scrollIntoView)s.scrollIntoView({block:'nearest'});focusEl(s);return}}
   const h=hh||hs[0];
   if(h){if(h.scrollIntoView){const r=h.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)h.scrollIntoView({block:'start'})}focusEl(h)}}
@@ -3701,7 +3754,7 @@ document.addEventListener('click',e=>{
   if(d.vsel){const [f,id]=String(d.vsel).split(':');S.vsel=Object.assign({},S.vsel,{[f]:id});S.seenNew=Object.assign({},S.seenNew,{var:true});save();render();dopFocus(`[data-vsel="${d.vsel}"]`);return}
   if(d.eqf){const no=new Set(S.f.noeq||[]);if(no.has(d.eqf))no.delete(d.eqf);else no.add(d.eqf);S.f.noeq=[...no];S.seenNew=Object.assign({},S.seenNew,{eq:true});save();render();dopFocus(`[data-eqf="${d.eqf}"]`);return}
   if(d.k2){BAR_K2=!BAR_K2;S.seenNew=Object.assign({},S.seenNew,{kcal:true});save();render();dopFocus('#main .hres [data-k2]');return}
-  if(d.petpat){PET.react('pat');PET.flush();return}
+  if(d.petpat){PET.react('pat');PET.flush();/* z nagłówka prosto do ekranu zwierzaka */if(S.pet)toast(PET.nameOf(S.pet)+' się cieszy.',{act:'tab',arg:'pet',label:'Zobacz ›',ms:5000});return}
   if(d.trinfo){OPEN_F.add('trinfo');render();const q=document.querySelector('#main [data-fold="trinfo"] summary');if(q){if(q.scrollIntoView)q.scrollIntoView({block:'center'});q.focus()}return}
   if(d.today&&!TODAY){TODAY_F=b.classList&&b.classList.contains('hkc')?'.hkc':b.classList&&b.classList.contains('hmac')?'.hmac':'.hinfo';S.seenNew=Object.assign({},S.seenNew,{mac:true});save();TODAY=true;sheetPush();render();dopFocus('#td_t');return}
   if(TODAY&&d.todayclose){todayClose();return}
@@ -3755,7 +3808,14 @@ document.addEventListener('click',e=>{
   else if(d.dayplan){const lg=new Set(day().filter(e=>e.kind==='m').map(e=>e.id)),es=planIds().filter(id=>!lg.has(id)&&lg.add(id)).map(id=>{const m=MEALS.find(x=>x.id===id),x=macros(m,carbMult(),num(S.f.portion)||1);return {kind:'m',id,label:m.n,k:x.k,p:x.p,f:x.f,c:x.c,...FIBE(x),plan:true}});es.forEach(e=>day().push(e));const n=es.length;
     if(!n){toast('Plan na dziś jest już zapisany');return}PET.react('meal');actDay('plan',selKey(),es,at);actGuide(`Dodano ${n} ${n===1?'posiłek':'posiłki'} z planu, wartości szacunkowe`);return}
   else if(d.dayother){OPEN_F.add('szybki')}
-  else if(d.trrep){const x=trRecent()[+d.trrep];if(!x)return;const e={kind:'t',label:x.label,min:num(x.min),gross:num(x.gross),net:num(x.net)};if(x.src)e.src=x.src;day().push(e);PET.react('train');actDay('train',selKey(),[e],at);actGuide('Dodano do dnia');return}
+  else if(d.trrec!=null||d.trplan){const R=trRec(),r=d.trplan?R.find(x=>x.plan):R[+d.trrec];if(!r||r.done)return;const m=trMinOf(r),k=kcal({met:r.met},m),e={kind:'t',label:r.l,min:m,gross:k.gross,net:k.net};TR_UI.open=-1;delete TR_UI.min[r.l];day().push(e);PET.react('train');actDay('train',selKey(),[e],at);actGuide('Dodano do dnia');return}
+  else if(d.trmin!=null){const i=+d.trmin;TR_UI.open=TR_UI.open===i?-1:i;render();const f=document.querySelector(`#main [data-trmin="${i}"]`);if(f&&f.focus)f.focus({preventScroll:true});return}
+  else if(d.trstep!=null){const r=trRec()[+d.trstep];if(!r)return;TR_UI.min[r.l]=Math.min(600,Math.max(5,trMinOf(r)+num(d.by)));render();const f=document.querySelector(`#main [data-trstep="${d.trstep}"][data-by="${d.by}"]`);if(f&&f.focus)f.focus({preventScroll:true});return}
+  else if(d.trhide!=null){const r=trRec()[+d.trhide];if(!r)return;undoable(r.plan?'Plan tygodnia wyłączony':`${r.n}: nie polecam`);if(r.plan)S.trPlan=false;else S.trHide=[...new Set([...(S.trHide||[]),r.l])];TR_UI.open=-1;save();render();return}
+  else if(d.trunhide){undoable('Pokazuję wszystkie polecane');S.trHide=[];save();render();return}
+  else if(d.trother){const t=document.getElementById('tr_inny');if(t){t.scrollIntoView({block:'start'});if(t.focus)t.focus({preventScroll:true})}return}
+  else if(d.saopen){SAUNA_UI.open=d.saopen==='1';render();const f=document.querySelector('#main [data-saopen]');if(f&&f.focus)f.focus({preventScroll:true});return}
+  else if(d.sauna){if(day().some(e=>e.sauna)){toast('Sauna już zapisana tego dnia');return}day().push({kind:'t',label:'Sauna',min:15,gross:0,net:0,sauna:1});save();toast('Zapisano saunę, 15 min');render();return}
   else if(d.addtrain){trAddNow(at);return}
   else if(d.del!=null){undoable('Usunięto wpis');day().splice(+d.del,1)}
   else if(d.delurge!=null){const k=todayKey(),L=(S.urges||{})[k]||[],i=+d.delurge;if(L[i]){undoable('Usunięto ochotę');L.splice(i,1);if(!L.length)delete S.urges[k]}}
@@ -3949,7 +4009,7 @@ function renderKeep(el){const act=typeof document!=='undefined'&&document.active
 function fieldNow(el){const a=document.activeElement;return a&&a!==el&&a.matches&&a.matches('input,textarea,select')?a:el}
 // Wartość sprzed edycji pola: render() po każdym znaku odtwarza pole i ponownie wywołuje focusin, więc zapis tylko przy zmianie pola
 let EDIT=null,REDRAW=false;
-// Wejście w pole liczbowe zaznacza całą wartość: wpis zastępuje, wyjście bez wpisu zostawia (rada/2026-11-09_pole-po-dotknieciu; WCAG 3.2.1, 3.3.7).
+// Wejście w pole liczbowe zaznacza całą wartość: wpis zastępuje, wyjście bez wpisu zostawia (WCAG 3.2.1, 3.3.7).
 // Tylko przy wejściu w nowe pole: render() po każdym znaku odtwarza pole i znowu wywołuje focusin
 let SEL_ID=null,SEL_PTR=0,SEL_HOLD=null;
 // Zaznaczenie od razu (klawiatura) i przy kliknięciu po dotknięciu, bo kursor z dotknięcia nadpisuje zaznaczenie z fokusu,
@@ -3991,7 +4051,7 @@ document.addEventListener('change',e=>{if(e.target.dataset&&e.target.dataset.lab
 document.addEventListener('change',e=>{const t=e.target;if(!t||!t.dataset||t.dataset.promoing==null||!PROMO_PENDING)return;const p=PROMO_PENDING[+t.dataset.promoing];if(p)p.ing=ING[t.value]?t.value:''});
 // usuń dni starsze niż 60
 (function(){const lim=Date.now()-60*864e5;for(const k in S.days){if(new Date(k).getTime()<lim)delete S.days[k]}save()})();
-// Ekran po wejściu (makieta „Pierwsze kroki”): nowa osoba wprowadzenie; pozostali Posiłki z paskiem dnia, w prostym widoku Mój dzień z szybkim wpisem; nie ostatnia zakładka; skrót z ekranu głównego niżej zmienia zakładkę
+// Ekran po wejściu: nowa osoba wprowadzenie; pozostali Posiłki z paskiem dnia, w prostym widoku Mój dzień z szybkim wpisem; nie ostatnia zakładka; skrót z ekranu głównego niżej zmienia zakładkę
 if(!S.onb){S.tab='intro';S.introStep=0}else if(!DEMO)S.tab=S.lite?'day':'meals';
 if(S.onb&&muscleToast())save();
 if(typeof location!=='undefined'&&S.onb&&!impFromHash(location.hash)&&quickFromHash(location.hash))QUICK_PENDING=true;
@@ -4001,5 +4061,5 @@ updToast();
 splashOut();
 if(QUICK_PENDING){QUICK_PENDING=false;quickFocus()}
 if(!DEMO)chInit();
-// Automatyczna wysyłka kopii dla rady po starcie (bez blokowania widoku)
+// Automatyczna wysyłka kopii do przeglądu po starcie (bez blokowania widoku)
 if(typeof window!=='undefined'&&typeof window.addEventListener==='function')setTimeout(()=>{kopiaAuto().then(ok=>{if(ok&&S.tab==='set')render()})},3000);

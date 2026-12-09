@@ -1,4 +1,4 @@
-// Makra W6 z paletą A′ (krok 9a planu ekranów, 26.11.2026): jedna linia od 320 px dla największych wartości z bazy dań,
+// Makra z paletą A′ (26.11.2026): jedna linia od 320 px dla największych wartości z bazy dań,
 // tekst co najmniej 7:1 na tle makra w obu motywach, bez przewijania w poziomie. Uruchomienie: npm test (README.md).
 const { test, expect } = require('@playwright/test');
 const fs = require('node:fs');
@@ -23,12 +23,12 @@ async function open(page, hash = '#demo-pokaz') {
 const WORST = () => { const xs = MEALS.map((m) => macros(m, 1.5, 1.5)), mx = (k) => Math.max(...xs.map((x) => x[k]));
   return { k: mx('k'), p: mx('p'), f: mx('f'), c: mx('c'), fib: mx('fib'), fibNA: true }; };
 
-// Wiersz W6 w jednej linii: wszystkie etykiety na tej samej wysokości i w granicach rodzica
+// Wiersz w jednej linii: wszystkie etykiety na tej samej wysokości i w granicach rodzica
 const oneLine = (el) => { const cs = [...el.querySelectorAll('.mc')], t0 = cs[0].getBoundingClientRect().top, box = el.closest('.meal,.panel').getBoundingClientRect();
   return { n: cs.length, same: cs.every((c) => Math.abs(c.getBoundingClientRect().top - t0) < 2), inside: cs.every((c) => c.getBoundingClientRect().right <= box.right + 1) }; };
 
 for (const where of ['lista', 'przepis']) {
-  test(`${where}: makra W6 w jednej linii przy 320 px dla największych wartości z bazy`, async ({ page }) => {
+  test(`${where}: makra w jednej linii przy 320 px dla największych wartości z bazy`, async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 800 });
     const errors = await open(page);
     const r = await page.evaluate(({ where, worst, line }) => {
@@ -47,7 +47,7 @@ for (const where of ['lista', 'przepis']) {
   });
 }
 
-test('makra W6: tekst co najmniej 7:1 na tle każdego makra (motyw z projektu)', async ({ page }) => {
+test('makra: tekst co najmniej 7:1 na tle każdego makra (motyw z projektu)', async ({ page }) => {
   const errors = await open(page);
   const ratios = await page.evaluate(() => {
     S.f.type = 'all'; S.tab = 'meals'; render();

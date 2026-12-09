@@ -1,4 +1,4 @@
-// Z13 (27.11.2026): gest i przycisk Wstecz systemu (Android, iOS) zamykają najpierw arkusz „Dodaj wpis”, zamiast opuścić aplikację;
+// Gesty systemu (27.11.2026): gest i przycisk Wstecz systemu (Android, iOS) zamykają najpierw arkusz „Dodaj wpis”, zamiast opuścić aplikację;
 // po zamknięciu arkusza przyciskiem w historii nie zostaje pusty wpis (kolejne Wstecz działa jak zwykle).
 const { test, expect } = require('@playwright/test');
 

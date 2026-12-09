@@ -1,5 +1,5 @@
 // Joga i rozciąganie w Treningu (02.12.2026): rysunek pozycji silnikiem postaci z „Twojej sylwetki” (grupa .fb z sylwetka.js),
-// dźwięk w jednym wierszu także przy 320 px (Z18), cele dotyku 44 px, bez przewijania w poziomie, sesja do końca zapisuje minuty bez kcal.
+// dźwięk w jednym wierszu także przy 320 px (etykiety w jednej linii), cele dotyku 44 px, bez przewijania w poziomie, sesja do końca zapisuje minuty bez kcal.
 const { test, expect } = require('@playwright/test');
 
 async function open(page) {

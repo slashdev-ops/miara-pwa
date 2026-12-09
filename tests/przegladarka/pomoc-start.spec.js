@@ -1,5 +1,5 @@
-// Start Pomocy, etap W5 planu wyglądu (03.12.2026, makieta miara-pomoc-start.html, wariant A):
-// pierwszy widok do 40 słów (Z14), cała strona do 3 ekranów, 5 najczęstszych zadań bez opisów, reszta w zwiniętym „Wszystkie tematy”;
+// Start Pomocy:
+// pierwszy widok do 40 słów (limit słów pierwszego widoku), cała strona do 3 ekranów, 5 najczęstszych zadań bez opisów, reszta w zwiniętym „Wszystkie tematy”;
 // wpisane słowo pokazuje pełne wyniki z opisami, wyczyszczone pole wraca do startu, fokus zostaje w polu.
 const { test, expect } = require('@playwright/test');
 

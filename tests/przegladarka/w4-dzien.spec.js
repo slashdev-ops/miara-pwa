@@ -1,4 +1,4 @@
-// W4 wariant C (makieta miara-tydzien-k1.html, wybór 02.12.2026): data w karcie wyniku otwiera arkusz „Wybierz dzień”,
+// Data w karcie wyniku otwiera arkusz „Wybierz dzień”,
 // tryb innego dnia zapisuje posiłek w wybranym dniu, arkusz wpisu zmienia porcję (suwak 50-200%) i usuwa wpis z „Cofnij”.
 const { test, expect } = require('@playwright/test');
 
@@ -13,7 +13,7 @@ async function open(page, tab) {
 }
 const ago = (page, n) => page.evaluate((i) => keyAgo(i), n);
 
-test('W4: przycisk z datą otwiera arkusz z fokusem na tytule; Esc zamyka i fokus wraca na przycisk', async ({ page }) => {
+test('przycisk z datą otwiera arkusz z fokusem na tytule; Esc zamyka i fokus wraca na przycisk', async ({ page }) => {
   const errors = await open(page);
   const dz = page.locator('#main .hres .hdzb');
   await expect(dz).toContainText('Dziś, ');
@@ -27,7 +27,7 @@ test('W4: przycisk z datą otwiera arkusz z fokusem na tytule; Esc zamyka i foku
   expect(errors).toEqual([]);
 });
 
-test('W4: dzień sprzed 3 dni: Uzupełniasz, posiłek z Posiłków trafia do tego dnia, „Wróć do dziś” wraca', async ({ page }) => {
+test('dzień sprzed 3 dni: Uzupełniasz, posiłek z Posiłków trafia do tego dnia, „Wróć do dziś” wraca', async ({ page }) => {
   const errors = await open(page);
   const k = await ago(page, 3), t = await page.evaluate(() => todayKey());
   const n0 = await page.evaluate(() => (S.days[todayKey()] || []).length), p0 = await page.evaluate((x) => (S.days[x] || []).length, k);
@@ -49,7 +49,7 @@ test('W4: dzień sprzed 3 dni: Uzupełniasz, posiłek z Posiłków trafia do teg
   expect(errors).toEqual([]);
 });
 
-test('W4: arkusz wpisu: suwak strzałką zmienia porcję i kalorie na żywo, Zapisz zmianę, Cofnij przywraca', async ({ page }) => {
+test('arkusz wpisu: suwak strzałką zmienia porcję i kalorie na żywo, Zapisz zmianę, Cofnij przywraca', async ({ page }) => {
   const errors = await open(page);
   await page.evaluate(() => { S.days[todayKey()] = [{ kind: 'm', label: 'Owsianka', k: 400, p: 20, f: 10, c: 60, fib: 8 }]; render(); });
   await page.evaluate(() => { OPEN_F.add('zapisane'); render(); });
@@ -68,7 +68,7 @@ test('W4: arkusz wpisu: suwak strzałką zmienia porcję i kalorie na żywo, Zap
   expect(errors).toEqual([]);
 });
 
-test('W4: Usuń wpis w arkuszu usuwa posiłek i daje Cofnij', async ({ page }) => {
+test('Usuń wpis w arkuszu usuwa posiłek i daje Cofnij', async ({ page }) => {
   const errors = await open(page);
   await page.evaluate(() => { S.days[todayKey()] = [{ kind: 'm', label: 'Zupa', k: 300, p: 10, f: 5, c: 40 }]; render(); });
   await page.evaluate(() => { OPEN_F.add('zapisane'); render(); });
@@ -81,7 +81,7 @@ test('W4: Usuń wpis w arkuszu usuwa posiłek i daje Cofnij', async ({ page }) =
 });
 
 for (const scheme of ['light', 'dark']) {
-  test(`W4: przy 320 px (${scheme}) arkusze bez przewijania w poziomie, cele dotyku 44 px, opcje porcji w jednym wierszu`, async ({ page }) => {
+  test(`przy 320 px (${scheme}) arkusze bez przewijania w poziomie, cele dotyku 44 px, opcje porcji w jednym wierszu`, async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 700 });
     await page.emulateMedia({ colorScheme: scheme });
     const errors = await open(page);

@@ -1,4 +1,4 @@
-// Wariant D „Kompozycja” w Moim dniu (makieta miara-plasko.html, wybór 02.12.2026): jedno tło, bez kart i pasów sekcji,
+// Wariant D „Kompozycja” w Moim dniu: jedno tło, bez kart i pasów sekcji,
 // nagłówki sekcji małymi wersalikami (prawdziwe h2), wynik dnia bez karty z poświatą, „Stan dziś” bez zielonego pasa,
 // ostrzeżenia z kreską zamiast bloku tła, „Boli mnie głowa” jako wiersz listy. Trening, Zdrowie, Ustawienia i Pomoc od 02.12.2026 (wdrożenie ekran po ekranie zakończone).
 const { test, expect } = require('@playwright/test');
@@ -61,7 +61,7 @@ for (const scheme of ['dark', 'light']) {
       const el = page.locator(sel).first();
       if (await el.count()) expect(await el.evaluate((e) => getComputedStyle(e).backgroundColor)).toBe('rgba(0, 0, 0, 0)');
     }
-    // nagłówki sekcji (Jak ostatnio, Inny trening) przy tej samej krawędzi treści, żadna sekcja nie przylega do brzegu ekranu
+    // nagłówki sekcji (Polecane, Tydzień, Inny trening) przy tej samej krawędzi treści, żadna sekcja nie przylega do brzegu ekranu
     const lefts = await page.evaluate(() => [...document.querySelectorAll('#main h2')].filter((x) => x.getBoundingClientRect().height).map((x) => Math.round(x.getBoundingClientRect().left)));
     expect(lefts.length).toBeGreaterThan(1);
     expect(Math.max(...lefts) - Math.min(...lefts)).toBeLessThanOrEqual(1);

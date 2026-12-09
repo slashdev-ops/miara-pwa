@@ -19,7 +19,7 @@ async function open(page, hash = '#demo-pokaz') {
   return errors;
 }
 
-// T2b (07.12.2026, makieta M2 wariant A): w całej Miarze wiersz planu: pora, nazwa i kcal po lewej, Zjem po prawej, 44 px, bez ucięcia
+// W całej Miarze wiersz planu: pora, nazwa i kcal po lewej, Zjem po prawej, 44 px, bez ucięcia
 test('plan dnia (cała Miara): wiersz z nazwą, kcal i Zjem obok siebie, Zjem co najmniej 44 px i nieucięty, bez makr i Zmień', async ({ page }) => {
   const errors = await open(page);
   await page.evaluate(() => { S.days[todayKey()] = []; S.lite = false; S.focus = false; S.tab = 'meals'; render(); });
@@ -49,8 +49,8 @@ test('plan dnia przy szerokim kroju (Verdana, wtorek): nazwa łamie długie sło
   expect(errors).toEqual([]);
 });
 
-// Karta posiłku według „Wersji zwartej” (krok 9b, 26.11.2026), od T2b w Skupieniu: makra W6 w jednej linii, Zmień i Zjem w jednym wierszu, cele co najmniej 44 px
-test('plan dnia (Skupienie): makra W6 w jednej linii, Zmień i Zjem obok siebie i nieucięte, co najmniej 44 px, Zjem ze skutkiem', async ({ page }) => {
+// Karta posiłku według „Wersji zwartej” (26.11.2026), w Skupieniu: makra w jednej linii, Zmień i Zjem w jednym wierszu, cele co najmniej 44 px
+test('plan dnia (Skupienie): makra w jednej linii, Zmień i Zjem obok siebie i nieucięte, co najmniej 44 px, Zjem ze skutkiem', async ({ page }) => {
   const errors = await open(page);
   await page.evaluate(() => { S.days[todayKey()] = []; S.lite = true; S.focus = true; OPEN_F.add('skupplan'); S.tab = 'meals'; render(); });
   const rows = await page.evaluate(() => [...document.querySelectorAll('.prow')].map((r) => {

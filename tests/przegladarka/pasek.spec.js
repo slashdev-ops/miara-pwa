@@ -1,6 +1,6 @@
-// Wynik dnia H (W3, 01.12.2026; dawniej P2 pasek nad menu z 27.11.2026): na górze Posiłków i Mojego dnia zamiast tytułu, tytuł zostaje dla czytnika;
-// kcal, makra, „i” i zwierzak jako cele dotyku co najmniej 44 px; przełączenie K1/K2 nie przesuwa liczby pod palcem (Z12);
-// przy 320 px bez przewijania w poziomie; arkusz „Dziś” zamyka Wstecz i oddaje fokus temu, co go otworzyło (Z13); dotknięcie zwierzaka = pogłaskanie.
+// Wynik dnia H (01.12.2026; dawniej pasek nad menu z 27.11.2026): na górze Posiłków i Mojego dnia zamiast tytułu, tytuł zostaje dla czytnika;
+// kcal, makra, „i” i zwierzak jako cele dotyku co najmniej 44 px; przełączenie K1/K2 nie przesuwa liczby pod palcem (stabilny układ);
+// przy 320 px bez przewijania w poziomie; arkusz „Dziś” zamyka Wstecz i oddaje fokus temu, co go otworzyło (gesty systemu); dotknięcie zwierzaka = pogłaskanie.
 const { test, expect } = require('@playwright/test');
 
 async function open(page, tab) {
@@ -33,7 +33,7 @@ for (const tab of ['meals', 'day']) {
   });
 }
 
-test('kcal: przełączenie na zjedzone z celu nie przesuwa liczby (Z12); w Zdrowiu wyniku nie ma, tytuł widoczny', async ({ page }) => {
+test('kcal: przełączenie na zjedzone z celu nie przesuwa liczby (stabilny układ); w Zdrowiu wyniku nie ma, tytuł widoczny', async ({ page }) => {
   const errors = await open(page, 'meals');
   await page.evaluate(() => { BAR_K2 = false; render(); });
   const k = page.locator('#main .hres [data-k2]');
@@ -103,17 +103,18 @@ test('wynik H przy 320 px: długi opis („zjedzone z celu”) zostaje obok licz
   expect(errors).toEqual([]);
 });
 
-test('Trening: wynik z tygodniem na górze, „Zapisz jak ostatnio” jednym dotknięciem, kafelki 44 px, suwak z punktami bez przewijania w poziomie', async ({ page }) => {
+test('Trening: wynik na górze, tydzień pod „Polecane”, zapis polecanego jednym dotknięciem, kafelki 44 px, suwak z punktami bez przewijania w poziomie', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 700 });
   const errors = await open(page, 'train');
   await page.evaluate(() => { const y = new Date(Date.now() - 864e5), k = y.getFullYear() + '-' + String(y.getMonth() + 1).padStart(2, '0') + '-' + String(y.getDate()).padStart(2, '0');
     S.days[k] = [...(S.days[k] || []), { kind: 't', label: 'Pływanie: kraul, wolno lub umiarkowanie', min: 40, gross: 400, net: 320 }]; S.days[todayKey()] = []; render(); window.scrollTo(0, 0); });
-  await expect(page.locator('#main .hres .hwd')).toHaveCount(7);
+  await expect(page.locator('#main .trweek .hwd')).toHaveCount(7);
   expect(await page.evaluate(() => document.querySelector('#main > :not(.note.demo)') === document.querySelector('#main .hres'))).toBe(true);
-  for (const b of await page.locator('#main .trtile, #main [data-trrep]').all()) { const r = await b.boundingBox(); expect(r.height).toBeGreaterThanOrEqual(44); expect(r.width).toBeGreaterThanOrEqual(44); }
-  await page.locator('[data-trrep="0"]').click();
+  for (const b of await page.locator('#main .trtile, #main [data-trrec], #main [data-trmin], #main [data-trplan]').all()) { const r = await b.boundingBox(); expect(r.height).toBeGreaterThanOrEqual(44); expect(r.width).toBeGreaterThanOrEqual(44); }
+  await page.locator('[data-trrec="1"]').click();
   await expect.poll(() => page.evaluate(() => (S.days[todayKey()] || []).filter((e) => e.kind === 't').length)).toBe(1);
-  await expect(page.locator('#main .hres .hbig')).toHaveText('40');
+  const m = await page.evaluate(() => String(S.days[todayKey()][0].min));
+  await expect(page.locator('#main .hres .hbig')).toHaveText(m);
   await expect(page.locator('#main .wp-ticks span')).toHaveCount(5);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
   expect(errors).toEqual([]);

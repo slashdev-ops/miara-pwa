@@ -1,4 +1,4 @@
-// P4a Warianty dań (27.11.2026, makieta „Dania z wariantami” v6): wybór wariantu nie przesuwa karty ani przycisku pod palcem i nie zmienia wysokości karty (Z12);
+// Warianty dań: wybór wariantu nie przesuwa karty ani przycisku pod palcem i nie zmienia wysokości karty (stabilny układ);
 // przyciski wariantów co najmniej 44 px; przy 320 px bez przewijania w poziomie; fokus zostaje na wybranym przycisku.
 const { test, expect } = require('@playwright/test');
 
@@ -12,7 +12,7 @@ async function open(page) {
   return errors;
 }
 
-test('wybór wariantu: karta i przycisk w miejscu, ta sama wysokość karty (Z12), 44 px, bez przewijania w poziomie', async ({ page }) => {
+test('wybór wariantu: karta i przycisk w miejscu, ta sama wysokość karty (stabilny układ), 44 px, bez przewijania w poziomie', async ({ page }) => {
   const errors = await open(page);
   const grp = page.locator('.vsel[aria-label="Wariant: Pudding chia"]');
   await grp.scrollIntoViewIfNeeded();

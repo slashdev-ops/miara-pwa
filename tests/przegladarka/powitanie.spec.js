@@ -1,4 +1,4 @@
-// Powitanie W1 (makieta „Pierwsze kroki”, zaakceptowana): nowa osoba, pusty telefon, 3 plansze przed danymi.
+// Powitanie: nowa osoba, pusty telefon, 3 plansze przed danymi.
 const { test, expect } = require('@playwright/test');
 
 async function fresh(page, w) {
@@ -43,8 +43,8 @@ test('powitanie: „Najpierw moje dane” otwiera ekran danych, „Zacznij od sz
   expect(errors).toEqual([]);
 });
 
-// od W5 (03.12.2026) „Pierwsze kroki i co nowego” jest w zwiniętym „Więcej ustawień”
-test('W3a: przełącznik „Oznaczaj nowe funkcje znakiem NOWE” ukrywa znaki NOWE na Posiłkach', async ({ page }) => {
+// od 03.12.2026 „Pierwsze kroki i co nowego” jest w zwiniętym „Więcej ustawień”
+test('przełącznik „Oznaczaj nowe funkcje znakiem NOWE” ukrywa znaki NOWE na Posiłkach', async ({ page }) => {
   const errors = await fresh(page, 390);
   await page.evaluate(() => { S.onb = true; S.wel = null; S.lite = false; S.seenNew = {}; S.tab = 'set'; OPEN_F.add('set_more'); OPEN_F.add('pierwsze'); render(); });
   const sw = page.locator('#nowe'); await expect(sw).toBeChecked();
@@ -56,7 +56,7 @@ test('W3a: przełącznik „Oznaczaj nowe funkcje znakiem NOWE” ukrywa znaki N
 });
 
 for (const w of [320, 390]) {
-  test(`W2 samouczek ${w}px: latarka obejmuje element, dymek w ekranie, przyciski 44 px, Escape kończy i oddaje fokus`, async ({ page }) => {
+  test(`samouczek ${w}px: latarka obejmuje element, dymek w ekranie, przyciski 44 px, Escape kończy i oddaje fokus`, async ({ page }) => {
     const errors = await fresh(page, w);
     await page.evaluate(() => { S.onb = true; S.wel = null; S.lite = false; S.seenNew = {}; S.updToast = true; S.tab = 'set'; OPEN_F.add('set_more'); OPEN_F.add('pierwsze'); render(); });
     await page.locator('[data-tourstart="all"]').click();
@@ -78,7 +78,7 @@ for (const w of [320, 390]) {
   });
 }
 
-test('W2 po aktualizacji: komunikat „N nowe funkcje” z Pokaż prowadzi tylko po nowościach', async ({ page }) => {
+test('po aktualizacji: komunikat „N nowe funkcje” z Pokaż prowadzi tylko po nowościach', async ({ page }) => {
   const errors = await fresh(page, 390);
   await page.evaluate(() => { localStorage.setItem(LS, JSON.stringify({ onb: true, lite: false, seenNew: { kcal: true } })); });
   await page.reload(); await page.waitForFunction(() => typeof S === 'object');
@@ -92,7 +92,7 @@ test('W2 po aktualizacji: komunikat „N nowe funkcje” z Pokaż prowadzi tylko
   expect(errors).toEqual([]);
 });
 
-// Ekran startowy 0,2 s (makieta „Pierwsze kroki”): znika po przejściu, nie zasłania ekranu i nie przechwytuje dotyku
+// Ekran startowy 0,2 s: znika po przejściu, nie zasłania ekranu i nie przechwytuje dotyku
 for (const w of [320, 390]) {
   test(`ekran startowy ${w}px: znak widoczny na starcie, znika po przejściu (ok. 0,85 s); nowa osoba bez ramki fokusu po wejściu (zgłoszenie 01.12)`, async ({ page }) => {
     const errors = [];

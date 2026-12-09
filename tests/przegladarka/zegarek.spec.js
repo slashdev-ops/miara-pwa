@@ -1,4 +1,4 @@
-// Z1 (08.12.2026, makieta miara-trening-zegarek.html): „Wczytaj z zegarka” czyta plik ze skrótu w iPhonie (rodzaj; start; czas; kalorie),
+// „Wczytaj z zegarka” czyta plik ze skrótu w iPhonie (rodzaj; start; czas; kalorie),
 // treningi czekają na górze Treningu na „Dodaj” albo „Pomiń”. Plik tylko w przeglądarce, bez wysyłki.
 const { test, expect } = require('@playwright/test');
 

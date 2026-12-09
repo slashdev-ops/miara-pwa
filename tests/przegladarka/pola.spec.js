@@ -109,7 +109,7 @@ for (const tab of ['labs', 'health']) {
   });
 }
 
-// Mięśnie z FFMI (15.11.2026; L2 27.11.2026: bez automatu): wpis FFM w Mój dzień nie zmienia „Dużo mięśni”; Ustawienia pokazują FFMI z medianą bez zalecenia
+// Mięśnie z FFMI (15.11.2026; 27.11.2026: bez automatu): wpis FFM w Mój dzień nie zmienia „Dużo mięśni”; Ustawienia pokazują FFMI z medianą bez zalecenia
 test('mięśnie: po wpisie FFM Ustawienia pokazują FFMI z liczbą, przełącznik bez zmiany, bez zalecenia', async ({ page }) => {
   const errors = await open(page);
   await page.evaluate(() => { S.tab = 'day'; S.sex = 'M'; S.cm = '180'; S.muscle = false; S.muscleAuto = true; SHEET = false; render(); });

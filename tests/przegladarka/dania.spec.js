@@ -1,5 +1,5 @@
-// P3 Dania z planów F1 (27.11.2026, makieta „Dania z wariantami” v6): filtr „Mam tylko” i szybkie dania z nazwą zależną od pory.
-// Cele dotyku co najmniej 44 px; przełączenie filtra nie przesuwa przycisku pod palcem (Z12); przy 320 px bez przewijania strony w poziomie
+// Dania z planów: filtr „Mam tylko” i szybkie dania z nazwą zależną od pory.
+// Cele dotyku co najmniej 44 px; przełączenie filtra nie przesuwa przycisku pod palcem (stabilny układ); przy 320 px bez przewijania strony w poziomie
 // (pas szybkich dań przewija się sam); karta szybkiego dania otwiera przepis; NOWE nie zasłania nazwy sekcji.
 const { test, expect } = require('@playwright/test');
 
@@ -13,7 +13,7 @@ async function open(page) {
   return errors;
 }
 
-test('Mam tylko: 4 przyciski po 44 px, przełączenie nie przesuwa przycisku (Z12), bez przewijania w poziomie', async ({ page }) => {
+test('Mam tylko: 4 przyciski po 44 px, przełączenie nie przesuwa przycisku (stabilny układ), bez przewijania w poziomie', async ({ page }) => {
   const errors = await open(page);
   const btn = page.locator('[data-eqf="piekarnik"]');
   await btn.scrollIntoViewIfNeeded();

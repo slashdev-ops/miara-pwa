@@ -44,7 +44,7 @@ Ekran postępu pokazuje dzień, tydzień i całość od startu z odznakami kamie
 na danych przykładowych, bez zapisu w telefonie.
 
 Stan zwierzaka nie jest zapisywany: liczy go czysta funkcja `PET.state(ctx)` w `pet.js` z danych aplikacji,
-więc moduł jest testowany bez przeglądarki (`tests/smoke.js`). Projekt i plan: `docs/specs/`, `docs/plans/`.
+więc moduł jest testowany bez przeglądarki (`tests/smoke.js`).
 
 ## System wyglądu
 
@@ -195,4 +195,4 @@ Zostały bez zmian, żeby działały istniejące dane i kopie. Zmiana wymaga mig
 
 - Treści zdrowotne mają charakter informacyjny, ze źródłami i oznaczeniem siły dowodów. Aplikacja nie zastępuje lekarza.
 - Śledzenie objawów nóg i program kolana włącza użytkownik; dane domyślne w kodzie to wartości przykładowe.
-- Funkcja „Wspólne wyzwanie” korzysta ze środowiska artefaktów claude.ai; na własnym adresie pokazuje, że jest niedostępna.
+- Funkcja „Wspólne wyzwanie” wymaga środowiska hostingu z API do zapisu wspólnych danych; na własnym adresie pokazuje, że jest niedostępna.

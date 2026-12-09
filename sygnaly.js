@@ -1,4 +1,4 @@
-// Sygnały brzucha: Miara mówi głosem zwierzaka, kiedy iść do lekarza (docs/specs/2026-11-13-sygnaly-brzuch-design.md).
+// Sygnały brzucha: Miara mówi głosem zwierzaka, kiedy iść do lekarza.
 // Czyste funkcje bez DOM: dostają stan aplikacji (S) i dzień (klucz RRRR-MM-DD); okna liczone od k, nigdy od zegara.
 // To wsparcie wizyty u lekarza, nie diagnoza. Nowa reguła = nowy wiersz w RULES (kolejność wiersza = kolejność przy równym poziomie).
 var SYG = (function () {
