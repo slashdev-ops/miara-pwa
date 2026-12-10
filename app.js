@@ -3443,11 +3443,12 @@ function renderSet(){
 ${S.sex==='K'?`<div class="field"><label for="lip">Śledź objawy nóg (lipodemia)</label><input type="checkbox" class="switch" id="lip" data-k="lip" ${S.lip?'checked':''}></div>`:''}</div>
   <p class="small muted">Korekta liczy spoczynek w kaloriach z treningu ze wzoru dla Twojej płci, wieku i wagi.</p>${whyFold('korekta','<p>Korekta liczy spoczynek wzorem Mifflina-St Jeora zamiast stałego 1 kcal na kg na godzinę. Dla kobiet zwykle daje niższe wyniki (wniosek z definicji MET, niesprawdzony pomiarem).</p>')}
   <div class="note">${wskTxt()} Spoczynkowe zużycie energii ok. ${fmt(rmr())} kcal na dobę.</div>`;
-  h+=bkHtml()+zegSetHtml()+nextHtml('set')+`<details class="fold" data-fold="set_more"${OPEN_F.has('set_more')?' open':''}><summary>Więcej ustawień</summary>`;
+  h+=bkHtml()+nextHtml('set')+`<details class="fold" data-fold="set_more"${OPEN_F.has('set_more')?' open':''}><summary>Więcej ustawień</summary>`;
   h+='<h2 id="wpisy">Wpisy</h2>'+seg([['prosty','Prosty'],['skup','Skupienie'],['cala','Cała Miara']],S.focus?'skup':S.lite?'prosty':'cala','view','','Mój dzień')+'<p class="small muted">Skupienie pokazuje jedną rzecz naraz, bez wskazówek i ruchu; dane zostają przy każdym widoku.</p>';
   h+=`<div class="panel"><div class="field"><label for="still">Bez ruchu</label><input type="checkbox" class="switch" id="still" data-k="still" ${S.still?'checked':''}></div></div><p class="small muted">Bez animacji w całej Miarze, a w Skupieniu zawsze.</p>`;
   h+=`<div class="panel"><div class="field"><label for="sez">Plan według pory roku i zwykłego sklepu</label><input type="checkbox" class="switch" id="sez" data-k="sez" ${S.sez!==false?'checked':''}></div></div><p class="small muted">Poza sezonem plan bierze owoce mrożone i pomidory z puszki, a dania ze składnikami z większego sklepu zamienia na inne.</p>`;
   h+=`<div class="panel"><div class="field"><label for="trPlan">Plan tygodnia w Treningu</label><input type="checkbox" class="switch" id="trPlan" data-k="trPlan" ${S.trPlan!==false?'checked':''}></div></div><p class="small muted">Siłownia, basen, marsz i sauna, na start połowa czasu. Bez basenu albo siłowni wyłącz: zostaną najczęstsze treningi i minuty tygodnia.</p>`;
+  h+=zegSetHtml();
   h+='<h2 id="komunikaty">Komunikaty</h2>'+seg([['std','Zwykły czas'],['long','Dłużej'],['stay','Do zamknięcia']],S.toastLen||'std','toastlen','','Czas wyświetlania komunikatów')+'<p class="small muted">Jak długo widać dymek po zapisie.</p>';
   h+=`<div class="panel"><div class="field"><label for="discreet">Tryb dyskretny: karty o migrenie i antykoncepcji tylko w Zdrowiu</label><input type="checkbox" class="switch" id="discreet" data-k="discreet" ${S.discreet?'checked':''}></div></div>`;
   h+=`<div class="panel"><div class="field"><label for="pmLeft">Przyciski − i + po lewej</label><input type="checkbox" class="switch" id="pmLeft" data-k="pmLeft" ${S.pmLeft?'checked':''}></div>${typeof navigator!=='undefined'&&typeof navigator.vibrate==='function'?`<div class="field"><label for="vibr">Wibracja po zapisie</label><input type="checkbox" class="switch" id="vibr" data-k="vibr" ${S.vibr!==false?'checked':''}></div>`:''}</div>`;
@@ -3512,6 +3513,7 @@ const HELP=[
   ['Ustawienia','Zmienić wagę, wzrost, wiek albo cel','Twoje dane. Na końcu naciśnij Zapisz i sprawdź.','set#dane'],
   ['Ustawienia','Wpisywać raz dziennie','Jeden wieczorny wpis zamiast kilku w ciągu dnia.','set#wpisy#set_more'],
   ['Ustawienia','Ustawić, jak długo widać komunikaty','Zwykle, dłużej albo do zamknięcia.','set#komunikaty#set_more'],
+  ['Ustawienia','Wczytać treningi z zegarka z pliku','Włącz „Treningi z zegarka” i ustaw skrót w iPhonie.','set#zegarek#set_more'],
   ['Ustawienia','Zrobić kopię danych','Plik kopii albo zaszyfrowana kopia.','set#kopia']];
 // Pomoc z wyszukiwaniem (NN/g: pomoc „easy to search”): słowa bez polskich znaków, każde słowo musi wystąpić
 const fold0=t=>String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ł/g,'l');

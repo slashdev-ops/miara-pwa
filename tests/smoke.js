@@ -4567,9 +4567,13 @@ tryc('zegarek, Trening: przy włączonym zegarku przycisk „Wczytaj z zegarka�
   const a = view('train', ZG()), b = view('train', ZG({ zegOn: false }));
   return /<label for="zeg_file" class="btn[^"]*">Wczytaj z zegarka<\/label>/.test(a) && /id="zeg_file" type="file" accept="[^"]*\.txt[^"]*\.csv/.test(a) && !b.includes('zeg_file');
 });
-tryc('zegarek, Ustawienia: „Treningi z zegarka” przed „Więcej ustawień”, z przełącznikiem i instrukcją skrótu krok po kroku (automatyzacja po treningu, plik w Plikach)', () => {
-  const h = view('set', ZG({ zegOn: false })), i = h.indexOf('id="zegarek"'), m = h.indexOf('data-fold="set_more"');
-  return i > 0 && i < m && h.includes('Treningi z zegarka</label>') && h.includes('id="zegOn"') && h.includes('Jak ustawić skrót w iPhonie') && h.includes('Find Health Samples') && h.includes('kończy się') && h.includes('Pliki');
+tryc('zegarek, Ustawienia: „Treningi z zegarka” w „Więcej ustawień” zaraz po planie tygodnia, z przełącznikiem i instrukcją skrótu krok po kroku (automatyzacja po treningu, plik w Plikach)', () => {
+  const h = view('set', ZG({ zegOn: false })), i = h.indexOf('id="zegarek"'), m = h.indexOf('data-fold="set_more"'), p = h.indexOf('id="trPlan"'), k = h.indexOf('id="komunikaty"');
+  return m > 0 && p > m && i > p && i < k && h.includes('Treningi z zegarka</label>') && h.includes('id="zegOn"') && h.includes('Jak ustawić skrót w iPhonie') && h.includes('Find Health Samples') && h.includes('kończy się') && h.includes('Pliki');
+});
+tryc('zegarek, Pomoc: „Wczytać treningi z zegarka z pliku” otwiera „Więcej ustawień” przy przełączniku zegarka', () => {
+  const h = view('help', ZG({ helpQ: '', zegOn: false })); if (!h.includes('Wczytać treningi z zegarka z pliku') || !h.includes('data-nav="set#zegarek#set_more"')) return false;
+  click({ nav: 'set#zegarek#set_more' }); return T.S().tab === 'set' && /<details class="fold" data-fold="set_more" open>/.test(mainHtml()) && mainHtml().includes('id="zegarek"');
 });
 tryc('zegarek, plik bez trasy: z wiersza brane tylko rodzaj, start, czas i kalorie, nic więcej nie trafia do pamięci', () => {
   view('train', ZG()); sandbox.zegLoad(`Bieg;${ZK()} 07:00;30;300;52.2297,21.0122;dodatkowe`);

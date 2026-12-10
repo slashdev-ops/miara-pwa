@@ -31,12 +31,24 @@ test('Wczytaj z zegarka: plik z 2 treningami, oba czekają na górze; Dodaj zapi
   expect(errors).toEqual([]);
 });
 
-test('Zegarek wyłączony: w Treningu nie ma „Wczytaj z zegarka”; w Ustawieniach przełącznik i instrukcja skrótu', async ({ page }) => {
+test('Zegarek wyłączony: w Treningu nie ma „Wczytaj z zegarka”; w „Więcej ustawień” przełącznik i instrukcja skrótu', async ({ page }) => {
   const errors = await open(page, false);
   await expect(page.locator('#zeg_file')).toHaveCount(0);
   await page.evaluate(() => { S.tab = 'set'; render(); });
+  await expect(page.locator('#zegOn')).toBeHidden();
+  await page.locator('#main details[data-fold="set_more"] > summary').click();
   await expect(page.locator('#zegOn')).toBeVisible();
   await page.locator('[data-fold="zegskrot"] > summary').click();
   await expect(page.locator('.zegol li')).toHaveCount(6);
+  expect(errors).toEqual([]);
+});
+
+test('Pomoc → „Pokaż” przy treningach z zegarka otwiera „Więcej ustawień” z przełącznikiem w widoku', async ({ page }) => {
+  const errors = await open(page, false);
+  await page.evaluate(() => { S.tab = 'help'; render(); });
+  await page.locator('#help_q').fill('zegarka pliku');
+  await page.locator('#main button[data-nav="set#zegarek#set_more"]').first().click();
+  await expect(page.locator('#main details[data-fold="set_more"]')).toHaveAttribute('open', '');
+  await expect(page.locator('#zegarek')).toBeInViewport();
   expect(errors).toEqual([]);
 });
