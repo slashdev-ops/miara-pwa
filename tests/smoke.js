@@ -4575,6 +4575,8 @@ tryc('zegarek, Pomoc: „Wczytać treningi z zegarka z pliku” otwiera „Więc
   const h = view('help', ZG({ helpQ: '', zegOn: false })); if (!h.includes('Wczytać treningi z zegarka z pliku') || !h.includes('data-nav="set#zegarek#set_more"')) return false;
   click({ nav: 'set#zegarek#set_more' }); return T.S().tab === 'set' && /<details class="fold" data-fold="set_more" open>/.test(mainHtml()) && mainHtml().includes('id="zegarek"');
 });
+tryc('zegarek, Pomoc: wyszukiwanie „zegarek”, „zegarka” i „plik skrot” znajduje przełącznik zegarka', () =>
+  ['zegarek', 'zegarka', 'plik skrot'].every((q) => view('help', ZG({ helpQ: q, zegOn: false })).includes('data-nav="set#zegarek#set_more"')));
 tryc('zegarek, plik bez trasy: z wiersza brane tylko rodzaj, start, czas i kalorie, nic więcej nie trafia do pamięci', () => {
   view('train', ZG()); sandbox.zegLoad(`Bieg;${ZK()} 07:00;30;300;52.2297,21.0122;dodatkowe`);
   const o = T.S().zeg[0]; return !!o && Object.keys(o).sort().join() === 'hm,id,kcal,key,label,min';

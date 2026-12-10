@@ -3513,7 +3513,7 @@ const HELP=[
   ['Ustawienia','Zmienić wagę, wzrost, wiek albo cel','Twoje dane. Na końcu naciśnij Zapisz i sprawdź.','set#dane'],
   ['Ustawienia','Wpisywać raz dziennie','Jeden wieczorny wpis zamiast kilku w ciągu dnia.','set#wpisy#set_more'],
   ['Ustawienia','Ustawić, jak długo widać komunikaty','Zwykle, dłużej albo do zamknięcia.','set#komunikaty#set_more'],
-  ['Ustawienia','Wczytać treningi z zegarka z pliku','Włącz „Treningi z zegarka” i ustaw skrót w iPhonie.','set#zegarek#set_more'],
+  ['Ustawienia','Wczytać treningi z zegarka z pliku','Zegarek zapisuje treningi do pliku przez skrót w iPhonie; włącz „Treningi z zegarka”.','set#zegarek#set_more'],
   ['Ustawienia','Zrobić kopię danych','Plik kopii albo zaszyfrowana kopia.','set#kopia']];
 // Pomoc z wyszukiwaniem (NN/g: pomoc „easy to search”): słowa bez polskich znaków, każde słowo musi wystąpić
 const fold0=t=>String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ł/g,'l');
