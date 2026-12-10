@@ -10,7 +10,7 @@ User data stays on the device. The rest of this README is in Polish and describe
 | Area | What is in the repository | Where |
 | --- | --- | --- |
 | CI pipeline | GitHub Actions on every push and pull request: JavaScript syntax check, validation of the JSON configuration, smoke test in Node, then the browser suite | [.github/workflows/ci.yml](.github/workflows/ci.yml) |
-| Browser tests | Playwright, over 1,000 tests in 6 configurations: Chromium and WebKit, light and dark mode, 320 px width. Covers page and CSP errors, contrast, backup and offline work | [tests/przegladarka/](tests/przegladarka/) |
+| Browser tests | Playwright, over 1,700 test runs in 6 configurations: Chromium and WebKit, light and dark mode, 320 px width. Covers page and CSP errors, contrast, backup and offline work. A test that passes only on retry fails the job (`--fail-on-flaky-tests`) | [tests/przegladarka/](tests/przegladarka/) |
 | CI resilience | Browser cache, time limits and retries for system packages, separate worker counts for Chromium and WebKit, HTML report uploaded on failure | [.github/workflows/ci.yml](.github/workflows/ci.yml) |
 | Security headers | CSP with `script-src 'self'`, HSTS, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`, COOP. The same set for both deployment targets | [vercel.json](vercel.json), [deploy/nginx.conf](deploy/nginx.conf) |
 | nginx | HTTP to HTTPS redirect, TLS 1.2 and 1.3, `server_tokens off`, cache rules per file type, headers repeated in every `location` that sets its own | [deploy/nginx.conf](deploy/nginx.conf) |
@@ -135,7 +135,7 @@ Dla osób, które nie chcą wpisywać danych kilka razy dziennie:
 
 - Kopie danych (`miara-kopia-*.json`) zawierają dane zdrowotne, dlatego `.gitignore` blokuje je przed commitem.
 
-### Zaszyfrowana kopia dla właściciela (opcjonalna, za zgodą)
+### Zaszyfrowana kopia do przeglądu (opcjonalna, za zgodą)
 
 - **Zgoda** (RODO art. 7 i 9 ust. 2 lit. a): osobna, z wersją treści, celem, czasem przechowywania i prawami; pole
   niezaznaczone domyślnie; nowa wersja treści wymaga ponownej zgody; wycofanie zatrzymuje wysyłkę i usuwa klucz.

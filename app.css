@@ -11,7 +11,7 @@
   --warn-ink:#663E00; --warn-bg:#FBF0DA;
   --shadow:0 1px 2px rgba(34,37,31,.06),0 8px 24px rgba(34,37,31,.05);
   --p:#1F5C48; --f:#C08A2E; --c:#5563B0; --duck:#F2D45C;
-  /* Makra, paleta A′ (26.11.2026; walidator palety: kontrast z kartą i torem co najmniej 3:1, daltonizm co najmniej 6,5 przy literach B, T, W, Bł) */
+  /* Makra: paleta sprawdzona walidatorem (kontrast z kartą i torem co najmniej 3:1, daltonizm co najmniej 6,5 przy literach B, T, W, Bł) */
   --mB:#187A52;--mT:#97660F;--mW:#4F5FB5;--mBl:#C2477E;--fm:26%;
   --zw-eye:#2A211E; --zw-hi:#FFFFFF; --zw-blush:#F28B8B; --zw-mouth:#9E3D3D; --zw-heart:#E2506A; --zw-nose:#E07A86; --zw-pink:#F7B2B2; --zw-shadow:rgb(60 45 30 / .24); --zw-beak:#F0963C; --zw-beak-ln:#B4601E;
   --zw-goose-hi:#FFFFFF; --zw-goose:#F7F2E8; --zw-goose-sh:#DCD2C0; --zw-goose-ln:#857A63; --zw-duck-hi:#FFF2A8; --zw-duck-sh:#E2AE2E; --zw-duck-ln:#A87A12;

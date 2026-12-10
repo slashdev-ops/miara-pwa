@@ -1,6 +1,6 @@
-// Wariant D „Kompozycja” w Moim dniu: jedno tło, bez kart i pasów sekcji,
+// Układ „Kompozycja” w Moim dniu: jedno tło, bez kart i pasów sekcji,
 // nagłówki sekcji małymi wersalikami (prawdziwe h2), wynik dnia bez karty z poświatą, „Stan dziś” bez zielonego pasa,
-// ostrzeżenia z kreską zamiast bloku tła, „Boli mnie głowa” jako wiersz listy. Trening, Zdrowie, Ustawienia i Pomoc od 02.12.2026 (wdrożenie ekran po ekranie zakończone).
+// ostrzeżenia z kreską zamiast bloku tła, „Boli mnie głowa” jako wiersz listy. Ten sam układ w Treningu, Zdrowiu, Ustawieniach i Pomocy.
 const { test, expect } = require('@playwright/test');
 
 async function open(page, tab, scheme) {
