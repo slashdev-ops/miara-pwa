@@ -203,7 +203,7 @@ tryc('tryb demo: save() nie zapisuje', () => { let n = 0; const o = sandbox.loca
 
 // Poprawki po przeglądzie końcowym (I1-I5)
 const PETA = { kind: 'gaska', name: 'A', since: '2026-11-01' }, REV = { r: { a: 'x', d: '2026-11-01' } };
-const CLEAN = () => ({ days: {}, swaps: {}, meas: {}, hab: {}, urges: {}, gut: {}, reviews: {}, mode: 'redukcja', petCeleb: null, krok: null, goalRule: null, waistGoal: '', sez: false, loc: 'all' }), NOREV = SEEN_ALL.filter((x) => x !== 'review1');
+const CLEAN = () => ({ days: {}, swaps: {}, meas: {}, hab: {}, urges: {}, gut: {}, reviews: {}, mode: 'redukcja', petCeleb: null, krok: null, goalRule: null, waistGoal: '', sez: false, loc: 'all', zeg: [], zegSeen: [], zegOn: false }), NOREV = SEEN_ALL.filter((x) => x !== 'review1');
 tryc('I1: świętowanie trwa do obejrzenia ekranu zwierzaka', () => {
   const d1 = view('day', { ...CLEAN(), pet: { ...PETA }, petSeen: [...NOREV], reviews: REV }), d2 = view('day');
   const p1 = view('pet'), d3 = view('day');
@@ -651,8 +651,8 @@ tryc('12 tygodni: tabela 12 tygodni z wagą w przedziale', () => { const h = vie
 tryc('12 tygodni: bez prognoz wyników badań i samopoczucia', () => { const h = view('health', BASE({ ...PROF(['hashi', 'mig'], 'yaz'), kg: '80', goal: '70' })), m = (h.match(/<table class="weeks"[\s\S]*?<\/table>/) || [''])[0]; return !/TSH (spadnie|wyniesie)|samopoczucie (wzro|popraw)/.test(m) && h.includes('nie prognozuje'); });
 tryc('profil: kopia bez danych zdrowotnych usuwa profil', () => { Object.assign(T.S(), PROF(['hashi'], 'yaz')); const d = JSON.parse(T.bkBuild(true)).data; return !d.prof; });
 // Kopia bez danych o zdrowiu: lista tego, co zostaje
-const NH_KEEP = ['trPlan', 'trHide', 'toastLen', 'tips', 'discreet', 'pet', 'prices', 'ord', 'shopDay', 'stores', 'promos', 'lite', 'unlock', 'unlockAt', 'unlockSnooze', 'pmLeft', 'vibr', 'petNames', 'focus', 'still', 'sez'];
-const NH_DROP = ['kg', 'cm', 'age', 'sex', 'goal', 'touched', 'goalWay', 'goalRule', 'waistGoal', 'loc', 'muscle', 'muscleAuto', 'muscleAutoLast', 'bmiCut', 'korekta', 'tab', 'f', 'tr', 'days', 'hab', 'urges', 'meas', 'labs', 'labSel', 'onb', 'introStep', 'reviews', 'body', 'once', 'prof', 'cardsOk', 'pain', 'consent', 'kopia', 'visit', 'petSeen', 'petCeleb', 'krok', 'wizyta', 'sygSeen', 'wizList', 'suppTake', 'guide', 'legs', 'lip', 'mode', 'maintRef', 'maintSince', 'knee', 'wi', 'chMode', 'bkNoHealth', 'lastBackup', 'sosStep', 'sosTrig', 'ifthen', 'swaps', 'cel', 'modeKeep', 'mob', 'plan', 'insole', 'tmpPlan', 'gut', 'frame'];
+const NH_KEEP = ['zegOn', 'trPlan', 'trHide', 'toastLen', 'tips', 'discreet', 'pet', 'prices', 'ord', 'shopDay', 'stores', 'promos', 'lite', 'unlock', 'unlockAt', 'unlockSnooze', 'pmLeft', 'vibr', 'petNames', 'focus', 'still', 'sez'];
+const NH_DROP = ['zeg', 'zegSeen', 'kg', 'cm', 'age', 'sex', 'goal', 'touched', 'goalWay', 'goalRule', 'waistGoal', 'loc', 'muscle', 'muscleAuto', 'muscleAutoLast', 'bmiCut', 'korekta', 'tab', 'f', 'tr', 'days', 'hab', 'urges', 'meas', 'labs', 'labSel', 'onb', 'introStep', 'reviews', 'body', 'once', 'prof', 'cardsOk', 'pain', 'consent', 'kopia', 'visit', 'petSeen', 'petCeleb', 'krok', 'wizyta', 'sygSeen', 'wizList', 'suppTake', 'guide', 'legs', 'lip', 'mode', 'maintRef', 'maintSince', 'knee', 'wi', 'chMode', 'bkNoHealth', 'lastBackup', 'sosStep', 'sosTrig', 'ifthen', 'swaps', 'cel', 'modeKeep', 'mob', 'plan', 'insole', 'tmpPlan', 'gut', 'frame'];
 tryc('kopia bez zdrowia: każde pole stanu ma przypisanie (zostaje albo pomijane)', () => { const bad = Object.keys(T.DEF()).filter((k) => NH_KEEP.includes(k) === NH_DROP.includes(k)); if (bad.length) throw new Error('bez przypisania albo w obu: ' + bad.join(', ')); return JSON.stringify(T.nhKeep()) === JSON.stringify(NH_KEEP); });
 tryc('kopia bez zdrowia: tylko ustawienia i ceny, bez wagi, pomiarów, posiłków, kolana i odpowiedzi', () => {
   view('day', BASE({ kg: '90', age: '50', sex: 'M', muscle: true, bmiCut: 'nhs', meas: { [dk(0)]: { w: '90', steps: '8000', waist: '100' } }, days: { [dk(0)]: ML(1, 500, 30) }, krok: { step: 1, since: dk(3), ans: { why: 'zmeczenie' } }, knee: { start: dk(3), sessions: [{ d: dk(1), pain: 4 }], morning: {}, days: [2], tmpPain: null, tmpCramp: null } }));
@@ -4527,6 +4527,59 @@ tryc('„i” steruje objaśnieniem z dopiskiem „tekst klasyczny, nie badanie�
 tryc('zasady nie pojawiają się w prostym widoku ani w innym dniu', () => {
   const a = view('day', BASE({ lite: true })); sandbox.DSEL = dk(2); const b = view('day', BASE()); sandbox.DSEL = null; T.S().lite = false;
   return !a.includes('class="zas"') && !b.includes('class="zas"');
+});
+// Treningi z zegarka z pliku skrótu w iPhonie (zegarek → Zdrowie → skrót → Pliki), bez serwera.
+// Format pliku to reguła Miary: rodzaj; start; czas; kalorie, jeden trening w wierszu (mapa 115).
+const ZK = () => T.todayKey(), ZD = (k) => k.split('-').reverse().join('.');
+const ZG = (o) => BASE({ zegOn: true, zeg: [], zegSeen: [], kg: '80', ...o });
+tryc('zegarek, plik: rodzaj; start; czas; kcal w różnych zapisach daty i czasu, nagłówek i złe wiersze pominięte', () => {
+  const k = ZK(), r = sandbox.zegParse(`Rodzaj;Start;Czas;Energia\nPływanie;${k} 07:10;38 min;412 kcal\nBieg, ${ZD(k)} 18:05, 0:31:40, 355\nSiła\t${k}T12:00\t45\t210\nKolarstwo;${k} 09:00;1 h 5 min;600\nśmieci bez sensu\nJoga;${k} 06:00;2292 s;\n`);
+  const it = r.items, g = (i) => it[i] && [it[i].label, it[i].key, it[i].hm, it[i].min, it[i].kcal].join('|');
+  return it.length === 5 && r.bad === 1 && g(0) === `Pływanie|${k}|07:10|38|412` && g(1) === `Bieg|${k}|18:05|32|355` && g(2) === `Siłownia|${k}|12:00|45|210`
+    && g(3) === `Rower|${k}|09:00|65|600` && g(4) === `Joga|${k}|06:00|38|`;
+});
+tryc('zegarek, plik: nazwy z zegarka po polsku i po angielsku na rodzaj Miary, nieznany jako „Trening z zegarka”', () => {
+  const m = (s) => sandbox.zegType(s);
+  return m('Swimming') === 'Pływanie' && m('Pool Swim') === 'Pływanie' && m('Running') === 'Bieg' && m('Walking') === 'Marsz' && m('Hiking') === 'Marsz'
+    && m('Indoor Cycling') === 'Rower' && m('Traditional Strength Training') === 'Siłownia' && m('Trening siłowy') === 'Siłownia' && m('Rowing') === 'Wioślarz'
+    && m('Elliptical') === 'Orbitrek' && m('HIIT') === 'Interwały' && m('Yoga') === 'Joga' && m('Curling') === 'Trening z zegarka';
+});
+tryc('zegarek, plik: czas poza 1-600 min, kalorie poza 0-3000 i data spoza ostatnich 7 dni nie wchodzą', () => {
+  const k = ZK(), r = sandbox.zegParse(`Bieg;${k} 07:00;0;100\nBieg;${k} 07:00;700;100\nBieg;${k} 07:00;30;5000\nBieg;${dk(9)} 07:00;30;300\nBieg;${dk(1)} 07:00;30;300`);
+  return r.items.length === 1 && r.items[0].key === dk(1) && r.bad === 4;
+});
+tryc('zegarek, wczytanie: nowe treningi czekają na zapis, ten sam plik drugi raz nic nie dodaje, pominięty nie wraca', () => {
+  view('train', ZG()); const k = ZK(), txt = `Pływanie;${k} 07:10;38;412\nBieg;${k} 18:05;31;355`;
+  const a = sandbox.zegLoad(txt), b = sandbox.zegLoad(txt), S = T.S(); click({ zegskip: '1' }); const c = sandbox.zegLoad(txt);
+  return a.nowe === 2 && b.nowe === 0 && S.zeg.length === 1 && c.nowe === 0 && S.zeg[0].label === 'Pływanie';
+});
+tryc('zegarek, Dodaj: trening w dniu startu, kalorie netto = z zegarka minus spoczynek, źródło zegarek; znika z listy', () => {
+  view('train', ZG()); const k = ZK(); sandbox.zegLoad(`Pływanie;${k} 07:10;38;412`); click({ zegadd: '0' });
+  const S = T.S(), e = (S.days[k] || []).find((x) => x.src === 'zegarek');
+  return !!e && e.kind === 't' && e.label === 'Pływanie' && e.min === 38 && e.gross === 412 && e.net === Math.max(0, Math.round(412 - sandbox.baseH() * 38 / 60)) && e.at === '07:10' && S.zeg.length === 0;
+});
+tryc('zegarek, Trening: „Z zegarka, czeka na zapis” na górze z Dodaj i Pomiń; podobny trening tego dnia oznaczony jako możliwy duplikat', () => {
+  const k = ZK(); view('train', ZG({ days: { [k]: [{ kind: 't', label: 'Pływanie, kraul', min: 40, gross: 400, net: 300 }] } })); sandbox.zegLoad(`Pływanie;${k} 07:10;38;412`);
+  const h = view('train', {}), z = h.indexOf('Z zegarka, czeka na zapis'), w = h.indexOf('class="warm');
+  return z > 0 && (w < 0 || z < w) && h.includes('data-zegadd="0"') && h.includes('data-zegskip="0"') && h.includes('Może już zapisany: Pływanie, kraul, 40 min');
+});
+tryc('zegarek, Trening: przy włączonym zegarku przycisk „Wczytaj z zegarka” (wybór pliku .txt lub .csv), bez włączenia go nie ma', () => {
+  const a = view('train', ZG()), b = view('train', ZG({ zegOn: false }));
+  return /<label for="zeg_file" class="btn[^"]*">Wczytaj z zegarka<\/label>/.test(a) && /id="zeg_file" type="file" accept="[^"]*\.txt[^"]*\.csv/.test(a) && !b.includes('zeg_file');
+});
+tryc('zegarek, Ustawienia: „Treningi z zegarka” w „Więcej ustawień” zaraz po planie tygodnia, z przełącznikiem i instrukcją skrótu krok po kroku (automatyzacja po treningu, plik w Plikach)', () => {
+  const h = view('set', ZG({ zegOn: false })), i = h.indexOf('id="zegarek"'), m = h.indexOf('data-fold="set_more"'), p = h.indexOf('id="trPlan"'), k = h.indexOf('id="komunikaty"');
+  return m > 0 && p > m && i > p && i < k && h.includes('Treningi z zegarka</label>') && h.includes('id="zegOn"') && h.includes('Jak ustawić skrót w iPhonie') && h.includes('Find Health Samples') && h.includes('kończy się') && h.includes('Pliki');
+});
+tryc('zegarek, Pomoc: „Wczytać treningi z zegarka z pliku” otwiera „Więcej ustawień” przy przełączniku zegarka', () => {
+  const h = view('help', ZG({ helpQ: '', zegOn: false })); if (!h.includes('Wczytać treningi z zegarka z pliku') || !h.includes('data-nav="set#zegarek#set_more"')) return false;
+  click({ nav: 'set#zegarek#set_more' }); return T.S().tab === 'set' && /<details class="fold" data-fold="set_more" open>/.test(mainHtml()) && mainHtml().includes('id="zegarek"');
+});
+tryc('zegarek, Pomoc: wyszukiwanie „zegarek”, „zegarka” i „plik skrot” znajduje przełącznik zegarka', () =>
+  ['zegarek', 'zegarka', 'plik skrot'].every((q) => view('help', ZG({ helpQ: q, zegOn: false })).includes('data-nav="set#zegarek#set_more"')));
+tryc('zegarek, plik bez trasy: z wiersza brane tylko rodzaj, start, czas i kalorie, nic więcej nie trafia do pamięci', () => {
+  view('train', ZG()); sandbox.zegLoad(`Bieg;${ZK()} 07:00;30;300;52.2297,21.0122;dodatkowe`);
+  const o = T.S().zeg[0]; return !!o && Object.keys(o).sort().join() === 'hm,id,kcal,key,label,min';
 });
 chain.then(() => {
   console.log(`WYNIK: ${ok} OK, ${bad} BLAD`);

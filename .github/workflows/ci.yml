@@ -99,3 +99,39 @@ jobs:
           name: raport-przegladarka
           path: tests/przegladarka/playwright-report/
           retention-days: 7
+
+  dlugosc:
+    # Repozytorium prywatne: pełne testy w przeglądarce idą tylko ręcznie, a długość ekranów zależy od fontów systemu.
+    # Na ubuntu (DejaVu) tekst jest szerszy niż na Windows, więc limit ekranów może przejść lokalnie i nie przejść tutaj.
+    # Ten krótki krok sprawdza tylko testy długości ekranów w Chromium przy 320 px. W publicznym obejmuje je zadanie przegladarka.
+    if: ${{ github.event.repository.private && github.event_name != 'workflow_dispatch' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: tests/przegladarka
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: tests/przegladarka/package-lock.json
+      - name: Zależności testów
+        run: npm ci --no-audit --no-fund
+      - name: Pamięć podręczna przeglądarki
+        id: pw-cache
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-chromium-${{ runner.os }}-${{ hashFiles('tests/przegladarka/package-lock.json') }}
+      - name: Przeglądarka
+        if: steps.pw-cache.outputs.cache-hit != 'true'
+        run: npx playwright install chromium
+      - name: Biblioteki systemowe przeglądarki
+        timeout-minutes: 8
+        run: npx playwright install-deps chromium
+      - name: Testy długości ekranów (Chromium, 320 px)
+        run: >-
+          npx playwright test miara.spec.js ochoty.spec.js pomoc-start.spec.js powitanie.spec.js przestronny.spec.js zdrowie-ustawienia.spec.js
+          --project=chromium-320 --workers=4 --retries=0 --fail-on-flaky-tests

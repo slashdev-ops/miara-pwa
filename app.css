@@ -1079,3 +1079,6 @@ body.entered #main > *{transition:opacity .32s ease}
 .hsa.on{color:var(--ink)}
 .trul{margin:8px 0;padding-left:20px}
 .trul li{margin:4px 0}
+/* Treningi z zegarka: lista importu do zatwierdzenia */
+.zegp{padding:8px 16px 12px}.zegr{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:8px 0;border-top:1px solid var(--line)}.zegp .trh+.zegr{border-top:0}
+.zegm{flex:1 1 180px;min-width:0;display:flex;flex-direction:column;gap:2px;overflow-wrap:anywhere}.zegb{display:flex;gap:8px}.zegd{font-weight:600}.zegl{margin:0 0 16px}.zegol{padding-left:20px;margin:8px 0}.zegol li{margin:6px 0}
