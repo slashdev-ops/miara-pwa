@@ -1008,7 +1008,7 @@ const MOVED = [
   ['set', {}, 'WHO: nadwaga od BMI 25, otyłość od 30. NHS: od 23 i 27,5 dla osób pochodzenia azjatyckiego, bliskowschodniego, afrykańskiego i afrykańsko-karaibskiego.'],
   ['set', {}, 'Korekta liczy spoczynek wzorem Mifflina-St Jeora zamiast stałego 1 kcal na kg na godzinę. Dla kobiet zwykle daje niższe wyniki (wniosek z definicji MET, niesprawdzony pomiarem).'],
   ['set', {}, 'Bezpośredniego połączenia nie ma. Fitatu wymienia dane przez Apple Zdrowie, a strona otwarta w przeglądarce nie ma do niego dostępu.'],
-  ['set', {}, '2024 Adult Compendium of Physical Activities</a>: siłownia, spinning, joga, obwód.'],
+  ['set', {}, '2024 Adult Compendium of Physical Activities</a>: siłownia, spinning, joga, obwód, orbitrek, ergometr wioślarski, stepper, marsz pod górę, Tabata.'],
   ['set', {}, 'Wartości odżywcze: typowe wartości z tabel składu, orientacyjne.'],
   ['set', { mode: 'redukcja', goalWay: 'bmi' }, 'dolna część normy (18,5-20) wiązała się z wyższą. Najniżej: BMI 22 w wieku 35-49 lat, 23 w wieku 50-69, 24 w wieku 70-89.'],
   ['meals', {}, 'Przy IO (reguła Miary): porcja co najmniej 20 g białka i do 50 g węglowodanów, przekąska do 20 g.'],
@@ -4068,6 +4068,24 @@ tryc('Trening A: wiersz planu dnia zapisuje trening z planu (MET × waga × czas
       && !L2.includes('data-trplan') && L2.includes('aria-label="zapisane"') && L2.includes('zapisane, w planie');
   } finally { vm.runInContext('DSEL=null', sandbox); }
 });
+// Ruch tlenowy w tygodniu: MET·h = kcal brutto / masa ciała, bez siłowni, sauny i rozgrzewki; próg 10 MET·h (przegląd Ohkawara 2007)
+const WEEKS = (h) => (h.match(/<section class="trweek"[\s\S]*?<\/section>/) || [''])[0];
+tryc('Trening, MET·h: tydzień pokazuje ruch tlenowy bez siłowni i sauny (marsz 50 min: 3,8 MET × 50/60 h = 3,2 z 10)', () => {
+  const K = vm.runInContext('kg', sandbox)(), d = [{ kind: 't', label: 'Marsz, ok. 5 km/h', min: 50, gross: 3.8 * K * 50 / 60, net: 2.8 * K * 50 / 60 },
+    { kind: 't', label: 'Siłownia, całe ciało', min: 45, gross: 3.5 * K * 0.75, net: 2.5 * K * 0.75 }, { kind: 't', label: 'Siłownia: nogi i pośladki', min: 30, gross: 200, net: 150 },
+    { kind: 't', label: 'Sauna', min: 15, gross: 0, net: 0, sauna: 1 }];
+  return WEEKS(view('train', TRD({ days: { [dk(0)]: d } }))).includes('Ruch tlenowy: 3,2 z 10 MET·h'); });
+tryc('Trening, MET·h: tydzień bez ruchu pokazuje 0 z 10 MET·h', () => /Ruch tlenowy: 0(,0)? z 10 MET·h/.test(WEEKS(view('train', TRD({ days: {} })))));
+tryc('Trening, MET·h: znak NOWE przy pierwszym widoku, po wyjściu z Treningu znika', () => {
+  const a = WEEKS(view('train', TRD({ days: {}, seenNew: {} }))).includes('class="nowe"'); click({ tab: 'day' });
+  return a && !WEEKS(view('train')).includes('class="nowe"') && T.S().seenNew.meth === true; });
+tryc('Pomoc: słowniczek wyjaśnia MET·h ruchu tlenowego i próg 10 MET·h', () => { const h = view('help', BASE({ helpQ: 'met' })); return h.includes('Ruch tlenowy w MET·h') && h.includes('co najmniej 10 MET·h'); });
+tryc('Trening, Inne: marsz pod górę, stepper, Tabata i orbitrek intensywnie z Compendium 2024', () => { const O = T.ACTD.inne.opts, f = (id) => O.find((x) => x.id === id) || {};
+  return f('podgore').met === 7.0 && /17035/.test(f('podgore').src) && f('stepper').met === 9.3 && /02065/.test(f('stepper').src) && f('tabata').met === 11.0 && /02214/.test(f('tabata').src)
+    && f('orbitrek2').met === 9.0 && /02049/.test(f('orbitrek2').src); });
+tryc('Trening, Inne: orbitrek i ergometr wioślarski ze sprawdzonego Compendium 2024 (umiarkowanie 5,0 i intensywnie 7,3)', () => { const O = T.ACTD.inne.opts, f = (id) => O.find((x) => x.id === id) || {};
+  return /2024.*02048/.test(f('orbitrek').src) && f('wioslarz').met === 5.0 && /02071/.test(f('wioslarz').src) && f('wioslarz2').met === 7.3 && /02070/.test(f('wioslarz2').src)
+    && !O.some((x) => /orbitrek|wioslarz/.test(x.id) && /2011/.test(x.src)); });
 tryc('Trening A: tydzień pod listą: obrys planu w każdym słupku, znak sauny w 3 dniach, opis z planem w nazwie paska', () => {
   const h = view('train', TRD({ days: { [dk(0)]: [{ kind: 't', label: 'Bieg', min: 30, gross: 300, net: 200 }] } })), w = (h.match(/<section class="trweek"[\s\S]*?<\/section>/) || [''])[0];
   return h.indexOf('class="panel trrep"') < h.indexOf('class="trweek"') && w.includes('<h2>Tydzień</h2>') && (w.match(/class="hpl"/g) || []).length === 6
