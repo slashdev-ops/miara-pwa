@@ -911,6 +911,17 @@ tryc('waga docelowa: przyciski 5, 7 i 10% mniej ze źródłami', () => { const h
 tryc('waga docelowa: przycisk 10% mniej ustawia cel zaokrąglony do 0,5 kg i oznacza jako ustawiony', () => { view('set', BASE({ kg: '83', mode: 'redukcja', touched: { kg: true, cm: true, age: true } })); click({ goalpct: '10' }); return T.num(T.S().goal) === 74.5 && T.S().touched.goal === true && /aria-pressed="true"[^>]*>10% mniej/.test(mainHtml()); });
 tryc('waga docelowa: w utrzymaniu bez przycisków procentowych', () => !view('set', BASE({ mode: 'utrzymanie', touched: { ...TA4 } })).includes('data-goalpct'));
 tryc('szybki wpis: przyciski 100, 200, 300, 500 kcal wypełniają pole', () => { const h = view('day', BASE()); click({ kcalset: 'q_k:300' }); return ['100', '200', '300', '500'].every((x) => h.includes(`data-kcalset="q_k:${x}"`)) && els.q_k.value === '300'; });
+// Ochota: sposób przy powodzie (stres i coś innego: nazwij myśl 3 min, nuda: gra 3 min, zmęczenie: spacer 15 min, głód: posiłek);
+// dotknięcie powodu od razu startuje odliczanie sposobu. Powrót do „Mój dzień” zatrzymuje odliczanie w każdym teście.
+const SOSV = (trig) => { view('day', BASE()); click({ tab: 'sos' }); click({ trig }); const h = mainHtml(), s = T.S().sosStep; click({ tab: 'sos' }); click({ tab: 'day' }); return { h, s }; };
+tryc('ochota, sposoby: przy każdym powodzie sposób i czas, przy głodzie posiłek', () => { const h = view('sos', BASE({ sosStep: 'trig' }));
+  return ['Nazwij myśl, 3 min', 'Gra w układanie klocków, 3 min', 'Spacer szybkim krokiem, 15 min', 'zjedz posiłek albo planowaną przekąskę'].every((x) => h.includes(x)); });
+tryc('ochota, sposoby: źródła sposobów pod listą powodów', () => { const h = view('sos', BASE({ sosStep: 'trig' })); return ['22691136', '22100187', '24508486'].every((x) => h.includes(x)); });
+tryc('ochota, sposoby: stres startuje „Nazwij myśl” z odliczaniem 3:00 i opisem', () => { const { h, s } = SOSV('stres'); return s === 'plan' && h.includes('id="sosclock"') && h.includes('>3:00<') && h.includes('Mam myśl, że muszę coś zjeść'); });
+tryc('ochota, sposoby: nuda startuje grę 3:00, zmęczenie spacer 15:00', () => SOSV('nuda').h.includes('>3:00<') && SOSV('nuda').h.includes('układanie klocków') && SOSV('zmecz').h.includes('>15:00<'));
+tryc('ochota, sposoby: głód bez odliczania, z przyciskiem przerwy i uwagą o posiłku', () => { const { h } = SOSV('glod'); return !h.includes('id="sosclock"') && h.includes('data-sosstart') && h.includes('note warn'); });
+tryc('ochota, sposoby: własny plan dalej dostępny przy sposobie (zwinięty)', () => { const { h } = SOSV('stres'); return /<details[^>]*data-fold="sosplan"[\s\S]*data-k="ifthen"/.test(h); });
+tryc('ochota, sposoby: tekst bez obietnicy (bez „na pewno”, „zawsze”, „gwarant”)', () => { const h = SOSV('stres').h + SOSV('zmecz').h + view('sos', BASE({ sosStep: 'trig' })); return !/na pewno|zawsze|gwarant/i.test(h); });
 tryc('ochota, coś innego: przyciski kcal wypełniają pole', () => { const h = view('sos', BASE({ sosStep: 'inne' })); click({ kcalset: 's_k:200' }); return h.includes('data-kcalset="s_k:500"') && els.s_k.value === '200'; });
 // Cel z BMI i składu ciała: trzy drogi celu, progi BMI z regionu, talia do wzrostu, przełącznik mięśni
 const GB = (o) => BASE({ mode: 'redukcja', kg: '90', cm: '170', age: '40', sex: 'K', touched: { ...TA4 }, goalWay: 'proc', muscle: false, bmiCut: 'auto', ...o });
