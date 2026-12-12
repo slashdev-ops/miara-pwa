@@ -59,3 +59,32 @@ for (const H of [0, 600, 560]) test('po usunięciu ostatniej ochoty fokus zostaj
   expect(po.txt.startsWith('Zapisane dziś')).toBe(true);
   expect(Math.abs(przed.y - po.y)).toBeLessThanOrEqual(przed.h - po.h + 1);
 });
+
+// Sposoby na ochotę: przy powodzie widać sposób i czas, dotknięcie powodu startuje odliczanie sposobu.
+async function ekranPowodow(page) {
+  await page.goto('/index.html#demo-pokaz');
+  await page.waitForFunction(() => typeof render === 'function' && typeof S === 'object' && S.onb);
+  await page.evaluate(() => { SHEET = false; S.lite = false; S.focus = false; S.guide = { hidden: true, dataOk: true, seenPet: true }; S.tab = 'sos'; S.sosStep = 'trig'; render(); window.scrollTo(0, 0); });
+}
+const slowaPierwszegoWidoku = (page) => page.evaluate(() => {
+  const main = document.getElementById('main'), w = document.createTreeWalker(main, NodeFilter.SHOW_TEXT); let n = 0;
+  while (w.nextNode()) { const t = w.currentNode, r = document.createRange(); r.selectNodeContents(t); const b = r.getBoundingClientRect(), el = t.parentElement;
+    if (b.height && b.top < innerHeight && b.bottom > 0 && el.closest('details:not([open]) > :not(summary)') === null && !el.closest('.note.demo')) n += (t.textContent.match(/[\p{L}\p{N}]+/gu) || []).length; }
+  return n;
+});
+
+test('ochota: ekran powodów ze sposobem przy każdym powodzie mieści się w 40 słowach pierwszego widoku', async ({ page }) => {
+  await ekranPowodow(page);
+  await expect(page.locator('[data-trig="stres"]')).toContainText('Nazwij myśl, 3 min');
+  const n = await slowaPierwszegoWidoku(page);
+  expect(n, `słowa w pierwszym widoku: ${n}`).toBeLessThanOrEqual(40);
+});
+
+test('ochota: powód „Stres w pracy” od razu startuje odliczanie 3 minut z nazwą sposobu', async ({ page }) => {
+  await ekranPowodow(page);
+  await page.locator('[data-trig="stres"]').click();
+  await expect(page.locator('#main h2', { hasText: 'Teraz: nazwij myśl' })).toBeVisible();
+  await expect(page.locator('#sosclock')).toHaveText(/^(3:00|2:5\d)$/);
+  await expect(page.locator('[data-sosstart]')).toHaveCount(0);
+  await page.locator('[data-tab="day"]').first().click();
+});
