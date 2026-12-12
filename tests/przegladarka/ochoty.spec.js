@@ -1,21 +1,16 @@
 // Usuwanie ochoty w „Zapisane dziś”. Pokaz nie ma dzisiejszych ochot, więc ogólny test celów dotyku
 // nie widzi przycisku usuwania: tu wpisujemy dwie ochoty na dziś i sprawdzamy cel 44 px, fokus po usunięciu i „Cofnij”.
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('./pomocnicze');
 
-async function zOchotami(page) {
-  await page.goto('/index.html#demo-pokaz');
-  await page.waitForFunction(() => typeof render === 'function' && typeof S === 'object');
-  await page.evaluate(() => { OPEN_F.add('pomiary'); OPEN_F.add('dzien'); }); // T2b: Pomiary dnia i „Więcej na dziś” osoby wracającej otwarte, test sprawdza funkcje w środku
-  await page.evaluate(() => {
-    SHEET = false; S.lite = false; S.guide = { hidden: true, dataOk: true, seenPet: true };
-    S.urges[todayKey()] = [{ h: 9, trig: 'stres', out: 'plan' }, { h: 21, trig: 'nuda', out: 'minela' }];
-    S.tab = 'day'; render();
-    const f = document.querySelector('[data-fold="zapisane"]'); if (f) f.open = true;
-  });
+// Pomiary dnia, „Więcej na dziś” i „Zapisane dziś” otwarte; ochoty na dziś wpisane przed rysowaniem
+async function zOchotami(miara, page, ochoty) {
+  await miara.otworz({ tab: 'day' });
+  await page.evaluate((L) => { OPEN_F.add('pomiary'); OPEN_F.add('dzien'); OPEN_F.add('zapisane'); S.urges[todayKey()] = L; render(); }, ochoty);
 }
+const DWIE = [{ h: 9, trig: 'stres', out: 'plan' }, { h: 21, trig: 'nuda', out: 'minela' }];
 
-test('przycisk usuwania ochoty ma cel dotyku co najmniej 44 × 44 px', async ({ page }) => {
-  await zOchotami(page);
+test('przycisk usuwania ochoty ma cel dotyku co najmniej 44 × 44 px', async ({ miara, page }) => {
+  await zOchotami(miara, page, DWIE);
   const b = page.locator('[data-delurge]');
   await expect(b).toHaveCount(2);
   for (const r of await b.evaluateAll((L) => L.map((e) => e.getBoundingClientRect()).map((r) => ({ w: r.width, h: r.height })))) {
@@ -23,8 +18,8 @@ test('przycisk usuwania ochoty ma cel dotyku co najmniej 44 × 44 px', async ({ 
   }
 });
 
-test('po usunięciu ochoty fokus zostaje w liście, a „Cofnij” przywraca wpis', async ({ page }) => {
-  await zOchotami(page);
+test('po usunięciu ochoty fokus zostaje w liście, a „Cofnij” przywraca wpis', async ({ miara, page }) => {
+  await zOchotami(miara, page, DWIE);
   await page.locator('[data-delurge="1"]').focus();
   await page.keyboard.press('Enter');
   await expect(page.locator('[data-delurge]')).toHaveCount(1);
@@ -38,16 +33,9 @@ test('po usunięciu ochoty fokus zostaje w liście, a „Cofnij” przywraca wpi
 // Po usunięciu jedynej ochoty sekcja „Ochoty” znika; fokus ma zostać w „Zapisane dziś”,
 // a strona nie może przeskoczyć na górę (przewinięcie zmienia się najwyżej o tyle, o ile skróciła się strona po zniknięciu bloku „Ochoty”).
 // Wysokości 560 i 600 px (27.11.2026): z paskiem nad menu przeglądarka (zakotwiczenie przewinięcia) przewijała o 56-76 px więcej, niż skróciła się strona
-for (const H of [0, 600, 560]) test('po usunięciu ostatniej ochoty fokus zostaje w „Zapisane dziś”, bez skoku na górę strony' + (H ? ' (wysokość ' + H + ' px)' : ''), async ({ page }) => {
+for (const H of [0, 600, 560]) test('po usunięciu ostatniej ochoty fokus zostaje w „Zapisane dziś”, bez skoku na górę strony' + (H ? ' (wysokość ' + H + ' px)' : ''), async ({ miara, page }) => {
   if (H) await page.setViewportSize({ width: page.viewportSize().width, height: H });
-  await page.goto('/index.html#demo-pokaz');
-  await page.waitForFunction(() => typeof render === 'function' && typeof S === 'object');
-  await page.evaluate(() => { OPEN_F.add('pomiary'); OPEN_F.add('dzien'); }); // T2b: Pomiary dnia i „Więcej na dziś” osoby wracającej otwarte, test sprawdza funkcje w środku
-  await page.evaluate(() => {
-    SHEET = false; S.lite = false; S.guide = { hidden: true, dataOk: true, seenPet: true };
-    S.urges[todayKey()] = [{ h: 21, trig: 'nuda', out: 'minela' }]; S.tab = 'day'; render();
-    document.querySelector('[data-fold="zapisane"]').open = true;
-  });
+  await zOchotami(miara, page, [{ h: 21, trig: 'nuda', out: 'minela' }]);
   const del = page.locator('[data-delurge="0"]');
   await del.focus();
   await del.evaluate((b) => b.scrollIntoView({ block: 'center' }));
@@ -61,27 +49,15 @@ for (const H of [0, 600, 560]) test('po usunięciu ostatniej ochoty fokus zostaj
 });
 
 // Sposoby na ochotę: przy powodzie widać sposób i czas, dotknięcie powodu startuje odliczanie sposobu.
-async function ekranPowodow(page) {
-  await page.goto('/index.html#demo-pokaz');
-  await page.waitForFunction(() => typeof render === 'function' && typeof S === 'object' && S.onb);
-  await page.evaluate(() => { SHEET = false; S.lite = false; S.focus = false; S.guide = { hidden: true, dataOk: true, seenPet: true }; S.tab = 'sos'; S.sosStep = 'trig'; render(); window.scrollTo(0, 0); });
-}
-const slowaPierwszegoWidoku = (page) => page.evaluate(() => {
-  const main = document.getElementById('main'), w = document.createTreeWalker(main, NodeFilter.SHOW_TEXT); let n = 0;
-  while (w.nextNode()) { const t = w.currentNode, r = document.createRange(); r.selectNodeContents(t); const b = r.getBoundingClientRect(), el = t.parentElement;
-    if (b.height && b.top < innerHeight && b.bottom > 0 && el.closest('details:not([open]) > :not(summary)') === null && !el.closest('.note.demo')) n += (t.textContent.match(/[\p{L}\p{N}]+/gu) || []).length; }
-  return n;
-});
-
-test('ochota: ekran powodów ze sposobem przy każdym powodzie mieści się w 40 słowach pierwszego widoku', async ({ page }) => {
-  await ekranPowodow(page);
+test('ochota: ekran powodów ze sposobem przy każdym powodzie mieści się w 40 słowach pierwszego widoku', async ({ miara, page }) => {
+  await miara.otworz({ tab: 'sos', stan: { sosStep: 'trig' } });
   await expect(page.locator('[data-trig="stres"]')).toContainText('Nazwij myśl, 3 min');
-  const n = await slowaPierwszegoWidoku(page);
+  const n = await miara.slowa();
   expect(n, `słowa w pierwszym widoku: ${n}`).toBeLessThanOrEqual(40);
 });
 
-test('ochota: powód „Stres w pracy” od razu startuje odliczanie 3 minut z nazwą sposobu', async ({ page }) => {
-  await ekranPowodow(page);
+test('ochota: powód „Stres w pracy” od razu startuje odliczanie 3 minut z nazwą sposobu', async ({ miara, page }) => {
+  await miara.otworz({ tab: 'sos', stan: { sosStep: 'trig' } });
   await page.locator('[data-trig="stres"]').click();
   await expect(page.locator('#main h2', { hasText: 'Teraz: nazwij myśl' })).toBeVisible();
   await expect(page.locator('#sosclock')).toHaveText(/^(3:00|2:5\d)$/);
