@@ -381,8 +381,13 @@ const ACT={
   // Tai chi i qigong: MET z Compendium 2024 s. 19; dowody: ciśnienie (PMID 32171586), równowaga i upadki u starszych (PMID 36223875)
   inne:{label:'Inne',note:'Tai chi i qigong: w badaniach obniżały ciśnienie u osób z nadciśnieniem i poprawiały równowagę oraz zmniejszały liczbę upadków u osób starszych; masy mięśni nie zwiększały.',opts:[
     {id:'nordic',n:'Nordic walking',met:4.8,src:'Compendium 2011, niesprawdzone'},
-    {id:'orbitrek',n:'Orbitrek, umiarkowanie',met:5.0,src:'Compendium 2011, niesprawdzone'},
-    {id:'wioslarz',n:'Ergometr wioślarski, ok. 100 W',met:7.0,src:'Compendium 2011, kod 02072'},
+    {id:'orbitrek',n:'Orbitrek, umiarkowanie',met:5.0,src:SRC_2024+', kod 02048'},
+    {id:'orbitrek2',n:'Orbitrek, intensywnie',met:9.0,src:SRC_2024+', kod 02049'},
+    {id:'wioslarz',n:'Ergometr wioślarski, umiarkowanie',met:5.0,src:SRC_2024+', kod 02071'},
+    {id:'wioslarz2',n:'Ergometr wioślarski, intensywnie',met:7.3,src:SRC_2024+', kod 02070'},
+    {id:'podgore',n:'Marsz pod górę 6-10% (teren)',met:7.0,src:SRC_2024+', kod 17035'},
+    {id:'stepper',n:'Stepper',met:9.3,src:SRC_2024+', kod 02065'},
+    {id:'tabata',n:'Interwały Tabata',met:11.0,src:SRC_2024+', kod 02214'},
     {id:'obwod_mc',n:'Obwód z masą ciała',met:6.0,src:SRC_2024+', kod 02032'},
     {id:'joga',n:'Joga hatha',met:2.3,src:SRC_2024+', kod 02150'},
     {id:'taichi',n:'Tai chi, qigong',met:3.3,src:SRC_2024+', kod 15670'},
@@ -2949,13 +2954,16 @@ function trLogHtml(){const R=trRec(),hidN=(S.trHide||[]).filter(l=>TR_REC[trMode
     return `<div class="trrow trrec">${head}${act}<span class="small trwhy">${esc(r.why)}</span></div>${menu}`}).join('');
   const hid=hidN?`<p class="small muted trhid">Ukryte polecane: ${hidN}. <button class="btn ghost small" data-trunhide="*">Pokaż wszystkie</button></p>`:'';
   return `<section class="panel trrep"><h2 class="trh">Polecane na ${TR_GOAL[trMode()]}</h2>${h}${hid}<p class="trother"><button class="btn ghost small" data-trother="1">Inny trening ›</button><span class="small muted">Cel zmienisz w Ustawieniach.</span></p></section>`}
+// MET·h ruchu tlenowego: kcal brutto / masa ciała; bez siłowni i programu kolana (trening siłowy), sauny i rozgrzewki (isMove).
+// Próg 10 MET·h tygodniowo z przeglądu Ohkawara 2007 (SRC.ohkawara) dotyczy treningu tlenowego.
+function aeroMetH(es){const k=kg();return k>0?es.filter(e=>isMove(e)&&!e.knee&&!/^Siłownia/.test(e.label||'')).reduce((a,e)=>a+num(e.gross)/k,0):0}
 function trWeekHtml(){const mk=mondayOf(new Date()),b=Date.parse(mk+'T12:00:00'),key=i=>keyOf(new Date(b+i*864e5)),day7=D=>D.map((_,i)=>S.days[key(i)]||[]);
   const D=['pn','wt','śr','cz','pt','so','nd'],E=day7(D),W=E.map(es=>es.filter(isMove).reduce((a,e)=>a+num(e.min),0)),SA=E.map(es=>es.some(e=>e.sauna)),on=S.trPlan!==false,PM=TR_PLAN.map(p=>on?trPlanMin(p):0),PS=TR_PLAN.map(p=>on&&p.sauna);
   const ti=(new Date().getDay()+6)%7,tot=W.reduce((a,x)=>a+x,0),pt=PM.reduce((a,x)=>a+x,0),mx=Math.max(60,...W,...PM),pc=x=>Math.round(Math.min(x,mx)/mx*100);
   const lab=D.map((d,i)=>`${d} ${on?(PM[i]?'plan '+PM[i]:'odpoczynek'):(W[i]?'':'bez ruchu')}${W[i]?(on?', ':'')+'zapisane '+W[i]:''}${PS[i]||SA[i]?', sauna':''}`).join('; ');
   const sv='<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 2c-1 1.5 1 2.5 0 4M6 2c-1 1.5 1 2.5 0 4M9 2c-1 1.5 1 2.5 0 4M2 9h8" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>';
   return `<section class="trweek"><h2>Tydzień</h2><div class="hwk" role="img" aria-label="${on?'Plan i minuty':'Minuty'} ruchu w tym tygodniu: ${lab}">${D.map((d,i)=>`<span class="hwd${i===ti?' on':''}"><span class="hwb">${PM[i]?`<span class="hpl" style="height:${pc(PM[i])}%"></span>`:''}<i style="height:${pc(W[i])}%"></i></span>${d}${PS[i]||SA[i]?`<span class="hsa${SA[i]?' on':''}">${sv}</span>`:'<span class="hsx"></span>'}</span>`).join('')}</div>`
-    +`<p class="hwn">${on?`Plan tygodnia: ${fmt(tot)} z ${fmt(pt)} min (start: połowa czasu).`:`W tym tygodniu ${fmt(tot)} min.`}</p></section>`}
+    +`<p class="hwn">${on?`Plan tygodnia: ${fmt(tot)} z ${fmt(pt)} min (start: połowa czasu).`:`W tym tygodniu ${fmt(tot)} min.`} Ruch tlenowy: ${fmt1(aeroMetH(E.flat()))} z 10 MET·h.${(S.seenNew||{}).meth?'':' '+NOWE_H}</p></section>`}
 // Sauna: wiersz jak joga; zapis 15 min bez kcal, nie liczy się do minut ruchu (isMove); „nie po siłowni” to reguła aplikacji
 const SAUNA_UI={open:false};
 function saunaHtml(){if(!SAUNA_UI.open)return '<section class="yoga yoga-c" aria-label="Sauna"><span>Sauna <span class="small muted">· 10-20 min, nie po siłowni</span></span><button class="btn ghost small" data-saopen="1" aria-expanded="false">Pokaż</button></section>';
@@ -3426,8 +3434,8 @@ ${S.sex==='K'?`<div class="field"><label for="lip">Śledź objawy nóg (lipodemi
   ${ekranHtml()}
   <h2>Fitatu</h2><p class="small">Składniki z gramaturą kopiujesz w karcie posiłku i wpisujesz w Fitatu.</p>${whyFold('fitatu','<p>Bezpośredniego połączenia nie ma. Fitatu wymienia dane przez Apple Zdrowie, a strona otwarta w przeglądarce nie ma do niego dostępu. Najprostsza droga: posiłek wybierasz tutaj, w karcie posiłku kopiujesz składniki z gramaturą i wpisujesz je w Fitatu. Treningi z zegarka lub telefonu Fitatu pobiera samo.</p>')}
   <h2>Źródła</h2><p class="small">Skąd Miara bierze wydatek energii i wartości odżywcze.</p>${whyFold('zrodla',`<ol class="src">
-  <li><a href="https://pacompendium.com/wp-content/uploads/2024/01/2024-adult-compendium_1_2024.pdf" target="_blank" rel="noopener">2024 Adult Compendium of Physical Activities</a>: siłownia, spinning, joga, obwód.</li>
-  <li><a href="https://fitmum.ku.dk/2011_Compendium_of_Physical_Activities.pdf" target="_blank" rel="noopener">2011 Compendium of Physical Activities</a>: ergometr wioślarski. Pływanie, nordic walking i orbitrek z wiedzy ogólnej, niesprawdzone.</li>
+  <li><a href="https://pacompendium.com/wp-content/uploads/2024/01/2024-adult-compendium_1_2024.pdf" target="_blank" rel="noopener">2024 Adult Compendium of Physical Activities</a>: siłownia, spinning, joga, obwód, orbitrek, ergometr wioślarski, stepper, marsz pod górę, Tabata.</li>
+  <li><a href="https://fitmum.ku.dk/2011_Compendium_of_Physical_Activities.pdf" target="_blank" rel="noopener">2011 Compendium of Physical Activities</a>: pływanie i nordic walking z wiedzy ogólnej, niesprawdzone.</li>
   <li>Równania metaboliczne ACSM dla marszu i biegu, wzór Mifflina-St Jeora, sprawność brutto jazdy na rowerze ok. 20%: wiedza ogólna, niesprawdzone w tej aplikacji ze źródłem.</li>
   <li>Wartości odżywcze: typowe wartości z tabel składu, orientacyjne.</li></ol>`)}
   ${firstHtml()}<p><button class="btn ghost" data-reset="1">Przywróć ustawienia domyślne</button></p></details>`;
@@ -3437,6 +3445,7 @@ ${S.sex==='K'?`<div class="field"><label for="lip">Śledź objawy nóg (lipodemi
 // ---------- Przewodnik „Co chcesz zrobić?”: każde zadanie przenosi na ekran i podświetla miejsce ----------
 // „Po co”: ta sama treść pod nagłówkiem sekcji i w Pomocy („Co to znaczy?”)
 const GLOSS=[
+  ['meth','Ruch tlenowy w MET·h','MET mówi, ile razy więcej energii zużywa ruch niż siedzenie, a MET·h to MET razy godziny ruchu. Godzina szybkiego marszu to ok. 3,8 MET·h. W przeglądzie 16 badań co najmniej 10 MET·h ruchu tlenowego tygodniowo zmniejszało tłuszcz trzewny. Siłownia się tu nie liczy, choć chroni mięśnie.','train','ohkawara'],
   ['jesli','Plan „jeśli…, to…”','Zdanie, które z góry łączy sytuację z działaniem, np. „Jeśli wracam po 18, to najpierw jem danie z listy”. Takie plany pomagają osiągać cele (metaanaliza 94 badań). Wybierasz go jednym dotknięciem w kroku tygodnia.','krok','gollw'],
   ['bialko','Białko za złotówkę','Porównujesz, z którego produktu białko wychodzi najtaniej: koszt 20 g białka, mniej więcej tyle, ile ma 100 g piersi z kurczaka. Ranking pokaże najtańsze źródła na zakupy.','health#bialko'],
   ['makro','Makro na porcję','Zawęża listę dań do tych, które pasują do Twojego dnia: co najmniej tyle białka, najwyżej tyle kalorii i węglowodanów na porcję. Wielkość porcji przelicza gramatury.','meals#makro#fui:sh'],
@@ -3752,7 +3761,7 @@ document.addEventListener('click',e=>{
   if(d.cook){const m=MEALS.find(x=>x.id===d.cook),k=todayKey(),base=planFor(new Date().getDay()),i=m?base.findIndex(id=>MEALS.find(x=>x.id===id).t===m.t):-1;if(i<0)return;
     S.swaps=S.swaps||{};S.swaps[k]=S.swaps[k]||{};if(base[i]===m.id)delete S.swaps[k][i];else S.swaps[k][i]=m.id;save();render();
     toast(`${SLOT_T[m.t]} na dziś: ${m.n}. Wieczorem „Według planu” zapisze to danie.`,{act:'tab',arg:'meals',label:'Plan dnia'});return}
-  if(d.tab){if(TODAY){TODAY=false;sheetPop()}S.tab=d.tab;if(d.tab==='sos'){S.sosStep='trig';sosEnd=0;clearInterval(sosT)}window.scrollTo(0,0)}
+  if(d.tab){if(TODAY){TODAY=false;sheetPop()}if(S.tab==='train'&&d.tab!=='train')S.seenNew=Object.assign({},S.seenNew,{meth:true});S.tab=d.tab;if(d.tab==='sos'){S.sosStep='trig';sosEnd=0;clearInterval(sosT)}window.scrollTo(0,0)}
   else if(d.trig){S.sosTrig=d.trig;S.sosStep='plan';sosEnd=0;clearInterval(sosT);const w=sosWay();if(w)sosStart(w[1])}
   else if(d.sosstart)sosStart(10);
   else if(d.sosout){const out=d.sosout;if(out==='inne'){S.sosStep='inne'}else{logUrge(out);PET.react('urge');if(out==='plan'){const pid=PLAN[new Date().getDay()][3],m=MEALS.find(x=>x.id===pid),x=macros(m,1,1);day().push({kind:'m',id:pid,label:m.n,k:x.k,p:x.p,f:x.f,c:x.c,...FIBE(x)})}S.tab='day';sosEnd=0;clearInterval(sosT);toast(out==='minela'?'Zapisano: ochota minęła':'Zapisano przekąskę')}}
