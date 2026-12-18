@@ -2,7 +2,7 @@
 // żeby moduł dało się testować bez DOM i bez globali aplikacji. Nastrój nie zależy od wagi ani kalorii.
 var PET = (function () {
   const LINES = {
-    celebrate: '{n} świętuje! Nowa odznaka.', sleep: '{n} śpi. Dobranoc.', sad: '{n} tęskni. Zapisz cokolwiek, a odżyje.',
+    celebrate: '{n} świętuje! Nowa odznaka.', sleep: '{n} śpi. Dobranoc.', sad: '{n} czeka na Ciebie. Dobrze, że jesteś.',
     hungry: '{n} czeka na wpis posiłku.', rest: '{n} odpoczywa razem z Tobą. Dziś liczy się odpoczynek.', tired: '{n} jest {tired}. Sen albo spacer doda {jej} energii.',
     happy: '{n} jest w świetnej formie.', ok: '{n} ma się dobrze.', goal: '{n} świętuje zaliczony tydzień celu!'
   };
@@ -83,7 +83,7 @@ var PET = (function () {
   const SCALE = { chick: 0.7, young: 0.85, adult: 1 };
   const KINDS = ['gaska', 'kaczka', 'kapibara', 'kotek'];
   const KIND_PL = { gaska: 'Gąska', kaczka: 'Kaczuszka', kapibara: 'Kapibara', kotek: 'Kotek' };
-  const MOOD_PL = { celebrate: 'świętuje', sleep: 'śpi', sad: 'tęskni', hungry: 'czeka na wpis', tired: 'zmęczona', happy: 'szczęśliwa', ok: 'zadowolona', alert: 'uwaga' };
+  const MOOD_PL = { celebrate: 'świętuje', sleep: 'śpi', sad: 'czeka na Ciebie', hungry: 'czeka na wpis', tired: 'zmęczona', happy: 'szczęśliwa', ok: 'zadowolona', alert: 'uwaga' };
   // Formy rodzajowe: kotek w rodzaju męskim, pozostałe w żeńskim; voc to wołacz w powitaniu
   const MASC = { tired: 'zmęczony', happy: 'szczęśliwy', ok: 'zadowolony', young: 'Młody', adult: 'Dorosły', jej: 'mu' };
   const FEM = { young: 'Młoda', adult: 'Dorosła', jej: 'jej' };
@@ -95,8 +95,8 @@ var PET = (function () {
     if (k === 'kotek' && MASC[key]) return MASC[key];
     return FEM[key] || MOOD_PL[key] || '';
   }
-  // Nastrój aplikacji na wyraz postaci (sad: spokój z opuszczonymi powiekami, tired: drzemka bez „z z”)
-  const EXPR = { ok: 'spokoj', happy: 'radosc', celebrate: 'seria', sleep: 'drzemka', sad: 'smutek', tired: 'drzemka', hungry: 'ciekawosc', alert: 'ciekawosc' };
+  // Nastrój aplikacji na wyraz postaci (sad po przerwie: spokojna mina bez winy, tired: drzemka bez „z z”)
+  const EXPR = { ok: 'spokoj', happy: 'radosc', celebrate: 'seria', sleep: 'drzemka', sad: 'spokoj', tired: 'drzemka', hungry: 'ciekawosc', alert: 'ciekawosc' };
   const COL = { gaska: 'goose', kaczka: 'duck', kapibara: 'capy', kotek: 'cat' };
   const v = (n) => `var(--zw-${n})`;
   let gid = 0; // unikalne id gradientu w każdym rysunku (ukryta kopia nie zabiera gradientu widocznej)
@@ -106,7 +106,6 @@ var PET = (function () {
     const out = [lx, rx].map((x) => {
       if (m === 'radosc' || m === 'seria') return `<path class="zw-arc" d="M${x - r} ${y + 1}Q${x} ${y - r * 1.5} ${x + r} ${y + 1}" fill="none" stroke="${v('eye')}" stroke-width="2.6" stroke-linecap="round"/>`;
       if (m === 'drzemka') return `<path class="zw-shut" d="M${x - r} ${y}Q${x} ${y + r} ${x + r} ${y}" fill="none" stroke="${v('eye')}" stroke-width="2.4" stroke-linecap="round"/>`;
-      if (m === 'smutek') return `<ellipse cx="${x}" cy="${y + r * 0.25}" rx="${r}" ry="${r * 0.85}" fill="${v('eye')}"/><path class="zw-lid" d="M${x - r * 1.15} ${y - r * 0.3}Q${x} ${y - r * 0.55} ${x + r * 1.15} ${y - r * 0.3}" fill="none" stroke="${v(COL[k] + '-ln')}" stroke-width="2.2" stroke-linecap="round"/>`;
       const big = m === 'ciekawosc' ? 1.12 : 1;
       return `<ellipse cx="${x}" cy="${y}" rx="${r * big}" ry="${r * 1.18 * big}" fill="${v('eye')}"/>`
         + `<circle cx="${x - r * 0.35}" cy="${y - r * 0.45}" r="${r * 0.42}" fill="${v('hi')}"/><circle cx="${x + r * 0.38}" cy="${y + r * 0.4}" r="${r * 0.18}" fill="${v('hi')}"/>`;
@@ -162,7 +161,7 @@ var PET = (function () {
         + `<path d="M50 23v6M44 24l1.2 5M56 24l-1.2 5" stroke="${v('cat-sh')}" stroke-width="2.4" stroke-linecap="round"/>`
         + zEyes('kotek', m, 39, 61, 45, 4.4) + blush(32, 68, 53)
         + `<path d="M47.5 51.5h5l-2.5 2.8z" fill="${v('nose')}" stroke="${v('nose')}" stroke-width="1" stroke-linejoin="round"/>`
-        + (m === 'spokoj' || m === 'seria' || m === 'smutek' ? `<path d="M45.5 56q2.2 2.4 4.5 0q2.3 2.4 4.5 0" fill="none" stroke="${ln}" stroke-width="1.6" stroke-linecap="round"/>` : mouth(m, 50, 56))
+        + (m === 'spokoj' || m === 'seria' ? `<path d="M45.5 56q2.2 2.4 4.5 0q2.3 2.4 4.5 0" fill="none" stroke="${ln}" stroke-width="1.6" stroke-linecap="round"/>` : mouth(m, 50, 56))
         + `<path d="M26 51l-9 -1.5M26 55l-9 2M74 51l9 -1.5M74 55l9 2" stroke="${ln}" stroke-width="1.2" stroke-linecap="round"/>`];
     }
   };

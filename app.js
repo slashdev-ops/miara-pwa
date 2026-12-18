@@ -705,7 +705,7 @@ function planHtml(){
   const ids=planIds(),d=day(),cm=carbMult(),por=num(S.f.portion)||1,ms=d.filter(e=>e.kind==='m'),logged=new Set(ms.map(e=>e.id));
   const left=targetKcal()-ms.reduce((a,e)=>a+e.k,0),now=slotNow();
   const rec=ids.map(id=>MEALS.find(m=>m.id===id)).find(m=>m.t===now&&!logged.has(m.id));
-  const sos=`<p><button class="btn sos" data-tab="sos">Mam ochotę coś przekąsić</button></p>`,note=`<p class="small muted">${S.focus?'':([0,6].includes(new Date().getDay())?'Weekend: jedno większe danie, jest więcej czasu. ':'Dzień roboczy: obiad do 20 min. ')}${left>=0?`Zostało ok. ${fmt(left)} kcal na dziś.`:`Cel dnia przekroczony o ok. ${fmt(-left)} kcal.`}</p>`;
+  const sos=`<p><button class="btn sos" data-tab="sos">Mam ochotę coś przekąsić</button></p>`,note=`<p class="small muted">${S.focus?'':([0,6].includes(new Date().getDay())?'Weekend: jedno większe danie, jest więcej czasu. ':'Dzień roboczy: obiad do 20 min. ')}${left>=0?`Zostało ok. ${fmt(left)} kcal na dziś.`:`Razem ${razemKcal(targetKcal()-left)} na dziś.`}</p>`;
   // W całej Miarze opis dnia, zasada i podsumowanie planu w zwiniętym „Plan dnia: liczby”, „Mam ochotę” pod planem
   let h=(S.focus?sos:'')+repeatHtml()+'<h2 id="plan">Dziś według planu</h2>'+(S.focus?note+zasHtml('posilki'):'')+'<div class="panel">';
   const pk=ids.map(id=>macros(MEALS.find(m=>m.id===id),cm,por,dopOf(id))),tk=pk.reduce((a,b)=>a+b.k,0),tp=pk.reduce((a,b)=>a+b.p,0),tf=pk.reduce((a,b)=>a+b.fib,0),tfNA=pk.some(b=>b.fibNA),room=targetKcal()-tk;
@@ -786,7 +786,7 @@ function renderSos(){
     if(!(sosEnd&&left<=0)){h+=sosEnd?`<section class="readout"><h3>${w?w[0]:'Przerwa przed decyzją'}</h3><div class="big" id="sosclock" style="font-size:44px;font-weight:700;text-align:center">${mmss(left)}</div></section>`:'<p><button class="btn" data-sosstart="1">Start 10 minut przerwy</button></p>';
     h+=`<h2>Po przerwie</h2><div class="panel">${OUT('Zjem coś innego')}</div>`}
     if(w)h+=fold('sosplan','Twój plan na ochotę',ta);
-    if(st==='inne')h+=`<div class="panel"><div class="field"><label for="s_n">Co</label><input type="text" id="s_n" style="width:170px;text-align:left" placeholder="np. ciastka"></div><div class="field"><label for="s_k">Ile, w przybliżeniu</label><input type="text" inputmode="numeric" enterkeyhint="done" id="s_k" placeholder="0"><span class="unit">kcal</span></div>${kcalChips('s_k')}</div><p><button class="btn" data-sossave="1">Zapisz</button></p><p class="small muted">Zapis jest ważniejszy niż sam wybór. Dla skali: 100 kcal to ok. ${fmt(100/walkPerMin())} min spaceru, ${(()=>{const l=targetKcal()-eatenToday();return l>=0?`a dziś zostało ok. ${fmt(l)} kcal.`:`a cel dnia jest już przekroczony o ok. ${fmt(-l)} kcal; zapis i tak się liczy.`})()}</p>`;
+    if(st==='inne')h+=`<div class="panel"><div class="field"><label for="s_n">Co</label><input type="text" id="s_n" style="width:170px;text-align:left" placeholder="np. ciastka"></div><div class="field"><label for="s_k">Ile, w przybliżeniu</label><input type="text" inputmode="numeric" enterkeyhint="done" id="s_k" placeholder="0"><span class="unit">kcal</span></div>${kcalChips('s_k')}</div><p><button class="btn" data-sossave="1">Zapisz</button></p><p class="small muted">Zapis jest ważniejszy niż sam wybór. Dla skali: 100 kcal to ok. ${fmt(100/walkPerMin())} min spaceru, ${(()=>{const l=targetKcal()-eatenToday();return l>=0?`a dziś zostało ok. ${fmt(l)} kcal.`:`a dziś razem ${razemKcal(eatenToday())}; zapis i tak się liczy.`})()}</p>`;
   }
   h+='<h2 id="ochoty">Twoje ochoty</h2>'+whyP('ochoty')+'<div class="note">'+urgeStats()+'</div>';
   document.getElementById('main').innerHTML=h;
@@ -1580,7 +1580,9 @@ function tipsHtml(m,x){
   if(/sol/i.test(s))t.push(['Tarczyca','Sól jodowana i oszczędnie (wiedza ogólna).']);
   return t.length?'<div class="note small">'+t.map(([a,b])=>`<p><b>${a}:</b> ${b}</p>`).join('')+'</div>':'';
 }
-function leftTxt(k){const l=targetKcal()-eatenToday()-k;return l>=0?`Po tym posiłku zostanie ok. ${fmt(l)} kcal na dziś.`:`Ten posiłek przekroczy dzisiejszy cel o ok. ${fmt(-l)} kcal. Jeden dzień nie zmienia trendu; ważny jest zapis.`}
+// Po celu dnia jeden neutralny wzór „razem ok. X z Y kcal” (Skupienie, przepis, ochota): liczba zamiast oceny dnia
+const razemKcal=e=>`ok. ${fmt(e)} z ${fmt(targetKcal())} kcal`;
+function leftTxt(k){const l=targetKcal()-eatenToday()-k;return l>=0?`Po tym posiłku zostanie ok. ${fmt(l)} kcal na dziś.`:`Po tym posiłku razem ${razemKcal(eatenToday()+k)} na dziś. Jeden dzień nie zmienia trendu; ważny jest zapis.`}
 function renderRecipe(){
   // Przepis pokazuje wersję z „Dopasuj makro” (jak wiersz planu), bo „Dopasuj” otwiera się teraz z przepisu
   const m=MEALS.find(x=>x.id===S.recipe)||MEALS[0],cm=carbMult(),por=num(S.f.portion)||1,x=macros(m,cm,por,dopOf(m.id)),tot=x.p*4+x.f*9+x.c*4||1,steps=STEPS[m.id]||[m.how];
