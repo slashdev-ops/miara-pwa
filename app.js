@@ -729,7 +729,7 @@ function planHtml(){
 }
 
 // ---------- Wpływ wyborów i ochota na przekąskę ----------
-let sosT=null,sosEnd=0;
+let sosT=null,sosEnd=0,sosMin=0;
 const TRIG=[['stres','Stres w pracy'],['nuda','Nuda'],['zmecz','Zmęczenie'],['glod','Głód fizyczny'],['inne','Coś innego']];
 const TRIGN=Object.fromEntries(TRIG);
 // Sposoby na ochotę: [nazwa, minuty odliczania, opis, źródła]. Dopasowanie powodu do sposobu to reguła aplikacji
@@ -741,7 +741,9 @@ const SOSW={
 const SOSD={stres:'mysl',nuda:'gra',zmecz:'spacer',inne:'mysl'};
 const sosWay=()=>SOSW[SOSD[S.sosTrig]];
 const minLab=m=>m===1?'minuta':m%10>=2&&m%10<=4&&(m%100<10||m%100>=20)?'minuty':'minut';
-function sosStart(min){sosEnd=Date.now()+min*60000;clearInterval(sosT);sosT=setInterval(()=>{const l=Math.max(0,Math.ceil((sosEnd-Date.now())/1000)),el=document.getElementById('sosclock');if(el)el.textContent=mmss(l);if(l<=0){clearInterval(sosT);toast(`${minLab(min)==='minuty'?'Minęły':'Minęło'} ${min} ${minLab(min)}`)}},1000)}
+const minPast=m=>`${minLab(m)==='minuty'?'Minęły':'Minęło'} ${m} ${minLab(m)}`;
+// Po końcu odliczania ekran Ochoty rysuje się od nowa z pytaniem na górze; nie w trakcie pisania w polu tekstowym
+function sosStart(min){sosEnd=Date.now()+min*60000;sosMin=min;clearInterval(sosT);sosT=setInterval(()=>{const l=Math.max(0,Math.ceil((sosEnd-Date.now())/1000)),el=document.getElementById('sosclock');if(el)el.textContent=mmss(l);if(l<=0){clearInterval(sosT);toast(minPast(min));const a=document.activeElement;if(S.tab==='sos'&&!(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)))render()}},1000)}
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const mmss=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
 function eatenToday(){return day().filter(e=>e.kind==='m').reduce((a,e)=>a+e.k,0)}
@@ -759,13 +761,13 @@ function projHtml(){
   h+=`<p class="small muted">Codzienna przekąska 200 kcal ponad plan to ok. ${fmt1(200*30/7700)} kg mniej spadku w miesiącu. Przelicznik 7700 kcal na kg to uproszczenie, a niepełny zapis dnia zawyża deficyt.</p></div>`;
   return h;
 }
-function logUrge(out){const k=todayKey();(S.urges[k]=S.urges[k]||[]).push({h:new Date().getHours(),trig:S.sosTrig,out})}
+function logUrge(out){const k=todayKey(),way=SOSW[SOSD[S.sosTrig]]?SOSD[S.sosTrig]:undefined;(S.urges[k]=S.urges[k]||[]).push(Object.assign({h:new Date().getHours(),trig:S.sosTrig,out},way?{way}:{}))}
 function urgeStats(){
   const all=[];for(let i=0;i<14;i++){(S.urges[keyAgo(i)]||[]).forEach(u=>all.push(u))}
   if(!all.length)return '<p class="small muted">Brak zapisanych ochot z ostatnich 14 dni.</p>';
-  const ok=all.filter(u=>u.out!=='inne').length,cnt={},hr={};all.forEach(u=>{cnt[u.trig]=(cnt[u.trig]||0)+1;const b=Math.floor(u.h/2)*2;hr[b]=(hr[b]||0)+1});
+  const tried=all.filter(u=>u.way).length,razy=n=>n===1?'raz':'razy',cnt={},hr={};all.forEach(u=>{cnt[u.trig]=(cnt[u.trig]||0)+1;const b=Math.floor(u.h/2)*2;hr[b]=(hr[b]||0)+1});
   const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0],th=Object.entries(hr).sort((a,b)=>b[1]-a[1])[0];
-  return `<p>Ostatnie 14 dni: ochota ${all.length} razy, w tym ${ok} bez jedzenia spoza planu. Najczęstszy powód: ${TRIGN[top[0]]||'nie podano'}. Najczęstsza pora: ${th[0]}:00-${+th[0]+2}:00.</p>`;
+  return `<p>Ostatnie 14 dni: ochota ${all.length} ${razy(all.length)}${tried?`, sposób wypróbowany ${tried} ${razy(tried)}`:''}. Najczęstszy powód: ${TRIGN[top[0]]||'nie podano'}. Najczęstsza pora: ${th[0]}:00-${+th[0]+2}:00.</p>`;
 }
 function renderSos(){
   const st=S.sosStep;
@@ -774,12 +776,14 @@ function renderSos(){
     h+='<h2>Co się teraz dzieje?</h2><div class="panel">'+TRIG.map(([k,l])=>{const w=SOSW[SOSD[k]];return `<button class="opt" data-trig="${k}"><span>${l}<br><span class="small muted">${w?`${w[0]}, ${w[1]} min`:'zjedz posiłek albo planowaną przekąskę'}</span></span><span class="val" aria-hidden="true">›</span></button>`}).join('')+'</div>'+srcHtml(['walk_o','defu_m','tetris'])+'<p class="small muted">Nazwanie powodu to też zapis. Po kilku tygodniach zobaczysz, kiedy ochota przychodzi najczęściej.</p>';
   }else{
     if(S.sosTrig==='glod')h+='<div class="note warn">Jeśli od ostatniego posiłku minęło ponad 3-4 godziny, to może być zwykły głód. Wtedy zjedz posiłek albo planowaną przekąskę bez czekania.</div>';
-    const w=sosWay(),ta=`<textarea data-k="ifthen" rows="3" aria-label="Twój plan na ochotę" style="width:100%;font:inherit;border:1px solid var(--field);border-radius:10px;padding:8px;background:var(--bg);color:var(--ink)">${esc(S.ifthen)}</textarea>`;
+    const w=sosWay(),left=Math.max(0,Math.ceil((sosEnd-Date.now())/1000)),OUT=(c)=>`<button class="opt" data-sosout="minela"><span>Ochota minęła</span></button><button class="opt" data-sosout="plan"><span>Zjem planowaną przekąskę</span></button><button class="opt" data-sosout="inne"><span>${c}</span></button>`;
+    // Po końcu odliczania pytanie na górze ekranu, nad opisem sposobu: odpowiedzi nad dolnym menu i komunikatem
+    if(sosEnd&&left<=0)h+=`<section class="panel" style="padding:12px 16px"><h2 style="margin-top:0">${minPast(sosMin)}. Jak teraz?${(S.seenNew||{}).sosend?'':' '+NOWE_H}</h2>${OUT('Zjem coś innego i zapiszę')}${w?'<p class="small muted" style="margin:8px 0 0">Każda odpowiedź liczy się jako wypróbowany sposób.</p>':''}</section>`;
+    const ta=`<textarea data-k="ifthen" rows="3" aria-label="Twój plan na ochotę" style="width:100%;font:inherit;border:1px solid var(--field);border-radius:10px;padding:8px;background:var(--bg);color:var(--ink)">${esc(S.ifthen)}</textarea>`;
     if(w)h+=`<h2>Teraz: ${w[0].toLowerCase()}</h2><div class="panel" style="padding:10px 16px"><p style="margin:0">${w[2]}</p>${srcHtml(w[3])}</div>`;
     else h+=`<h2>Twój plan</h2><div class="panel" style="padding:10px 16px">${ta}</div>`;
-    const left=Math.max(0,Math.ceil((sosEnd-Date.now())/1000));
-    h+=sosEnd?`<section class="readout"><h3>${w?w[0]:'Przerwa przed decyzją'}</h3><div class="big" id="sosclock" style="font-size:44px;font-weight:700;text-align:center">${mmss(left)}</div></section>`:'<p><button class="btn" data-sosstart="1">Start 10 minut przerwy</button></p>';
-    h+='<h2>Po przerwie</h2><div class="panel"><button class="opt" data-sosout="minela"><span>Ochota minęła</span></button><button class="opt" data-sosout="plan"><span>Zjem planowaną przekąskę</span></button><button class="opt" data-sosout="inne"><span>Zjem coś innego</span></button></div>';
+    if(!(sosEnd&&left<=0)){h+=sosEnd?`<section class="readout"><h3>${w?w[0]:'Przerwa przed decyzją'}</h3><div class="big" id="sosclock" style="font-size:44px;font-weight:700;text-align:center">${mmss(left)}</div></section>`:'<p><button class="btn" data-sosstart="1">Start 10 minut przerwy</button></p>';
+    h+=`<h2>Po przerwie</h2><div class="panel">${OUT('Zjem coś innego')}</div>`}
     if(w)h+=fold('sosplan','Twój plan na ochotę',ta);
     if(st==='inne')h+=`<div class="panel"><div class="field"><label for="s_n">Co</label><input type="text" id="s_n" style="width:170px;text-align:left" placeholder="np. ciastka"></div><div class="field"><label for="s_k">Ile, w przybliżeniu</label><input type="text" inputmode="numeric" enterkeyhint="done" id="s_k" placeholder="0"><span class="unit">kcal</span></div>${kcalChips('s_k')}</div><p><button class="btn" data-sossave="1">Zapisz</button></p><p class="small muted">Zapis jest ważniejszy niż sam wybór. Dla skali: 100 kcal to ok. ${fmt(100/walkPerMin())} min spaceru, ${(()=>{const l=targetKcal()-eatenToday();return l>=0?`a dziś zostało ok. ${fmt(l)} kcal.`:`a cel dnia jest już przekroczony o ok. ${fmt(-l)} kcal; zapis i tak się liczy.`})()}</p>`;
   }
@@ -3764,7 +3768,7 @@ document.addEventListener('click',e=>{
   if(d.tab){if(TODAY){TODAY=false;sheetPop()}if(S.tab==='train'&&d.tab!=='train')S.seenNew=Object.assign({},S.seenNew,{meth:true});S.tab=d.tab;if(d.tab==='sos'){S.sosStep='trig';sosEnd=0;clearInterval(sosT)}window.scrollTo(0,0)}
   else if(d.trig){S.sosTrig=d.trig;S.sosStep='plan';sosEnd=0;clearInterval(sosT);const w=sosWay();if(w)sosStart(w[1])}
   else if(d.sosstart)sosStart(10);
-  else if(d.sosout){const out=d.sosout;if(out==='inne'){S.sosStep='inne'}else{logUrge(out);PET.react('urge');if(out==='plan'){const pid=PLAN[new Date().getDay()][3],m=MEALS.find(x=>x.id===pid),x=macros(m,1,1);day().push({kind:'m',id:pid,label:m.n,k:x.k,p:x.p,f:x.f,c:x.c,...FIBE(x)})}S.tab='day';sosEnd=0;clearInterval(sosT);toast(out==='minela'?'Zapisano: ochota minęła':'Zapisano przekąskę')}}
+  else if(d.sosout){const out=d.sosout;S.seenNew=Object.assign({},S.seenNew,{sosend:true});if(out==='inne'){S.sosStep='inne'}else{logUrge(out);PET.react('urge');if(out==='plan'){const pid=PLAN[new Date().getDay()][3],m=MEALS.find(x=>x.id===pid),x=macros(m,1,1);day().push({kind:'m',id:pid,label:m.n,k:x.k,p:x.p,f:x.f,c:x.c,...FIBE(x)})}S.tab='day';sosEnd=0;clearInterval(sosT);toast(out==='minela'?'Zapisano: ochota minęła':'Zapisano przekąskę')}}
   else if(d.sossave){const k=num(document.getElementById('s_k').value),n=document.getElementById('s_n').value.trim();if(k>0)day().push({kind:'m',label:n||'Przekąska',k,p:0,f:0,c:0});logUrge('inne');S.tab='day';sosEnd=0;clearInterval(sosT);toast('Zapisano')}
   else if(d.type){S.f.type=d.type;if(FSH){FSH_FOC=`[data-type="${d.type}"]`;at.own=true}}
   else if(d.kat){S.f.kat=d.kat;if(FSH){FSH_FOC=`[data-kat="${d.kat}"]`;at.own=true}}

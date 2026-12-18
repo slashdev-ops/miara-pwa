@@ -922,6 +922,22 @@ tryc('ochota, sposoby: nuda startuje grę 3:00, zmęczenie spacer 15:00', () => 
 tryc('ochota, sposoby: głód bez odliczania, z przyciskiem przerwy i uwagą o posiłku', () => { const { h } = SOSV('glod'); return !h.includes('id="sosclock"') && h.includes('data-sosstart') && h.includes('note warn'); });
 tryc('ochota, sposoby: własny plan dalej dostępny przy sposobie (zwinięty)', () => { const { h } = SOSV('stres'); return /<details[^>]*data-fold="sosplan"[\s\S]*data-k="ifthen"/.test(h); });
 tryc('ochota, sposoby: tekst bez obietnicy (bez „na pewno”, „zawsze”, „gwarant”)', () => { const h = SOSV('stres').h + SOSV('zmecz').h + view('sos', BASE({ sosStep: 'trig' })); return !/na pewno|zawsze|gwarant/i.test(h); });
+// Koniec odliczania: pytanie w miejscu zegara, odpowiedź zapisuje wypróbowany sposób
+const SOSE = (trig, extra) => { view('day', BASE({ seenNew: {} })); click({ tab: 'sos' }); click({ trig }); if (trig === 'glod') click({ sosstart: '1' });
+  const real = Date.now, t = real() + 20 * 60000; Date.now = () => t; try { T.render(); const h = mainHtml(); if (extra) extra(); return h; } finally { Date.now = real; click({ tab: 'sos' }); click({ tab: 'day' }); } };
+tryc('ochota, koniec: po odliczaniu pytanie „Minęły 3 minuty. Jak teraz?” w miejscu zegara, bez „Po przerwie”', () => { const h = SOSE('stres');
+  return h.includes('Minęły 3 minuty. Jak teraz?') && !h.includes('id="sosclock"') && !h.includes('>Po przerwie<') && ['minela', 'plan', 'inne'].every((x) => h.includes(`data-sosout="${x}"`)) && h.includes('Zjem coś innego i zapiszę') && h.includes('Każda odpowiedź liczy się jako wypróbowany sposób.') && h.indexOf('Jak teraz?') < h.indexOf('Mam myśl, że muszę'); });
+tryc('ochota, koniec: w trakcie odliczania zegar i „Po przerwie” bez zmian', () => { const { h } = SOSV('stres'); return h.includes('id="sosclock"') && h.includes('>Po przerwie<') && !h.includes('Jak teraz?'); });
+tryc('ochota, koniec: spacer kończy się pytaniem „Minęło 15 minut. Jak teraz?”', () => SOSE('zmecz').includes('Minęło 15 minut. Jak teraz?'));
+tryc('ochota, koniec: przerwa przy głodzie kończy się pytaniem „Minęło 10 minut” bez zdania o sposobie', () => { const h = SOSE('glod'); return h.includes('Minęło 10 minut. Jak teraz?') && !h.includes('wypróbowany sposób'); });
+tryc('ochota, koniec: znacznik NOWE przy pytaniu do pierwszej odpowiedzi', () => { let po = ''; const h = SOSE('stres', () => { click({ sosout: 'minela' }); });
+  const S = T.S(), seen = (S.seenNew || {}).sosend === true; view('day', BASE({ seenNew: S.seenNew })); click({ tab: 'sos' }); click({ trig: 'stres' }); const real = Date.now, t = real() + 20 * 60000; Date.now = () => t; try { T.render(); po = mainHtml(); } finally { Date.now = real; click({ tab: 'sos' }); click({ tab: 'day' }); }
+  return /Jak teraz\?[^<]*<span class="nowe"/.test(h) && seen && po.includes('Jak teraz?') && !/Jak teraz\?[^<]*<span class="nowe"/.test(po); });
+tryc('ochota, koniec: odpowiedź po sposobie zapisuje, który sposób wypróbowano', () => { let u = null; SOSE('stres', () => { const S = T.S(); S.urges = {}; click({ sosout: 'minela' }); u = (S.urges[T.todayKey()] || [])[0]; }); return !!u && u.way === 'mysl' && u.out === 'minela'; });
+tryc('ochota, koniec: przy głodzie zapis bez sposobu', () => { let u = null; SOSE('glod', () => { const S = T.S(); S.urges = {}; click({ sosout: 'plan' }); u = (S.urges[T.todayKey()] || [])[0]; }); return !!u && u.way === undefined; });
+tryc('ochota, statystyki: „sposób wypróbowany N razy” zamiast „bez jedzenia spoza planu”', () => { const k = T.todayKey(), U = { [k]: [{ h: 9, trig: 'stres', out: 'inne', way: 'mysl' }, { h: 10, trig: 'nuda', out: 'minela', way: 'gra' }, { h: 11, trig: 'glod', out: 'plan' }] };
+  const h = view('sos', BASE({ sosStep: 'trig', urges: U })), h0 = view('sos', BASE({ sosStep: 'trig', urges: { [k]: [{ h: 11, trig: 'glod', out: 'inne' }] } }));
+  return h.includes('ochota 3 razy, sposób wypróbowany 2 razy.') && !h.includes('bez jedzenia spoza planu') && h0.includes('ochota 1 raz.') && !h0.includes('wypróbowany'); });
 tryc('ochota, coś innego: przyciski kcal wypełniają pole', () => { const h = view('sos', BASE({ sosStep: 'inne' })); click({ kcalset: 's_k:200' }); return h.includes('data-kcalset="s_k:500"') && els.s_k.value === '200'; });
 // Cel z BMI i składu ciała: trzy drogi celu, progi BMI z regionu, talia do wzrostu, przełącznik mięśni
 const GB = (o) => BASE({ mode: 'redukcja', kg: '90', cm: '170', age: '40', sex: 'K', touched: { ...TA4 }, goalWay: 'proc', muscle: false, bmiCut: 'auto', ...o });
