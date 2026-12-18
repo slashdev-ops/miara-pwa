@@ -64,3 +64,31 @@ test('ochota: powód „Stres w pracy” od razu startuje odliczanie 3 minut z n
   await expect(page.locator('[data-sosstart]')).toHaveCount(0);
   await page.locator('[data-tab="day"]').first().click();
 });
+
+// Koniec odliczania: zegar zamienia się w pytanie z odpowiedziami, widocznymi bez przewijania
+test('ochota: po 3 minutach zegar zamienia się w pytanie „Jak teraz?” z odpowiedziami w pierwszym widoku', async ({ miara, page }) => {
+  await miara.otworz({ tab: 'sos', stan: { sosStep: 'trig', seenNew: {} }, czas: '2026-12-07T13:00:00' });
+  await page.locator('[data-trig="stres"]').click();
+  await expect(page.locator('#sosclock')).toBeVisible();
+  await page.clock.runFor(185000);
+  await expect(page.locator('#main h2', { hasText: 'Minęły 3 minuty. Jak teraz?' })).toBeVisible();
+  await expect(page.locator('#sosclock')).toHaveCount(0);
+  await expect(page.locator('#main h2', { hasText: 'Po przerwie' })).toHaveCount(0);
+  // Ostatnia odpowiedź nad dolnym menu i nad komunikatem „Minęły 3 minuty”
+  const m = await page.evaluate(() => { const t = (s) => { const e = document.querySelector(s); return e && e.offsetHeight ? e.getBoundingClientRect().top : innerHeight; };
+    return { dol: document.querySelector('[data-sosout="inne"]').getBoundingClientRect().bottom, gora: Math.min(innerHeight, t('.tabs'), t('#toast.show')) }; });
+  expect(m.dol, `odpowiedź do ${m.dol} px, wolne do ${m.gora} px`).toBeLessThanOrEqual(m.gora);
+  await page.locator('[data-sosout="minela"]').click();
+  expect(await page.evaluate(() => S.urges[todayKey()].at(-1))).toMatchObject({ trig: 'stres', out: 'minela', way: 'mysl' });
+});
+
+test('ochota: koniec odliczania nie przerysowuje ekranu w trakcie pisania planu', async ({ miara, page }) => {
+  await miara.otworz({ tab: 'sos', stan: { sosStep: 'trig', seenNew: {} }, czas: '2026-12-07T13:00:00' });
+  await page.locator('[data-trig="stres"]').click();
+  await page.locator('details[data-fold="sosplan"] summary').click();
+  const pole = page.locator('textarea[data-k="ifthen"]');
+  await pole.focus();
+  await page.clock.runFor(185000);
+  await expect(pole).toBeFocused();
+  await expect(page.locator('#sosclock')).toHaveText('0:00');
+});
