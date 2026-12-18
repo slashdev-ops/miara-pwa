@@ -761,13 +761,14 @@ function projHtml(){
   h+=`<p class="small muted">Codzienna przekąska 200 kcal ponad plan to ok. ${fmt1(200*30/7700)} kg mniej spadku w miesiącu. Przelicznik 7700 kcal na kg to uproszczenie, a niepełny zapis dnia zawyża deficyt.</p></div>`;
   return h;
 }
+const razy=n=>n===1?'raz':'razy',triedTxt=n=>n?`, sposób wypróbowany ${n} ${razy(n)}`:'';
 function logUrge(out){const k=todayKey(),way=SOSW[SOSD[S.sosTrig]]?SOSD[S.sosTrig]:undefined;(S.urges[k]=S.urges[k]||[]).push(Object.assign({h:new Date().getHours(),trig:S.sosTrig,out},way?{way}:{}))}
 function urgeStats(){
   const all=[];for(let i=0;i<14;i++){(S.urges[keyAgo(i)]||[]).forEach(u=>all.push(u))}
   if(!all.length)return '<p class="small muted">Brak zapisanych ochot z ostatnich 14 dni.</p>';
-  const tried=all.filter(u=>u.way).length,razy=n=>n===1?'raz':'razy',cnt={},hr={};all.forEach(u=>{cnt[u.trig]=(cnt[u.trig]||0)+1;const b=Math.floor(u.h/2)*2;hr[b]=(hr[b]||0)+1});
+  const tried=all.filter(u=>u.way).length,cnt={},hr={};all.forEach(u=>{cnt[u.trig]=(cnt[u.trig]||0)+1;const b=Math.floor(u.h/2)*2;hr[b]=(hr[b]||0)+1});
   const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0],th=Object.entries(hr).sort((a,b)=>b[1]-a[1])[0];
-  return `<p>Ostatnie 14 dni: ochota ${all.length} ${razy(all.length)}${tried?`, sposób wypróbowany ${tried} ${razy(tried)}`:''}. Najczęstszy powód: ${TRIGN[top[0]]||'nie podano'}. Najczęstsza pora: ${th[0]}:00-${+th[0]+2}:00.</p>`;
+  return `<p>Ostatnie 14 dni: ochota ${all.length} ${razy(all.length)}${triedTxt(tried)}. Najczęstszy powód: ${TRIGN[top[0]]||'nie podano'}. Najczęstsza pora: ${th[0]}:00-${+th[0]+2}:00.</p>`;
 }
 function renderSos(){
   const st=S.sosStep;
@@ -1054,7 +1055,7 @@ function reliability(){const f=firstDataDay();if(!f)return null;const span=Math.
 function relHtml(){const r=reliability();if(!r||r.span<7)return '';const M=measuredTdee(),G=dataGap(),low=r.pct<60;return `<details class="fold"${low?' open':''}><summary>Jakość danych: ${r.pct}% dni z pełnym zapisem</summary><div class="panel" style="padding:4px 16px 12px"><p>Ostatnie ${r.span} ${r.span===1?'dzień':'dni'}: pełny zapis posiłków (co najmniej 3) w ${r.md}, ważenie w ${r.wd}.</p>${low?'<p><b>Poniżej 60%.</b> Uprość: zapisuj z planu dnia przyciskiem „Zjem”, resztę szybkim wpisem.</p>':''}<p>${M?'Zapotrzebowanie liczone z Twoich danych: aktywne.':`Do zapotrzebowania z Twoich danych brakuje w ostatnich 28 dniach: ${Math.max(0,6-G.w)} ważeń (rozłożonych na co najmniej 14 dni) i ${Math.max(0,10-G.i)} dni z pełnym zapisem.`}</p><p class="small muted">Próg 60% to założenie planu, nie wynik badań.</p></div></details>`}
 function mondayOf(d){const x=new Date(d);x.setHours(12,0,0,0);x.setDate(x.getDate()-((x.getDay()+6)%7));return keyOf(x)}
 function reviewKey(){const d=new Date();return d.getDay()===0?mondayOf(d):mondayOf(new Date(keyAgo(7)+'T12:00:00'))}
-function weekStats(mk){const base=Date.parse(mk+'T12:00:00'),ks=Array.from({length:7},(_,i)=>keyOf(new Date(base+i*864e5))),pk=Array.from({length:7},(_,i)=>keyOf(new Date(base+(i-7)*864e5)));const aw=a=>{const v=a.map(k=>num((S.meas[k]||{}).w)).filter(x=>x>0);return v.length?v.reduce((s,x)=>s+x,0)/v.length:null};let md=0,pts=0,ur=0,uok=0;ks.forEach(k=>{if((S.days[k]||[]).filter(e=>e.kind==='m').length>=3)md++;pts+=dayPts(k);(S.urges[k]||[]).forEach(u=>{ur++;if(u.out!=='inne')uok++})});return {ks,w:aw(ks),pw:aw(pk),md,pts,ur,uok}}
+function weekStats(mk){const base=Date.parse(mk+'T12:00:00'),ks=Array.from({length:7},(_,i)=>keyOf(new Date(base+i*864e5))),pk=Array.from({length:7},(_,i)=>keyOf(new Date(base+(i-7)*864e5)));const aw=a=>{const v=a.map(k=>num((S.meas[k]||{}).w)).filter(x=>x>0);return v.length?v.reduce((s,x)=>s+x,0)/v.length:null};let md=0,pts=0,ur=0,utry=0;ks.forEach(k=>{if((S.days[k]||[]).filter(e=>e.kind==='m').length>=3)md++;pts+=dayPts(k);(S.urges[k]||[]).forEach(u=>{ur++;if(u.way)utry++})});return {ks,w:aw(ks),pw:aw(pk),md,pts,ur,utry}}
 function reviewPromptHtml(){const dw=new Date().getDay();if(![0,1,2].includes(dw)||(S.reviews||{})[reviewKey()])return '';return '<p><button class="btn" data-tab="review">Przegląd tygodnia, 2 minuty</button></p>'}
 function changeHtml(){const r=Object.entries(S.reviews||{}).sort((a,b)=>b[0].localeCompare(a[0]))[0];if(!r||!r[1].c||Date.now()-Date.parse(r[0]+'T12:00:00')>14*864e5)return '';return `<div class="note"><b>Twoja zmiana na ten tydzień:</b> ${esc(r[1].c)}</div>`}
 // ---------- Krok po kroku: rozpoznanie przeszkód i ścieżka gotowania, jeden krok na tydzień ----------
@@ -1180,7 +1181,7 @@ function renderReview(){
   const mk=reviewKey(),st=weekStats(mk),ex=(S.reviews||{})[mk]||{},end=st.ks.at(-1);
   const ta=(id,lab,ph,v)=>`<h2>${lab}</h2><div class="panel" style="padding:10px 16px"><textarea id="${id}" rows="2" placeholder="${ph}" aria-label="${lab}" style="width:100%;font:inherit;border:1px solid var(--field);border-radius:10px;padding:8px;background:var(--bg);color:var(--ink)">${esc(v||'')}</textarea></div>`;
   let h='<p><button class="btn ghost" data-tab="day">Wróć</button></p>';
-  h+=`<div class="note"><b>Tydzień ${fmtDate(mk)}-${fmtDate(end)}</b><br>Pełny zapis posiłków: ${st.md} z 7 dni. Punkty: ${fmt(st.pts)}. Ochoty: ${st.ur}${st.ur?`, w tym ${st.uok} bez jedzenia spoza planu`:''}.${st.w!=null?` Średnia waga: ${fmt1(st.w)} kg${st.pw!=null?`, tydzień wcześniej ${fmt1(st.pw)} kg`:''}.`:' Brak ważeń w tym tygodniu.'}</div>`+petSay(st.ks)+(!st.md&&st.w==null&&!st.ur&&!st.pts?'<div class="note">Pierwszy przegląd ma sens po tygodniu wpisów. Zacznij od wagi i posiłków w Moim dniu, a za tydzień zobaczysz tu podsumowanie.</div><p><button class="btn" data-tab="day">Przejdź do Mojego dnia</button></p>':'')+krokRevHtml(mk,end);
+  h+=`<div class="note"><b>Tydzień ${fmtDate(mk)}-${fmtDate(end)}</b><br>Pełny zapis posiłków: ${st.md} z 7 dni. Punkty: ${fmt(st.pts)}. Ochoty: ${st.ur}${triedTxt(st.utry)}.${st.w!=null?` Średnia waga: ${fmt1(st.w)} kg${st.pw!=null?`, tydzień wcześniej ${fmt1(st.pw)} kg`:''}.`:' Brak ważeń w tym tygodniu.'}</div>`+petSay(st.ks)+(!st.md&&st.w==null&&!st.ur&&!st.pts?'<div class="note">Pierwszy przegląd ma sens po tygodniu wpisów. Zacznij od wagi i posiłków w Moim dniu, a za tydzień zobaczysz tu podsumowanie.</div><p><button class="btn" data-tab="day">Przejdź do Mojego dnia</button></p>':'')+krokRevHtml(mk,end);
   h+=ta('r_a','Co zadziałało?','np. przekąska w torbie w pracy',ex.a)+ta('r_b','Co nie zadziałało?','np. podjadanie po 15:00',ex.b)+(S.krok&&S.krok.conf&&!S.krok.fin?'<details class="fold"><summary>Własna zmiana (opcjonalnie)</summary>'+ta('r_c','Własna zmiana na przyszły tydzień','np. herbata o 15:00 zamiast ciastka',ex.c)+'</details>':ta('r_c','Jedna zmiana na przyszły tydzień','np. herbata o 15:00 zamiast ciastka',ex.c));
   h+='<p><button class="btn" data-revsave="1">Zapisz przegląd</button></p><p class="small muted">Jedna zmiana naraz. Zobaczysz ją przez tydzień na górze Mojego dnia.</p>';
   document.getElementById('main').innerHTML=h;
@@ -1740,7 +1741,7 @@ function renderMob(){
 // ---------- Mój wpływ: decyzje i zmierzone efekty ----------
 function avgAgo(a,b,key){const v=[];for(let i=a;i<b;i++){const m=S.meas[keyAgo(i)]||{};if(measCp(m,key||'w'))continue;const x=num(m[key||'w']);if(x>0)v.push(x)}return v.length?v.reduce((s,x)=>s+x,0)/v.length:null}
 function ser(key,n){return lastKeys(n).reverse().map(k=>num((S.meas[k]||{})[key])).filter(v=>v>0)}
-function impactData(){const T=targetKcal(),pT=protTarget();let full=0,planDays=0,protDays=0,planned=0,extra=0,trainN=0,urAll=0,urOk=0;lastKeys(28).forEach(k=>{const e=S.days[k]||[],ms=e.filter(x=>x.kind==='m');if(ms.length>=3){full++;if(ms.reduce((a,x)=>a+x.k,0)<=T)planDays++;if(ms.reduce((a,x)=>a+(x.p||0),0)>=pT)protDays++}ms.forEach(x=>{if(x.id)planned++;else extra+=x.k});trainN+=e.filter(isMove).length;(S.urges[k]||[]).forEach(u=>{urAll++;if(u.out!=='inne')urOk++})});return {full,planDays,protDays,planned,extra,trainN,urAll,urOk,pT}}
+function impactData(){const T=targetKcal(),pT=protTarget();let full=0,planDays=0,protDays=0,planned=0,extra=0,trainN=0,urAll=0,urTried=0;lastKeys(28).forEach(k=>{const e=S.days[k]||[],ms=e.filter(x=>x.kind==='m');if(ms.length>=3){full++;if(ms.reduce((a,x)=>a+x.k,0)<=T)planDays++;if(ms.reduce((a,x)=>a+(x.p||0),0)>=pT)protDays++}ms.forEach(x=>{if(x.id)planned++;else extra+=x.k});trainN+=e.filter(isMove).length;(S.urges[k]||[]).forEach(u=>{urAll++;if(u.way)urTried++})});return {full,planDays,protDays,planned,extra,trainN,urAll,urTried,pT}}
 function renderImpact(){
   const D=impactData(),M=measuredTdee(),goal=num(S.goal)||68,toLose=kg()-goal,maint=S.mode!=='redukcja',W=S.wi||{snack:0,steps:0,train:0};
   const planDef=(M?M.tdee:rmr()*1.3)-targetKcal(),base=maint?0:(M?-M.slope*7:planDef*7/7700),kps=walkPerMin()/100,tn=kcal({met:3.5},60).net;
@@ -1752,7 +1753,7 @@ function renderImpact(){
   h+='<p class="small muted">Szacunek: 7700 kcal na kg, ok. 100 kroków na minutę spaceru, trening o MET 3,5. W praktyce tempo z czasem maleje.</p></div>';
   const duo=(title,dec,eff)=>`<h2>${title}</h2><div class="duo"><div><h4>Twoje decyzje, 28 dni</h4>${dec.map(x=>`<p class="small">${x}</p>`).join('')}</div><div><h4>Zmierzony efekt</h4>${eff.map(x=>`<p class="small">${x}</p>`).join('')}</div></div>`;
   const wa=avgAgo(0,7),wb=avgAgo21();
-  h+=duo('Cel',[`${D.full} dni z pełnym zapisem, w tym ${D.planDays} w celu kalorii`,`${D.planned} posiłków z planu`,`${fmt(D.extra)} kcal spoza planu`,`${D.urOk} z ${D.urAll} ochot bez jedzenia spoza planu`],[wa!=null&&wb!=null?`Waga, średnia 7 dni: z ${fmt1(wb)} na ${fmt1(wa)} kg (${wa-wb>0?'+':''}${fmt1(wa-wb)} kg)`:'Za mało ważeń: potrzebne w pierwszym i ostatnim tygodniu okresu',`Tryb: ${maint?'utrzymanie':'redukcja'}`]);
+  h+=duo('Cel',[`${D.full} dni z pełnym zapisem, w tym ${D.planDays} w celu kalorii`,`${D.planned} posiłków z planu`,`${fmt(D.extra)} kcal spoza planu`,`Ochoty: ${D.urAll}${triedTxt(D.urTried)}`],[wa!=null&&wb!=null?`Waga, średnia 7 dni: z ${fmt1(wb)} na ${fmt1(wa)} kg (${wa-wb>0?'+':''}${fmt1(wa-wb)} kg)`:'Za mało ważeń: potrzebne w pierwszym i ostatnim tygodniu okresu',`Tryb: ${maint?'utrzymanie':'redukcja'}`]);
   const body=[];[['waist','Talia'],['hip','Biodra'],['thigh','Udo']].forEach(([k2,l])=>{const s=ser(k2,28);if(s.length>=2)body.push(`${l}: ${s[0]-s.at(-1)>=0?'-':'+'}${fmt1(Math.abs(s.at(-1)-s[0]))} cm`)});
   const f=ffmTrend();if(f)body.push(`FFM: ${f.b-f.a>=0?'+':'-'}${fmt1(Math.abs(f.b-f.a))} kg (${fmtDate(f.from)} do ${fmtDate(f.to)})`);
   if(S.sex==='K'&&S.lip){const L=S.legs||{},lk=Object.keys(L).filter(k2=>L[k2].b!=null&&Date.now()-Date.parse(k2)<29*864e5).sort();if(lk.length>=2)body.push(`Ból nóg: z ${L[lk[0]].b} na ${L[lk.at(-1)].b}/10`)}
@@ -2128,7 +2129,7 @@ const HABITS=[
 ];
 const LEVELS=[[0,'Start'],[100,'Brąz'],[180,'Srebro'],[260,'Złoto'],[340,'Platyna']];
 function keyOf(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
-function habOn(x,h,ents,k){if(x.auto==='z')return (sleepAt(k)||0)>=7||!!h[x.id];if(x.auto==='t')return ents.some(isMove)||!!h[x.id];if(x.auto==='m')return ents.filter(e=>e.kind==='m').length>=3;if(x.auto==='s')return ((S.urges||{})[k]||[]).some(u=>u.out!=='inne')||!!h[x.id];if(x.auto==='u'){if(S.mode!=='utrzymanie')return false;const a=avg7at(k),r=num(S.maintRef)||kg();return a!=null&&Math.abs(a-r)<=1}return !!h[x.id]}
+function habOn(x,h,ents,k){if(x.auto==='z')return (sleepAt(k)||0)>=7||!!h[x.id];if(x.auto==='t')return ents.some(isMove)||!!h[x.id];if(x.auto==='m')return ents.filter(e=>e.kind==='m').length>=3;if(x.auto==='s')return ((S.urges||{})[k]||[]).some(u=>u.way||u.out!=='inne')||!!h[x.id];if(x.auto==='u'){if(S.mode!=='utrzymanie')return false;const a=avg7at(k),r=num(S.maintRef)||kg();return a!=null&&Math.abs(a-r)<=1}return !!h[x.id]}
 function dayPts(k){const h=(S.hab&&S.hab[k])||{},ents=S.days[k]||[];return HABITS.reduce((a,x)=>a+(habOn(x,h,ents,k)?x.pts:0),0)}
 function weekPts(){const d=new Date(),dow=(d.getDay()+6)%7;let s=0;for(let i=0;i<=dow;i++){const x=new Date(d);x.setDate(d.getDate()-i);s+=dayPts(keyOf(x))}return s}
 function level(p){let l=LEVELS[0];for(const x of LEVELS)if(p>=x[0])l=x;return l}
