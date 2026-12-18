@@ -938,6 +938,14 @@ tryc('ochota, koniec: przy głodzie zapis bez sposobu', () => { let u = null; SO
 tryc('ochota, statystyki: „sposób wypróbowany N razy” zamiast „bez jedzenia spoza planu”', () => { const k = T.todayKey(), U = { [k]: [{ h: 9, trig: 'stres', out: 'inne', way: 'mysl' }, { h: 10, trig: 'nuda', out: 'minela', way: 'gra' }, { h: 11, trig: 'glod', out: 'plan' }] };
   const h = view('sos', BASE({ sosStep: 'trig', urges: U })), h0 = view('sos', BASE({ sosStep: 'trig', urges: { [k]: [{ h: 11, trig: 'glod', out: 'inne' }] } }));
   return h.includes('ochota 3 razy, sposób wypróbowany 2 razy.') && !h.includes('bez jedzenia spoza planu') && h0.includes('ochota 1 raz.') && !h0.includes('wypróbowany'); });
+// Jeden licznik ochot w całej aplikacji: wypróbowany sposób zamiast „bez jedzenia spoza planu”
+const UR3 = [{ h: 9, trig: 'stres', out: 'inne', way: 'mysl' }, { h: 10, trig: 'nuda', out: 'minela', way: 'gra' }, { h: 11, trig: 'glod', out: 'plan' }];
+tryc('liczniki ochot: przegląd tygodnia mówi „sposób wypróbowany N razy”', () => { const k = wkKeys(RK())[2], h = view('review', BASE({ urges: { [k]: UR3 } })), h1 = view('review', BASE({ urges: { [k]: [UR3[2]] } }));
+  return h.includes('Ochoty: 3, sposób wypróbowany 2 razy.') && !h.includes('bez jedzenia spoza planu') && h1.includes('Ochoty: 1.') && !h1.includes('wypróbowany'); });
+tryc('liczniki ochot: „Mój wpływ” mówi „sposób wypróbowany N razy”', () => { const h = view('impact', BASE({ urges: { [T.todayKey()]: UR3 } }));
+  return h.includes('Ochoty: 3, sposób wypróbowany 2 razy') && !h.includes('bez jedzenia spoza planu'); });
+tryc('liczniki ochot: nawyk „Przy ochocie najpierw plan” liczy wypróbowany sposób także przy „zjem coś innego”', () => { const k = T.todayKey(), pts = (u) => { view('day', BASE({ hab: {}, urges: { [k]: u } })); return T.dayPts(k); }, base = pts([]);
+  return pts([UR3[0]]) - base === 10 && pts([{ h: 11, trig: 'glod', out: 'plan' }]) - base === 10 && pts([{ h: 11, trig: 'glod', out: 'inne' }]) === base; });
 tryc('ochota, coś innego: przyciski kcal wypełniają pole', () => { const h = view('sos', BASE({ sosStep: 'inne' })); click({ kcalset: 's_k:200' }); return h.includes('data-kcalset="s_k:500"') && els.s_k.value === '200'; });
 // Cel z BMI i składu ciała: trzy drogi celu, progi BMI z regionu, talia do wzrostu, przełącznik mięśni
 const GB = (o) => BASE({ mode: 'redukcja', kg: '90', cm: '170', age: '40', sex: 'K', touched: { ...TA4 }, goalWay: 'proc', muscle: false, bmiCut: 'auto', ...o });
