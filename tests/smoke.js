@@ -27,6 +27,8 @@ const zdPath = path.join(root, 'zdarzenia.js');
 if (fs.existsSync(zdPath)) vm.runInContext(fs.readFileSync(zdPath, 'utf8'), sandbox);
 const sygPath = path.join(root, 'sygnaly.js');
 if (fs.existsSync(sygPath)) vm.runInContext(fs.readFileSync(sygPath, 'utf8'), sandbox);
+const gymPath = path.join(root, 'silownia.js');
+if (fs.existsSync(gymPath)) vm.runInContext(fs.readFileSync(gymPath, 'utf8'), sandbox);
 const skPath = path.join(root, 'skupienie.js');
 if (fs.existsSync(skPath)) vm.runInContext(fs.readFileSync(skPath, 'utf8'), sandbox);
 const wpPath = path.join(root, 'wpisy.js');
@@ -182,8 +184,8 @@ tryc('odznaka świętowana raz (petSeen)', () => {
 });
 tryc('wprowadzenie: 1 ekran danych, Zaczynam, bez kropek postępu i bez wyboru zwierzaka', () => { const a = view('intro', { introStep: 0, wel: null }); return a.includes('Twoje dane') && !a.includes('data-intronext') && a.includes('>Zaczynam<') && !a.includes('Krok 1 z') && !a.includes('data-petkind'); });
 const swSrc = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
-check('sw.js: pet.js i krój pisma w pamięci podręcznej, CACHE miara-v22 (Przekąski 3)', swSrc.includes("'./pet.js'") && swSrc.includes("'miara-v22'") && swSrc.includes("'./fonts/fraunces-latin-ext-600-normal.woff2'"));
-check('index.html: pet.js przed app.js', /pet\.js[\s\S]*app\.js/.test(html));
+check('sw.js: pet.js, silownia.js i krój pisma w pamięci podręcznej, CACHE miara-v23 (Siłownia)', swSrc.includes("'./pet.js'") && swSrc.includes("'./silownia.js'") && swSrc.includes("'miara-v23'") && swSrc.includes("'./fonts/fraunces-latin-ext-600-normal.woff2'"));
+check('index.html: pet.js i silownia.js przed app.js', /pet\.js[\s\S]*app\.js/.test(html) && /silownia\.js[\s\S]*app\.js/.test(html));
 
 // Zwierzak: sylwetka z pomiarów (opcjonalna)
 const B = (m) => P().body(m, new Date('2026-11-05T12:00:00'), T.num);
@@ -653,7 +655,7 @@ tryc('12 tygodni: bez prognoz wyników badań i samopoczucia', () => { const h =
 tryc('profil: kopia bez danych zdrowotnych usuwa profil', () => { Object.assign(T.S(), PROF(['hashi'], 'yaz')); const d = JSON.parse(T.bkBuild(true)).data; return !d.prof; });
 // Kopia bez danych o zdrowiu: lista tego, co zostaje
 const NH_KEEP = ['trPlan', 'trHide', 'toastLen', 'tips', 'discreet', 'pet', 'prices', 'ord', 'shopDay', 'stores', 'promos', 'lite', 'unlock', 'unlockAt', 'unlockSnooze', 'pmLeft', 'vibr', 'petNames', 'focus', 'still', 'sez'];
-const NH_DROP = ['kg', 'cm', 'age', 'sex', 'goal', 'touched', 'goalWay', 'goalRule', 'waistGoal', 'loc', 'muscle', 'muscleAuto', 'muscleAutoLast', 'bmiCut', 'korekta', 'tab', 'f', 'tr', 'days', 'hab', 'urges', 'meas', 'labs', 'labSel', 'onb', 'introStep', 'reviews', 'body', 'once', 'prof', 'cardsOk', 'pain', 'consent', 'kopia', 'visit', 'petSeen', 'petCeleb', 'krok', 'wizyta', 'sygSeen', 'wizList', 'suppTake', 'guide', 'legs', 'lip', 'mode', 'maintRef', 'maintSince', 'knee', 'wi', 'chMode', 'bkNoHealth', 'lastBackup', 'sosStep', 'sosTrig', 'ifthen', 'swaps', 'cel', 'modeKeep', 'mob', 'plan', 'insole', 'tmpPlan', 'gut', 'frame'];
+const NH_DROP = ['gym', 'kg', 'cm', 'age', 'sex', 'goal', 'touched', 'goalWay', 'goalRule', 'waistGoal', 'loc', 'muscle', 'muscleAuto', 'muscleAutoLast', 'bmiCut', 'korekta', 'tab', 'f', 'tr', 'days', 'hab', 'urges', 'meas', 'labs', 'labSel', 'onb', 'introStep', 'reviews', 'body', 'once', 'prof', 'cardsOk', 'pain', 'consent', 'kopia', 'visit', 'petSeen', 'petCeleb', 'krok', 'wizyta', 'sygSeen', 'wizList', 'suppTake', 'guide', 'legs', 'lip', 'mode', 'maintRef', 'maintSince', 'knee', 'wi', 'chMode', 'bkNoHealth', 'lastBackup', 'sosStep', 'sosTrig', 'ifthen', 'swaps', 'cel', 'modeKeep', 'mob', 'plan', 'insole', 'tmpPlan', 'gut', 'frame'];
 tryc('kopia bez zdrowia: każde pole stanu ma przypisanie (zostaje albo pomijane)', () => { const bad = Object.keys(T.DEF()).filter((k) => NH_KEEP.includes(k) === NH_DROP.includes(k)); if (bad.length) throw new Error('bez przypisania albo w obu: ' + bad.join(', ')); return JSON.stringify(T.nhKeep()) === JSON.stringify(NH_KEEP); });
 tryc('kopia bez zdrowia: tylko ustawienia i ceny, bez wagi, pomiarów, posiłków, kolana i odpowiedzi', () => {
   view('day', BASE({ kg: '90', age: '50', sex: 'M', muscle: true, bmiCut: 'nhs', meas: { [dk(0)]: { w: '90', steps: '8000', waist: '100' } }, days: { [dk(0)]: ML(1, 500, 30) }, krok: { step: 1, since: dk(3), ans: { why: 'zmeczenie' } }, knee: { start: dk(3), sessions: [{ d: dk(1), pain: 4 }], morning: {}, days: [2], tmpPain: null, tmpCramp: null } }));
@@ -4074,7 +4076,7 @@ tryc('polecane: utrzymanie i przyrost masy mają inną listę; przy masie siłow
   const u = LOGP(view('train', TRD({ mode: 'utrzymanie', trPlan: false, days: {} }))), RU = TREC();
   return m.includes('Polecane na przyrost masy') && RM[0].n === 'Siłownia, całe ciało' && RM[0].min === 50 && RM[0].from === 'jak ostatnio' && RM[1].from === 'polecane'
     && u.includes('Polecane na utrzymanie') && RU[0].n === 'Marsz' && RU.every((r) => r.from === 'polecane') && RU.map((r) => r.min).join() === '30,45,20'
-    && m.includes('jak ostatnio') && vm.runInContext("skupMain('train')", sandbox) === 'Polecane na utrzymanie';
+    && m.includes('jak ostatnio') && vm.runInContext("skupMain('train')", sandbox) === 'Siłownia dziś: sesja A';
 });
 tryc('polecane: „N min ⌄” otwiera − / + co 5 min (5-600), „Zapisz N min” zapisuje wybrany czas z kcal z MET; „Dlaczego?” ze źródłem', () => {
   view('train', TRD({ mode: 'redukcja', trPlan: false, days: {} })); const r = TREC()[1]; click({ trmin: '1' }); const o = LOGP(mainHtml());
@@ -4278,7 +4280,7 @@ tryc('motyw A: panel wyniku (.readout, .stan) w tokenie --hero; w ciemnym ciemny
   if (bad.length) throw new Error(bad.join('; ')); return true;
 });
 tryc('motyw A: przycisk rozgrzewki zawija napis zamiast go ucinać', () => /white-space:normal/.test(cssRule('.warm-go .btn')));
-tryc('motyw A: nowa pamięć podręczna miara-v22 (poprawki AAA u wszystkich przy pierwszym otwarciu)', () => /const CACHE = 'miara-v22'/.test(fs.readFileSync(path.join(root, 'sw.js'), 'utf8')));
+tryc('motyw A: pamięć podręczna co najmniej miara-v22 (poprawki AAA u wszystkich przy pierwszym otwarciu)', () => +((fs.readFileSync(path.join(root, 'sw.js'), 'utf8').match(/const CACHE = 'miara-v(\d+)'/) || [])[1] || 0) >= 22);
 // Przegląd motywu A, runda 3 (28.11.2026): „Mam tylko” w tym samym wzorze zaznaczenia co kafelki (scalone elementy: jeden wzór zamiast trzech), ramka kontrolki 3:1
 // WCAG 2.1 AAA (29.11.2026): źródła zwinięte z linkami 44 px, objaśnienia skrótów, kontrast i interlinia
 tryc('AAA 2.5.5: źródła to zwijana lista, każdy link w osobnym wierszu', () => { const h = sandbox.srcHtml(['hall', 'glyc']); return /^<details class="srcl"/.test(h) && h.includes('<summary>Źródła (2)</summary>') && (h.match(/<li><a href="https:/g) || []).length === 2 && sandbox.srcHtml(['hall']).includes('<summary>Źródło</summary>') && sandbox.srcHtml([]) === ''; });
@@ -4582,6 +4584,202 @@ tryc('„i” steruje objaśnieniem z dopiskiem „tekst klasyczny, nie badanie�
 tryc('zasady nie pojawiają się w prostym widoku ani w innym dniu', () => {
   const a = view('day', BASE({ lite: true })); sandbox.DSEL = dk(2); const b = view('day', BASE()); sandbox.DSEL = null; T.S().lite = false;
   return !a.includes('class="zas"') && !b.includes('class="zas"');
+});
+// Siłownia z progresją (plan 22.12.2026): czyste funkcje GYM w silownia.js
+const G = () => sandbox.GYM;
+const js = (x) => JSON.stringify(x);
+tryc('siłownia: plan 30/45/60 A i B, serie według celu', () => {
+  const a30 = G().plan('A', 30, 'redukcja'), a60 = G().plan('A', 60, 'redukcja'), b45 = G().plan('B', 45, 'masa'), b60 = G().plan('B', 60, 'masa');
+  return js(a30.blocks) === js([['legpress'], ['dbbench', 'dbrow']])
+    && js(a60.blocks) === js([['legpress'], ['dbbench', 'dbrow'], ['rdl', 'lat'], ['curl', 'pushdown']])
+    && js(b45.blocks) === js([['goblet'], ['dbohp', 'lat'], ['hipthrust', 'cablerow']])
+    && js(b60.blocks.at(-1)) === js(['calf'])
+    && a30.sets === 3 && b45.sets === 3 && G().plan('A', 45, 'utrzymanie').sets === 2
+    && G().plan('X', 50, 'redukcja').ses === 'A' && G().plan('X', 50, 'redukcja').min === 45;
+});
+tryc('siłownia: każde ćwiczenie planu ma nazwę, sprzęt i krok; nogi oznaczone', () => {
+  const ids = ['A', 'B'].flatMap((s) => G().plan(s, 60, 'masa').blocks.flat());
+  return ids.every((id) => G().EX[id] && G().EX[id].n && [2.5, 1].includes(G().step(id)))
+    && ['legpress', 'goblet', 'rdl', 'hipthrust', 'calf'].every((id) => G().EX[id].legs) && !G().EX.dbbench.legs
+    && G().step('legpress') === 2.5 && G().step('dbbench') === 1;
+});
+tryc('siłownia: kolejność superserii runda po rundzie, przerwa po parze', () => {
+  const p = G().plan('A', 30, 'utrzymanie'), o = G().order(p).map((x) => x.ex + x.set + (x.rest ? 'R' : ''));
+  return js(o) === js(['legpress1R', 'legpress2R', 'dbbench1', 'dbrow1R', 'dbbench2', 'dbrow2R']) && G().order(p)[2].blk === 1;
+});
+tryc('siłownia: progresja (brak historii, pełne serie, niepełne, mniej serii, hantle, hamulec kolana)', () => {
+  const h = (s) => [{ d: '2026-12-01', s }];
+  const none = G().suggest([], 3, false), full = G().suggest(h([[60, 12], [60, 12], [60, 12]]), 3, false), part = G().suggest(h([[60, 12], [60, 11], [60, 12]]), 3, false);
+  const two = G().suggest(h([[60, 12], [60, 12]]), 3, false), db = G().suggest(h([[14, 12], [14, 12], [14, 12]]), 3, false, 'dbbench'), hold = G().suggest(h([[60, 12], [60, 12], [60, 12]]), 3, true);
+  return none.w === null && !none.up && js(none.aim) === js([8, 8, 8])
+    && full.w === 62.5 && full.up && js(full.aim) === js([8, 8, 8])
+    && part.w === 60 && !part.up && js(part.aim) === js([12, 12, 12])
+    && two.w === 60 && !two.up && js(two.aim) === js([12, 12, 8])
+    && db.w === 15 && db.up
+    && hold.w === 60 && !hold.up && hold.hold;
+});
+tryc('siłownia: fix naprawia zakresy i ćwiczenia, przycina historię do 12; commit przenosi serie i zmienia sesję', () => {
+  const many = Array.from({ length: 30 }, (_, i) => ({ d: '2026-11-' + String(i % 28 + 1).padStart(2, '0'), s: [[40, 10]] }));
+  const f = G().fix({ min: 'x', next: 'Z', log: { nie: [{ d: '2026-12-01', s: [[1, 1]] }], lat: many, dbrow: [{ d: '2026-12-01', s: [['abc', 5], [900, 5], [20, 8.5], [20, 8]] }] }, run: { s: {} } });
+  const g = { min: 45, next: 'A', log: {}, run: { d: '2026-12-21', ses: 'A', min: 45, t0: 1, i: 2, s: { legpress: [[80, 10], [80, 9]] } }, seen: false };
+  const n = G().commit(g), g0 = { min: 45, next: 'A', log: {}, run: { d: '2026-12-21', ses: 'A', min: 45, t0: 1, i: 0, s: {} }, seen: false }, n0 = G().commit(g0);
+  return f.min === 45 && f.next === 'A' && !f.log.nie && f.log.lat.length === 12 && js(f.log.lat.at(-1)) === js(many.at(-1)) && f.run === null && js(f.log.dbrow[0].s) === js([[20, 8]])
+    && G().fix(null).min === 45 && js(G().fix(undefined).log) === '{}'
+    && n === 2 && g.run === null && g.next === 'B' && js(g.log.legpress) === js([{ d: '2026-12-21', s: [[80, 10], [80, 9]] }])
+    && n0 === 0 && g0.next === 'A' && g0.run === null;
+});
+const GYM0 = (o) => ({ min: 45, next: 'A', log: {}, run: null, seen: true, ...o });
+const KNEE0 = (o) => ({ start: '', sessions: [], morning: {}, days: [2, 4, 6], tmpPain: null, tmpCramp: null, ...o });
+tryc('siłownia: domyślny stan i kopia bez danych zdrowotnych bez historii siłowni', () => {
+  const g = sandbox.localStorage.getItem; let f; try { sandbox.localStorage.getItem = () => null; f = T.load(); } finally { sandbox.localStorage.getItem = g; }
+  return js(f.gym) === js({ min: 45, next: 'A', log: {}, run: null, seen: false }) && !T.nhKeep().includes('gym');
+});
+tryc('siłownia: sesja z wczoraj zamknięta przy otwarciu: trening wczoraj z gym:1, dziś pusto, historia z datą wczoraj, następna B', () => {
+  view('train', BASE({ gym: GYM0({ run: { d: dk(1), ses: 'A', min: 30, t0: 1, i: 1, s: { legpress: [[80, 10]] } } }), days: {} }));
+  const s = T.S(), y = (s.days[dk(1)] || []).filter((e) => e.gym);
+  return y.length === 1 && y[0].min === 30 && y[0].kind === 't' && y[0].label === 'Siłownia: całe ciało (FBW), 8-15 powtórzeń' && y[0].gross > 0
+    && !(s.days[dk(0)] || []).some((e) => e.gym) && s.gym.run === null && s.gym.next === 'B' && s.gym.log.legpress[0].d === dk(1);
+});
+tryc('siłownia: wczytanie i import kopii z błędnym gym bez błędu strony', () => {
+  const g = sandbox.localStorage.getItem; let a; try { sandbox.localStorage.getItem = () => JSON.stringify({ gym: { min: 'x', log: { lat: 'abc', nie: [] }, run: 5 } }); a = T.load(); } finally { sandbox.localStorage.getItem = g; }
+  view('set', BASE()); T.setPending({ app: 'talerz-i-trening', v: 1, created: '2026-12-20T10:00:00Z', noHealth: false, data: { sex: 'K', gym: { min: 60, log: { lat: [{ d: '2026-12-01', s: [['x', 1], [40, 10]] }] }, run: { ses: 'Q' } } } }); click({ bkapply: '1' });
+  const b = T.S().gym;
+  return js(a.gym.log) === '{}' && a.gym.min === 45 && a.gym.run === null && b.min === 60 && js(b.log.lat[0].s) === js([[40, 10]]) && b.run === null;
+});
+tryc('siłownia: hamulec kolana tylko przy bólu > 3 albo „gorzej” rano po sesji z ostatnich 7 dni', () => {
+  const H = (k) => { T.S().knee = KNEE0(k); return sandbox.gymKneeHold(); };
+  return H({ sessions: [{ d: dk(3), pain: 5 }] }) === true && H({ sessions: [{ d: dk(9), pain: 5 }] }) === false
+    && H({ sessions: [{ d: dk(2), pain: 2 }], morning: { [dk(1)]: 'gorzej' } }) === true && H({ sessions: [{ d: dk(2), pain: 2 }] }) === false && H({}) === false;
+});
+tryc('siłownia: dzień kolana tylko w dniu sesji i w trakcie 12-tygodniowego programu', () => {
+  const wd = new Date().getDay(), D = (k) => { T.S().knee = KNEE0(k); return sandbox.gymKneeDay(); };
+  return D({ start: dk(14), days: [wd] }) === true && D({ start: dk(90), days: [wd] }) === false && D({ start: '', days: [wd] }) === false && D({ start: dk(14), days: [(wd + 1) % 7] }) === false;
+});
+// Przegląd „Siłownia dziś” w Treningu
+const GYB = (o) => BASE({ gym: GYM0(), knee: KNEE0(), days: {}, mode: 'redukcja', focus: false, lite: false, ...o });
+const gsec = (h) => { const a = h.indexOf('<section class="panel gym"'); return a < 0 ? '' : h.slice(a, h.indexOf('</section>', a) + 10); };
+const GFULL = (w, d) => [{ d: d || dk(3), s: [[w, 12], [w, 12], [w, 12]] }];
+tryc('siłownia: przegląd tylko dziś (nie przy dniu wstecz i nie w widoku prostym), nad „Polecane”', () => {
+  const h = view('train', GYB()), g = gsec(h);
+  sandbox.DSEL = dk(2); const past = view('train', GYB()); sandbox.DSEL = null;
+  const lite = view('train', GYB({ lite: true })); T.S().lite = false;
+  return g.includes('id="gym_h"') && g.includes('Siłownia dziś: sesja A') && h.indexOf('class="panel gym"') < h.indexOf('class="panel trrep"')
+    && !gsec(past) && !gsec(lite) && g.includes('data-gymgo="1"') && g.includes('>Zaczynam<');
+});
+tryc('siłownia: wiersz ćwiczenia z ostatnim wynikiem i ciężarem na dziś ze strzałką; pierwszy raz bez ciężaru', () => {
+  const g = gsec(view('train', GYB({ gym: GYM0({ log: { legpress: GFULL(80), dbbench: [{ d: dk(3), s: [[14, 12], [14, 11], [14, 10]] }] } }) })));
+  return g.includes('3 × 8-12 · ostatnio 80 kg × 12, 12, 12') && /82,5 kg ↑/.test(g) && g.includes('ostatnio 14 kg × 12, 11, 10') && /data-gymex="dbbench"[^]*?14 kg</.test(g)
+    && /data-gymex="dbrow"[^]*?pierwszy raz/.test(g) && g.includes('Cel: redukcja.');
+});
+tryc('siłownia: hamulec kolana: przy nogach „Kolano: ciężar zostaje” bez strzałki, ręce bez zmian', () => {
+  const g = gsec(view('train', GYB({ knee: KNEE0({ start: dk(20), sessions: [{ d: dk(2), pain: 5 }], days: [] }), gym: GYM0({ log: { legpress: GFULL(80), dbbench: GFULL(14) } }) })));
+  return g.includes('Kolano: ciężar zostaje') && !/82,5 kg/.test(g) && /15 kg ↑/.test(g);
+});
+tryc('siłownia: dzień kolana: linia z przyciskiem do programu, lista zwinięta w „Mimo to siłownia”', () => {
+  const g = gsec(view('train', GYB({ knee: KNEE0({ start: dk(14), days: [new Date().getDay()] }) })));
+  return g.includes('Dziś w planie sesja kolana; zastępuje siłownię') && g.includes('data-tab="knee"') && /<details class="fold"[^>]*data-fold="gymknee"[^]*Mimo to siłownia[^]*data-gymgo/.test(g);
+});
+tryc('siłownia: Skupienie (z widokiem prostym jak w aplikacji): główna sekcja Treningu to siłownia', () => { const h = view('train', GYB({ focus: true, lite: true })); const r = sandbox.skupMain('train'); T.S().focus = false; T.S().lite = false; return r === 'Siłownia dziś: sesja A' && !!gsec(h); });
+tryc('siłownia: po sesji wiersz siłowni w „Polecane” jest zapisany', () => {
+  view('train', GYB({ mode: 'masa', days: { [dk(0)]: [{ kind: 't', label: 'Siłownia: całe ciało (FBW), 8-15 powtórzeń', min: 40, gross: 200, net: 150, gym: 1 }] } }));
+  const r = sandbox.trRec().find((x) => x.k === 'sil'); return r && r.done === true;
+});
+tryc('siłownia: wybór 30 min zapamiętany, kafelek wciśnięty, mniej ćwiczeń; NOWE do pierwszego otwarcia', () => {
+  const a = gsec(view('train', GYB({ gym: GYM0({ seen: false }) }))); click({ gymmin: '30' }); const b = gsec(view('train'));
+  return T.S().gym.min === 30 && /data-gymmin="30"[^>]*aria-pressed="true"/.test(b) && (b.match(/data-gymex=/g) || []).length === 3 && (a.match(/data-gymex=/g) || []).length === 5 && a.includes('NOWE');
+});
+tryc('siłownia: sesja w toku: „Wróć do sesji, seria N z M”', () => {
+  const g = gsec((sandbox.GYM_UI.list = true, view('train', GYB({ gym: GYM0({ run: { d: dk(0), ses: 'A', min: 45, t0: Date.now(), i: 1, s: { legpress: [[80, 10]] } } }) }))));
+  sandbox.GYM_UI.list = false; T.S().gym = GYM0();
+  return g.includes('Wróć do sesji, seria 2 z 15');
+});
+// Sesja krok po kroku
+const gymStart = (o) => { view('train', GYB(o)); click({ gymgo: '1' }); return view('train'); };
+tryc('siłownia: Zaczynam tworzy sesję i pokazuje pierwszą serię zamiast listy', () => {
+  const h = gymStart({ gym: GYM0({ seen: false }) }), r = T.S().gym.run;
+  return r && r.d === dk(0) && r.ses === 'A' && r.min === 45 && r.i === 0 && T.S().gym.seen === true
+    && h.includes('id="gym_ex"') && h.includes('Wyciskanie nogami na maszynie') && h.includes('seria 1 z 3') && h.includes('data-gymdone="1"') && h.includes('‹ Lista ćwiczeń') && h.includes('data-gymend="1"') && h.includes('Sesja A · blok 1 z 3')
+    && !h.includes('class="panel trrep"') && !h.includes('class="panel gym"');
+});
+tryc('siłownia: wartości startowe z podpowiedzi: jedno dotknięcie „Zrobione” zapisuje serię', () => {
+  const h = gymStart({ gym: GYM0({ log: { legpress: GFULL(80) } }) });
+  const ok1 = h.includes('Zrobione: 82,5 kg × 8') && /id="gym_w"[^>]*value="82,5"/.test(h) && h.includes('Ostatnio w serii 1: 80 kg × 12.');
+  click({ gymdone: '1' }); const r = T.S().gym.run, h2 = view('train');
+  return ok1 && js(r.s.legpress) === js([[82.5, 8]]) && r.i === 1 && h2.includes('seria 2 z 3') && h2.includes('Zrobione: 82,5 kg × 8');
+});
+tryc('siłownia: pierwszy raz bez ciężaru: pole puste, „Zrobione” prosi o ciężar i nic nie zapisuje', () => {
+  const h = gymStart(); els.toast.innerHTML = ''; click({ gymdone: '1' });
+  return /id="gym_w"[^>]*value=""/.test(h) && h.includes('ciężar, z którym zrobisz 8 powtórzeń i zostaną 1-2 w zapasie') && T.S().gym.run.i === 0 && els.toast.innerHTML.includes('Wpisz ciężar');
+});
+tryc('siłownia: − i + zmieniają ciężar o krok ćwiczenia i powtórzenia o 1; wpis ciężaru z przecinkiem', () => {
+  gymStart({ gym: GYM0({ log: { legpress: GFULL(80) } }) }); click({ gymw: '1' }); click({ gymr: '-1' }); click({ gymr: '1' }); click({ gymr: '1' });
+  const a = view('train'); (lis.input || []).forEach((f) => f({ target: { id: 'gym_w', value: '77,5', dataset: {} } })); click({ gymdone: '1' });
+  return a.includes('Zrobione: 85 kg × 9') && js(T.S().gym.run.s.legpress) === js([[77.5, 9]]);
+});
+tryc('siłownia: kolejność superserii na ekranie i opis pary, przerwa jako informacja', () => {
+  const h0 = gymStart({ gym: GYM0({ log: { legpress: GFULL(80), dbbench: GFULL(14), dbrow: GFULL(20) } }) });
+  click({ gymdone: '1' }); click({ gymdone: '1' }); click({ gymdone: '1' }); const h1 = view('train'); click({ gymdone: '1' }); const h2 = view('train');
+  return h0.includes('Przerwa 90 s, potem: Wyciskanie nogami na maszynie') && h1.includes('Wyciskanie hantli na ławce') && h1.includes('Superseria z: Wiosłowanie hantlem') && h1.includes('Dalej bez przerwy: Wiosłowanie hantlem')
+    && h1.includes('ciężar jednej hantli') && h2.includes('Wiosłowanie hantlem') && h2.includes('seria 1 z 3') && h2.includes('Postęp sesji: 4 z 15 serii');
+});
+tryc('siłownia: zakończenie w połowie: historia tylko zrobionych, trening z gym:1 i czasem z zegara, następna B, lista wraca', () => {
+  gymStart({ gym: GYM0({ log: { legpress: GFULL(80) } }) }); click({ gymdone: '1' }); click({ gymdone: '1' });
+  T.S().gym.run.t0 = Date.now() - 23 * 60000; els.toast.innerHTML = ''; click({ gymend: '1' });
+  const s = T.S(), e = (s.days[dk(0)] || []).filter((x) => x.gym), h = view('train');
+  return e.length === 1 && e[0].min === 25 && e[0].label === 'Siłownia: całe ciało (FBW), 8-15 powtórzeń' && s.gym.log.legpress.length === 2 && js(s.gym.log.legpress[1].s) === js([[82.5, 8], [82.5, 8]])
+    && !s.gym.log.dbbench && s.gym.next === 'B' && s.gym.run === null && els.toast.innerHTML.includes('Zapisano siłownię, 25 min. Następnym razem sesja B.') && h.includes('Siłownia dziś: sesja B') && h.includes('>Zaczynam<');
+});
+tryc('siłownia: czas sesji w granicach 5-120 min', () => {
+  gymStart({ gym: GYM0({ log: { legpress: GFULL(80) } }) }); click({ gymdone: '1' }); T.S().gym.run.t0 = Date.now() - 60000; click({ gymend: '1' });
+  const a = T.S().days[dk(0)].filter((x) => x.gym)[0].min;
+  gymStart({ gym: GYM0({ log: { legpress: GFULL(80) } }) }); click({ gymdone: '1' }); T.S().gym.run.t0 = Date.now() - 300 * 60000; click({ gymend: '1' });
+  return a === 5 && T.S().days[dk(0)].filter((x) => x.gym)[0].min === 120;
+});
+tryc('siłownia: zakończenie bez serii: bez treningu w dniu, ta sama sesja', () => {
+  gymStart(); els.toast.innerHTML = ''; click({ gymend: '1' }); const s = T.S();
+  return !(s.days[dk(0)] || []).some((x) => x.gym) && s.gym.next === 'A' && s.gym.run === null && els.toast.innerHTML.includes('Sesja zamknięta bez zapisu');
+});
+tryc('siłownia: po ostatniej serii ekran zakończenia; teksty sesji bez słów oceniających', () => {
+  const h0 = gymStart({ gym: GYM0({ min: 30, log: { legpress: GFULL(80), dbbench: GFULL(14), dbrow: GFULL(20) } }) }); let all = h0;
+  for (let i = 0; i < 9; i++) { click({ gymdone: '1' }); all += view('train'); }
+  const h = view('train');
+  return h.includes('Wszystkie serie zrobione') && h.includes('data-gymend="1"') && !/niedokończ|opuszcz|przekrocz|porażk|musisz|powinieneś|powinnaś/i.test(all);
+});
+tryc('siłownia: Lista ćwiczeń w trakcie sesji pokazuje przegląd z „Wróć do sesji”', () => {
+  gymStart({ gym: GYM0({ log: { legpress: GFULL(80) } }) }); click({ gymdone: '1' }); click({ gymlist: '1' }); const h = view('train');
+  click({ gymgo: '1' }); const b = view('train'); const r = T.S().gym.run; T.S().gym = GYM0(); sandbox.GYM_UI.list = false;
+  return gsec(h).includes('Wróć do sesji, seria 2 z 15') && b.includes('id="gym_ex"') && r.i === 1;
+});
+tryc('siłownia: przewodnik „Jak rośnie ciężar”: wskazówka pod cel pierwsza, inne cele zwinięte, reguła Miary i źródła z PubMed', () => {
+  const G3 = { redukcja: 'Ciężar ważniejszy niż liczba serii', masa: 'Więcej serii daje więcej mięśni', utrzymanie: 'Siłę i mięśnie utrzymuje już 1 sesja w tygodniu' };
+  const keys = ['iversen21', 'refalo23', 'singer24', 'zhang25', 'spiering21', 'schoenfeld17'];
+  const pm = { iversen21: '34125411', refalo23: '36334240', singer24: '39205815', zhang25: '39903375', spiering21: '33629972', schoenfeld17: '27433992' };
+  const okMode = Object.keys(G3).every((m) => {
+    const g = gsec(view('train', GYB({ mode: m }))), f = g.slice(g.indexOf('data-fold="gymguide"')), inne = f.indexOf('Inne cele');
+    return f.includes('Jak rośnie ciężar') && f.indexOf(G3[m]) > -1 && f.indexOf(G3[m]) < inne && Object.keys(G3).filter((k) => k !== m).every((k) => f.indexOf(G3[k]) > inne);
+  });
+  const g = gsec(view('train', GYB()));
+  return okMode && g.includes('Reguła Miary na podstawie stanowiska ACSM (wzrost o 2-10%)') && g.includes('Gdy masz mało czasu')
+    && keys.every((k) => T.SRC[k] && T.SRC[k][0] === 'https://pubmed.ncbi.nlm.nih.gov/' + pm[k] + '/' && g.includes(T.SRC[k][0])) && g.includes(T.SRC.acsm09[0]) && g.includes(T.SRC.helms[0]);
+});
+tryc('siłownia: otwarcie przewodnika zdejmuje NOWE', () => {
+  view('train', GYB({ gym: GYM0({ seen: false }) })); (lis.toggle || []).forEach((f) => f({ target: { open: true, dataset: { fold: 'gymguide' } } }));
+  return T.S().gym.seen === true;
+});
+// Poprawki po przeglądzie gałęzi
+tryc('siłownia: sesja trwająca przez północ nie jest zamykana w trakcie', () => {
+  view('train', GYB({ gym: GYM0({ run: { d: dk(1), ses: 'A', min: 45, t0: Date.now() - 20 * 60000, i: 1, s: { legpress: [[80, 10]] } } }) }));
+  const r = T.S().gym.run; T.S().gym = GYM0(); return !!r && r.i === 1 && !(T.S().days[dk(1)] || []).some((e) => e.gym);
+});
+tryc('siłownia: wpisany, niezapisany ciężar nie przechodzi do nowej sesji po automatycznym zamknięciu', () => {
+  view('train', GYB({ gym: GYM0({ run: { d: dk(1), ses: 'A', min: 45, t0: 1, i: 0, s: {} } }) })); sandbox.GYM_UI.key = 0; sandbox.GYM_UI.w = '99';
+  view('train'); click({ gymgo: '1' }); const h = view('train'); T.S().gym = GYM0();
+  return /id="gym_w"[^>]*value=""/.test(h);
+});
+tryc('siłownia: zmiana celu w trakcie sesji nie przesuwa serii (liczba serii zapisana w sesji)', () => {
+  gymStart({ gym: GYM0({ log: { legpress: GFULL(80), dbbench: GFULL(14), dbrow: GFULL(20) } }) }); for (let i = 0; i < 4; i++) click({ gymdone: '1' });
+  T.S().mode = 'utrzymanie'; const h = view('train'), r = T.S().gym.run; T.S().mode = 'redukcja'; T.S().gym = GYM0();
+  return r.sets === 3 && h.includes('<h2 class="gymh" id="gym_ex" tabindex="-1">Wiosłowanie hantlem</h2>') && h.includes('seria 1 z 3') && G().fix({ run: { d: '2026-12-01', ses: 'A', sets: 2, s: {} } }).run.sets === 2 && G().fix({ run: { d: '2026-12-01', ses: 'A', sets: 7, s: {} } }).run.sets === null;
 });
 chain.then(() => {
   console.log(`WYNIK: ${ok} OK, ${bad} BLAD`);
