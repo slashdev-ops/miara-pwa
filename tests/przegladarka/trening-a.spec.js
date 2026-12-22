@@ -17,9 +17,9 @@ test('Polecane: plan dnia pierwszy pod wynikiem, bez pustego pasa nad kartą, Za
   const errors = await open(page);
   const log = page.locator('#main .trrep');
   await expect(log.locator('h2')).toHaveText('Polecane na redukcję');
-  // ciaśniej: od dołu wyniku do pierwszego wiersza najwyżej 40 px (wcześniej nagłówek karty brał 40 px marginesu z reguły #main h2)
-  expect(await page.evaluate(() => document.querySelector('#main .trrec').getBoundingClientRect().top - document.querySelector('#main .hres').getBoundingClientRect().bottom)).toBeLessThanOrEqual(40);
-  expect(await page.evaluate(() => { const r = document.querySelector('#main .hres'); let n = r.nextElementSibling; while (n && n.matches('.note.demo')) n = n.nextElementSibling; return n && n.classList.contains('trrep'); })).toBe(true);
+  // ciaśniej: od dołu wyniku do pierwszej karty (od 22.12.2026 „Siłownia dziś”, nad „Polecane”) najwyżej 40 px
+  expect(await page.evaluate(() => document.querySelector('#main .gym .trh').getBoundingClientRect().top - document.querySelector('#main .hres').getBoundingClientRect().bottom)).toBeLessThanOrEqual(40);
+  expect(await page.evaluate(() => { const r = document.querySelector('#main .hres'); let n = r.nextElementSibling; while (n && n.matches('.note.demo')) n = n.nextElementSibling; return n && n.classList.contains('gym') && n.nextElementSibling.classList.contains('trrep'); })).toBe(true);
   await expect(log.locator('.trrow').first()).toContainText('Pływanie, kraul');
   await expect(log.locator('.trrow').first()).toContainText('w planie na dziś, potem sauna');
   await expect(log.locator('.trrow').first().locator('[data-trmin]')).toHaveText('20 min');
