@@ -1,109 +1,144 @@
+# CI: skladnia, test dymny i testy w przegladarce.
+# Komentarze i nazwy krokow sa celowo bez polskich znakow (ASCII), zeby wygladaly tak samo
+# w kazdym terminalu, logu i edytorze. Pilnuje tego krok "Pliki workflow tylko w ASCII".
 name: CI
 
 on:
   push:
     branches: [main]
   pull_request:
-  # Ręczne uruchomienie: w repozytorium prywatnym jedyny sposób na testy w przeglądarce (zob. przegladarka.if)
   workflow_dispatch:
 
+# Domyslnie tylko odczyt; zadne zadanie nie potrzebuje prawa zapisu.
 permissions:
   contents: read
 
+# Nowy push do tego samego PR przerywa starszy przebieg. Przebiegi na main zawsze koncza sie same.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+# Akcje sa przypiete do pelnego skrotu commita (tagu mozna uzyc ponownie, skrotu nie).
+# Dependabot aktualizuje skrot razem z numerem wersji w komentarzu.
 jobs:
   test:
+    name: Skladnia i test dymny
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
-      - name: Składnia JavaScript
+      - name: Pliki workflow tylko w ASCII
         run: |
-          node --check app.js
-          node --check sw.js
-          node --check sw-register.js
+          # grep: 0 = znalazl, 1 = nic nie znalazl, 2 = blad narzedzia. Tylko 1 jest w porzadku.
+          kod=0
+          LC_ALL=C grep -n '[^ -~]' .github/workflows/*.yml || kod=$?
+          if [ "$kod" -ne 1 ]; then
+            echo "::error::Znaki spoza ASCII (linie powyzej) albo blad sprawdzania, kod $kod."
+            exit 1
+          fi
+      - name: Teksty aplikacji w poprawnym UTF-8
+        run: |
+          # Polskie znaki w aplikacji sa potrzebne, ale plik musi byc poprawnym UTF-8.
+          git ls-files -z '*.js' '*.css' '*.html' '*.md' '*.json' '*.webmanifest' |
+            while IFS= read -r -d '' plik; do
+              iconv -f UTF-8 -t UTF-8 "$plik" > /dev/null || { echo "::error file=$plik::Plik nie jest poprawnym UTF-8"; exit 1; }
+            done
+      - name: Skladnia wszystkich plikow JavaScript
+        run: git ls-files -z '*.js' | xargs -0 -n1 node --check
       - name: Poprawny JSON konfiguracji
         run: |
-          node -e "JSON.parse(require('fs').readFileSync('vercel.json','utf8'))"
-          node -e "JSON.parse(require('fs').readFileSync('manifest.webmanifest','utf8'))"
-      - name: Test dymny aplikacji
+          for plik in vercel.json manifest.webmanifest; do
+            node -e "JSON.parse(require('fs').readFileSync(process.argv[1], 'utf8'))" "$plik"
+          done
+      # Aplikacja liczy dni wedlug czasu lokalnego, dlatego ten sam test idzie w dwoch strefach.
+      - name: Test dymny (UTC)
         run: node tests/smoke.js
+        env:
+          TZ: UTC
+      - name: Test dymny (Europe/Warsaw)
+        run: node tests/smoke.js
+        env:
+          TZ: Europe/Warsaw
 
   przegladarka:
-    # Chromium i WebKit (silnik Safari), tryb jasny i ciemny, iPhone 13 i 320 px: tests/przegladarka/miara.spec.js
-    # Ten sam plik jest w miara (prywatne) i miara-pwa (publiczne). W publicznym Actions są bezpłatne, więc testy idą przy każdym
-    # push i PR. W prywatnym plan Free daje 12 USD użycia na miesiąc, a ten krok (ok. 13 min) zużywał prawie cały limit (26.11.2026):
-    # tam tylko ręcznie (workflow_dispatch). Ten sam kod sprawdza miara-pwa po porcie.
+    # Kazdy projekt Playwright to osobne zadanie, wszystkie ida rownolegle:
+    # Chromium i WebKit (silnik Safari), tryb jasny i ciemny, iPhone 13 oraz ekran 320 px.
+    # W repozytorium prywatnym minuty sa limitowane, wiec pelny zestaw uruchamia sie tam tylko recznie.
+    name: Przegladarka (${{ matrix.projekt }})
     if: ${{ !github.event.repository.private || github.event_name == 'workflow_dispatch' }}
     runs-on: ubuntu-latest
-    # ok. 1100 testów: na ubuntu 26-29 min przy domyślnej liczbie procesów; 4 procesy i zapas czasu
-    timeout-minutes: 45
+    timeout-minutes: 30
+    strategy:
+      # Blad w jednej przegladarce nie przerywa pozostalych: widac pelny obraz.
+      fail-fast: false
+      matrix:
+        include:
+          - { projekt: chromium-jasny, silnik: chromium, procesy: 4 }
+          - { projekt: chromium-ciemny, silnik: chromium, procesy: 4 }
+          - { projekt: chromium-320, silnik: chromium, procesy: 4 }
+          # WebKitowi przy 4 procesach potrafilo zabraknac pamieci na starcie, dlatego 2.
+          - { projekt: webkit-jasny, silnik: webkit, procesy: 2 }
+          - { projekt: webkit-ciemny, silnik: webkit, procesy: 2 }
+          - { projekt: webkit-320, silnik: webkit, procesy: 2 }
     defaults:
       run:
         working-directory: tests/przegladarka
+    env:
+      SILNIK: ${{ matrix.silnik }}
+      PROJEKT: ${{ matrix.projekt }}
+      PROCESY: ${{ matrix.procesy }}
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           cache: npm
           cache-dependency-path: tests/przegladarka/package-lock.json
-      - name: Zależności testów
+      - name: Zaleznosci testow
         run: npm ci --no-audit --no-fund
-      # Odporność na awarie sieci (11.11.2026: serwery Ubuntu nieosiągalne, krok wisiał do limitu 15 min):
-      # przeglądarki z pamięci podręcznej, biblioteki systemowe z limitem czasu i ponowieniem
-      - name: Pamięć podręczna przeglądarek
+      - name: Pamiec podreczna przegladarki
         id: pw-cache
-        uses: actions/cache@v6
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ hashFiles('tests/przegladarka/package-lock.json') }}
-      - name: Przeglądarki
+          key: playwright-${{ matrix.silnik }}-${{ runner.os }}-${{ hashFiles('tests/przegladarka/package-lock.json') }}
+      - name: Przegladarka
         if: steps.pw-cache.outputs.cache-hit != 'true'
-        run: npx playwright install chromium webkit
-      # Gdy serwery Ubuntu są nieosiągalne, obraz runnera zwykle ma już potrzebne biblioteki: o wyniku decydują testy
-      - name: Biblioteki systemowe przeglądarek
+        run: npx playwright install "$SILNIK"
+      # Serwery pakietow bywaja niedostepne, a obraz zwykle ma juz potrzebne biblioteki,
+      # dlatego blad tego kroku nie konczy zadania: o wyniku decyduja testy.
+      - name: Biblioteki systemowe
         continue-on-error: true
-        timeout-minutes: 20
+        timeout-minutes: 10
         run: |
-          # timeout przerywa npx, ale apt-get działa dalej i trzyma blokadę dpkg: przed ponowieniem czekamy na jej zwolnienie
-          for i in 1 2 3; do
-            timeout 480 npx playwright install-deps chromium webkit && exit 0
-            echo "Próba $i nie powiodła się, czekam na zwolnienie blokady dpkg"
-            while sudo fuser /var/lib/dpkg/lock-frontend /var/lib/dpkg/lock >/dev/null 2>&1; do sleep 5; done
+          for proba in 1 2; do
+            timeout 240 npx playwright install-deps "$SILNIK" && exit 0
+            echo "Proba $proba nieudana, czekam na zwolnienie blokady dpkg"
+            while sudo fuser /var/lib/dpkg/lock-frontend /var/lib/dpkg/lock > /dev/null 2>&1; do sleep 5; done
           done
           exit 1
-      # Chromium w 4 procesach; WebKit w 2 (na ubuntu przy 4 procesach zdarzało się przerwanie uruchomienia przeglądarki z braku pamięci,
-      # „browserType.launch: Target page, context or browser has been closed”) z jednym ponowieniem tylko na taki przypadek;
-      # test, który przejdzie dopiero przy ponowieniu („flaky”), kończy krok błędem (--fail-on-flaky-tests, 29.11.2026: ponowienie ukryło zmianę zachowania);
-      # po przerwaniu uruchomienia przeglądarki uruchom zadanie ponownie. Osobne katalogi raportu, żeby drugi krok nie nadpisał pierwszego.
-      - name: Testy w przeglądarce (Chromium)
-        timeout-minutes: 20
-        env:
-          PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report/chromium
-          PLAYWRIGHT_HTML_REPORT: playwright-report/chromium
-        run: npx playwright test --project=chromium-jasny --project=chromium-ciemny --project=chromium-320 --workers=4 --fail-on-flaky-tests
-      - name: Testy w przeglądarce (WebKit)
-        if: ${{ !cancelled() }}
-        timeout-minutes: 25
-        env:
-          PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report/webkit
-          PLAYWRIGHT_HTML_REPORT: playwright-report/webkit
-        run: npx playwright test --project=webkit-jasny --project=webkit-ciemny --project=webkit-320 --workers=2 --retries=1 --fail-on-flaky-tests
-      - name: Raport po błędzie
+      # Bez ponowien: test, ktory przechodzi dopiero za drugim razem, ukrywa blad.
+      - name: Testy
+        run: npx playwright test --project="$PROJEKT" --workers="$PROCESY" --retries=0
+      - name: Raport po bledzie
         if: failure()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: raport-przegladarka
+          name: raport-${{ matrix.projekt }}
           path: tests/przegladarka/playwright-report/
           retention-days: 7
 
   dlugosc:
-    # Repozytorium prywatne: pełne testy w przeglądarce idą tylko ręcznie, a długość ekranów zależy od fontów systemu.
-    # Na ubuntu (DejaVu) tekst jest szerszy niż na Windows, więc limit ekranów może przejść lokalnie i nie przejść tutaj.
-    # Ten krótki krok sprawdza tylko testy długości ekranów w Chromium przy 320 px. W publicznym obejmuje je zadanie przegladarka.
+    # Skrocony zestaw dla repozytorium prywatnego: dlugosc ekranow zalezy od fontow systemu,
+    # wiec wynik na Linuksie moze byc inny niz na komputerze. Pelny zestaw obejmuje te testy.
+    name: Dlugosc ekranow (Chromium, 320 px)
     if: ${{ github.event.repository.private && github.event_name != 'workflow_dispatch' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -111,27 +146,29 @@ jobs:
       run:
         working-directory: tests/przegladarka
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           cache: npm
           cache-dependency-path: tests/przegladarka/package-lock.json
-      - name: Zależności testów
+      - name: Zaleznosci testow
         run: npm ci --no-audit --no-fund
-      - name: Pamięć podręczna przeglądarki
+      - name: Pamiec podreczna przegladarki
         id: pw-cache
-        uses: actions/cache@v6
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/ms-playwright
           key: playwright-chromium-${{ runner.os }}-${{ hashFiles('tests/przegladarka/package-lock.json') }}
-      - name: Przeglądarka
+      - name: Przegladarka
         if: steps.pw-cache.outputs.cache-hit != 'true'
         run: npx playwright install chromium
-      - name: Biblioteki systemowe przeglądarki
+      - name: Biblioteki systemowe
         timeout-minutes: 8
         run: npx playwright install-deps chromium
-      - name: Testy długości ekranów (Chromium, 320 px)
+      - name: Testy dlugosci ekranow
         run: >-
           npx playwright test miara.spec.js ochoty.spec.js pomoc-start.spec.js powitanie.spec.js przestronny.spec.js zdrowie-ustawienia.spec.js
-          --project=chromium-320 --workers=4 --retries=0 --fail-on-flaky-tests
+          --project=chromium-320 --workers=4 --retries=0
