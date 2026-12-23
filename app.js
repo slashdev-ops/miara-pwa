@@ -1863,6 +1863,96 @@ function celClick(d,b){const U=CEL_UI,re=()=>{const sel=b&&btnSel(b);renderKeep(
 if(typeof document!=='undefined'&&document.addEventListener)document.addEventListener('input',e=>{const t=e.target;if(t&&t.id==='celu'&&CEL_UI.sc)CEL_UI.sc.ustaw(t.value/100)});
 if(typeof window!=='undefined'&&window.matchMedia){const q=window.matchMedia('(prefers-color-scheme:dark)');if(q&&q.addEventListener)q.addEventListener('change',()=>{if(S.tab==='cel')render()})}
 
+// ---------- Zdjęcie na stojąco (24.12.2026): miary, rysowanie i baza zdjęć w foto.js ----------
+// Stan ekranu tylko w pamięci: w ustawienie, krok 1-3, akt wybrany punkt, L zapisane zdjęcia, szkic zdjęcie w trakcie zaznaczania punktów,
+// z zdjęcie po lewej w porównaniu, pyta co usunąć i pytaT od kiedy, usuwa trwa usuwanie, img otwarte obrazy, stan '' | 'wczytuje' | 'jest' | 'brak' (przeglądarka nie daje bazy)
+const FOTO_0=()=>({w:'bok',krok:0,akt:0,L:[],szkic:null,z:'',img:new Map(),stan:'',blad:'',pyta:'',pytaT:0,usuwa:false,lupa:false,zegar:0});
+let FOTO_UI=FOTO_0();
+const fotoL=()=>FOTO_UI.L.filter(x=>x.widok===FOTO_UI.w);
+// Zdjęcie najnowsze i to, z którym je porównujemy: wybrane przez osobę albo pierwsze
+function fotoPara(){const L=fotoL(),b=L.at(-1)||null,r=L.slice(0,-1);return {b,a:r.find(x=>x.id===FOTO_UI.z)||r[0]||null,r}}
+const fotoRowHtml=()=>'<div class="panel"><button class="opt" id="fotorow" data-fotoopen="1"><span class="lab"><b>Zdjęcie na stojąco</b><span class="small muted">Porównaj ustawienie ciała na własnych zdjęciach</span></span><span class="chev" aria-hidden="true">›</span></button></div>';
+// Powód, dla którego ekran nie pokazuje wyboru zdjęcia; wzrost i wiek muszą być własne, nie startowe
+function fotoStop(){const own=k=>!isStart(k)&&num(S[k])>0,p=(k,t,b)=>`<div class="note"><p>${t}</p><p><button class="btn" data-nav="set#f_${k}">${b}</button></p></div>`;
+  if(DEMO)return '<div class="note">W pokazie zdjęcia są wyłączone.</div>';
+  if(!own('age'))return p('age','Ten ekran jest dla osób od 18 lat, dlatego potrzebny jest Twój wiek.','Wpisz wiek');
+  if(num(S.age)<18)return '<div class="note">Ten ekran jest dla osób od 18 lat. Ciało jeszcze rośnie, więc porównanie zdjęć może mylić. O postawę zapytaj lekarza albo fizjoterapeutę.</div>';
+  if(!own('cm'))return p('cm','Miara liczy centymetry na zdjęciu z Twojego wzrostu.','Wpisz wzrost');
+  if(FOTO_UI.stan==='brak')return '<div class="note">Ta przeglądarka nie pozwala zapisać zdjęć w telefonie. Otwórz Miarę w zwykłym oknie, nie w prywatnym.</div>';
+  return ''}
+function fotoK1(){const w=FOTO_UI.w;return `<svg class="fotok" viewBox="0 0 720 1040" role="img" aria-label="Kontur osoby stojącej ${w==='bok'?'bokiem':'przodem'}"><path d="${FOTO.KON[w]}"/></svg><h3>Jak stanąć</h3><ol class="fotoj">${FOTO.JAK[w].map(x=>`<li>${x}</li>`).join('')}</ol>
+<label class="btn plik">Wybierz zdjęcie<input type="file" accept="image/*" id="foto_plik"></label><p class="small muted">Zdjęcie zostaje w tym telefonie. Miara nigdzie go nie wysyła.</p>`}
+function fotoK2(){const z=FOTO_UI.szkic,n=FOTO.PKT[z.widok];return `<div class="fotop"><canvas id="foto_cel" width="${z.w}" height="${z.h}" role="img"></canvas></div>
+<div class="fotow"><button class="btn ghost" data-fotopkt="-1" aria-label="Poprzedni punkt">‹</button><div aria-live="polite"><b id="foto_pn">${n[FOTO_UI.akt][1]}</b><span class="small muted" id="foto_po"></span></div><button class="btn ghost" data-fotopkt="1" aria-label="Następny punkt">›</button></div>
+<div class="fotos" role="group" aria-label="Przesuń punkt">${[['-1,0','W lewo','←'],['0,-1','W górę','↑'],['0,1','W dół','↓'],['1,0','W prawo','→']].map(([v,l,s])=>`<button class="btn ghost" data-fotom="${v}" aria-label="${l}">${s}</button>`).join('')}</div>
+<p><button class="btn fotog" data-fotook="1">Punkty są dobrze</button></p>`}
+const fotoUs=(k,t)=>`<button class="btn ghost" data-fotousun="${k}">${FOTO_UI.pyta===k?'Tak, usuń na zawsze':t}</button>`,fotoUsP=()=>`<p class="small" id="foto_us" role="status">${FOTO_UI.pyta?'Tego nie da się cofnąć.':''}</p>`;
+function fotoK3(){const {a,b,r}=fotoPara(),cm=num(S.cm),B=FOTO.miary(b.widok,b.pts,cm),A=a&&FOTO.miary(a.widok,a.pts,cm),
+    pole=(z,m)=>`<span class="small">${fmtDate(z.d)}<b>${FOTO.jed(m.v,m.j)}</b></span>`,fig=(z,i)=>`<figure><canvas id="foto_c${i}" width="360" height="620" role="img" aria-label="Zdjęcie: ${fmtDate(z.d)}"></canvas><figcaption class="small">${fmtDate(z.d)}</figcaption></figure>`;
+  return (FOTO_UI.szkic?'<div class="note" id="foto_szkic">Punkty nie są jeszcze zapisane. Wróć do kroku 2 i wybierz „Punkty są dobrze”.</div>':'')+(r.length>1?`<div class="field fotoz"><label for="foto_z">Porównaj z</label><select id="foto_z">${r.map(z=>`<option value="${esc(z.id)}"${z===a?' selected':''}>${fmtDate(z.d)}</option>`).join('')}</select></div>`:'')
+    +`<div class="fotoo${a?'':' sam'}">${a?fig(a,0):''}${fig(b,1)}</div><div id="foto_wyn">${B.map((m,i)=>`<div class="fotom"><h3>${m.n}</h3><div class="fotol">${a?pole(a,A[i]):''}${pole(b,m)}</div><p>${a?FOTO.zdanie(b.widok,i,A[i].v,m.v):'To pierwsze zdjęcie. Porównanie pojawi się po następnym.'}</p></div>`).join('')}</div>
+<p><button class="btn ghost" data-fotok="1">Dodaj nowe zdjęcie</button></p>
+<div class="note">To Twoje linie na Twoich zdjęciach. Miara nie rozpoznaje wad postawy ani chorób. Inne ustawienie ciała nie musi być przyczyną bólu.</div>
+<div class="note warn"><b>Do lekarza:</b> gdy boli, tracisz wzrost albo ustawienie zmieniło się niedawno. Także wtedy, gdy na zdjęciu nic nie widać.</div>
+<div class="field"><label for="foto_kopia">Dołączaj zdjęcia do kopii danych</label><input type="checkbox" class="switch" id="foto_kopia" data-k="fotoKopia" ${S.fotoKopia?'checked':''}></div><p class="small muted">${S.fotoKopia?'Zdjęcia trafią do pliku kopii. Trzymaj go w bezpiecznym miejscu.':'Zdjęcia zostają tylko w tym telefonie. Po jego zmianie przepadną.'}</p>
+<div class="fotou">${fotoUs('te',a?'Usuń te zdjęcia':'Usuń to zdjęcie')}${FOTO_UI.L.length>(a?2:1)?fotoUs('all','Usuń wszystkie zdjęcia'):''}</div>${fotoUsP()}`+srcHtml(['fotopost','fotokat','fotoblad','fotokol','fotobol'])}
+function renderFoto(){const U=FOTO_UI,stop=fotoStop();let h='<div class="foto"><p class="nogib"><button class="btn ghost small" data-fotoback="1">‹ Ustawienia</button></p><h2 class="sr" id="foto_h" tabindex="-1">Zdjęcie na stojąco</h2>';
+  // Bez wieku albo wzrostu nie ma porównania, ale zapisane zdjęcia zawsze da się usunąć
+  if(stop)h+=stop+(U.L.length?`<p id="foto_ile">W tym telefonie są zapisane zdjęcia: ${U.L.length}.</p><div class="fotou">${fotoUs('all','Usuń wszystkie zdjęcia')}</div>${fotoUsP()}`:'')+(U.stan==='jest'?`<p id="foto_blad" role="status">${U.blad}</p>`:'');else if(U.stan!=='jest')h+='<p class="small muted" role="status">Wczytuję zdjęcia…</p>';
+  else{const P=fotoPara();if(U.krok===2&&!U.szkic||U.krok===3&&!P.b||!U.krok)U.krok=P.b?3:1;
+    h+=`<div class="seg fotokr" role="group" aria-label="Kroki">${['Zdjęcie','Punkty',P.a?'Porównaj':'Wynik'].map((n,i)=>`<button class="${i+1===U.krok?'on':''}" data-fotok="${i+1}"${i+1===U.krok?' aria-current="step"':''}${i&&!P.b&&(i>1||!U.szkic)?' disabled':''}>${i+1}. ${n}</button>`).join('')}</div>`;
+    if(U.krok!==2)h+=`<div class="seg" role="group" aria-label="Ustawienie">${[['bok','Z boku'],['przod','Z przodu']].map(([k,n])=>celB('fotow',k,k===U.w,n)).join('')}</div>`;
+    h+=[fotoK1,fotoK2,fotoK3][U.krok-1]();h+=`<p id="foto_blad" role="status">${U.blad}</p>`}
+  document.getElementById('main').innerHTML=h+'</div>'}
+async function fotoImg(z){const U=FOTO_UI;let b=U.img.get(z.id);if(!b){b=await FOTO.obraz(z);if(FOTO_UI!==U){b.close();return null}if(U.img.has(z.id)){b.close();return U.img.get(z.id)}U.img.set(z.id,b)}return b}
+function fotoRys(){const U=FOTO_UI,z=U.szkic,c=document.getElementById('foto_cel'),im=z&&U.img.get(z.id);if(!c||!im)return;FOTO.rysujPunkty(c,im,z,U.akt,U.lupa);const P=FOTO.PKT[z.widok],[,n,o]=P[U.akt],w=(id,t)=>{const e=document.getElementById(id);if(e&&e.textContent!==t)e.textContent=t};
+  w('foto_pn',n);w('foto_po',`${U.akt+1} z ${P.length}. ${o}`);c.setAttribute('aria-label','Zdjęcie z punktami. Wybrany punkt: '+n)}
+// Po przerysowaniu ekranu: wczytanie bazy przy pierwszym wejściu, potem obrazy na płótna
+function fotoMount(){if(S.tab!=='foto'||typeof document==='undefined'||!document.createElement||DEMO)return;const U=FOTO_UI;
+  if(!U.stan){U.stan='wczytuje';FOTO.baza.lista().then(L=>{U.L=L;U.stan='jest'},()=>{U.stan='brak'}).then(()=>{if(FOTO_UI===U)renderKeep(document.activeElement)});return}
+  if(U.stan!=='jest'||fotoStop())return;const zle=()=>{if(FOTO_UI===U){const e=document.getElementById('foto_blad');if(e)e.textContent='Nie udało się pokazać zdjęcia.'}};
+  if(U.krok===2)fotoImg(U.szkic).then(fotoRys,zle);
+  if(U.krok===3){const {a,b}=fotoPara();[[a,'foto_c0'],[b,'foto_c1']].forEach(([z,id])=>{const c=document.getElementById(id);if(z&&c)fotoImg(z).then(im=>{if(im&&c.isConnected)FOTO.rysujObok(c,im,z)},zle)})}}
+function fotoClose(){const U=FOTO_UI;if(!U.stan)return;clearTimeout(U.zegar);U.img.forEach(b=>b.close());FOTO_UI=FOTO_0()}
+function fotoBack(){S.tab='set';save();render();const b=document.getElementById('fotorow');if(b&&b.scrollIntoView){b.scrollIntoView({block:'center'});b.focus({preventScroll:true})}}
+async function fotoPlik(f){const U=FOTO_UI,w=U.w;U.blad='';try{const o=await FOTO.wczytaj(f);if(FOTO_UI!==U)return;U.w=w;U.szkic={id:String(Date.now()),widok:w,d:todayKey(),...o,pts:FOTO.start(w,o.w,o.h)};U.akt=0;U.krok=2}
+  catch(_){if(FOTO_UI!==U)return;U.blad='Nie udało się otworzyć tego pliku. Wybierz zdjęcie JPG albo PNG.'}
+  render();if(U.krok===2){window.scrollTo(0,0);dopFocus('[data-fotok="2"]')}else dopFocus('#foto_plik')}
+async function fotoZapisz(){const U=FOTO_UI,z=U.szkic;if(!z||U.zapis)return;U.zapis=true;try{await FOTO.baza.dodaj(z);U.L=U.L.filter(x=>x.id!==z.id).concat(z).sort((a,b)=>a.d+a.id<b.d+b.id?-1:1);U.szkic=null;U.krok=3;U.blad=''}
+  catch(_){U.blad='Nie udało się zapisać zdjęcia. Sprawdź wolne miejsce w telefonie.'}
+  U.zapis=false;if(FOTO_UI!==U)return;render();if(U.krok===3){window.scrollTo(0,0);dopFocus('[data-fotok="3"]')}else dopFocus('[data-fotook]')}
+async function fotoUsun(k){const U=FOTO_UI;if(U.usuwa)return;U.usuwa=true;const {a,b}=fotoPara(),ids=k==='all'?U.L.map(x=>x.id):[a,b].filter(Boolean).map(x=>x.id);U.pyta='';
+  try{if(k==='all')await FOTO.baza.wyczysc();else for(const id of ids)await FOTO.baza.usun(id);U.blad='Zdjęcia usunięte.'}catch(_){U.blad='Nie udało się usunąć zdjęć. Spróbuj ponownie.'}
+  try{U.L=await FOTO.baza.lista()}catch(_){}
+  U.usuwa=false;U.pyta='';
+  if(FOTO_UI!==U)return;ids.forEach(id=>{const i=U.img.get(id);if(i&&!U.L.some(x=>x.id===id)){i.close();U.img.delete(id)}});if(U.szkic&&ids.includes(U.szkic.id))U.szkic=null;U.z='';U.krok=0;render();dopFocus('#foto_h')}
+function fotoRusz(dx,dy){const U=FOTO_UI,z=U.szkic,p=z.pts[FOTO.PKT[z.widok][U.akt][0]],k=2*Math.max(z.w/720,z.h/1040);p[0]=Math.max(0,Math.min(z.w,p[0]+dx*k));p[1]=Math.max(0,Math.min(z.h,p[1]+dy*k));U.lupa=true;fotoRys();clearTimeout(U.zegar);U.zegar=setTimeout(()=>{U.lupa=false;fotoRys()},1500)}
+function fotoClick(d,b){const U=FOTO_UI,re=sel=>{render();dopFocus(sel);return true};
+  if(d.fotoopen){S.tab='foto';save();render();window.scrollTo(0,0);dopFocus('#foto_h');return true}
+  if(d.fotoback){fotoBack();return true}
+  if(!Object.keys(d).some(k=>/^foto/.test(k)))return false;
+  // Potwierdzenie działa po 0,6 s, żeby podwójne dotknięcie nie usunęło zdjęć
+  if(d.fotousun){if(U.usuwa)return true;if(U.pyta===d.fotousun){if(Date.now()-U.pytaT>600)fotoUsun(d.fotousun);return true}U.pyta=d.fotousun;U.pytaT=Date.now();return re(`[data-fotousun="${d.fotousun}"]`)}
+  U.pyta='';U.blad='';
+  if(d.fotow){if(U.szkic&&U.szkic.widok!==d.fotow)U.szkic=null;U.w=d.fotow;U.z='';if(U.krok===3)U.krok=0;return re(`[data-fotow="${d.fotow}"]`)}
+  if(d.fotopkt){const n=FOTO.PKT[U.szkic.widok].length;U.akt=(U.akt+ +d.fotopkt+n)%n;fotoRys();return true}
+  if(d.fotom){const [x,y]=d.fotom.split(',').map(Number);fotoRusz(x,y);return true}
+  if(d.fotook){fotoZapisz();return true}
+  if(d.fotok){const k=+d.fotok,o=fotoPara().b;
+    // Zapisuje tylko „Punkty są dobrze”. Krok 2 bez nowego zdjęcia otwiera punkty ostatniego; bez zmian nie ma czego zapisywać
+    if(k!==2&&U.szkic&&o&&o.id===U.szkic.id&&JSON.stringify(o.pts)===JSON.stringify(U.szkic.pts))U.szkic=null;
+    if(k===2&&!U.szkic&&o){U.szkic={...o,pts:structuredClone(o.pts)};U.akt=0}
+    U.krok=k;return re(`[data-fotok="${k}"]`)}
+  return true}
+if(typeof document!=='undefined'&&document.addEventListener){
+  document.addEventListener('change',e=>{const t=e.target;if(!t)return;if(t.id==='foto_plik'&&t.files&&t.files[0])fotoPlik(t.files[0]);else if(t.id==='foto_z'){FOTO_UI.z=t.value;render();dopFocus('#foto_z')}});
+  // Palec albo mysz: najbliższy punkt staje się wybrany i idzie za palcem
+  let od=null;const at=e=>{const c=e.target,r=c.getBoundingClientRect();return [(e.clientX-r.left)/r.width*c.width,(e.clientY-r.top)/r.height*c.height]};
+  document.addEventListener('pointerdown',e=>{const U=FOTO_UI,z=U.szkic;if(!e.target||e.target.id!=='foto_cel'||!z)return;const q=at(e),P=FOTO.PKT[z.widok];let m=1e9;P.forEach(([k],i)=>{const l=Math.hypot(z.pts[k][0]-q[0],z.pts[k][1]-q[1]);if(l<m){m=l;U.akt=i}});if(m>90*Math.max(z.w/720,z.h/1040)){fotoRys();return}
+    const p=z.pts[P[U.akt][0]];od=[p[0]-q[0],p[1]-q[1]];clearTimeout(U.zegar);U.lupa=true;e.target.setPointerCapture(e.pointerId);fotoRys()});
+  document.addEventListener('pointermove',e=>{const z=FOTO_UI.szkic;if(!od||!z||!e.target||e.target.id!=='foto_cel')return;const q=at(e),p=z.pts[FOTO.PKT[z.widok][FOTO_UI.akt][0]];p[0]=Math.max(0,Math.min(z.w,q[0]+od[0]));p[1]=Math.max(0,Math.min(z.h,q[1]+od[1]));fotoRys()});
+  ['pointerup','pointercancel'].forEach(n=>document.addEventListener(n,()=>{if(!od)return;od=null;FOTO_UI.lupa=false;fotoRys()}))}
+
 // ---------- Mój wpływ: decyzje i zmierzone efekty ----------
 function avgAgo(a,b,key){const v=[];for(let i=a;i<b;i++){const m=S.meas[keyAgo(i)]||{};if(measCp(m,key||'w'))continue;const x=num(m[key||'w']);if(x>0)v.push(x)}return v.length?v.reduce((s,x)=>s+x,0)/v.length:null}
 function ser(key,n){return lastKeys(n).reverse().map(k=>num((S.meas[k]||{})[key])).filter(v=>v>0)}
@@ -1956,18 +2046,21 @@ let BK_PENDING=null;
 function bkBuild(noHealth){let d=JSON.parse(JSON.stringify(S));BK_SKIP.forEach(k=>delete d[k]);if(d.kopia)delete d.kopia.token;if(d.knee){d.knee.tmpPain=null;d.knee.tmpCramp=null}if(noHealth){const o={};BK_NH_KEEP.forEach(k=>{if(k in d)o[k]=d[k]});d=o}return JSON.stringify({app:'talerz-i-trening',v:1,created:new Date().toISOString(),noHealth:!!noHealth,data:d})}
 function bkParse(text){try{const o=JSON.parse(text);if(!o||o.app!=='talerz-i-trening'||o.v!==1||!o.data||typeof o.data!=='object'||Array.isArray(o.data))return null;return o}catch(e){return null}}
 function bkSummary(d){return `${Object.keys(d.days||{}).length} dni z wpisami, ${Object.keys(d.meas||{}).length} dni z pomiarami, ${(d.labs||[]).length} wyników badań, ${((d.knee||{}).sessions||[]).length} sesji kolana, ${Object.keys(d.legs||{}).length} wpisów nóg`}
+const fotoIle=L=>{const n=Array.isArray(L)?L.length:0;return n?`, ${n} ${n===1?'zdjęcie':n%10>1&&n%10<5&&(n%100<12||n%100>14)?'zdjęcia':'zdjęć'}`:''};
 async function bkExport(){
-  const txt=bkBuild(S.bkNoHealth),c=globalThis.claude;let dl=null;
+  // Zdjęcia dołącza tylko ten plik i tylko po zaznaczeniu; kopia do przeglądu (kopiaSend) ich nie ma
+  let txt=bkBuild(S.bkNoHealth),bezF=false;const bez=txt,c=globalThis.claude;let dl=null;
+  if(S.fotoKopia&&!S.bkNoHealth){try{const L=await FOTO.doKopii();if(L.length)txt=JSON.stringify({...JSON.parse(txt),zdjecia:L})}catch(e){bezF=true}}
   try{dl=c&&typeof c.use==='function'?await c.use('downloads'):null}catch(e){dl=null}
-  if(dl){try{await dl.save({filename:`miara-kopia-${todayKey()}.json`,data:txt});S.lastBackup=todayKey();save();toast('Kopia gotowa: zapisz ją w Plikach na iCloud Drive');render();return}catch(e){if(e&&e.code==='declined'){toast('Anulowano');return}}}
-  if(!dl&&!(c&&typeof c.use==='function')){try{const u=URL.createObjectURL(new Blob([txt],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download=`miara-kopia-${todayKey()}.json`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);S.lastBackup=todayKey();save();toast('Pobrano kopię: znajdziesz ją w Plikach, w Pobranych');render();return}catch(e){}}
-  if(typeof navigator!=='undefined'&&navigator.clipboard){try{await navigator.clipboard.writeText(txt);S.lastBackup=todayKey();save();toast('Skopiowano kopię do schowka');render();return}catch(e){}}
+  if(dl){try{await dl.save({filename:`miara-kopia-${todayKey()}.json`,data:txt});S.lastBackup=todayKey();save();toast('Kopia gotowa: zapisz ją w Plikach na iCloud Drive'+(bezF?'. Zdjęć nie udało się dołączyć':''));render();return}catch(e){if(e&&e.code==='declined'){toast('Anulowano');return}}}
+  if(!dl&&!(c&&typeof c.use==='function')){try{const u=URL.createObjectURL(new Blob([txt],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download=`miara-kopia-${todayKey()}.json`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);S.lastBackup=todayKey();save();toast('Pobrano kopię: znajdziesz ją w Plikach, w Pobranych'+(bezF?'. Zdjęć nie udało się dołączyć':''));render();return}catch(e){}}
+  if(typeof navigator!=='undefined'&&navigator.clipboard){try{await navigator.clipboard.writeText(bez);S.lastBackup=todayKey();save();toast('Skopiowano kopię do schowka'+(bez!==txt||bezF?', bez zdjęć':''));render();return}catch(e){}}
   toast('Zapis pliku i schowek są niedostępne w tym widoku');
 }
 function bkHtml(){
   let h=`<h2 id="kopia">Kopia danych</h2><div class="panel" style="padding:4px var(--mb) 12px"><p class="small">Kopia to plik ze wszystkimi danymi z tego telefonu. Zapisz go w aplikacji Pliki na iCloud Drive, a na drugim telefonie wczytaj z tego samego miejsca.</p><p class="small muted">Ostatnia kopia: ${S.lastBackup?fmtDate(S.lastBackup):'jeszcze nie było'}. Dobry moment: dzień pomiaru BIA, raz na 4 tygodnie.</p><div class="field" style="padding:8px 0"><label for="bk_nh">Tylko ustawienia i ceny: bez wagi, pomiarów, posiłków i odpowiedzi</label><input type="checkbox" class="switch" id="bk_nh" data-k="bkNoHealth" ${S.bkNoHealth?'checked':''}></div><p><button class="btn" data-bkexp="1">Zapisz kopię</button></p><p style="margin:14px 0 6px">Wczytaj kopię</p><label class="btn ghost" style="display:flex;align-items:center;justify-content:center;width:100%">Wybierz plik kopii z Plików<input type="file" id="bk_file" accept=".json,application/json" style="display:none"></label>`;
   h+=fold('bkpaste','albo wklej tekst kopii','<textarea id="bk_text" rows="3" aria-label="Tekst kopii" style="width:100%;font:inherit;border:1px solid var(--field);border-radius:10px;padding:8px;background:var(--bg);color:var(--ink)"></textarea><p><button class="btn ghost" data-bkpaste="1">Sprawdź kopię</button></p>');
-  if(BK_PENDING)h+=`<div class="note warn"><b>Kopia z ${fmtDate(String(BK_PENDING.created||'').slice(0,10))}${BK_PENDING.noHealth?', tylko ustawienia i ceny':''}:</b> ${BK_PENDING.noHealth?'Wczytanie zmieni tylko ustawienia i ceny; Twoje dane w tym telefonie zostaną.':bkSummary(BK_PENDING.data)+'. Wczytanie zastąpi wszystkie dane w tym telefonie.'}<p><button class="btn" data-bkapply="1">${BK_PENDING.noHealth?'Wczytaj ustawienia':'Zastąp dane'}</button> <button class="btn ghost" data-bkcancel="1">Anuluj</button></p></div>`;
+  if(BK_PENDING)h+=`<div class="note warn"><b>Kopia z ${fmtDate(String(BK_PENDING.created||'').slice(0,10))}${BK_PENDING.noHealth?', tylko ustawienia i ceny':''}:</b> ${BK_PENDING.noHealth?'Wczytanie zmieni tylko ustawienia i ceny; Twoje dane w tym telefonie zostaną.':bkSummary(BK_PENDING.data)+fotoIle(BK_PENDING.zdjecia)+'. Wczytanie zastąpi wszystkie dane w tym telefonie.'}<p><button class="btn" data-bkapply="1">${BK_PENDING.noHealth?'Wczytaj ustawienia':'Zastąp dane'}</button> <button class="btn ghost" data-bkcancel="1">Anuluj</button></p></div>`;
   h+='<p class="small muted">Plik nie jest zaszyfrowany i zawiera dane o zdrowiu: trzymaj go w prywatnym folderze.</p></div>';
   return h+kopiaHtml();
 }
@@ -1975,7 +2068,7 @@ document.addEventListener('change',e=>{const t=e.target;if(!t||t.id!=='bk_file'|
 
 // ---------- Stan ----------
 const LS='talerz-trening-v1';
-const DEF={gym:{min:45,next:'A',log:{},run:null,seen:false},trPlan:true,trHide:[],petNames:1,focus:false,still:false,frame:{wrist:'',ankle:''},kg:'70',cm:'165',age:'35',sex:'K',goal:'66,5',touched:{},wizyta:{hp:'brak'},sygSeen:{},wizList:[],suppTake:[],goalWay:'proc',goalRule:null,waistGoal:'',ciaza:false,sez:true,loc:'all',muscle:false,muscleAuto:true,muscleAutoLast:null,bmiCut:'auto',korekta:true,tab:'meals',
+const DEF={fotoKopia:false,gym:{min:45,next:'A',log:{},run:null,seen:false},trPlan:true,trHide:[],petNames:1,focus:false,still:false,frame:{wrist:'',ankle:''},kg:'70',cm:'165',age:'35',sex:'K',goal:'66,5',touched:{},wizyta:{hp:'brak'},sygSeen:{},wizList:[],suppTake:[],goalWay:'proc',goalRule:null,waistGoal:'',ciaza:false,sez:true,loc:'all',muscle:false,muscleAuto:true,muscleAutoLast:null,bmiCut:'auto',korekta:true,tab:'meals',
   f:{type:'obiad',chips:{},tags:{},minP:0,maxK:1000,maxC:130,carb:'auto',portion:1,sort:'p',noeq:[]},
   tr:{wmin:'',wk:'',cat:'silownia',opt:{silownia:'nogi',plywanie:'kraul1',inne:'nordic'},bMode:'marsz',speed:'5',grade:'3',sMode:'w',watts:'100',sClass:'spin',min:'45'},
   days:{},swaps:{},cel:null,modeKeep:'',mob:{done:{}},plan:{items:[],done:{}},insole:{days:{},pain:{}},gut:{},tmpPlan:{n:'',dose:'',days:[1,2,3,4,5,6,0]},hab:{},urges:{},meas:{},labs:[],labSel:'tsh',onb:false,introStep:0,reviews:{},pet:null,lite:false,unlock:[],unlockAt:'',unlockSnooze:'',body:false,once:false,toastLen:'std',pmLeft:false,vibr:true,ord:{dish:'sushi',sushi:12,kurczak:5,tofu:'1',alt:false,add:{}},prof:{cond:{},pill:''},tips:{},pain:{},cardsOk:{},discreet:false,consent:null,kopia:null,visit:null,petSeen:[],petCeleb:null,krok:null,guide:{hidden:false,dataOk:false,seenPet:false},legs:{},lip:false,mode:'redukcja',maintRef:0,maintSince:'',knee:{start:'',sessions:[],morning:{},days:[2,4,6],tmpPain:null,tmpCramp:null},wi:{snack:0,steps:0,train:0},chMode:'wspolpraca',bkNoHealth:false,lastBackup:'',prices:{twarog:{p:'',g:'250'},jajka:{p:'',g:'600'},skyr:{p:'',g:'150'},kurczak:{p:'',g:'1000'},soczewica:{p:'',g:'400'},tunczyk:{p:'',g:'120'},tofu:{p:'',g:'180'},wpc:{p:'',g:'700'}},shopDay:null,stores:[],promos:[],sosStep:'trig',sosTrig:'',ifthen:'Jeśli w pracy czuję stres i ochotę na przekąskę, to najpierw piję herbatę i wychodzę na 5 minut, a potem, jeśli dalej chcę, jem przygotowaną przekąskę białkową.'};
@@ -2589,6 +2682,11 @@ const SRC={
   utrtl:['https://pubmed.ncbi.nlm.nih.gov/28148928/','Skąd ubywa tłuszczu'],
   lipred:['https://pubmed.ncbi.nlm.nih.gov/41767202/','Lipodemia a redukcja'],
   ng246:['https://www.nice.org.uk/guidance/ng246/chapter/Identifying-and-assessing-overweight-obesity-and-central-adiposity','NICE NG246: talia i waga'],
+  fotopost:['https://pubmed.ncbi.nlm.nih.gov/41398198/','Ocena postawy ze zdjęć: przegląd 29 badań'],
+  fotokat:['https://pubmed.ncbi.nlm.nih.gov/37810069/','Kąt głowy na zdjęciu: powtarzalność pomiaru'],
+  fotoblad:['https://pubmed.ncbi.nlm.nih.gov/36970916/','Błąd kątów mierzonych na zdjęciu'],
+  fotokol:['https://pubmed.ncbi.nlm.nih.gov/36611582/','Ćwiczenia a przerwa między kolanami'],
+  fotobol:['https://pubmed.ncbi.nlm.nih.gov/31451200/','Postawa a ból pleców'],
   nhsciaza:['https://www.nhs.uk/pregnancy/keeping-well/overweight/','NHS: waga w ciąży'],
   nhspop:['https://www.nhs.uk/baby/support-and-services/your-post-pregnancy-body/','NHS: ciało po porodzie'],
   nhsbmi:['https://www.nhs.uk/health-assessment-tools/calculate-your-body-mass-index/','NHS: kalkulator BMI'],
@@ -3015,7 +3113,7 @@ function renderTabs(){const tb=document.getElementById('tabs');if(tb&&tb.style)t
   document.getElementById('tabs').innerHTML=btn('meals','Posiłki','Posiłki',T_('meals')[2],S.tab==='meals')+btn('train','Trening','Trening',T_('train')[2],S.tab==='train')
     +`<button class="add${SHEET?' on':''}" data-addsheet="1" aria-label="Dodaj wpis" aria-haspopup="dialog" aria-expanded="${SHEET}">${SV('<path d="M12 5v14M5 12h14"/>')}<span class="l">Dodaj</span></button>`
     +btn('day','Mój dzień','Dzień',T_('day')[2],S.tab==='day',S.focus?0:left)+btn(jt,'Ja: Zdrowie i Ustawienia','Ja',JA_IC,JA.includes(S.tab));
-  document.getElementById('title').textContent=(TABS.find(x=>x[0]===S.tab)||[0,{help:'Pomoc',sos:'Ochota na przekąskę',labs:'Moje badania',visit:'Lista na wizytę',intro:'Wprowadzenie',review:'Przegląd tygodnia',krok:'Krok po kroku',import:'Dane ze Skrótu',recipe:'Przepis',knee:'Program kolana',mob:'Mobilność',nogi:'Nogi',cel:'Cel sylwetki',impact:'Mój wpływ',challenge:'Wspólne wyzwanie',pet:'Mój zwierzak'}[S.tab]||''])[1];
+  document.getElementById('title').textContent=(TABS.find(x=>x[0]===S.tab)||[0,{help:'Pomoc',sos:'Ochota na przekąskę',labs:'Moje badania',visit:'Lista na wizytę',intro:'Wprowadzenie',review:'Przegląd tygodnia',krok:'Krok po kroku',import:'Dane ze Skrótu',recipe:'Przepis',knee:'Program kolana',mob:'Mobilność',nogi:'Nogi',cel:'Cel sylwetki',foto:'Zdjęcie na stojąco',impact:'Mój wpływ',challenge:'Wspólne wyzwanie',pet:'Mój zwierzak'}[S.tab]||''])[1];
   document.getElementById('who').textContent=new Date().toLocaleDateString('pl-PL',{weekday:'short',day:'numeric',month:'numeric'});
 }
 // Grupa wyboru jednej opcji: nazwa grupy (label) jest obowiązkowa, stan opcji w aria-pressed
@@ -3651,7 +3749,7 @@ function splashOut(){const sp=document.getElementById('splash');if(!sp||!sp.clas
       if(body){const ch=typeof document.querySelectorAll==='function'?[...document.querySelectorAll('#main > :not(.hres)')]:[];ch.forEach((c,i)=>{if(c.style)c.style.transitionDelay=Math.min(i,6)*60+'ms'});
         if(!ENTRY_ON)return;body.classList.add('entered');body.classList.remove('entering');setTimeout(entryEnd,800)}},rm?0:500)},200)}
 function updToast(){if(!S.onb||S.lite||S.nowe===false||S.updToast||DEMO)return;const u=tourUnseen();if(!u.length)return;S.updToast=true;save();toast(nFun(u.length),{act:'tourstart',arg:'new',label:'Pokaż',ms:12000})}
-const NOWE_L=['Liczba kcal w pasku przełącza: zostaje albo zjedzone z celu.','Makra w pasku otwierają rachunek dnia.','Makra w karcie dania otwierają „Dopasuj danie”.','Dania mają warianty: jedna karta, kilka wersji.','„Mam tylko”: dania na sprzęt, który masz, i szybkie dania bez gotowania.','Ustawienia: wartości typowe w Polsce i „Plan na teraz”.','Powitanie w 3 planszach.','Ustawienia: „Cel sylwetki” pokazuje kierunek i docelowe obwody.'];
+const NOWE_L=['Liczba kcal w pasku przełącza: zostaje albo zjedzone z celu.','Makra w pasku otwierają rachunek dnia.','Makra w karcie dania otwierają „Dopasuj danie”.','Dania mają warianty: jedna karta, kilka wersji.','„Mam tylko”: dania na sprzęt, który masz, i szybkie dania bez gotowania.','Ustawienia: wartości typowe w Polsce i „Plan na teraz”.','Powitanie w 3 planszach.','Ustawienia: „Cel sylwetki” pokazuje kierunek i docelowe obwody.','Ustawienia: „Zdjęcie na stojąco” porównuje Twoje zdjęcia.'];
 function firstHtml(){return `<details class="fold" data-fold="pierwsze"${OPEN_F.has('pierwsze')?' open':''}><summary>Pierwsze kroki i co nowego</summary><div class="panel" style="padding:4px var(--mb) 12px"><p><button class="btn ghost" data-intro="1">Pokaż powitanie</button></p><p><button class="btn ghost" data-tourstart="all">Przejdź samouczek</button></p><p><button class="btn ghost" data-tipsreset="1">Pokaż wskazówki ponownie</button></p><div class="field"><label for="nowe">Oznaczaj nowe funkcje znakiem NOWE</label><input type="checkbox" class="switch" id="nowe" data-k="nowe" ${S.nowe!==false?'checked':''}></div><h3>Co nowego</h3><ul>${NOWE_L.map(x=>'<li>'+x+'</li>').join('')}</ul></div></details>`}
 // Bez ruchu: przełącznik w Miarze, Skupienie albo ustawienie systemu
 function silRm(){return typeof window!=='undefined'&&!!window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches}
@@ -3659,7 +3757,7 @@ function silStill(){return !!S.still||!!S.focus||silRm()}
 function renderSet(){
   const bmi=kg()/Math.pow((num(S.cm)||165)/100,2);
   let h='<div class="dhead"><h2 id="dane">Twoje dane</h2>'+seg([['K','K'],['M','M']],S.sex,'sex','dsex','Płeć: K kobieta, M mężczyzna')+'</div><div class="panel dcells">'+rwHtml('pfh',['age','cm'])+'</div>'
-    +'<div class="panel">'+rwHtml('pf',['kg','waist'].concat(S.mode==='redukcja'&&S.goalWay==='talia'?['waistGoal']:[],['goal']))+RW_TIP+'</div>'+locHtml()+goalErrHtml()+celRowHtml()+goalWayHtml()+planNowHtml()+bmiSetHtml();
+    +'<div class="panel">'+rwHtml('pf',['kg','waist'].concat(S.mode==='redukcja'&&S.goalWay==='talia'?['waistGoal']:[],['goal']))+RW_TIP+'</div>'+locHtml()+goalErrHtml()+celRowHtml()+fotoRowHtml()+goalWayHtml()+planNowHtml()+bmiSetHtml();
   h+=dataHtml();
   // Ustawienia: na górze dane, plan, tryb z korektą i kopia;
   // wpisy, komunikaty, towarzysz, dane startowe, ekran główny, Fitatu, źródła, pierwsze kroki i reset w zwiniętym „Więcej ustawień” (jak „Wszystkie tematy” w Pomocy)
@@ -3775,7 +3873,7 @@ function tileFit(root){if(!root||typeof root.querySelectorAll!=='function'||type
 // Po załadowaniu czcionek szerokość słów jest inna: kolumny kafelków liczone ponownie
 if(typeof document!=='undefined'&&document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>tileFit(document.getElementById('main'))).catch(()=>{});
 if(typeof window!=='undefined'&&window.addEventListener){window.addEventListener('resize',()=>{tileFit(document.getElementById('main'));if(TOUR)tourPlace()});document.addEventListener('toggle',()=>tileFit(document.getElementById('main')),true)}
-function render(){gymStale();toastPad();if(typeof document!=='undefined'&&document.body&&document.body.classList){/* przerysowanie w trakcie wejścia kończy wejście: nowa treść bez przenikania */if(ENTRY_ON)entryEnd();document.body.classList.toggle('hrestop',(['day','meals','train'].includes(S.tab)&&!S.lite&&S.onb)||S.tab==='intro');}if(S.tab!=='day'){LITE_UI.focus='';LITE_UI.say=''}if(S.tab!=='labs')LAB_KEEP=null;if(S.tab!=='nogi')NOGI_UI='';if(S.tab!=='cel')celClose();if(typeof document!=='undefined'&&document.documentElement&&document.documentElement.dataset){document.documentElement.dataset.pm=S.pmLeft?'l':'r';document.documentElement.dataset.tab=S.tab||'';document.documentElement.dataset.still=(S.still||S.focus)?'1':'';document.documentElement.dataset.nowe=S.nowe===false?'0':''}if(S.focus&&typeof PET!=='undefined'&&PET.drop)PET.drop();startSync();renderTabs();{if(S.tab!=='meals')FSH=null;const sh=document.getElementById('sheet');if(sh)sh.innerHTML=SHEET?sheetHtml():DOP?dopHtml():TODAY?todayHtml():FSH?fshHtml():CAL?calHtml():MEDIT?editHtml():'';navH()}({help:renderHelp,meals:renderMeals,train:renderTrain,day:renderDay,set:renderSet,sos:renderSos,health:renderHealth,labs:renderLabs,visit:renderVisit,intro:renderIntro,review:renderReview,krok:renderKrok,import:renderImport,recipe:renderRecipe,knee:renderKnee,mob:renderMob,nogi:renderNogi,cel:renderCel,impact:renderImpact,challenge:renderChallenge,pet:renderPet}[S.tab]||renderDay)();{const t=tipHtml(S.tab),el=document.getElementById('main');if(t){const H=el.innerHTML,e=H.indexOf('<section class="hres"')===0?H.indexOf('</section>')+10:0;el.innerHTML=H.slice(0,e)+t+H.slice(e)}if(S.tab==='health'||S.tab==='set')el.innerHTML=jaSw()+el.innerHTML;if(pastOn()&&['meals','train'].includes(S.tab)&&!S.lite){const H=el.innerHTML,e=H.indexOf('<section class="hres"')===0?H.indexOf('</section>')+10:0;el.innerHTML=H.slice(0,e)+pastHtml()+H.slice(e)}}if(DEMO)document.getElementById('main').insertAdjacentHTML('afterbegin','<div class="note demo">'+(DEMO_N?`<details class="demochk" data-fold="demochk"${OPEN_F.has('demochk')?' open':''}><summary><b>Scenariusz: ${SCEN[DEMO_N].t}</b></summary><p class="small">Sprawdź: ${SCEN[DEMO_N].chk} Nic się nie zapisuje.</p></details>`:'<span><b>Tryb pokazowy</b>, nic się nie zapisuje</span>')+'<button class="btn ghost small" data-demoexit="1">Wyjdź</button></div>');if(S.focus){const mt=skupMain(S.tab);if(mt)SKUP.fold(document.getElementById('main'),mt,'skupmore-'+S.tab,OPEN_F.has('skupmore-'+S.tab),'Więcej na tym ekranie')}if(typeof WPISY!=='undefined')WPISY.mount(document.getElementById('main'),{done:id=>{save();renderKeep((id&&document.getElementById(id))||document.activeElement);liteAfter()},say:t=>{const sr=document.getElementById('sr');if(sr)sr.textContent=t}});tileLabels(document.getElementById('main'));tileLabels(document.getElementById('sheet'));{const mn=document.getElementById('main');if(mn&&typeof mn.insertAdjacentHTML==='function'){const g=skrotyHtml(mn.textContent);if(g)mn.insertAdjacentHTML('beforeend',g)}}{const tw=document.getElementById('tour');if(tw){tw.innerHTML=TOUR?tourHtml():'';if(tw.classList&&tw.classList.toggle)tw.classList.toggle('on',!!TOUR);if(TOUR)tourPlace()}}celMount();if(FSH&&FSH_FOC&&typeof document!=='undefined'&&document.querySelector){const b=document.querySelector('#sheet '+FSH_FOC);FSH_FOC='';if(b&&b.focus)b.focus()}PET.flush();navSync()}
+function render(){gymStale();toastPad();if(typeof document!=='undefined'&&document.body&&document.body.classList){/* przerysowanie w trakcie wejścia kończy wejście: nowa treść bez przenikania */if(ENTRY_ON)entryEnd();document.body.classList.toggle('hrestop',(['day','meals','train'].includes(S.tab)&&!S.lite&&S.onb)||S.tab==='intro');}if(S.tab!=='day'){LITE_UI.focus='';LITE_UI.say=''}if(S.tab!=='labs')LAB_KEEP=null;if(S.tab!=='nogi')NOGI_UI='';if(S.tab!=='cel')celClose();if(S.tab!=='foto')fotoClose();if(typeof document!=='undefined'&&document.documentElement&&document.documentElement.dataset){document.documentElement.dataset.pm=S.pmLeft?'l':'r';document.documentElement.dataset.tab=S.tab||'';document.documentElement.dataset.still=(S.still||S.focus)?'1':'';document.documentElement.dataset.nowe=S.nowe===false?'0':''}if(S.focus&&typeof PET!=='undefined'&&PET.drop)PET.drop();startSync();renderTabs();{if(S.tab!=='meals')FSH=null;const sh=document.getElementById('sheet');if(sh)sh.innerHTML=SHEET?sheetHtml():DOP?dopHtml():TODAY?todayHtml():FSH?fshHtml():CAL?calHtml():MEDIT?editHtml():'';navH()}({help:renderHelp,meals:renderMeals,train:renderTrain,day:renderDay,set:renderSet,sos:renderSos,health:renderHealth,labs:renderLabs,visit:renderVisit,intro:renderIntro,review:renderReview,krok:renderKrok,import:renderImport,recipe:renderRecipe,knee:renderKnee,mob:renderMob,nogi:renderNogi,cel:renderCel,foto:renderFoto,impact:renderImpact,challenge:renderChallenge,pet:renderPet}[S.tab]||renderDay)();{const t=tipHtml(S.tab),el=document.getElementById('main');if(t){const H=el.innerHTML,e=H.indexOf('<section class="hres"')===0?H.indexOf('</section>')+10:0;el.innerHTML=H.slice(0,e)+t+H.slice(e)}if(S.tab==='health'||S.tab==='set')el.innerHTML=jaSw()+el.innerHTML;if(pastOn()&&['meals','train'].includes(S.tab)&&!S.lite){const H=el.innerHTML,e=H.indexOf('<section class="hres"')===0?H.indexOf('</section>')+10:0;el.innerHTML=H.slice(0,e)+pastHtml()+H.slice(e)}}if(DEMO)document.getElementById('main').insertAdjacentHTML('afterbegin','<div class="note demo">'+(DEMO_N?`<details class="demochk" data-fold="demochk"${OPEN_F.has('demochk')?' open':''}><summary><b>Scenariusz: ${SCEN[DEMO_N].t}</b></summary><p class="small">Sprawdź: ${SCEN[DEMO_N].chk} Nic się nie zapisuje.</p></details>`:'<span><b>Tryb pokazowy</b>, nic się nie zapisuje</span>')+'<button class="btn ghost small" data-demoexit="1">Wyjdź</button></div>');if(S.focus){const mt=skupMain(S.tab);if(mt)SKUP.fold(document.getElementById('main'),mt,'skupmore-'+S.tab,OPEN_F.has('skupmore-'+S.tab),'Więcej na tym ekranie')}if(typeof WPISY!=='undefined')WPISY.mount(document.getElementById('main'),{done:id=>{save();renderKeep((id&&document.getElementById(id))||document.activeElement);liteAfter()},say:t=>{const sr=document.getElementById('sr');if(sr)sr.textContent=t}});tileLabels(document.getElementById('main'));tileLabels(document.getElementById('sheet'));{const mn=document.getElementById('main');if(mn&&typeof mn.insertAdjacentHTML==='function'){const g=skrotyHtml(mn.textContent);if(g)mn.insertAdjacentHTML('beforeend',g)}}{const tw=document.getElementById('tour');if(tw){tw.innerHTML=TOUR?tourHtml():'';if(tw.classList&&tw.classList.toggle)tw.classList.toggle('on',!!TOUR);if(TOUR)tourPlace()}}celMount();fotoMount();if(FSH&&FSH_FOC&&typeof document!=='undefined'&&document.querySelector){const b=document.querySelector('#sheet '+FSH_FOC);FSH_FOC='';if(b&&b.focus)b.focus()}PET.flush();navSync()}
 // Komunikat: czas z długości tekstu, 3-12 s, wydłużany albo wyłączany w Ustawieniach (WCAG 2.2.1); zawsze z zamknięciem.
 // Drugi argument: liczba (najkrótszy czas w ms) albo {act,arg,label} (przycisk przejścia), {focus} (pole do pokazania)
 function toastMs(t){const m={std:1,long:2,stay:0}[S.toastLen];return (m==null?1:m)*Math.min(12000,Math.max(3000,1500+String(t).length*60))}
@@ -3787,8 +3885,9 @@ function toast(t,o){const el=document.getElementById('toast'),a=o&&typeof o==='o
   el.classList.add('show');if(document.body&&document.body.classList)document.body.classList.add('tpad');clearTimeout(toast._t);const ms=toastMs(t);if(ms)toast._t=setTimeout(()=>el.classList.remove('show'),Math.max(ms,typeof o==='number'?o:0,(a&&a.ms)||0));
   if(o&&o.focus){const f=document.getElementById(o.focus);if(f&&f.scrollIntoView)f.scrollIntoView({behavior:'smooth',block:'center'});if(f&&f.focus)f.focus({preventScroll:true})}}
 // Cofanie: każde usunięcie danych jednym dotknięciem zapisuje stan sprzed zmiany i pokazuje „Cofnij”
-let UNDO=null;
-function undoable(msg){UNDO=JSON.stringify(S);toast(msg,{act:'undo',arg:'1',label:'Cofnij',ms:8000})}
+let UNDO=null,UNDO_FOTO=null; // UNDO_FOTO: zdjęcia dodane przy wczytaniu kopii (obietnica), „Cofnij” je usuwa
+// przed: stan sprzed zmiany, gdy zmiana już się odbyła
+function undoable(msg,przed){UNDO=przed||JSON.stringify(S);UNDO_FOTO=null;toast(msg,{act:'undo',arg:'1',label:'Cofnij',ms:8000})}
 function setPath(p,v){const a=p.split('.');let o=S;for(let i=0;i<a.length-1;i++)o=o[a[i]];o[a[a.length-1]]=v}
 
 // ---------- Zdarzenia ----------
@@ -3810,7 +3909,7 @@ function navSync(){if(typeof history==='undefined'||!history.pushState)return;if
 // Skrót z ikony (#dodaj-…) dokłada własny wpis bez oznaczenia: dostaje kolejny poziom, żeby navSync zdjął wszystkie naraz
 function navHash(){if(!history.state&&NAV_N&&/^#(dodaj|import)/.test(location.hash)){NAV_N++;history.replaceState({miaraNav:NAV_N,miaraSheet:0},'');return true}return false}
 function navUp(){if(SHEET){SHEET=false;render();addFocus()}else if(DOP)dopClose();else if(TODAY)todayClose();else if(FSH)fshClose();else if(CAL)calClose();else if(MEDIT)medClose();
-  else if(S.tab==='cel')celBack();
+  else if(S.tab==='cel')celBack();else if(S.tab==='foto')fotoBack();
   else if(S.tab==='nogi'&&NOGI_UI){NOGI_UI='';render();window.scrollTo(0,0);dopFocus('#nogi_h')}
   else{if(S.tab==='sos'){sosEnd=0;clearInterval(sosT)}if(S.tab==='intro')S.wel=null;S.tab=S.tab==='recipe'?(S.recipeBack||'meals'):NAV_FROM;save();window.scrollTo(0,0);render();focusEl(document.querySelector('header h1'))}}
 if(typeof window!=='undefined'&&window.addEventListener)window.addEventListener('popstate',()=>{if(navHash())return;NAV_N=navAt();if(NAV_BUSY){NAV_BUSY=0;navSync();return}for(let i=0;i<4&&navAt()<navWant();i++)navUp();navSync()});
@@ -4019,7 +4118,7 @@ document.addEventListener('click',e=>{
   if(SHEET){SHEET=false;if(d.sheetclose){render();addFocus();return}}
   if(d.toastclose){toastHide();return}
   if(d.odswiez){if(typeof location!=='undefined'&&location.reload)location.reload();return}
-  if(d.undo){if(UNDO){const tab=S.tab;S=JSON.parse(UNDO);S.tab=tab;UNDO=null;save();render();toast('Przywrócono')}else toastHide();return}
+  if(d.undo){if(UNDO){const tab=S.tab;S=JSON.parse(UNDO);S.tab=tab;UNDO=null;if(UNDO_FOTO)UNDO_FOTO.then(r=>Promise.all(r.dodane.map(FOTO.baza.usun))).catch(()=>toast('Nie udało się usunąć dodanych zdjęć'));UNDO_FOTO=null;save();render();toast('Przywrócono')}else toastHide();return}
   // Przycisk, który reaguje: w oknie „Cofnij” dotknięcie cofa ostatni zapis, drugie dotknięcie w 700 ms po zapisie nic nie robi
   if(d.ab&&AB[d.ab]){const r=actOf(d.ab);if(r.tap==='skip')return;if(r.tap==='undo'){actUndo(d.ab,at);return}}
   if(d.preset||d.datasave)S.touched={kg:true,cm:true,age:true,goal:true};
@@ -4087,7 +4186,7 @@ document.addEventListener('click',e=>{
   else if(d.unlocklater){const t=new Date();t.setDate(t.getDate()+7);S.unlockAt=todayKey();S.unlockSnooze=keyOf(t)}
   else if(d.welnext||d.welskip){S.wel=d.welskip?WEL.length-1:Math.min(WEL.length-1,(S.wel|0)+1);save();render();dopFocus('#wh');return}
   else if(d.weldane){S.wel=null;save();render();dopFocus('#main h2');return}
-  else if(celClick(d,b))return;
+  else if(celClick(d,b)||fotoClick(d,b))return;
   else if(d.tourstart){tourStart(d.tourstart==='new'?tourUnseen():TOUR_ALL);return}
   else if(d.tournext){if(TOUR){TOUR.i=Math.min(TOUR.k.length-1,TOUR.i+1);render();dopFocus('#tbh')}return}
   else if(d.tourend){tourEnd();return}
@@ -4121,7 +4220,7 @@ else if(d.krokrep){kStart(S.krok.step);toast('Powtarzasz krok od tego tygodnia')
   else if(d.cyc){const k=todayKey();S.meas[k]=S.meas[k]||{};const pv=S.meas[k].cyc||'';S.meas[k].cyc=pv===d.cyc?'':d.cyc;petHealth('cyc',S.meas[k].cyc,pv)}
   else if(d.bkexp){bkExport().then(()=>dopFocus('[data-bkexp]'));return}
   else if(d.bkpaste){const o=bkParse(document.getElementById('bk_text').value.trim());if(!o){BK_PENDING=null;toast('To nie jest kopia tej aplikacji');return}BK_PENDING=o}
-  else if(d.bkapply){if(!BK_PENDING)return;if(BK_PENDING.noHealth)BK_NH_KEEP.forEach(k=>{if(!(k in BK_PENDING.data))return;const v=clone(BK_PENDING.data[k]);S[k]=v&&typeof v==='object'&&!Array.isArray(v)?merge(clone(DEF[k]||{}),v):v});else S=muscleFix(BK_PENDING.data,merge(clone(DEF),fixTouched(BK_PENDING.data)));S=syFix(viewFix(BK_PENDING.data,petNameFix(BK_PENDING.data,S)));S.onb=true;S.tab='set';BK_PENDING=null;const mm=muscleSync();undoable('Wczytano kopię'+(mm?'. '+mm:''))}
+  else if(d.bkapply){if(!BK_PENDING)return;const przed=JSON.stringify(S);if(BK_PENDING.noHealth)BK_NH_KEEP.forEach(k=>{if(!(k in BK_PENDING.data))return;const v=clone(BK_PENDING.data[k]);S[k]=v&&typeof v==='object'&&!Array.isArray(v)?merge(clone(DEF[k]||{}),v):v});else S=muscleFix(BK_PENDING.data,merge(clone(DEF),fixTouched(BK_PENDING.data)));S=syFix(viewFix(BK_PENDING.data,petNameFix(BK_PENDING.data,S)));S.onb=true;S.tab='set';const zf=BK_PENDING.noHealth||DEMO?null:BK_PENDING.zdjecia;BK_PENDING=null;const mm=muscleSync(),kop='Wczytano kopię'+(mm?'. '+mm:'');undoable(kop,przed);if(Array.isArray(zf)&&zf.length){const f=UNDO_FOTO=FOTO.zKopii(zf);f.then(({n})=>{if(n<zf.length&&UNDO_FOTO===f)toast(`${kop}. Wczytano ${n} z ${zf.length} zdjęć`,{act:'undo',arg:'1',label:'Cofnij',ms:8000})})}}
   else if(d.bkcancel){BK_PENDING=null}
   else if(d.chmode){S.chMode=d.chmode}
   else if(d.wi){const [a,b]=d.wi.split(':');S.wi=S.wi||{snack:0,steps:0,train:0};S.wi[a]=+b}

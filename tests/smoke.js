@@ -33,6 +33,8 @@ const nogiPath = path.join(root, 'nogi.js');
 if (fs.existsSync(nogiPath)) vm.runInContext(fs.readFileSync(nogiPath, 'utf8'), sandbox);
 const celPath = path.join(root, 'cel.js');
 if (fs.existsSync(celPath)) vm.runInContext(fs.readFileSync(celPath, 'utf8'), sandbox);
+const fotoPath = path.join(root, 'foto.js');
+if (fs.existsSync(fotoPath)) vm.runInContext(fs.readFileSync(fotoPath, 'utf8'), sandbox);
 const skPath = path.join(root, 'skupienie.js');
 if (fs.existsSync(skPath)) vm.runInContext(fs.readFileSync(skPath, 'utf8'), sandbox);
 const wpPath = path.join(root, 'wpisy.js');
@@ -188,10 +190,11 @@ tryc('odznaka świętowana raz (petSeen)', () => {
 });
 tryc('wprowadzenie: 1 ekran danych, Zaczynam, bez kropek postępu i bez wyboru zwierzaka', () => { const a = view('intro', { introStep: 0, wel: null }); return a.includes('Twoje dane') && !a.includes('data-intronext') && a.includes('>Zaczynam<') && !a.includes('Krok 1 z') && !a.includes('data-petkind'); });
 const swSrc = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
-check('sw.js: pet.js, silownia.js i krój pisma w pamięci podręcznej, CACHE miara-v27 (cel sylwetki)', swSrc.includes("'./pet.js'") && swSrc.includes("'./silownia.js'") && swSrc.includes("'./nogi.js'") && swSrc.includes("'./cel.js'") && swSrc.includes("'miara-v27'") && swSrc.includes("'./fonts/fraunces-latin-ext-600-normal.woff2'"));
+check('sw.js: pet.js, silownia.js i krój pisma w pamięci podręcznej, CACHE miara-v28 (zdjęcie na stojąco)', swSrc.includes("'./pet.js'") && swSrc.includes("'./silownia.js'") && swSrc.includes("'./nogi.js'") && swSrc.includes("'./cel.js'") && swSrc.includes("'./foto.js'") && swSrc.includes("'miara-v28'") && swSrc.includes("'./fonts/fraunces-latin-ext-600-normal.woff2'"));
 check('sw.js: model 3D nie jest pobierany z góry', !/cialo/.test(swSrc));
 check('sw.js: bez sieci strona główna zastępuje tylko stronę, nie skrypt', /req\.mode === 'navigate'/.test(swSrc));
 check('index.html: cel.js przed app.js, model 3D tylko na żądanie', /"cel\.js[\s\S]*src="app\.js/.test(html) && !/cialo/.test(html));
+check('index.html: foto.js przed app.js', /"foto\.js[\s\S]*src="app\.js/.test(html));
 check('index.html: nogi.js przed app.js', /nogi\.js[\s\S]*src="app\.js/.test(html));
 check('index.html: pet.js i silownia.js przed app.js', /pet\.js[\s\S]*app\.js/.test(html) && /silownia\.js[\s\S]*app\.js/.test(html));
 
@@ -663,7 +666,7 @@ tryc('12 tygodni: bez prognoz wyników badań i samopoczucia', () => { const h =
 tryc('profil: kopia bez danych zdrowotnych usuwa profil', () => { Object.assign(T.S(), PROF(['hashi'], 'yaz')); const d = JSON.parse(T.bkBuild(true)).data; return !d.prof; });
 // Kopia bez danych o zdrowiu: lista tego, co zostaje
 const NH_KEEP = ['trPlan', 'trHide', 'toastLen', 'tips', 'discreet', 'pet', 'prices', 'ord', 'shopDay', 'stores', 'promos', 'lite', 'unlock', 'unlockAt', 'unlockSnooze', 'pmLeft', 'vibr', 'petNames', 'focus', 'still', 'sez'];
-const NH_DROP = ['gym', 'kg', 'cm', 'age', 'sex', 'goal', 'touched', 'goalWay', 'goalRule', 'waistGoal', 'ciaza', 'loc', 'muscle', 'muscleAuto', 'muscleAutoLast', 'bmiCut', 'korekta', 'tab', 'f', 'tr', 'days', 'hab', 'urges', 'meas', 'labs', 'labSel', 'onb', 'introStep', 'reviews', 'body', 'once', 'prof', 'cardsOk', 'pain', 'consent', 'kopia', 'visit', 'petSeen', 'petCeleb', 'krok', 'wizyta', 'sygSeen', 'wizList', 'suppTake', 'guide', 'legs', 'lip', 'mode', 'maintRef', 'maintSince', 'knee', 'wi', 'chMode', 'bkNoHealth', 'lastBackup', 'sosStep', 'sosTrig', 'ifthen', 'swaps', 'cel', 'modeKeep', 'mob', 'plan', 'insole', 'tmpPlan', 'gut', 'frame'];
+const NH_DROP = ['fotoKopia', 'gym', 'kg', 'cm', 'age', 'sex', 'goal', 'touched', 'goalWay', 'goalRule', 'waistGoal', 'ciaza', 'loc', 'muscle', 'muscleAuto', 'muscleAutoLast', 'bmiCut', 'korekta', 'tab', 'f', 'tr', 'days', 'hab', 'urges', 'meas', 'labs', 'labSel', 'onb', 'introStep', 'reviews', 'body', 'once', 'prof', 'cardsOk', 'pain', 'consent', 'kopia', 'visit', 'petSeen', 'petCeleb', 'krok', 'wizyta', 'sygSeen', 'wizList', 'suppTake', 'guide', 'legs', 'lip', 'mode', 'maintRef', 'maintSince', 'knee', 'wi', 'chMode', 'bkNoHealth', 'lastBackup', 'sosStep', 'sosTrig', 'ifthen', 'swaps', 'cel', 'modeKeep', 'mob', 'plan', 'insole', 'tmpPlan', 'gut', 'frame'];
 tryc('kopia bez zdrowia: każde pole stanu ma przypisanie (zostaje albo pomijane)', () => { const bad = Object.keys(T.DEF()).filter((k) => NH_KEEP.includes(k) === NH_DROP.includes(k)); if (bad.length) throw new Error('bez przypisania albo w obu: ' + bad.join(', ')); return JSON.stringify(T.nhKeep()) === JSON.stringify(NH_KEEP); });
 tryc('kopia bez zdrowia: tylko ustawienia i ceny, bez wagi, pomiarów, posiłków, kolana i odpowiedzi', () => {
   view('day', BASE({ kg: '90', age: '50', sex: 'M', muscle: true, bmiCut: 'nhs', meas: { [dk(0)]: { w: '90', steps: '8000', waist: '100' } }, days: { [dk(0)]: ML(1, 500, 30) }, krok: { step: 1, since: dk(3), ans: { why: 'zmeczenie' } }, knee: { start: dk(3), sessions: [{ d: dk(1), pain: 4 }], morning: {}, days: [2], tmpPain: null, tmpCramp: null } }));
@@ -4952,6 +4955,17 @@ tryc('ekran celu: Sylwetka z trzema wyborami, w przyroście masy bez nich', () =
 tryc('ekran celu: choroby z profilu tą samą treścią co w Zdrowiu, tylko w etapie Zdrowie', () => { const o = { prof: { cond: { io: true }, pill: '' } }; return celW(o).includes('Twoje schorzenia') && celW(o).includes('Insulinooporność: odwracalne.') && !celW(o, [{ cele: 'po' }]).includes('Twoje schorzenia'); });
 tryc('ekran celu: nieznany wybór nie psuje ekranu, a ekran niczego nie zapisuje', () => { celW(); const a = js(T.S()); click({ cele: 'po' }); click({ celpo: 'constructor' }); const h = mainHtml(); click({ cele: 'sy' }); click({ celtryb: 'o' }); return js(T.S()) === a && h.includes('Wyprost na co dzień'); });
 tryc('ekran celu: Wróć prowadzi do Ustawień, a następne wejście zaczyna od propozycji', () => { celW({}, [{ cele: 'po' }]); click({ celback: '1' }); const s = T.S().tab; click({ celopen: '1' }); return s === 'set' && mainHtml().includes('Proponowane teraz.'); });
+// Zdjęcie na stojąco: miary z punktów (foto.js) i ekran. Baza zdjęć i rysowanie: tests/przegladarka/zdjecie.spec.js
+const FO = () => vm.runInContext('FOTO', sandbox), bokP = { top: [200, 0], ucho: [150, 100], kark: [250, 200], bark: [200, 220], dol: [210, 840] }, przP = { top: [200, 0], b1: [120, 200], b2: [280, 215], k1: [190, 600], k2: [215, 600], dol: [200, 840] };
+const fw = (o) => view('foto', CS(o));
+tryc('zdjęcie: miary z punktów, skala ze wzrostu', () => { const b = FO().miary('bok', bokP, 168), p = FO().miary('przod', przP, 168); return js(b.map((x) => [x.n, x.j, x.v, x.prog])) === js([['Głowa przed barkiem', 'cm', 10, 2], ['Kąt głowy', '°', 45, 5]]) && js(p.map((x) => [x.n, x.j, x.v, x.prog])) === js([['Różnica wysokości barków', 'cm', 3, 2], ['Przerwa między kolanami', 'cm', 5, 2]]); });
+tryc('zdjęcie: różnica poniżej 2 cm albo 5° to możliwy błąd zdjęcia, od progu kierunek bez oceny', () => { const z = (w, i, a, b) => FO().zdanie(w, i, a, b); return z('bok', 0, 10, 8.1) === 'Różnica 1,9 cm może być błędem zdjęcia.' && z('bok', 0, 10, 8) === 'Głowa jest mniej wysunięta do przodu. Różnica: 2 cm.' && z('bok', 1, 50, 54.9) === 'Różnica 4,9° może być błędem zdjęcia.' && z('bok', 1, 50, 45) === 'Głowa jest bardziej wysunięta. Różnica: 5°.' && z('przod', 1, 5, 4) === 'Różnica 1 cm może być błędem zdjęcia. Zmierz przerwę miarką.'; });
+tryc('zdjęcie: punkty startowe mieszczą się na zdjęciu o każdych proporcjach', () => [[720, 1040], [585, 1040], [1040, 585]].every(([w, h]) => ['bok', 'przod'].every((v) => { const p = FO().start(v, w, h); return FO().PKT[v].every(([k]) => p[k][0] >= 0 && p[k][0] <= w && p[k][1] >= 0 && p[k][1] <= h); })));
+tryc('zdjęcie: wejście pod „Cel sylwetki” w Ustawieniach', () => { const h = view('set', CS()); return h.indexOf('id="fotorow"') > h.indexOf('id="celrow"'); });
+tryc('zdjęcie: brak własnego wzrostu albo wieku i wiek poniżej 18 lat bez wyboru pliku', () => { const a = fw({ touched: { kg: true, age: true } }), b = fw({ touched: { cm: true } }), c = fw({ age: '17' }); return a.includes('data-nav="set#f_cm"') && b.includes('data-nav="set#f_age"') && c.includes('od 18 lat') && ![a, b, c].some((h) => h.includes('foto_plik')); });
+tryc('zdjęcie: głowa za barkiem ma inny znak niż przed barkiem, także w odbiciu', () => { const m = (x, od) => FO().miary('bok', { ...bokP, ucho: [200 - 50 * od, 100], kark: [200 + 50 * od, 200], bark: [200 + x * od, 220] }, 168)[0].v; const p = m(0, 1), t2 = m(-90, 1); return p > 0 && t2 < 0 && m(0, -1) === p && m(-90, -1) === t2 && FO().jed(t2, 'cm').endsWith(' cm za barkiem') && FO().zdanie('bok', 0, p, t2).startsWith('Głowa jest mniej wysunięta do przodu.'); });
+tryc('zdjęcie: bez rozpoznań i nazw wad w tekstach', () => { const t = JSON.stringify([FO().PKT, FO().JAK]) + fs.readFileSync(fotoPath, 'utf8') + fw(); return !/szpotaw|koślaw|kifoz|lordoz|skolioz|garb|wdowi/i.test(t); });
+tryc('zdjęcie: zdjęcia tylko do pliku kopii i tylko po zaznaczeniu, domyślnie nie', () => T.DEF().fotoKopia === false && !/zdjecia/.test(code.slice(code.indexOf('async function kopiaSend'), code.indexOf('function kopiaAuto'))));
 require('./cialo.js')(check);
 chain.then(() => {
   console.log(`WYNIK: ${ok} OK, ${bad} BLAD`);

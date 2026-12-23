@@ -159,6 +159,7 @@ Dla osób, które nie chcą wpisywać danych kilka razy dziennie:
 | `zdarzenia.js` | „Co się wydarzyło” i jeden cel aktywny z mapą wpływów: czyste funkcje bez DOM, testowane w `tests/smoke.js` |
 | `pet.js` | zwierzak: stan, rysunek SVG, reakcje, ekran postępu, tryb pokazowy |
 | `cel.js` | „Cel sylwetki”: etap, powód, próg talii, plan i docelowe obwody z profilu i pomiarów; czyste funkcje bez DOM, testowane w `tests/smoke.js` |
+| `foto.js` | „Zdjęcie na stojąco”: miary z punktów na zdjęciu, rysowanie i osobna baza zdjęć w telefonie (IndexedDB); zdjęcia nie trafiają na serwer |
 | `cialo.js`, `cialo-siatka.js` | kształt sylwetki 3D dopasowany do obwodów i jego siatka (MakeHuman, licencja CC0), testowane w `tests/cialo.js` |
 | `cialo-rys.js`, `cialo-scena.js` | rysowanie sylwetki w WebGL i przejście „teraz” → „cel”; ładowane dopiero po otwarciu ekranu |
 | `sw.js`, `sw-register.js` | działanie offline; rejestracja tylko na HTTPS lub localhost |
