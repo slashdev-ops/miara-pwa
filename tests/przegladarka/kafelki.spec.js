@@ -123,7 +123,7 @@ for (const scheme of ['light', 'dark']) {
   test(`jeden wzór zaznaczenia (${scheme}): wybrany ma wypełnienie --sel, napis --on-sel i ✓ na każdym ekranie`, async ({ page }) => {
     const errors = await open(page, '#demo-start', 390, scheme);
     const bad = [];
-    for (const v of ['day', 'meals', 'train', 'health', 'set', 'pet', 'intro', 'review', 'sos', 'mob', 'knee']) {
+    for (const v of ['day', 'meals', 'train', 'health', 'set', 'pet', 'intro', 'review', 'sos', 'mob', 'knee', 'nogi']) {
       await page.evaluate((t) => { S.tab = t; render(); document.querySelectorAll('details.fold').forEach((d) => { d.open = true; }); }, v);
       const found = await page.evaluate(() => {
         const cv = document.createElement('canvas').getContext('2d'), root = getComputedStyle(document.documentElement);

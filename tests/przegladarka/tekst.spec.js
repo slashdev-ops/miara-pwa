@@ -5,7 +5,7 @@
 // Dłuższe wyjaśnienia i źródła są w zwiniętym „Dlaczego?”: zamknięte na starcie, po otwarciu tekst widać.
 const { test, expect } = require('@playwright/test');
 
-const VIEWS = ['meals', 'train', 'day', 'health', 'set', 'sos', 'labs', 'review', 'knee', 'impact', 'challenge', 'pet', 'krok', 'mob'];
+const VIEWS = ['meals', 'train', 'day', 'health', 'set', 'sos', 'labs', 'review', 'knee', 'impact', 'challenge', 'pet', 'krok', 'mob', 'nogi'];
 const LIMIT = 520; // żadna zakładka nie wraca powyżej ok. 500 słów (wcześniej Posiłki 857, Ustawienia 819)
 const LIMIT_TAB = { set: 460, meals: 440 }; // zakładki z zadania 7: próg z pomiaru po zmianie z zapasem ok. 35 słów
 

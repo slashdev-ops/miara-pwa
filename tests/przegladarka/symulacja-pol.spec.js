@@ -7,7 +7,7 @@ const fs = require('fs'), path = require('path');
 const SCREENS = [
   ['day', {}], ['day-prosty', { lite: true, tab: 'day' }], ['day-wpis', { once: true, tab: 'day' }],
   ['meals', {}], ['train', {}], ['health', {}], ['set', {}], ['labs', {}], ['visit', {}], ['sos', {}], ['review', {}], ['krok', {}],
-  ['knee', {}], ['mob', {}], ['impact', {}], ['challenge', {}], ['pet', {}], ['help', {}],
+  ['knee', {}], ['mob', {}], ['nogi', {}], ['impact', {}], ['challenge', {}], ['pet', {}], ['help', {}],
 ];
 const CTRL = '#main input:not([type=hidden]), #main select, #main textarea, #main [role=slider], #main .seg button, #main .chip, #sheet input:not([type=hidden]), #sheet select, #sheet textarea, #sheet .seg button, #sheet .chip';
 

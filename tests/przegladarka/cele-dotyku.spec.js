@@ -1,7 +1,7 @@
 // Cel dotyku co najmniej 44 × 44 px (WCAG 2.5.5, AAA) dla każdego przycisku, linku, pola, wyboru i nagłówka zwijanej sekcji
 // na wszystkich ekranach. Wyjątek ze standardu: link w środku zdania (inline). Pole wyboru w etykiecie: liczy się etykieta.
 const { test, expect } = require('@playwright/test');
-const TABS = ['day', 'meals', 'train', 'health', 'set', 'labs', 'sos', 'review', 'krok', 'knee', 'mob', 'impact', 'pet', 'help', 'visit'];
+const TABS = ['day', 'meals', 'train', 'health', 'set', 'labs', 'sos', 'review', 'krok', 'knee', 'mob', 'nogi', 'impact', 'pet', 'help', 'visit'];
 
 test('cele dotyku 44 × 44 px na wszystkich ekranach (poza linkami w zdaniu)', async ({ page }) => {
   test.setTimeout(120000);
