@@ -1,6 +1,7 @@
 // Kafelki wyboru zamiast pigułek (20.11.2026): .chips i .seg to siatka równych kolumn, kafelek 12 px, min. 48 px,
 // wybrany we wzorze (30.11.2026: wypełnienie --sel, napis --on-sel, ✓, pogrubienie); przełączenie nie zmienia rozmiaru kafelka.
 const { test, expect } = require('@playwright/test');
+const { celGotowy } = require('./pomocnicze');
 
 // Test sam ustawia szerokość i schemat kolorów, więc wystarczy jedna przeglądarka-projekt na silnik
 test.beforeEach(({}, info) => { test.skip(!/-jasny$/.test(info.project.name), 'szerokość i schemat ustawia sam test'); });
@@ -123,8 +124,9 @@ for (const scheme of ['light', 'dark']) {
   test(`jeden wzór zaznaczenia (${scheme}): wybrany ma wypełnienie --sel, napis --on-sel i ✓ na każdym ekranie`, async ({ page }) => {
     const errors = await open(page, '#demo-start', 390, scheme);
     const bad = [];
-    for (const v of ['day', 'meals', 'train', 'health', 'set', 'pet', 'intro', 'review', 'sos', 'mob', 'knee', 'nogi']) {
+    for (const v of ['day', 'meals', 'train', 'health', 'set', 'pet', 'intro', 'review', 'sos', 'mob', 'knee', 'nogi', 'cel']) {
       await page.evaluate((t) => { S.tab = t; render(); document.querySelectorAll('details.fold').forEach((d) => { d.open = true; }); }, v);
+      await celGotowy(page);
       const found = await page.evaluate(() => {
         const cv = document.createElement('canvas').getContext('2d'), root = getComputedStyle(document.documentElement);
         const norm = (c) => { cv.fillStyle = '#000'; cv.fillStyle = c.trim(); return cv.fillStyle.toLowerCase(); };

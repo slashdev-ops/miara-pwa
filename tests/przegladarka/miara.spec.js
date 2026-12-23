@@ -1,6 +1,7 @@
 // Miara w prawdziwej przeglądarce: błędy strony i CSP, szerokość ekranu, kontrast z wyliczonych kolorów (WCAG 1.4.3, 1.4.11),
 // zaznaczanie wartości w polu, kopia bez danych o zdrowiu, praca bez sieci. Uruchomienie: npm test (w tym katalogu).
 const { test, expect } = require('@playwright/test');
+const { celGotowy } = require('./pomocnicze');
 const fs = require('node:fs');
 const path = require('node:path');
 
@@ -9,8 +10,8 @@ const vercel = JSON.parse(fs.readFileSync(path.join(root, 'vercel.json'), 'utf8'
 const CSP = vercel.headers.flatMap((h) => h.headers).find((h) => h.key === 'Content-Security-Policy').value
   // upgrade-insecure-requests pominięte: WebKit przenosi wtedy lokalne http://127.0.0.1 na https; produkcja działa na https
   .split(';').map((d) => d.trim()).filter((d) => d && d !== 'upgrade-insecure-requests').join('; ');
-const VIEWS = ['meals', 'train', 'day', 'health', 'set', 'sos', 'labs', 'review', 'knee', 'impact', 'challenge', 'pet', 'krok', 'mob', 'nogi'];
-const MAIN = ['meals', 'train', 'day', 'health', 'set', 'pet', 'mob', 'nogi'];
+const VIEWS = ['meals', 'train', 'day', 'health', 'set', 'sos', 'labs', 'review', 'knee', 'impact', 'challenge', 'pet', 'krok', 'mob', 'nogi', 'cel'];
+const MAIN = ['meals', 'train', 'day', 'health', 'set', 'pet', 'mob', 'nogi', 'cel'];
 
 // Nagłówek CSP jak na Vercelu; błędy strony, konsoli i naruszenia CSP zbierane do sprawdzenia na końcu testu
 async function open(page, hash = '#demo-pokaz') {
@@ -27,7 +28,7 @@ async function open(page, hash = '#demo-pokaz') {
   await page.evaluate(() => { OPEN_F.add('pomiary'); OPEN_F.add('dzien'); }); // T2b: Pomiary dnia i „Więcej na dziś” osoby wracającej otwarte, test sprawdza funkcje w środku
   return errors;
 }
-const show = (page, tab) => page.evaluate((t) => { S.tab = t; render(); window.scrollTo(0, 0); }, tab);
+const show = async (page, tab) => { await page.evaluate((t) => { S.tab = t; render(); window.scrollTo(0, 0); }, tab); await celGotowy(page); };
 
 // Kontrast liczony w stronie: kolor przez canvas (obsługuje rgb, color(srgb …), color-mix), tło z najbliższego
 // nieprzezroczystego przodka; element z gradientem, obrazem albo półprzezroczystością po drodze jest pomijany.

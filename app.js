@@ -407,7 +407,12 @@ const PLAN={1:['s1','o1','k1','p2'],2:['s2','o6','k4','p1'],3:['s3','o16','k2','
 const SLOT_T={sniadanie:'Śniadanie',obiad:'Obiad',kolacja:'Kolacja',przekaska:'Przekąska'};
 function slotNow(){const h=new Date().getHours();return h<11?'sniadanie':h<18?'obiad':'kolacja'}
 const lowBmi=()=>{const w=num(S.kg),h=num(S.cm)/100;return w>0&&h>0&&w/(h*h)<18.5};
-function targetKcal(){const R=rmr(),M=measuredTdee(),f=S.mode==='utrzymanie'||(S.mode==='redukcja'&&lowBmi())?1:S.mode==='masa'?1.1:0.8;if(M)return Math.max(R,M.tdee*f);return Math.max(R,(R*1.3+trainNet())*f)}
+// Ciąża albo pierwsze miesiące po porodzie (Ustawienia): bez deficytu w każdym miejscu, które go liczy
+const ciaza=()=>S.sex==='K'&&!!S.ciaza;
+// Tryb do obliczeń i tekstów: w ciąży redukcja działa jak utrzymanie
+const trybEf=()=>S.mode==='redukcja'&&ciaza()?'utrzymanie':S.mode||'redukcja';
+const kcalF=()=>{const m=trybEf();return m==='utrzymanie'||(m==='redukcja'&&lowBmi())?1:m==='masa'?1.1:0.8};
+function targetKcal(){const R=rmr(),M=measuredTdee(),f=kcalF();if(M)return Math.max(R,M.tdee*f);return Math.max(R,(R*1.3+trainNet())*f)}
 // Klucz dnia i dni temu: dni kalendarza od dzisiejszego południa, nie co 24 h od teraz (przy zmianie czasu dzień się powtarzał albo znikał)
 function keyAgo(i){const d=new Date(Date.now());d.setHours(12,0,0,0);d.setDate(d.getDate()-i);return keyOf(d)}
 function lastKeys(n){const a=[];for(let i=0;i<n;i++)a.push(keyAgo(i));return a}
@@ -513,7 +518,7 @@ function zasHtml(id){const z=ZAS[id];if(!z||S.lite||pastOn())return '';
     +tipBox('zas_'+id,`<p class="small">Zasada z <i>Huangdi Neijing</i> (${z[2]}). Tekst klasyczny sprzed ok. 2000 lat, nie badanie; przekład roboczy.</p><p class="small">Źródło: ${srcA(z[3])}</p>`)}
 function measHtml(part){
   const k=todayKey(),m=S.meas[k]||(S.meas[k]={});
-  let h='<h2>Pomiary dnia</h2><p class="small muted">Waga rano, przed jedzeniem. Kroki i sen z zegarka.</p>'+wpCardHtml()+zasHtml('sen')+zasHtml('kroki')+'<p><button class="btn ghost small" data-imppaste="1">Wklej ze Skrótu</button></p>';const top=h;h=cycHtml(k)+'<details class="fold" data-fold="obwody"'+(OPEN_F.has('obwody')?' open':'')+'><summary>Obwody, co 2 tygodnie</summary><div class="panel">'+rwHtml('ms',['waist','hip','thigh','wrist','ankle'])+RW_TIP+'<p class="small muted" style="padding:0 16px">Nadgarstek i kostka: mierz najwęższe miejsce, wystarczy raz. Potrzebne do oceny potencjału mięśniowego.</p></div>'+trendSpark('waist','Talia','cm','ms_tw')+'</details><details class="fold" data-fold="bia"'+(OPEN_F.has('bia')?' open':'')+'><summary>Skład ciała (BIA), raz na 4 tygodnie</summary><div class="panel">'+rwHtml('ms',['fat','ffm','ecw','bmr'])+RW_TIP+'</div>'+trendSpark('ffm','FFM','kg','ms_tf')+'<p class="small muted" style="padding:0 16px">Pomiar BIA najlepiej rano, na czczo, po toalecie, bez treningu dzień wcześniej (wiedza ogólna). BMR z pomiaru BIA zastępuje wzór przez 90 dni, waga z pomiarów zastępuje wagę z ustawień.</p></details><details class="fold" data-fold="sprawnosc"'+(OPEN_F.has('sprawnosc')?' open':'')+'><summary>Sprawność, z zegarka</summary><div class="panel">'+rwHtml('ms',['vo2','hrRest','hrMax'])+RW_TIP+'</div><p class="small muted" style="padding:0 16px">VO2max wpisz z zegarka. Bez niego Miara oszacuje go z tętna spoczynkowego.</p></details>';
+  let h='<h2>Pomiary dnia</h2><p class="small muted">Waga rano, przed jedzeniem. Kroki i sen z zegarka.</p>'+wpCardHtml()+zasHtml('sen')+zasHtml('kroki')+'<p><button class="btn ghost small" data-imppaste="1">Wklej ze Skrótu</button></p>';const top=h;h=cycHtml(k)+'<details class="fold" data-fold="obwody"'+(OPEN_F.has('obwody')?' open':'')+'><summary>Obwody, co 2 tygodnie</summary><div class="panel">'+rwHtml('ms',['waist','hip','thigh','wrist','ankle'])+RW_TIP+'<p class="small muted" style="padding:0 var(--mb)">Nadgarstek i kostka: mierz najwęższe miejsce, wystarczy raz. Potrzebne do oceny potencjału mięśniowego.</p></div>'+trendSpark('waist','Talia','cm','ms_tw')+'</details><details class="fold" data-fold="bia"'+(OPEN_F.has('bia')?' open':'')+'><summary>Skład ciała (BIA), raz na 4 tygodnie</summary><div class="panel">'+rwHtml('ms',['fat','ffm','ecw','bmr'])+RW_TIP+'</div>'+trendSpark('ffm','FFM','kg','ms_tf')+'<p class="small muted" style="padding:0 var(--mb)">Pomiar BIA najlepiej rano, na czczo, po toalecie, bez treningu dzień wcześniej (wiedza ogólna). BMR z pomiaru BIA zastępuje wzór przez 90 dni, waga z pomiarów zastępuje wagę z ustawień.</p></details><details class="fold" data-fold="sprawnosc"'+(OPEN_F.has('sprawnosc')?' open':'')+'><summary>Sprawność, z zegarka</summary><div class="panel">'+rwHtml('ms',['vo2','hrRest','hrMax'])+RW_TIP+'</div><p class="small muted" style="padding:0 var(--mb)">VO2max wpisz z zegarka. Bez niego Miara oszacuje go z tętna spoczynkowego.</p></details>';
   // Trendy z pomiarów: wartości skopiowane „Jak wczoraj” (meas.cp) się nie liczą (także waga, choć karta jej nie kopiuje)
   const ks=lastKeys(28).reverse(),val=(x,key)=>{const m=S.meas[x]||{};if(measCp(m,key))return null;const v=num(m[key]);return v>0?v:null};
   const avg=a=>{const v=a.filter(x=>x!=null);return v.length?v.reduce((s,x)=>s+x,0)/v.length:null};
@@ -543,7 +548,7 @@ function planIds(){const sw=(S.swaps||{})[todayKey()]||{};return planFor(new Dat
 function shopAgg(){const agg={};for(const d of [0,1,2,3,4,5,6])planFor(d).forEach(id=>MEALS.find(m=>m.id===id).ing.forEach(([i,g])=>{const n=ingNow(i);agg[n]=(agg[n]||0)+g}));return agg}
 function shopKeys(){const agg=shopAgg();return Object.keys(ING).filter(i=>agg[i])}
 function shopLines(){const agg=shopAgg();return Object.keys(ING).filter(i=>agg[i]).map(i=>i==='jajko'?`Jajka: ${Math.ceil(agg[i]/60)} szt.`:`${ingName(i)}: ${Math.ceil(agg[i]/10)*10} g`)}
-function shopHtml(){const L=shopLines(),K=shopKeys();return `<details class="fold" id="zakupy" data-fold="zakupy"${OPEN_F.has('zakupy')?' open':''}><summary>${shopHead()} (${L.length} pozycji)</summary><div class="panel">`+L.map((l,i)=>{const [a,b]=l.split(': ');return `<div class="entry"><span class="txt">${a}${promoNote(K[i])}</span><span class="val">${b}</span></div>`}).join('')+'</div><p class="small muted" style="padding:0 16px">Ilości dla 7 dni planu, bez zamian i bez dodatkowych porcji węglowodanów po treningu. Przyprawy, sól i cytryna poza listą.</p><p style="padding:0 16px 12px"><button class="btn ghost" data-shop="1">Kopiuj listę</button></p>'+promoHtml()+'</details>'}
+function shopHtml(){const L=shopLines(),K=shopKeys();return `<details class="fold" id="zakupy" data-fold="zakupy"${OPEN_F.has('zakupy')?' open':''}><summary>${shopHead()} (${L.length} pozycji)</summary><div class="panel">`+L.map((l,i)=>{const [a,b]=l.split(': ');return `<div class="entry"><span class="txt">${a}${promoNote(K[i])}</span><span class="val">${b}</span></div>`}).join('')+'</div><p class="small muted" style="padding:0 var(--mb)">Ilości dla 7 dni planu, bez zamian i bez dodatkowych porcji węglowodanów po treningu. Przyprawy, sól i cytryna poza listą.</p><p style="padding:0 var(--mb) 12px"><button class="btn ghost" data-shop="1">Kopiuj listę</button></p>'+promoHtml()+'</details>'}
 // ---------- Zakupy z promocji (brief 18.11.2026): osoba sama ogląda gazetkę i wkleja fragment; Miara rozpoznaje go lokalnie, nic nie pobiera
 // z sieci i zapisuje tylko pozycje zatwierdzone przez osobę. Wklejony tekst nie trafia do stanu, kopii ani localStorage (tylko PROMO_PENDING). ----------
 let PROMO_PENDING=null,PR_ING=null;
@@ -658,7 +663,7 @@ function ordCalc(){const o=S.ord||{},dk=ordDish(),d=ORD[dk],q=num(ordQty()),per=
 function ordLabel(){const o=S.ord||{},dk=ordDish(),d=ORD[dk],q=ordQty(),ad=ORD_ADD.filter(([id])=>(o.add||{})[id]).map(x=>x[3]);
   return `${d.n}, ${ordWords(dk)?(o=>o[2]||o[1])(ordOpt(dk,q)):d.lab(q)}${dk==='sushi'&&o.alt?', nigiri':''}${ad.length?', z '+ad.join(', '):''}`}
 function orderHtml(){const o=S.ord||{},dk=ordDish(),d=ORD[dk],q=String(ordQty()),t=ordCalc();
-  return `<details class="fold" id="zamowione" data-fold="zamowione"${OPEN_F.has('zamowione')?' open':''}><summary>Zamówione jedzenie</summary><div style="padding:0 16px">`+tipH('h3','zamowione','Jak to liczymy','zamówione jedzenie',whyBody('zamowione'))+(o.dish?`<p class="small muted">Zapamiętane z ostatniego razu: ${esc(ordLabel())}.</p>`:'')+'<div class="panel" style="padding:12px 16px">'+seg(Object.entries(ORD).map(([k,v])=>[k,v.n]),dk,'orddish','scroll')
+  return `<details class="fold" id="zamowione" data-fold="zamowione"${OPEN_F.has('zamowione')?' open':''}><summary>Zamówione jedzenie</summary><div style="padding:0 var(--mb)">`+tipH('h3','zamowione','Jak to liczymy','zamówione jedzenie',whyBody('zamowione'))+(o.dish?`<p class="small muted">Zapamiętane z ostatniego razu: ${esc(ordLabel())}.</p>`:'')+'<div class="panel" style="padding:12px var(--mb)">'+seg(Object.entries(ORD).map(([k,v])=>[k,v.n]),dk,'orddish','scroll')
     +'<div class="chips">'+d.opts.map(x=>{const [v,l]=Array.isArray(x)?x:[String(x),d.lab(x)];return `<button class="chip${v===q?' inc':''}" data-ordn="${v}" aria-pressed="${v===q}">${l}</button>`}).join('')+'</div>'
     +(ordWords(dk)&&ordOpt(dk,q)[2]?`<p class="ordpor">${ordOpt(dk,q)[2]}</p>`:'')
     +(d.alt?`<div class="chips"><button class="chip${o.alt?' inc':''}" data-ordalt="1" aria-pressed="${!!o.alt}">${d.alt.lab}</button></div>`:'')
@@ -719,13 +724,13 @@ function planHtml(){
     const lab=`${SLOT_T[m.t]}${m.t==='kolacja'&&postTrain()?', po treningu':''}${id!==base[i]?', Twój wybór':ioP[i]!==orig[i]&&base[i]===ioP[i]?', dopasowane do IO':''}${rec&&rec.id===id?', polecane teraz':''}${dz}`;
     if(!S.focus)return `<div class="entry prow slim${ATE_FLASH===id?' ate':''}"><div class="pmain"><span class="small muted">${lab}</span><button class="linkbtn pname" data-recipe="${id}">${m.n}</button><span class="pk"><b>${fmt(x.k)}</b> kcal</span></div>${eatBtn(id,'Zjem','','')}${eatLine(id)}</div>`;
     return `<div class="entry prow${ATE_FLASH===id?' ate':''}"><div class="ptop"><span class="small muted">${lab}</span></div><div class="prow2"><button class="linkbtn pname" data-recipe="${id}">${m.n}</button><span class="pk"><b>${fmt(x.k)}</b> kcal</span>${sezLine(m)}</div><button class="dopbtn" data-dop="${esc(id)}"><span class="sr">Dopasuj makro dania: ${esc(m.n)}. </span>${macChips(x)}${(S.seenNew||{}).dop?'':'<span class="nowe" aria-hidden="true">NOWE</span>'}</button><div class="pbot">${done?'<span class="pz" aria-hidden="true"></span>':`<button class="btn ghost pz" data-swap="${i}">Zmień</button>`}${eatBtn(id,'Zjem','',done?'':sub)}</div>${eatLine(id)}</div>`});
-  const tot=`<p class="small muted" style="padding:0 16px 12px">Plan dnia: ${fmt(tk)} kcal, ${fmt(tp)} g białka i ${tfNA?'co najmniej ':''}${fmt(tf)} g błonnika (EFSA: 25 g dziennie) przy celu ${fmt(targetKcal())} kcal${tgtApx()?' ('+tgtApx()+')':''}.${room>=50?` Zostaje ok. ${fmt(room)} kcal na dodatek albo większą porcję.`:''}</p>`;
+  const tot=`<p class="small muted" style="padding:0 var(--mb) 12px">Plan dnia: ${fmt(tk)} kcal, ${fmt(tp)} g białka i ${tfNA?'co najmniej ':''}${fmt(tf)} g błonnika (EFSA: 25 g dziennie) przy celu ${fmt(targetKcal())} kcal${tgtApx()?' ('+tgtApx()+')':''}.${room>=50?` Zostaje ok. ${fmt(room)} kcal na dodatek albo większą porcję.`:''}</p>`;
   if(!S.focus)return h+rows.join('')+'</div>'+fold('plandzien','Plan dnia: liczby',note+(sezOn()?`<p class="small muted">Plan na ${['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'][new Date().getMonth()]}: dania z produktów w sezonie i z każdego marketu. Poza sezonem owoce mrożone i pomidory z puszki.</p>${sezPlan(ids)}`+srcHtml('kowr'):'')+zasHtml('posilki')+tot)+sos;
   // Skupienie: na wierzchu jedno danie: zapisane przed chwilą (zostaje w oknie „Cofnij”), polecane teraz albo pierwsze niezjedzone; reszta i podsumowanie dnia zwinięte
   const g=wpGrace(),fresh=id=>{const a=ACTS['meal:'+id];return !!a&&!a.end&&(!a.live||a.live())&&Date.now()-a.at<g};
   let top=ids.findIndex(fresh);if(top<0&&rec)top=ids.indexOf(rec.id);if(top<0)top=ids.findIndex(id=>!logged.has(id));
   const rest=ids.map((_,i)=>i).filter(i=>i!==top);
-  return h+(top>=0?rows[top]:'<p style="padding:12px 16px;margin:0">Wszystkie posiłki z planu są zapisane.</p>')+'</div>'+`<details class="fold" data-fold="skupplan"${OPEN_F.has('skupplan')?' open':''}><summary>${top>=0?'Reszta planu dnia':'Cały plan dnia'} (${rest.length})</summary><div class="panel">`+rest.map(i=>rows[i]).join('')+tot+'</div></details>';
+  return h+(top>=0?rows[top]:'<p style="padding:12px var(--mb);margin:0">Wszystkie posiłki z planu są zapisane.</p>')+'</div>'+`<details class="fold" data-fold="skupplan"${OPEN_F.has('skupplan')?' open':''}><summary>${top>=0?'Reszta planu dnia':'Cały plan dnia'} (${rest.length})</summary><div class="panel">`+rest.map(i=>rows[i]).join('')+tot+'</div></details>';
 }
 
 // ---------- Wpływ wyborów i ochota na przekąskę ----------
@@ -750,6 +755,7 @@ function eatenToday(){return day().filter(e=>e.kind==='m').reduce((a,e)=>a+e.k,0
 function walkPerMin(){return (3.5-1)*baseH()/60}
 function balanceFor(k){const e=S.days[k]||[],ms=e.filter(x=>x.kind==='m');if(!ms.length)return null;const net=e.filter(x=>x.kind==='t').reduce((a,x)=>a+x.net,0);const M=measuredTdee();return ms.reduce((a,x)=>a+x.k,0)-(M?M.tdee:rmr()*1.3+net)}
 function projHtml(){
+  if(ciaza())return '<h2>Dokąd prowadzą wybory</h2>'+ciazaHtml();
   const bs=[];for(let i=1;i<=7;i++){const b=balanceFor(keyAgo(i));if(b!=null)bs.push(b)}
   const goal=num(S.goal)||68,toLose=kg()-goal,M=measuredTdee(),planDef=(M?M.tdee:rmr()*1.3)-targetKcal();
   const line=(def,lab)=>{if(def<=0)return `<p>${lab}: bilans zerowy lub dodatni, masa ciała nie spada.</p>`;const w=def*7/7700;return `<p>${lab}: deficyt ok. ${fmt(def)} kcal dziennie, czyli ok. ${fmt1(w)} kg tygodniowo${toLose>0?`; ${fmt1(goal)} kg za ok. ${fmt(Math.ceil(toLose/w))} tyg.`:'.'}</p>`};
@@ -779,10 +785,10 @@ function renderSos(){
     if(S.sosTrig==='glod')h+='<div class="note warn">Jeśli od ostatniego posiłku minęło ponad 3-4 godziny, to może być zwykły głód. Wtedy zjedz posiłek albo planowaną przekąskę bez czekania.</div>';
     const w=sosWay(),left=Math.max(0,Math.ceil((sosEnd-Date.now())/1000)),OUT=(c)=>`<button class="opt" data-sosout="minela"><span>Ochota minęła</span></button><button class="opt" data-sosout="plan"><span>Zjem planowaną przekąskę</span></button><button class="opt" data-sosout="inne"><span>${c}</span></button>`;
     // Po końcu odliczania pytanie na górze ekranu, nad opisem sposobu: odpowiedzi nad dolnym menu i komunikatem
-    if(sosEnd&&left<=0)h+=`<section class="panel" style="padding:12px 16px"><h2 style="margin-top:0">${minPast(sosMin)}. Jak teraz?${(S.seenNew||{}).sosend?'':' '+NOWE_H}</h2>${OUT('Zjem coś innego i zapiszę')}${w?'<p class="small muted" style="margin:8px 0 0">Każda odpowiedź liczy się jako wypróbowany sposób.</p>':''}</section>`;
+    if(sosEnd&&left<=0)h+=`<section class="panel" style="padding:12px var(--mb)"><h2 style="margin-top:0">${minPast(sosMin)}. Jak teraz?${(S.seenNew||{}).sosend?'':' '+NOWE_H}</h2>${OUT('Zjem coś innego i zapiszę')}${w?'<p class="small muted" style="margin:8px 0 0">Każda odpowiedź liczy się jako wypróbowany sposób.</p>':''}</section>`;
     const ta=`<textarea data-k="ifthen" rows="3" aria-label="Twój plan na ochotę" style="width:100%;font:inherit;border:1px solid var(--field);border-radius:10px;padding:8px;background:var(--bg);color:var(--ink)">${esc(S.ifthen)}</textarea>`;
-    if(w)h+=`<h2>Teraz: ${w[0].toLowerCase()}</h2><div class="panel" style="padding:10px 16px"><p style="margin:0">${w[2]}</p>${srcHtml(w[3])}</div>`;
-    else h+=`<h2>Twój plan</h2><div class="panel" style="padding:10px 16px">${ta}</div>`;
+    if(w)h+=`<h2>Teraz: ${w[0].toLowerCase()}</h2><div class="panel" style="padding:10px var(--mb)"><p style="margin:0">${w[2]}</p>${srcHtml(w[3])}</div>`;
+    else h+=`<h2>Twój plan</h2><div class="panel" style="padding:10px var(--mb)">${ta}</div>`;
     if(!(sosEnd&&left<=0)){h+=sosEnd?`<section class="readout"><h3>${w?w[0]:'Przerwa przed decyzją'}</h3><div class="big" id="sosclock" style="font-size:44px;font-weight:700;text-align:center">${mmss(left)}</div></section>`:'<p><button class="btn" data-sosstart="1">Start 10 minut przerwy</button></p>';
     h+=`<h2>Po przerwie</h2><div class="panel">${OUT('Zjem coś innego')}</div>`}
     if(w)h+=fold('sosplan','Twój plan na ochotę',ta);
@@ -909,7 +915,7 @@ function suppCard(s){const on=suppOn(s.id),row=(l,t)=>t?`<p class="small"><b>${l
 function suppPlanHtml(){const take=(Array.isArray(S.suppTake)?S.suppTake:[]).filter(id=>SUPP.some(s=>s.id===id));if(!take.length)return '';
   const hit=(x,y)=>take.includes(x)&&(take.includes(y)||SUPP_PSEUDO.includes(y)||(y==='*'&&take.some(i=>i!==x))),pairs=SUPP_PARY.filter(p=>hit(p.a,p.b)||hit(p.b,p.a));
   const line=p=>esc(p.txt)+srcHtml(p.src);
-  let h='<div class="panel" id="suppplan" style="padding:4px 16px 12px"><h3 style="margin-top:12px">Mój plan suplementów</h3><p class="small muted">Odstępy tylko z podanych źródeł. Zmiany w lekach ustal z lekarzem lub farmaceutą.</p>';
+  let h='<div class="panel" id="suppplan" style="padding:4px var(--mb) 12px"><h3 style="margin-top:12px">Mój plan suplementów</h3><p class="small muted">Odstępy tylko z podanych źródeł. Zmiany w lekach ustal z lekarzem lub farmaceutą.</p>';
   // Każda para raz: pod grupą tej z dwóch pozycji, która w planie jest wcześniej (kolejność grup SUPP_PORA)
   const ord=id=>{const s=SUPP.find(x=>x.id===id);return s&&take.includes(id)?SUPP_PORA.findIndex(([k])=>k===s.pora):99},gOf=p=>Math.min(ord(p.a),ord(p.b));
   SUPP_PORA.forEach(([k,t],gi)=>{const its=SUPP.filter(s=>take.includes(s.id)&&s.pora===k);if(!its.length)return;
@@ -1041,7 +1047,7 @@ function toCanon(T,e){const v=num(e.val),u=String(e.unit||'').toLowerCase();for(
 // Tryb „raz dziennie”: jeden wieczorny wpis zamiast listy zadań na cały dzień
 function onceHtml(){const k=todayKey(),m=S.meas[k]||{},ms=day().filter(e=>e.kind==='m').length,tr=day().some(isMove),st=num(m.steps)>0;
   const row=(ok,lab,val,btns,keep)=>`<div class="step${ok?' done':''}"><span class="box">${ok?'✓':''}</span><span class="lab">${lab}<small class="hint">${val}</small></span>${ok&&!keep?'':'<span class="sbtns">'+btns+'</span>'}</div>`;
-  return '<h2>Wpis dnia</h2><div class="panel" style="padding:4px 16px">'
+  return '<h2>Wpis dnia</h2><div class="panel" style="padding:4px var(--mb)">'
     +row(ms>0,'Posiłki',ms?ms+' zapisane':'Jak wyglądało dziś jedzenie?',actHtml('plan','data-dayplan="1"',ACT_L.plan,false,' small')+'<button class="btn small ghost" data-dayother="1">Inaczej</button>',!!ACTS.plan&&actOf('plan').st==='grace')
     +row(tr,'Trening',tr?'zapisany':'Tylko jeśli dziś był','<button class="btn small ghost" data-tab="train">Z zegarka</button>')
     +row(st,'Kroki',st?fmt(num(m.steps))+' kroków':'Liczba z telefonu','<button class="btn small ghost" data-goto="m_steps">Wpisz</button>')+'</div>'
@@ -1052,7 +1058,7 @@ function focusHtml(teraz){if(S.once)return onceHtml();const k=todayKey(),m=S.mea
   return `<h2>Dziś: ${done} z 3</h2><div class="panel">`+items.map(([ok,lab,val,act,arg,hint],i)=>`<button class="opt hab ${ok?'on':(i===nx?'next':'')}" data-${act}="${arg}"><span class="box">${ok?'✓':''}</span><span class="lab">${lab}${ok?'':`<small class="hint">${hint}</small>`}</span><span class="met">${val}</span><span class="chev" aria-hidden="true">›</span></button>`).join('')+'</div>'}
 function firstDataDay(){const ks=Object.keys(S.days||{}).filter(k=>(S.days[k]||[]).some(e=>e.kind==='m')).sort();return ks[0]||null}
 function reliability(){const f=firstDataDay();if(!f)return null;const span=Math.max(1,Math.min(14,Math.round((Date.parse(todayKey())-Date.parse(f))/864e5)+1));let md=0,wd=0;lastKeys(span).forEach(k=>{if((S.days[k]||[]).filter(e=>e.kind==='m').length>=3)md++;if(num((S.meas[k]||{}).w)>0)wd++});return {span,md,wd,pct:Math.round(md/span*100)}}
-function relHtml(){const r=reliability();if(!r||r.span<7)return '';const M=measuredTdee(),G=dataGap(),low=r.pct<60;return `<details class="fold"${low?' open':''}><summary>Jakość danych: ${r.pct}% dni z pełnym zapisem</summary><div class="panel" style="padding:4px 16px 12px"><p>Ostatnie ${r.span} ${r.span===1?'dzień':'dni'}: pełny zapis posiłków (co najmniej 3) w ${r.md}, ważenie w ${r.wd}.</p>${low?'<p><b>Poniżej 60%.</b> Uprość: zapisuj z planu dnia przyciskiem „Zjem”, resztę szybkim wpisem.</p>':''}<p>${M?'Zapotrzebowanie liczone z Twoich danych: aktywne.':`Do zapotrzebowania z Twoich danych brakuje w ostatnich 28 dniach: ${Math.max(0,6-G.w)} ważeń (rozłożonych na co najmniej 14 dni) i ${Math.max(0,10-G.i)} dni z pełnym zapisem.`}</p><p class="small muted">Próg 60% to założenie planu, nie wynik badań.</p></div></details>`}
+function relHtml(){const r=reliability();if(!r||r.span<7)return '';const M=measuredTdee(),G=dataGap(),low=r.pct<60;return `<details class="fold"${low?' open':''}><summary>Jakość danych: ${r.pct}% dni z pełnym zapisem</summary><div class="panel" style="padding:4px var(--mb) 12px"><p>Ostatnie ${r.span} ${r.span===1?'dzień':'dni'}: pełny zapis posiłków (co najmniej 3) w ${r.md}, ważenie w ${r.wd}.</p>${low?'<p><b>Poniżej 60%.</b> Uprość: zapisuj z planu dnia przyciskiem „Zjem”, resztę szybkim wpisem.</p>':''}<p>${M?'Zapotrzebowanie liczone z Twoich danych: aktywne.':`Do zapotrzebowania z Twoich danych brakuje w ostatnich 28 dniach: ${Math.max(0,6-G.w)} ważeń (rozłożonych na co najmniej 14 dni) i ${Math.max(0,10-G.i)} dni z pełnym zapisem.`}</p><p class="small muted">Próg 60% to założenie planu, nie wynik badań.</p></div></details>`}
 function mondayOf(d){const x=new Date(d);x.setHours(12,0,0,0);x.setDate(x.getDate()-((x.getDay()+6)%7));return keyOf(x)}
 function reviewKey(){const d=new Date();return d.getDay()===0?mondayOf(d):mondayOf(new Date(keyAgo(7)+'T12:00:00'))}
 function weekStats(mk){const base=Date.parse(mk+'T12:00:00'),ks=Array.from({length:7},(_,i)=>keyOf(new Date(base+i*864e5))),pk=Array.from({length:7},(_,i)=>keyOf(new Date(base+(i-7)*864e5)));const aw=a=>{const v=a.map(k=>num((S.meas[k]||{}).w)).filter(x=>x>0);return v.length?v.reduce((s,x)=>s+x,0)/v.length:null};let md=0,pts=0,ur=0,utry=0;ks.forEach(k=>{if((S.days[k]||[]).filter(e=>e.kind==='m').length>=3)md++;pts+=dayPts(k);(S.urges[k]||[]).forEach(u=>{ur++;if(u.way)utry++})});return {ks,w:aw(ks),pw:aw(pk),md,pts,ur,utry}}
@@ -1103,8 +1109,8 @@ function renderKrok(){const k=S.krok,chip=(on,data,l,c)=>`<button class="chip${c
   let h='<p><button class="btn ghost" data-tab="day">Wróć</button></p>';
   if(!k||!k.done){const a=(k||{}).ans||{},e=(k||{}).eq||{};
     h+='<h2>Co Ci utrudnia?</h2><p>5 pytań, każde na jedno dotknięcie. Pytamy o to, czego brakuje: wiedzy, czasu, siły, składników. Odpowiedzi zostają w telefonie.</p>';
-    h+=DQ.map(([q,t,o])=>`<p style="margin:12px 4px 4px"><b>${t}</b></p><div class="chips">`+o.map(([v,l])=>chip(a[q]===v,`data-kq="${q}:${v}"`,l)).join('')+'</div>').join('');
-    h+='<p style="margin:12px 4px 4px"><b>Co masz w kuchni?</b> Zaznacz wszystko, co masz. Bez zaznaczenia pokażemy wszystkie dania.</p><div class="chips">'+EQ.map(([v,l])=>chip(e[v],`data-keq="${v}"`,l)).join('')+'</div>';
+    h+=DQ.map(([q,t,o])=>`<p style="margin:12px 0 4px"><b>${t}</b></p><div class="chips">`+o.map(([v,l])=>chip(a[q]===v,`data-kq="${q}:${v}"`,l)).join('')+'</div>').join('');
+    h+='<p style="margin:12px 0 4px"><b>Co masz w kuchni?</b> Zaznacz wszystko, co masz. Bez zaznaczenia pokażemy wszystkie dania.</p><div class="chips">'+EQ.map(([v,l])=>chip(e[v],`data-keq="${v}"`,l)).join('')+'</div>';
     h+='<p><button class="btn" data-kres="1">Pokaż, co mi utrudnia</button></p>'+srcHtml('michie');
   }else if(!k.conf){const L=kChain(),cookOk=k.ans.cook==='2'&&k.ans.bar==='nie';
     h+=`<h2>Twoje przeszkody</h2><div class="note">${L.length?`<b>${esc(L.join(' → '))}</b>`:'Z odpowiedzi nie wynika wyraźna przeszkoda.'}</div><p>${kData()}</p><p>To przypuszczenie z Twoich odpowiedzi, nie ocena. Czy to o Tobie?</p>`;
@@ -1113,9 +1119,9 @@ function renderKrok(){const k=S.krok,chip=(on,data,l,c)=>`<button class="chip${c
   }else if(k.fin){h+='<div class="note"><b>Ścieżka gotowania ukończona.</b></div><p><button class="btn ghost" data-kdiag="1">Rozpoznanie od nowa</button></p>'}
   else{const K=KROKI[k.step],p=kProg(mondayOf(new Date())),ms=krokMeals(k.step,k.easy);
     h+=`<h2>Krok ${k.step+1} z 5: ${K.n}</h2><div class="note"><b>W tym tygodniu:</b> ${K.co}.<br>Postęp z Twoich zapisów: ${p.n} z ${p.cel}${p.zt?`, zapas ${p.z} z ${p.zt}`:''}.${p.ok?' <b>Krok wykonany.</b>':''}</div>`;
-    if(K.zt)h+='<p style="margin:12px 4px 4px"><b>Podstawy do kupienia</b></p><div class="chips">'+ZAP.map(([v,l])=>chip((k.zap||{})[v],`data-kzap="${v}"`,(k.zap||{})[v]?l+': mam w domu':l)).join('')+'</div>';
-    h+='<h3 class="rh" style="margin:12px 4px 8px">Dania tego kroku</h3><div class="panel">'+ms.map(m=>`<div class="entry"><span class="txt">${m.n}, ${m.min} min</span><button class="btn ghost small" data-recipe="${m.id}">Przepis</button></div>`).join('')+'</div>';
-    h+='<p style="margin:12px 4px 4px"><b>Twój plan „jeśli…, to…”</b>'+(k.jt==null?' Wybierz jeden: zobaczysz go w Moim dniu.':'')+'</p><div class="chips">'+K.jt.map((t,i)=>chip(k.jt===i,`data-kjt="${i}"`,t,'opt')).join('')+'</div>';
+    if(K.zt)h+='<p style="margin:12px 0 4px"><b>Podstawy do kupienia</b></p><div class="chips">'+ZAP.map(([v,l])=>chip((k.zap||{})[v],`data-kzap="${v}"`,(k.zap||{})[v]?l+': mam w domu':l)).join('')+'</div>';
+    h+='<h3 class="rh" style="margin:12px 0 8px">Dania tego kroku</h3><div class="panel">'+ms.map(m=>`<div class="entry"><span class="txt">${m.n}, ${m.min} min</span><button class="btn ghost small" data-recipe="${m.id}">Przepis</button></div>`).join('')+'</div>';
+    h+='<p style="margin:12px 0 4px"><b>Twój plan „jeśli…, to…”</b>'+(k.jt==null?' Wybierz jeden: zobaczysz go w Moim dniu.':'')+'</p><div class="chips">'+K.jt.map((t,i)=>chip(k.jt===i,`data-kjt="${i}"`,t,'opt')).join('')+'</div>';
     h+=`<p><b>Gdy się nie uda:</b> ${K.nie} Pominięty dzień nie przerywa kroku.</p>`;
     if(p.ok)h+='<p><button class="btn" data-kroknext="1">Następny krok</button></p>';
     h+='<p class="small muted">Miara sama sprawdza krok w przeglądzie tygodnia. Jedna nowa rzecz naraz.</p>'+srcHtml(['harkin','gollw','lally'])+'<p><button class="btn ghost" data-kdiag="1">Rozpoznanie od nowa</button></p>'}
@@ -1169,7 +1175,7 @@ function renderImport(){const I=S.imp;let h='<h2>Dane ze Skrótu</h2>';
   h+='<p><button class="btn ghost" data-impskip="1">Pomiń</button></p><p class="small muted">Dane przyszły w adresie albo w schowku tego telefonu i nie trafiają na serwer. Instrukcja Skrótu jest w Pomocy.</p>';
   document.getElementById('main').innerHTML=h}
 function skrotHelpHtml(){const base=typeof location!=='undefined'&&location.origin&&location.origin!=='null'?location.origin+location.pathname:'https://miara-pwa.vercel.app/';
-  return `<h2 id="skrot">Pobieraj wagę, kroki i sen z Apple Zdrowie</h2><div class="panel" style="padding:4px 16px 12px"><p class="small"><b>Dla Miary z ikony na ekranie głównym</b> (dane i kopia zostają w tej aplikacji):</p><ol class="small" style="padding-left:20px">`
+  return `<h2 id="skrot">Pobieraj wagę, kroki i sen z Apple Zdrowie</h2><div class="panel" style="padding:4px var(--mb) 12px"><p class="small"><b>Dla Miary z ikony na ekranie głównym</b> (dane i kopia zostają w tej aplikacji):</p><ol class="small" style="padding-left:20px">`
     +'<li>Otwórz aplikację Skróty i dodaj nowy skrót.</li>'
     +'<li>Dodaj działania, które pobierają dane zdrowia (w wyszukiwarce działań wpisz „Zdrowie”): ostatnią wagę, sumę kroków z dziś i sen z ostatniej nocy w godzinach i minutach.</li>'
     +'<li>Dodaj działanie „Kopiuj do schowka” z tekstem <code>w=[waga]&amp;kroki=[kroki]&amp;sen=[sen]</code>, w nawiasy wstaw wyniki z kroku 2.</li>'
@@ -1179,7 +1185,7 @@ function skrotHelpHtml(){const base=typeof location!=='undefined'&&location.orig
     +`<p class="small muted">Inna droga, dla Miary w Safari: zamiast kroków 3-4 działanie „Otwórz URL” z adresem <code style="word-break:break-all">${esc(base)}#import?w=[waga]&amp;kroki=[kroki]&amp;sen=[sen]</code>. Adres otwiera się w Safari (sprawdzone na iPhonie), które ma inne dane niż Miara z ikony, więc przy ekranie głównym wybierz schowek. Nazwy działań mogą się różnić w wersjach iOS.</p></div>`}
 function renderReview(){
   const mk=reviewKey(),st=weekStats(mk),ex=(S.reviews||{})[mk]||{},end=st.ks.at(-1);
-  const ta=(id,lab,ph,v)=>`<h2>${lab}</h2><div class="panel" style="padding:10px 16px"><textarea id="${id}" rows="2" placeholder="${ph}" aria-label="${lab}" style="width:100%;font:inherit;border:1px solid var(--field);border-radius:10px;padding:8px;background:var(--bg);color:var(--ink)">${esc(v||'')}</textarea></div>`;
+  const ta=(id,lab,ph,v)=>`<h2>${lab}</h2><div class="panel" style="padding:10px var(--mb)"><textarea id="${id}" rows="2" placeholder="${ph}" aria-label="${lab}" style="width:100%;font:inherit;border:1px solid var(--field);border-radius:10px;padding:8px;background:var(--bg);color:var(--ink)">${esc(v||'')}</textarea></div>`;
   let h='<p><button class="btn ghost" data-tab="day">Wróć</button></p>';
   h+=`<div class="note"><b>Tydzień ${fmtDate(mk)}-${fmtDate(end)}</b><br>Pełny zapis posiłków: ${st.md} z 7 dni. Punkty: ${fmt(st.pts)}. Ochoty: ${st.ur}${triedTxt(st.utry)}.${st.w!=null?` Średnia waga: ${fmt1(st.w)} kg${st.pw!=null?`, tydzień wcześniej ${fmt1(st.pw)} kg`:''}.`:' Brak ważeń w tym tygodniu.'}</div>`+petSay(st.ks)+(!st.md&&st.w==null&&!st.ur&&!st.pts?'<div class="note">Pierwszy przegląd ma sens po tygodniu wpisów. Zacznij od wagi i posiłków w Moim dniu, a za tydzień zobaczysz tu podsumowanie.</div><p><button class="btn" data-tab="day">Przejdź do Mojego dnia</button></p>':'')+krokRevHtml(mk,end);
   h+=ta('r_a','Co zadziałało?','np. przekąska w torbie w pracy',ex.a)+ta('r_b','Co nie zadziałało?','np. podjadanie po 15:00',ex.b)+(S.krok&&S.krok.conf&&!S.krok.fin?'<details class="fold"><summary>Własna zmiana (opcjonalnie)</summary>'+ta('r_c','Własna zmiana na przyszły tydzień','np. herbata o 15:00 zamiast ciastka',ex.c)+'</details>':ta('r_c','Jedna zmiana na przyszły tydzień','np. herbata o 15:00 zamiast ciastka',ex.c));
@@ -1194,7 +1200,7 @@ function ekranHtml(inner){
   if(isApp())return (inner?'':'<h2 id="ekran">Na ekranie głównym</h2>')+'<p class="small">Miara jest na ekranie głównym i otwierasz ją z ikony. Dane zostają w tym telefonie.</p>';
   const and=String(navigator.userAgent||'').includes('Android');
   // Kroki każdego telefonu w zwiniętej sekcji ze źródłem (plan „Łatwość”, zadanie 7); we wprowadzeniu sekcja tego telefonu otwarta
-  const ef=(id,t,body,own)=>`<details class="fold" data-fold="ekran_${id}"${(inner&&own)||OPEN_F.has('ekran_'+id)?' open':''}><summary>${t}</summary><div class="panel" style="padding:4px 16px 12px">${body}</div></details>`;
+  const ef=(id,t,body,own)=>`<details class="fold" data-fold="ekran_${id}"${(inner&&own)||OPEN_F.has('ekran_'+id)?' open':''}><summary>${t}</summary><div class="panel" style="padding:4px var(--mb) 12px">${body}</div></details>`;
   const ios=ef('ios','iPhone (Safari)','<ol class="steps"><li>Otwórz tę stronę w Safari.</li><li>Stuknij w przycisk menu strony (…), a potem w Udostępnij. Przy układzie kart Na dole lub Na górze od razu stuknij w przycisk udostępniania.</li><li>Przewiń listę w dół i stuknij w „Do ekranu głównego”. Jeśli jej nie ma, na dole listy stuknij w „Edytuj czynności” i dodaj „Do ekranu głównego”.</li><li>Wybierz „Otwórz jako aplikację www”, jeśli widzisz tę opcję, i stuknij w „Dodaj”.</li></ol><p class="srcl">Źródło: <a href="https://support.apple.com/pl-pl/guide/iphone/iph42ab2f3a7/ios" target="_blank" rel="noopener">Podręcznik użytkownika iPhone’a</a></p>',!and);
   const an=ef('and','Android (Chrome)','<ol class="steps"><li>Otwórz tę stronę w Chrome.</li><li>Na prawo od paska adresu stuknij w Więcej (⋮), potem w „Zainstaluj i utwórz skrót”, a potem w „Zainstaluj”.</li><li>Postępuj zgodnie z instrukcjami na ekranie.</li></ol><p class="srcl">Źródło: <a href="https://support.google.com/chrome/answer/9658361?hl=pl&amp;co=GENIE.Platform%3DAndroid" target="_blank" rel="noopener">Pomoc Google Chrome</a></p>',and);
   return (inner?'':'<h2 id="ekran">Na ekran główny</h2>')+'<p class="small">Z ikony Miara otwiera się jak aplikacja i działa bez internetu. Otwieraj ją zawsze z ikony: ikona i przeglądarka mogą mieć osobne dane.</p>'+(and?an+ios:ios+an)+'<p class="small muted">Masz już dane w przeglądarce? Przenieś je plikiem kopii (Ustawienia, Kopia danych).</p>';
@@ -1234,10 +1240,10 @@ function sexHtml(){
   }else{
     h+='<p><b>Utrzymanie po szybkim starcie.</b> W badaniu DiOGenes mężczyźni chudli szybciej, ale w ciągu 6 miesięcy odzyskiwali więcej masy niż kobiety. Dlatego po etapie 5% przejdź do utrzymania, zanim zaczniesz kolejny etap.</p>';
   }
-  if(si&&S.mode==='redukcja')h+=`<p>Etap 5%: z ${fmt1(si.start)} na ${fmt1(si.goal)} kg, wykonano ${Math.round(si.pct)}%.${si.pct>=100?(S.sex==='M'?' <b>Etap osiągnięty: czas na utrzymanie.</b>':' <b>Etap osiągnięty.</b> Ocena z lekarzem i decyzja: utrzymanie albo kolejny etap.'):''}</p>`;
+  if(si&&trybEf()==='redukcja')h+=`<p>Etap 5%: z ${fmt1(si.start)} na ${fmt1(si.goal)} kg, wykonano ${Math.round(si.pct)}%.${si.pct>=100?(S.sex==='M'?' <b>Etap osiągnięty: czas na utrzymanie.</b>':' <b>Etap osiągnięty.</b> Ocena z lekarzem i decyzja: utrzymanie albo kolejny etap.'):''}</p>`;
   return h+'</div>';
 }
-function cycHtml(k){if(S.sex!=='K')return '';const c=(S.meas[k]||{}).cyc||'';return '<p id="cykl" style="margin:10px 16px 4px">Tydzień cyklu dziś</p>'+whyP('cykl')+'<div class="chips">'+[['1','Tydzień 1'],['2','Tydzień 2'],['3','Tydzień 3'],['4','Tydzień 4'],['P','Przerwa w tabletkach']].map(([v,l])=>`<button class="chip ${c===v?'inc':''}" data-cyc="${v}" aria-pressed="${c===v}">${l}</button>`).join('')+'</div>'}
+function cycHtml(k){if(S.sex!=='K')return '';const c=(S.meas[k]||{}).cyc||'';return '<p id="cykl" style="margin:10px var(--mb) 4px">Tydzień cyklu dziś</p>'+whyP('cykl')+'<div class="chips">'+[['1','Tydzień 1'],['2','Tydzień 2'],['3','Tydzień 3'],['4','Tydzień 4'],['P','Przerwa w tabletkach']].map(([v,l])=>`<button class="chip ${c===v?'inc':''}" data-cyc="${v}" aria-pressed="${c===v}">${l}</button>`).join('')+'</div>'}
 // Wiersze z zapisem od razu (wpisy.js, runda 2): kroki w szybkim wpisie i skale 0-10; zapis w dotychczasowym formacie danych
 function qSet(act,v,meta){const k=todayKey();v=Math.round(+v);if(!isFinite(v))return;
   // Kroki: kopia ostatniej wartości (dotknięcie suwaka) ze znacznikiem meas.cp; prawdziwa wartość go zdejmuje
@@ -1322,18 +1328,19 @@ function legHtml(){
   if(S.sex!=='K'||!S.lip)return '';
   const L=S.legs||{},ks=Object.keys(L).filter(k=>L[k].b!=null&&L[k].c!=null).sort(),last=ks.at(-1),k=todayKey(),cur=L[k]||{};
   const ago=last?Math.round((Date.parse(k)-Date.parse(last))/864e5):null,trend=ks.length>=2?` Pierwszy wpis ${fmtDate(ks[0])}: ból ${L[ks[0]].b}, ciężkość ${L[ks[0]].c}.`:'';
-  if(last&&last!==k&&ago<7)return `<details class="fold"><summary>Nogi: ból ${L[last].b}, ciężkość ${L[last].c} (${fmtDate(last)})</summary><div class="panel" style="padding:4px 16px 12px"><p>Następny wpis za ${7-ago} ${7-ago===1?'dzień':'dni'}.${trend}</p></div></details>`;
+  if(last&&last!==k&&ago<7)return `<details class="fold"><summary>Nogi: ból ${L[last].b}, ciężkość ${L[last].c} (${fmtDate(last)})</summary><div class="panel" style="padding:4px var(--mb) 12px"><p>Następny wpis za ${7-ago} ${7-ago===1?'dzień':'dni'}.${trend}</p></div></details>`;
   const row=(key,lab,hi)=>{const lk=Object.keys(L).filter(x=>x<k&&L[x]&&L[x][key]!=null).sort().at(-1);return scaleHtml('leg:'+key,lab,cur[key],lk?L[lk][key]:null,hi)};
   // Zwinięte, gdy czas na wpis; rozwinięte, gdy dzisiejszy wpis jest zaczęty
   const op=cur.b!=null||cur.c!=null||OPEN_F.has('nogi');
-  return `<details class="fold" id="fold_nogi" data-fold="nogi"${op?' open':''}><summary>Nogi, raz w tygodniu: czas na wpis</summary><div class="panel" style="padding:4px 16px 12px">${row('b','Ból nóg','najgorszy')}${row('c','Uczucie ciężkości nóg','najgorsze')}<p class="small muted">Przy lipodemii obwód uda spada wolno; ból i ciężkość pokazują, czy ruch i kompresja działają.${trend}</p></div></details>`;
+  return `<details class="fold" id="fold_nogi" data-fold="nogi"${op?' open':''}><summary>Nogi, raz w tygodniu: czas na wpis</summary><div class="panel" style="padding:4px var(--mb) 12px">${row('b','Ból nóg','najgorszy')}${row('c','Uczucie ciężkości nóg','najgorsze')}<p class="small muted">Przy lipodemii obwód uda spada wolno; ból i ciężkość pokazują, czy ruch i kompresja działają.${trend}</p></div></details>`;
 }
 
 // ---------- Tryb utrzymania ----------
 function avg7at(k){const b=Date.parse(k+'T12:00:00'),v=[];for(let i=0;i<7;i++){const x=num((S.meas[keyOf(new Date(b-i*864e5))]||{}).w);if(x>0)v.push(x)}return v.length?v.reduce((a,c)=>a+c,0)/v.length:null}
 function avg7(){return avg7at(todayKey())}
 function flat3w(){const W=[];lastKeys(21).reverse().forEach((k,i)=>{const v=num((S.meas[k]||{}).w);if(v>0)W.push([i,v])});if(W.length<6||W.at(-1)[0]-W[0][0]<14)return false;const n=W.length,mx=W.reduce((a,p)=>a+p[0],0)/n,my=W.reduce((a,p)=>a+p[1],0)/n,sl=W.reduce((a,p)=>a+(p[0]-mx)*(p[1]-my),0)/W.reduce((a,p)=>a+(p[0]-mx)**2,0);return Math.abs(sl*7)<0.1}
-function modeHtml(){if(S.mode==='masa')return '<div class="note">'+masaHtml()+'</div>';if(S.mode!=='redukcja')return '';if(lowBmi())return '<div class="note"><b>BMI poniżej 18,5.</b> Miara nie liczy deficytu: cel kalorii jest na poziomie utrzymania. Zanim zaczniesz chudnąć, porozmawiaj z lekarzem.<p><button class="btn" data-mode="utrzymanie">Przejdź na utrzymanie</button></p></div>';const si=stageInfo(),done=si&&si.pct>=100,flat=flat3w();if(!done&&!flat)return '';return `<div class="note"><b>${done?'Etap 5% osiągnięty.':'Waga stoi od 3 tygodni.'}</b> Zamiast dokręcać dietę, przejdź na utrzymanie: cel bez deficytu, średnia waga w paśmie ±1 kg.<p><button class="btn" data-mode="utrzymanie">Przejdź na utrzymanie</button></p></div>`}
+function ciazaHtml(){return '<div class="note"><b>Ciąża albo czas po porodzie.</b> Miara nie liczy deficytu: cel kalorii jest '+(S.mode==='masa'?'taki jak w trybie „Przyrost masy”':'na poziomie utrzymania')+'. O wagę i jedzenie zapytaj lekarza albo położną, bo potrzeby zmieniają się w ciąży i podczas karmienia.'+srcHtml(['nhsciaza','nhspop'])+'</div>'}
+function modeHtml(){if(S.mode==='masa')return '<div class="note">'+masaHtml()+'</div>';if(S.mode!=='redukcja')return '';if(ciaza())return ciazaHtml();if(lowBmi())return '<div class="note"><b>BMI poniżej 18,5.</b> Miara nie liczy deficytu: cel kalorii jest na poziomie utrzymania. Zanim zaczniesz chudnąć, porozmawiaj z lekarzem.<p><button class="btn" data-mode="utrzymanie">Przejdź na utrzymanie</button></p></div>';const si=stageInfo(),done=si&&si.pct>=100,flat=flat3w();if(!done&&!flat)return '';return `<div class="note"><b>${done?'Etap 5% osiągnięty.':'Waga stoi od 3 tygodni.'}</b> Zamiast dokręcać dietę, przejdź na utrzymanie: cel bez deficytu, średnia waga w paśmie ±1 kg.<p><button class="btn" data-mode="utrzymanie">Przejdź na utrzymanie</button></p></div>`}
 // Przyrost masy: nadwyżka ok. 10% (dolna granica 10-20%) i przyrost 0,25-0,5% masy ciała tygodniowo (Iraki i in. 2019), białko 1,6 g/kg (ISSN 2017: 1,4-2,0)
 function masaHtml(){const w=kg();return `<p><b>Przyrost masy.</b> Cel kalorii ok. 10% powyżej zapotrzebowania (przegląd badań: 10-20%). Tempo: 0,25-0,5% masy ciała tygodniowo, czyli ok. ${fmt1(w*0.0025)}-${fmt1(w*0.005)} kg; szybszy przyrost to częściej tłuszcz. Białko ok. ${fmt(protTarget())} g dziennie i trening siłowy.</p>`+srcHtml(['iraki','issn'])+'<p><button class="btn ghost" data-mode="utrzymanie">Przejdź na utrzymanie</button></p>'}
 // Cel białka: 1,4 g/kg wagi docelowej w redukcji i utrzymaniu, 1,6 g/kg obecnej masy przy przyroście masy
@@ -1342,7 +1349,7 @@ function protTarget(){return S.mode==='masa'?1.6*kg():1.4*(num(S.goal)||68)}
 function modeSuggest(){const w=num(S.kg),g=num(S.goal),h=num(S.cm)/100,bmi=w>0&&h>0?w/(h*h):0;if(bmi&&bmi<18.5)return {m:'masa',low:true};if(!(w>0)||!(g>0))return {m:S.mode||'redukcja'};return {m:g>w+1?'masa':g<w-1?'redukcja':'utrzymanie'}}
 const MODE_PL={redukcja:'Redukcja',utrzymanie:'Utrzymanie',masa:'Przyrost masy'};
 const modeSig=()=>[S.kg,S.goal,S.cm].join('|');
-function modePropHtml(){const p=modeSuggest(),cur=S.mode||'redukcja';if(p.m===cur||S.modeKeep===modeSig())return '';
+function modePropHtml(){if(ciaza())return '';const p=modeSuggest(),cur=S.mode||'redukcja';if(p.m===cur||S.modeKeep===modeSig())return '';
   const why={redukcja:'Waga docelowa jest niższa od obecnej o ponad 1 kg. Cel kalorii ok. 20% poniżej zapotrzebowania.',utrzymanie:'Waga docelowa różni się od obecnej najwyżej o 1 kg. Cel kalorii równy zapotrzebowaniu, waga w paśmie ±1 kg.',masa:p.low?'BMI poniżej 18,5. Przyrost masy: cel kalorii ok. 10% powyżej zapotrzebowania, białko i trening siłowy.':'Waga docelowa jest wyższa od obecnej o ponad 1 kg. Cel kalorii ok. 10% powyżej zapotrzebowania, białko i trening siłowy.'}[p.m];
   return `<section class="note" id="trybprop" aria-label="Proponowany tryb"><b>Proponowany tryb z Twoich danych: ${MODE_PL[p.m]}.</b> ${why}${p.low?' Przy BMI poniżej 18,5 porozmawiaj z lekarzem, zanim zaczniesz.':''} Teraz: ${MODE_PL[cur]}.<p class="cardact"><button class="btn small" data-mode="${p.m}">Wybieram: ${MODE_PL[p.m]}</button><button class="btn ghost small" data-modekeep="1">Zostaję przy: ${MODE_PL[cur]}</button></p></section>`}
 function maintHtml(){const r=num(S.maintRef)||kg(),a=avg7();return `<p><b>Tryb utrzymania${S.maintSince?' od '+fmtDate(S.maintSince):''}.</b> Pasmo: ${fmt1(r-1)}-${fmt1(r+1)} kg. ${a!=null?`Średnia z 7 dni: ${fmt1(a)} kg, ${Math.abs(a-r)<=1?'w paśmie':'poza pasmem'}.`:'Brak ważeń z ostatnich 7 dni.'}</p><p><button class="btn ghost" data-mode="redukcja">Wróć do redukcji</button></p>`}
@@ -1587,7 +1594,7 @@ function renderRecipe(){
   // Przepis pokazuje wersję z „Dopasuj makro” (jak wiersz planu), bo „Dopasuj” otwiera się teraz z przepisu
   const m=MEALS.find(x=>x.id===S.recipe)||MEALS[0],cm=carbMult(),por=num(S.f.portion)||1,x=macros(m,cm,por,dopOf(m.id)),tot=x.p*4+x.f*9+x.c*4||1,steps=STEPS[m.id]||[m.how];
   let h=`<p><button class="btn ghost" data-tab="${S.recipeBack||'meals'}">Wróć</button></p><div class="rec"><h2 class="rt">${m.n}</h2><div class="chips">`+[`${m.min} min`,...eqOf(m),...(m.prep?['z zapasu']:[]),...mealTags(m,x).map(t=>t[0])].map(t=>`<span class="chip">${t}</span>`).join('')+'</div>';
-  h+=`<div class="panel" style="padding:12px 16px"><div class="mnum" style="padding:0"><span><b>${fmt(x.k)}</b> kcal</span>${macChips(x)}</div>${propBar(x,'margin:10px 0 0')}</div>`;
+  h+=`<div class="panel" style="padding:12px var(--mb)"><div class="mnum" style="padding:0"><span><b>${fmt(x.k)}</b> kcal</span>${macChips(x)}</div>${propBar(x,'margin:10px 0 0')}</div>`;
   if(((S.prof||{}).cond||{}).io&&m.t!=='przekaska'&&!ioFit(m,x)){const cs=x.items.filter(i=>i.isC).map(i=>i.n.toLowerCase());h+=`<div class="note"><b>Przy insulinooporności:</b> to danie ma ${fmt(x.c)} g węglowodanów i ${fmt(x.p)} g białka. ${cs.length?`Zmniejsz porcję: ${cs.join(', ')} ×0,75`:'Zmniejsz porcję produktu skrobiowego'}${x.p<20?' i dołóż 100 g skyru':''}: wtedy pasuje do reguły „Przy IO”.</div>`}
   h+='<h3 class="rh">Składniki, 1 porcja</h3><div class="panel">'+x.items.map((it,i)=>`<div class="entry"><span class="txt">${it.n}</span><span class="val">${hhm(m.ing[i][0],it.g)}</span></div>`).join('')+'</div>';
   if(cm!==1||por!==1)h+=`<p class="small muted">Porcja przeliczona: węglowodany ×${fmt1(cm)}, wielkość ×${fmt1(por)}.</p>`;
@@ -1629,7 +1636,7 @@ function renderKnee(){
   h+=ex(`Nerwowo-mięśniowe, poziom ${ph+1} z 3`,KNEE_EX.nm)+ex(`Siłowe, poziom ${ph+1} z 3`,KNEE_EX.st);
   h+='<p class="small muted">Lista ćwiczeń z badania jest w rycinach publikacji, których nie sprawdziłem. Powyższe to przykłady do zatwierdzenia przez fizjoterapeutę (wniosek), z poziomami na tygodnie 1-4, 5-8 i 9-12.</p>';
   const cp=K.tmpPain!=null?K.tmpPain:(done?done.pain:null),cc=K.tmpCramp!=null?K.tmpCramp:(done?done.cramp:false);
-  h+=`<h2>${done?'Dzisiejsza sesja zapisana':'Zapisz dzisiejszą sesję'}</h2><div class="panel" style="padding:4px 16px 12px">`+scaleHtml('kpain','Ból kolana w trakcie',cp,((K.sessions||[]).filter(x=>x.d<todayKey()&&x.pain!=null).sort((a,b)=>a.d.localeCompare(b.d)).at(-1)||{}).pain,'najgorszy')+`<p style="margin:12px 0 4px">Skurcze mięśni w trakcie</p><div class="chips"><button class="chip ${cc?'inc':''}" data-kcramp="1" aria-pressed="${!!cc}">tak, były skurcze</button></div><p class="small muted">Ból kolana oceniaj osobno od bólu nóg przy lipodemii.</p></div><p><button class="btn" data-ksave="1">${done?'Popraw zapis sesji':'Zapisz sesję (60 min)'}</button></p>`;
+  h+=`<h2>${done?'Dzisiejsza sesja zapisana':'Zapisz dzisiejszą sesję'}</h2><div class="panel" style="padding:4px var(--mb) 12px">`+scaleHtml('kpain','Ból kolana w trakcie',cp,((K.sessions||[]).filter(x=>x.d<todayKey()&&x.pain!=null).sort((a,b)=>a.d.localeCompare(b.d)).at(-1)||{}).pain,'najgorszy')+`<p style="margin:12px 0 4px">Skurcze mięśni w trakcie</p><div class="chips"><button class="chip ${cc?'inc':''}" data-kcramp="1" aria-pressed="${!!cc}">tak, były skurcze</button></div><p class="small muted">Ból kolana oceniaj osobno od bólu nóg przy lipodemii.</p></div><p><button class="btn" data-ksave="1">${done?'Popraw zapis sesji':'Zapisz sesję (60 min)'}</button></p>`;
   h+='<h2>Dni sesji</h2><div class="chips">'+[[1,'pn','poniedziałek'],[2,'wt','wtorek'],[3,'śr','środa'],[4,'cz','czwartek'],[5,'pt','piątek'],[6,'sb','sobota'],[0,'nd','niedziela']].map(([v,l,f])=>`<button class="chip ${K.days.includes(v)?'inc':''}" data-kday="${v}" aria-label="${l}, ${f}" aria-pressed="${K.days.includes(v)}">${l}</button>`).join('')+'</div><p class="small muted">Sesja zastępuje trening siłowy z planu w te dni, nie dochodzi do niego. Na rowerku przy lipodemii pomaga kompresja, jeśli lekarz ją zalecił.</p>';
   h+='<h2>Po 12 tygodniach</h2><div class="note">Ból do 3/10 i rano bez pogorszenia: powrót wykroków i głębszych przysiadów. W przeciwnym razie: ortopeda.</div>';
   document.getElementById('main').innerHTML=h;
@@ -1732,7 +1739,7 @@ const GUT_U=[['piecze','pieczenie lub ból w nadbrzuszu'],['pelnosc','pełność
 function gutHtml(){if(!((S.prof||{}).cond||{}).gut||S.discreet)return '';const k=todayKey(),g=(S.gut||{})[k]||{},m=gutSum(),y=(S.gut||{})[nAgo(1)],cp=y&&!Object.keys(g).length&&y.b!=null?`<p class="cardact"><button class="btn ghost small" data-gutcopy="1">Jak wczoraj: wzdęcie ${y.b}${y.f?', '+(GUT_F.find(x=>x[0]===y.f)||[,''])[1]:''}</button></p>`:'';
   const row=(lab,attr,vals,cur)=>`<p style="margin:10px 0 4px">${lab}</p><div class="chips" role="group" aria-label="${lab}">`+vals.map(([v,l])=>{const on=String(cur)===String(v);return `<button class="chip ${on?'inc':''}" data-${attr}="${v}" aria-pressed="${on}">${l}</button>`}).join('')+'</div>';
   const multi=(lab,attr,vals,cur)=>`<p style="margin:10px 0 4px">${lab}</p><div class="chips" role="group" aria-label="${lab}">`+vals.map(([v,l])=>{const on=(cur||[]).includes(v);return `<button class="chip ${on?'inc':''}" data-${attr}="${v}" aria-pressed="${on}">${l}</button>`}).join('')+'</div>';
-  return `<details class="fold" id="fold_brzuch" data-fold="brzuch"${OPEN_F.has('brzuch')?' open':''}><summary>Brzuch dziś${g.b!=null?`: wzdęcie ${g.b}`:''}</summary><div class="panel" style="padding:4px 16px 12px">`+cp
+  return `<details class="fold" id="fold_brzuch" data-fold="brzuch"${OPEN_F.has('brzuch')?' open':''}><summary>Brzuch dziś${g.b!=null?`: wzdęcie ${g.b}`:''}</summary><div class="panel" style="padding:4px var(--mb) 12px">`+cp
     +scaleHtml('gutb','Wzdęcie',g.b,(()=>{const G=S.gut||{},lk=Object.keys(G).filter(x=>x<k&&G[x]&&G[x].b!=null).sort().at(-1);return lk?G[lk].b:null})(),'najgorsze')+row('Stolec','gutf',GUT_F,g.f)+row('Wypróżnienia dziś','gutn',[[0,'0'],[1,'1'],[2,'2'],[3,'3 lub więcej']],g.n)+row('Stresujący dzień','guts',[[1,'tak'],[0,'nie']],g.s)+multi('Z żołądka','gutu',GUT_U,g.u)+multi('Objawy alarmowe','guta',GUT_A,g.a)
     +`<p class="small muted">${m.hi} z 28 dni z wzdęciem 5 lub więcej; dni bez wypróżnienia: ${m.none}; dni z luźnym stolcem: ${m.lz} (${m.n} dni z wpisem). Pokaż to na wizycie.</p></div></details>`}
 function mobWeek(){let n=0;for(let i=0;i<7;i++)n+=((S.days||{})[nAgo(i)]||[]).filter(e=>e.kind==='t'&&e.mob).length;return n}
@@ -1744,7 +1751,7 @@ function renderMob(){
   h+='<div class="note warn">Przerwij, gdy ból się nasila, i porozmawiaj z lekarzem. Dzwoń 112, gdy pojawi się drętwienie lub osłabienie obu nóg, utrata czucia w okolicy krocza albo zmiany w oddawaniu moczu lub stolca. Masz ból albo rozpoznanie? Pokaż tę rutynę fizjoterapeucie.</div>'+srcHtml(['nhsback','csp']);
   h+=fold('mobdow','Przodopochylenie miednicy: co mówią badania','<p class="small">Przegląd badań nie znalazł dowodów, że ćwiczenia zmniejszają nadmierne przodopochylenie miednicy; jakość dowodów była bardzo niska. Ćwiczenia korekcyjne zmieniały kąt lordozy w odcinku lędźwiowym w umiarkowanym stopniu. Ta rutyna jest dla ruchomości i siły.</p>'+srcHtml(['falk','lordoza']));
   for(const [pk,pt] of Object.entries(MOB_PART)){
-    h+=`<h3 class="rh" style="margin:16px 4px 8px">${pt}</h3><div class="panel">`+MOB.filter(x=>x.part===pk).map(x=>{const on=dn.includes(x.id);return `<button class="opt hab ${on?'on':''}" data-mobex="${x.id}" aria-pressed="${on}"><span class="box">${on?'✓':''}</span><span class="lab"><b>${x.n}</b><span class="small">${x.how}</span><span class="small muted">${x.dose}</span></span></button>`}).join('')+'</div>';
+    h+=`<h3 class="rh" style="margin:16px 0 8px">${pt}</h3><div class="panel">`+MOB.filter(x=>x.part===pk).map(x=>{const on=dn.includes(x.id);return `<button class="opt hab ${on?'on':''}" data-mobex="${x.id}" aria-pressed="${on}"><span class="box">${on?'✓':''}</span><span class="lab"><b>${x.n}</b><span class="small">${x.how}</span><span class="small muted">${x.dose}</span></span></button>`}).join('')+'</div>';
   }
   h+=whyFold('mobzrodla','<p>Źródło nie podaje liczby powtórzeń przy ćwiczeniach z dawką „powoli, bez bólu”.</p>'+srcHtml(['csp','nhsstr','nhsflex']));
   h+=saved?'<div class="note">Dzisiejsza sesja zapisana. Mobilność nie zalicza ruchu dnia: to dodatek do treningu albo kroków.</div>':'<p><button class="btn" data-mobsave="1">Zapisz sesję</button></p>';
@@ -1765,17 +1772,109 @@ function renderNogi(){document.getElementById('main').innerHTML='<div class="nog
 // Punkt na rysunku robi to samo co wiersz obok; rysunek jest ukryty dla czytnika ekranu
 document.addEventListener('click',e=>{const g=e.target&&e.target.closest&&e.target.closest('[data-nogip]'),k=g&&g.dataset&&g.dataset.nogip;if(k){const b=document.querySelector(`#main button[data-nogia="${k}"]`);if(b)b.click()}});
 
+// ---------- Cel sylwetki (23.12.2026): obliczenia w cel.js, model 3D w cialo*.js wczytywany na ekranie ----------
+// Dane tylko własne: wartość startowa z profilu to null, żeby nie rysować cudzej sylwetki
+function celDane(){const own=k=>!isStart(k)&&num(S[k])>0?num(S[k]):null,m=k=>lastM(k)||null,p=(S.prof||{}).cond||{};
+  return {sex:S.sex==='M'?'m':'k',cm:own('cm'),kg:m('w')||own('kg'),a:own('age'),w:m('waist'),b:m('hip'),u:m('thigh'),g:own('goal'),tryb:S.mode||'redukcja',sposob:S.goalWay||'proc',wg:waistGoalOf(),cz:ciaza(),lip:S.sex==='K'&&!!p.lip,tyg:mobTyg()}}
+// Tygodnie z co najmniej jedną zapisaną sesją mobilności w ostatnim półroczu; przerwa nie kasuje wcześniejszych
+function mobTyg(){let n=0;for(let w=0;w<26;w++)for(let i=0;i<7;i++)if(((S.days||{})[nAgo(w*7+i)]||[]).some(e=>e.kind==='t'&&e.mob)){n++;break}return n}
+
+// Model 3D (ok. 330 KB po kompresji) dociąga dopiero ten ekran. Zwraca false bez sieci; nieudaną próbę można powtórzyć.
+const CIALO_F=[['cialo-siatka.js','SIATKA'],['cialo.js','CIALO'],['cialo-rys.js','Bryla'],['cialo-scena.js','Scena']];
+let CIALO_P=null;
+function cialoLoad(){if(!CIALO_P)CIALO_P=CIALO_F.reduce((p,[f,g])=>p.then(ok=>ok&&(!!globalThis[g]||new Promise(res=>{const s=document.createElement('script');s.src=f;s.onload=()=>res(!!globalThis[g]);s.onerror=()=>{s.remove();res(false)};document.head.appendChild(s)}))),Promise.resolve(true)).then(ok=>{if(!ok)CIALO_P=null;return ok});return CIALO_P}
+// Wybory na ekranie tylko w pamięci: e etap ('' = propozycja), sy i po szczegóły etapu, tryb kolor/kontur, bok, bliz.
+// stan modelu: '' nie wczytany, 'wczytuje', 'jest', 'siec', 'brak' (bez WebGL), 'utrata' (telefon zamknął rysunek), 'zakres' (obwody poza modelem)
+const CEL_0=()=>({e:'',sy:'',po:'pl',tryb:'k',bok:false,bliz:true,u:1,stan:'',sc:null,el:null,wynik:null});
+let CEL_UI=CEL_0();
+const CEL_OB={klatka:'Klatka',ramie:'Ramię',talia:'Talia',biodra:'Biodra',udo:'Udo'};
+function celNow(){const o=celDane(),pr=CEL.etap(o),e=CEL_UI.e&&!(CEL.stop(o)&&CEL_UI.e==='sy')?CEL_UI.e:pr,sy=CEL.smaki(o).includes(CEL_UI.sy)?CEL_UI.sy:CEL.smak(o),p=CEL.plan(o,e,{sy,po:CEL_UI.po});return {o,pr,e,sy,p,rys:!p.bez&&o.w>0&&o.cm>0}}
+function celRowHtml(){const o=celDane(),p=CEL.plan(o,CEL.etap(o),{});return `<div class="panel"><button class="opt" id="celrow" data-celopen="1"><span class="lab"><b>Cel sylwetki</b><span class="small muted">${CEL.ET[CEL.etap(o)]}: ${p.c}</span></span><span class="chev" aria-hidden="true">›</span></button></div>`}
+const celZnak=v=>Math.abs(v)<.05?'bez zmian':(v>0?'+':'−')+CEL.pl(Math.abs(v))+' cm';
+// Obwody od razu z obliczeń; po wczytaniu modelu dochodzą klatka i ramię, których Miara nie mierzy.
+// Pełny pasek to pomiar, pusty w środku to szacunek; długość względem największej zmiany.
+function celTab(N){const R=CEL.obwody(N.o,N.p);if(!R.length)return '';const w=CEL_UI.wynik,z=v=>Math.round(v*10)/10,all=(w&&w.obwody.length?w.obwody.map(x=>R.find(y=>y.n===x.n)||Object.assign({szac:true},x)):R).map(x=>({...x,zm:z(z(x.do)-z(x.od))})),mx=Math.max(.1,...all.map(x=>Math.abs(x.zm)));
+  const ul=(L,c)=>L.length?`<ul class="celo${c}">${L.map(x=>`<li><span class="n">${CEL_OB[x.n]}</span><span class="z"><span aria-hidden="true">${CEL.pl(x.od)} → ${CEL.pl(x.do)} cm</span><span class="sr">z ${CEL.pl(x.od)} na ${CEL.pl(x.do)} cm</span></span><b>${celZnak(x.zm)}</b><span class="p" aria-hidden="true"><i style="width:${Math.round(Math.abs(x.zm)/mx*1000)/10}%"></i></span></li>`).join('')}</ul>`:'',sz=all.filter(x=>x.szac);
+  return `<h3>Obwody</h3><p class="small muted">Im dłuższy pasek, tym większa zmiana.</p>${ul(all.filter(x=>!x.szac),'')}${sz.length?`<p class="small muted celgr">Szacunek z modelu</p>${ul(sz,' sz')}`:''}<p class="small muted">Szacunek pochodzi z modelu, dopóki nie wpiszesz pomiaru. Zmienia się całe ciało, także twarz i szyja, ale u każdej osoby inaczej.</p>`}
+function celLeg(N){const w=CEL_UI.wynik,i=(c,s)=>`<i class="${c}" aria-hidden="true">${s}</i>`;if(CEL_UI.stan!=='jest'||!w)return '';
+  if(N.p.st)return `<span>${i('cl-kol','')}dokąd patrzy kolano</span><span>${i('cl-sto','')}dokąd patrzy stopa</span>`;
+  if(!w.obwody.length)return N.e==='po'?'<span>Kontur w tle: teraz</span>':'';if(CEL_UI.tryb==='o')return '<span>Kontur w tle: teraz</span>';
+  return (w.mniej?`<span>${i('cl-mn','−')}mniej</span>`:'')+(w.wiecej?`<span>${i('cl-wi','+')}więcej</span>`:'')+`<span>Najmocniejszy kolor: skóra przesuwa się o ${CEL.pl(w.max)} cm</span>`}
+function celScHtml(N){const st=CEL_UI.stan;if(!N.rys)return '';
+  if(st==='siec')return '<div class="note"><b>Rysunek wymaga internetu przy pierwszym otwarciu.</b> Cel i liczby są niżej.<p><button class="btn small" data-celsiec="1">Spróbuj ponownie</button></p></div>';
+  if(st==='utrata')return '<div class="note"><b>Rysunek 3D został zamknięty przez telefon.</b> Cel i liczby są niżej.<p><button class="btn small" data-celsiec="1">Spróbuj ponownie</button></p></div>';
+  if(st==='zakres')return '<div class="note"><b>Dla tych obwodów nie ma rysunku.</b> Cel i liczby są niżej. Sprawdź, czy talia i biodra są dobrze wpisane.</div>';
+  if(st==='brak')return '<div class="note"><b>Ta przeglądarka nie pokaże modelu 3D.</b> Cel i liczby są niżej.</div>';
+  return `<div class="celsc" id="celsc">${st==='jest'?'':'<p class="small celw" role="status">Wczytuję sylwetkę…</p>'}</div>`}
+const celB=(a,v,on,l)=>`<button class="${on?'on':''}" data-${a}="${v}" aria-pressed="${on}">${l}</button>`;
+// „Teraz” i „Cel” to podpisy suwaka i przyciski: Teraz ustawia początek, Cel odtwarza zmianę (bez ruchu: od razu cel)
+function celSter(N){if(CEL_UI.stan!=='jest'||!N.rys)return '';const zm=!!(CEL_UI.wynik&&CEL_UI.wynik.obwody.length);
+  return `<div class="small muted cleg">${celLeg(N)}</div><div class="cels">${celB('celu','0',false,'Teraz')}<input type="range" id="celu" min="0" max="100" value="100" aria-label="Przejście od teraz do celu" aria-valuetext="Cel">${celB('celu','1',true,'Cel')}</div><div class="celw2">`
+    +(zm?`<div class="seg" role="group" aria-label="Jak pokazać zmianę">${celB('celtryb','k',CEL_UI.tryb==='k','Kolor')}${celB('celtryb','o',CEL_UI.tryb==='o','Kontur')}</div>`:'')
+    +`<div class="seg" role="group" aria-label="Widok sylwetki"><button data-celbok="1">${CEL_UI.bok?'Skosem':'Bokiem'}</button>${N.e==='po'&&CEL_UI.po==='pl'?'':`<button data-celbliz="1">${CEL_UI.bliz?'Całe ciało':'Przybliż'}</button>`}</div></div>`}
+// Sekcja zwijana: nagłówek i to, co musi być widać bez rozwijania (opis)
+const celZw=(id,n,opis,tresc)=>`<details class="celz" data-fold="${id}"${OPEN_F.has(id)?' open':''}><summary><span>${n}${opis?`<small>${opis}</small>`:''}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>${tresc}</details>`;
+function celTyp(N){const {o,e}=N;if(e==='po'||CEL.low(o)||CEL.stop(o)||CEL.brak(o).length)return '';const k=CEL.typ(o);
+  if(!k)return '<div class="note"><h3>Rozkład tkanki tłuszczowej</h3><p>Do tego potrzebny jest obwód bioder. Zmierz go w najszerszym miejscu.</p><p><button class="btn small" data-nav="day#m_hip#obwody">Wpisz biodra</button></p></div>';
+  const T=CEL.TYP[k],wb=o.b>0?`Talia do bioder: ${(o.w/o.b).toFixed(2).replace('.',',')}. ${o.sex==='m'?'U mężczyzn':'U kobiet'} próg to ${CEL.prog(o).toFixed(2).replace('.',',')}. `:'';
+  return celZw('cel_typ',`Rozkład tkanki tłuszczowej: ${T[0].toLowerCase()}`,'',`<p>${T[1]}</p><p>${T[2]}</p><p class="small">${wb}To opis kształtu, a nie rozpoznanie choroby.</p>${srcHtml(CEL.TYP_SRC.concat(k==='l'?CEL.LIP_SRC:[]))}`)}
+// Choroby z profilu: ta sama treść co „Jak wygląda wyjście” w Zdrowiu
+function celCho(N){const c=(S.prof||{}).cond||{},ids=N.e!=='zd'||CEL.stop(N.o)?[]:CONDS.map(x=>x[0]).filter(id=>c[id]&&WYJ[id]&&!(id==='mig'&&c.aura)&&!(id==='lip'&&CEL.typ(N.o)==='l'));if(!ids.length)return '';
+  return celZw('cel_cho','Twoje schorzenia','Leczenie prowadzi lekarz. Cel sylwetki je wspiera, nie zastępuje.',ids.map(id=>`<p><b>${CONDS.find(x=>x[0]===id)[1]}: ${WYJ[id][0].toLowerCase()}.</b> ${WYJ[id][1]}</p>${srcHtml(WYJ[id][3])}`).join(''))}
+// Waga w jednym zdaniu: teraz, ten etap i cel z profilu
+function celWaga(dr){const k=v=>CEL.pl(v)+' kg',[a,b,c]=dr;return `Waga: z ${CEL.pl(a.kg)} na ${k(b.kg)}${b.n==='Ten etap'?' w tym etapie':''}${c?`, ${k(c.kg)} to cel z profilu`:''}.`}
+function renderCel(){const N=celNow(),{o,pr,e,sy,p}=N,U=CEL_UI,dr=CEL.droga(o,p);if(N.rys&&!U.stan)U.stan='wczytuje';if(U.sc&&N.rys)celScene(N);
+  let h='<div class="cel"><p class="nogib"><button class="btn ghost small" data-celback="1">‹ Ustawienia</button></p>';
+  h+=`<div class="seg" role="group" aria-label="Kierunek">${Object.entries(CEL.ET).filter(([k])=>k!=='sy'||!CEL.stop(o)).map(([k,n],i)=>celB('cele',k,k===e,`${i+1}. ${n}`)).join('')}</div>`;
+  if(e==='sy'&&!p.bez&&CEL.smaki(o).length>1)h+=`<div class="seg" role="group" aria-label="Co zmienić">${CEL.smaki(o).map(k=>celB('celsy',k,k===sy,CEL.SMAK[k])).join('')}</div>`;
+  if(e==='po')h+=`<div class="seg celpo" role="group" aria-label="Część ciała">${Object.entries(CEL.PO).map(([k,n])=>celB('celpo',k,k===U.po,n)).join('')}</div>`;
+  h+=`<div class="celg"><h2 id="cel_h" tabindex="-1">${p.c[0].toUpperCase()+p.c.slice(1)}</h2><p class="muted celwg">${dr.length>1?celWaga(dr):`Teraz: ${p.n}.`}${p.czas?` Czas: ${p.czas}.`:''}</p></div>`;
+  h+=e===pr?`<p class="small celp"><b>Proponowane teraz.</b> ${CEL.powod(o)}</p>`:`<div class="small celp"><b>Twój wybór.</b> Miara proponuje: ${CEL.ET[pr]}. ${CEL.powod(o)}<p><button class="btn ghost small" data-cele="${pr}">Wróć do propozycji</button></p></div>`;
+  h+=celScHtml(N)+`<div id="celster">${celSter(N)}</div>`;
+  const tab=celTab(N),opis=`<p>${p.t}</p>`;
+  if(!tab)h+=opis;if(p.brak)h+='<p><button class="btn" data-nav="set#'+(p.brak[0]==='w'?'f_waist':'f_'+p.brak[0])+'">Wpisz pomiary</button></p>';
+  if(e==='po'&&!N.rys)h+='<p class="small muted">Rysunek pojawi się, gdy wpiszesz wzrost i talię.</p>';
+  h+=`<div id="celtab">${tab}</div>`+(p.l.length?`<h3>Co robić</h3><ul class="cell">${p.l.map(x=>`<li>${x}</li>`).join('')}</ul>`:'')+(p.w?`<div class="note warn">${p.w}</div>`:'')+(tab?`<h3>Dlaczego taki cel</h3>${opis}`:'');
+  h+=celTyp(N)+celCho(N)+'<p class="small muted">Ilustracja kierunku, a nie prognoza wyglądu ani rozpoznanie.</p>'+srcHtml(p.s)+'</div>';
+  document.getElementById('main').innerHTML=h}
+function celScene(N){const {o,e,p}=N,U=CEL_UI;try{U.wynik=U.sc.pokaz({o,p,e,po:U.po,tryb:U.tryb,bok:U.bok,bliz:U.bliz,still:silStill(),opis:`Sylwetka. Teraz: ${p.n}. Cel: ${p.c}. Ilustracja, nie prognoza.`})}catch(_){celBrak(U.sc.martwa?'brak':'zakres')}}
+function celBrak(stan){const U=CEL_UI;if(U.sc){try{U.sc.zwolnij()}catch(_){}}U.sc=U.el=U.wynik=null;U.stan=stan||'brak'}
+function celU(u){CEL_UI.u=u;const s=document.getElementById('celu'),n=u<.02?'Teraz':u>.98?'Cel':'Zmiana';if(!s||!s.setAttribute)return;s.value=Math.round(u*100);s.setAttribute('aria-valuetext',n==='Zmiana'?Math.round(u*100)+'% zmiany':n);
+  document.querySelectorAll('#celster [data-celu]').forEach(b=>{const on=b.dataset.celu==='1'?u>.98:u<.02;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)})}
+// Po każdym przerysowaniu scena wraca na swoje miejsce: ten sam element, więc telefon nie tworzy nowego rysunku WebGL
+function celMount(){if(S.tab!=='cel'||typeof document==='undefined'||!document.createElement)return;const U=CEL_UI,m=document.getElementById('celsc');if(!m||!m.replaceChildren)return;
+  if(U.el){m.replaceChildren(U.el);if(U.sc){U.sc.B.draw();celU(U.sc.u)}return}
+  if(U.stan!=='wczytuje'||U.czeka)return;U.czeka=true;
+  cialoLoad().then(ok=>new Promise(r=>setTimeout(()=>r(ok),30))).then(ok=>{if(CEL_UI!==U)return;U.czeka=false;if(!ok){U.stan='siec';renderKeep(document.activeElement);return}
+    const N=celNow();if(!N.rys)return;try{const el=document.createElement('div');el.className='celin';const mm=document.getElementById('celsc');if(mm)mm.replaceChildren(el);
+      U.sc=new Scena(el,{ruch:()=>!silStill(),ciemny:()=>matchMedia('(prefers-color-scheme:dark)').matches,zmiana:celU,utrata:()=>{if(CEL_UI!==U)return;celBrak('utrata');renderKeep(document.activeElement)}});if(U.sc.martwa)throw new Error('webgl');U.el=el;U.stan='jest'}catch(_){celBrak()}
+    renderKeep(document.activeElement)})}
+function celClose(){const sc=CEL_UI.sc;if(sc){try{sc.zwolnij()}catch(_){}}CEL_UI=CEL_0()}
+function celBack(){S.tab='set';save();render();const b=document.getElementById('celrow');if(b&&b.scrollIntoView){b.scrollIntoView({block:'center'});b.focus({preventScroll:true})}}
+// Safari nie ustawia fokusu na dotkniętym przycisku, dlatego wraca on tu po selektorze, a nie z document.activeElement
+function celClick(d,b){const U=CEL_UI,re=()=>{const sel=b&&btnSel(b);renderKeep(b||document.activeElement);if(sel)dopFocus('#main '+sel);return true};
+  if(d.celopen){S.tab='cel';save();render();window.scrollTo(0,0);dopFocus('#cel_h');return true}
+  if(d.celback){celBack();return true}
+  if(d.cele){U.e=d.cele;U.bok=false;return re()}if(d.celsy){U.sy=d.celsy;return re()}if(d.celpo){U.po=d.celpo;U.bok=false;return re()}
+  if(d.celtryb){U.tryb=d.celtryb;return re()}if(d.celbok){U.bok=!U.bok;return re()}if(d.celbliz){U.bliz=!U.bliz;return re()}
+  if(d.celsiec){U.stan='wczytuje';return re()}
+  if(d.celu!=null){if(U.sc)d.celu==='1'?U.sc.graj():U.sc.ustaw(0);if(b&&b.focus)b.focus({preventScroll:true});return true}
+  return false}
+if(typeof document!=='undefined'&&document.addEventListener)document.addEventListener('input',e=>{const t=e.target;if(t&&t.id==='celu'&&CEL_UI.sc)CEL_UI.sc.ustaw(t.value/100)});
+if(typeof window!=='undefined'&&window.matchMedia){const q=window.matchMedia('(prefers-color-scheme:dark)');if(q&&q.addEventListener)q.addEventListener('change',()=>{if(S.tab==='cel')render()})}
+
 // ---------- Mój wpływ: decyzje i zmierzone efekty ----------
 function avgAgo(a,b,key){const v=[];for(let i=a;i<b;i++){const m=S.meas[keyAgo(i)]||{};if(measCp(m,key||'w'))continue;const x=num(m[key||'w']);if(x>0)v.push(x)}return v.length?v.reduce((s,x)=>s+x,0)/v.length:null}
 function ser(key,n){return lastKeys(n).reverse().map(k=>num((S.meas[k]||{})[key])).filter(v=>v>0)}
 function impactData(){const T=targetKcal(),pT=protTarget();let full=0,planDays=0,protDays=0,planned=0,extra=0,trainN=0,urAll=0,urTried=0;lastKeys(28).forEach(k=>{const e=S.days[k]||[],ms=e.filter(x=>x.kind==='m');if(ms.length>=3){full++;if(ms.reduce((a,x)=>a+x.k,0)<=T)planDays++;if(ms.reduce((a,x)=>a+(x.p||0),0)>=pT)protDays++}ms.forEach(x=>{if(x.id)planned++;else extra+=x.k});trainN+=e.filter(isMove).length;(S.urges[k]||[]).forEach(u=>{urAll++;if(u.way)urTried++})});return {full,planDays,protDays,planned,extra,trainN,urAll,urTried,pT}}
 function renderImpact(){
-  const D=impactData(),M=measuredTdee(),goal=num(S.goal)||68,toLose=kg()-goal,maint=S.mode!=='redukcja',W=S.wi||{snack:0,steps:0,train:0};
+  const D=impactData(),M=measuredTdee(),goal=num(S.goal)||68,toLose=kg()-goal,maint=trybEf()!=='redukcja',W=S.wi||{snack:0,steps:0,train:0};
   const planDef=(M?M.tdee:rmr()*1.3)-targetKcal(),base=maint?0:(M?-M.slope*7:planDef*7/7700),kps=walkPerMin()/100,tn=kcal({met:3.5},60).net;
   const dW=(-(W.snack*200)+W.steps*7*kps+W.train*tn)/7700,nw=base+dW,wk=p=>p>0&&toLose>0?`, ${fmt1(goal)} kg za ok. ${fmt(Math.ceil(toLose/p))} tygodni`:'';
   const chips=(key,vals,lab)=>`<p style="margin:12px 0 4px">${lab}</p><div class="chips">`+vals.map(v=>`<button class="chip ${W[key]===v?'inc':''}" data-wi="${key}:${v}" aria-pressed="${W[key]===v}">${fmt(v)}</button>`).join('')+'</div>';
-  let h='<p><button class="btn ghost" data-tab="day">Wróć</button></p><h2>Co jeśli</h2><div class="panel" style="padding:4px 16px 12px">'+chips('snack',[0,1,3,5,7],'Przekąska spoza planu, ok. 200 kcal, razy w tygodniu')+chips('steps',[0,2000,4000],'Dodatkowe kroki dziennie')+chips('train',[0,1,2],'Dodatkowy trening w tygodniu, 60 min');
-  if(maint)h+=Math.abs(dW)<0.005?'<p><b>Te decyzje nie zmieniają wagi.</b></p>':`<p><b>W utrzymaniu te decyzje zmieniają wagę o ok. ${dW>0?'-':'+'}${fmt1(Math.abs(dW)*4.3)} kg w miesiącu</b> względem pasma ±1 kg.</p>`;
+  let h='<p><button class="btn ghost" data-tab="day">Wróć</button></p><h2>Co jeśli</h2><div class="panel" style="padding:4px var(--mb) 12px">'+chips('snack',[0,1,3,5,7],'Przekąska spoza planu, ok. 200 kcal, razy w tygodniu')+chips('steps',[0,2000,4000],'Dodatkowe kroki dziennie')+chips('train',[0,1,2],'Dodatkowy trening w tygodniu, 60 min');
+  if(ciaza())h+='<p><b>Ciąża albo czas po porodzie.</b> Miara nie przelicza tych decyzji na wagę.</p>';
+  else if(maint)h+=Math.abs(dW)<0.005?'<p><b>Te decyzje nie zmieniają wagi.</b></p>':`<p><b>W utrzymaniu te decyzje zmieniają wagę o ok. ${dW>0?'-':'+'}${fmt1(Math.abs(dW)*4.3)} kg w miesiącu</b> względem pasma ±1 kg.</p>`;
   else h+=`<p>Teraz (${M?'z Twoich danych':'z planu, do czasu pomiaru'}): ok. ${fmt1(base)} kg tygodniowo${wk(base)}.</p><p><b>Z tymi decyzjami: ${nw>0?`ok. ${fmt1(nw)} kg tygodniowo${wk(nw)}`:'masa ciała nie spada'}.</b></p>`;
   h+='<p class="small muted">Szacunek: 7700 kcal na kg, ok. 100 kroków na minutę spaceru, trening o MET 3,5. W praktyce tempo z czasem maleje.</p></div>';
   const duo=(title,dec,eff)=>`<h2>${title}</h2><div class="duo"><div><h4>Twoje decyzje, 28 dni</h4>${dec.map(x=>`<p class="small">${x}</p>`).join('')}</div><div><h4>Zmierzony efekt</h4>${eff.map(x=>`<p class="small">${x}</p>`).join('')}</div></div>`;
@@ -1833,10 +1932,10 @@ function renderChallenge(){
       h+=me.pts<top?`<p>Do prowadzenia brakuje <b>${fmt(top-me.pts)} pkt</b>. Najszybciej: nawyki, których dziś jeszcze nie ma.</p>`:(n>1?'<p><b>Prowadzisz.</b> Utrzymaj tempo do niedzieli.</p>':'<p>Czekamy na drugą osobę.</p>');
     }else{
       const pc=Math.min(100,pool/goal*100);
-      h+=`<div class="panel" style="padding:8px 16px"><div class="prog"><div class="top"><span>Wspólna pula tygodnia</span><span>${fmt(pool)} / ${fmt(goal)} pkt</span></div><div class="track"><div class="fill" style="width:${pc}%"></div></div></div>`+[...rows].sort((a,b)=>(b.me-a.me)||a.id.localeCompare(b.id)).map(r=>`<div class="entry" style="padding:8px 0"><span class="txt">${esc(nm(r))}</span><span class="val">${fmt(r.pts)} pkt, ${r.days} ${r.days===1?'dobry dzień':'dobre dni'}</span></div>`).join('')+`</div><p class="small muted">Cel puli: ${goalPer} pkt na osobę, czyli poziom Srebro (założenie).</p>`;
+      h+=`<div class="panel" style="padding:8px var(--mb)"><div class="prog"><div class="top"><span>Wspólna pula tygodnia</span><span>${fmt(pool)} / ${fmt(goal)} pkt</span></div><div class="track"><div class="fill" style="width:${pc}%"></div></div></div>`+[...rows].sort((a,b)=>(b.me-a.me)||a.id.localeCompare(b.id)).map(r=>`<div class="entry" style="padding:8px 0"><span class="txt">${esc(nm(r))}</span><span class="val">${fmt(r.pts)} pkt, ${r.days} ${r.days===1?'dobry dzień':'dobre dni'}</span></div>`).join('')+`</div><p class="small muted">Cel puli: ${goalPer} pkt na osobę, czyli poziom Srebro (założenie).</p>`;
     }
   }
-  h+='<details class="fold"><summary>Co jest udostępniane</summary><div class="panel" style="padding:4px 16px 12px"><p>Tylko punkty z bieżącego tygodnia i liczba dobrych dni. Waga, obwody, posiłki, badania i ochoty zostają w tym telefonie.</p><p>Punkty są za zachowania, nigdy za wagę: każde ciało reaguje inaczej. Trening daje punkty raz dziennie, więc dodatkowe sesje dla punktów nie przeciążają kolana.</p><p>Punkty zerują się w poniedziałek. Tryb (współpraca albo rywalizacja) wybiera każda osoba u siebie.</p></div></details>';
+  h+='<details class="fold"><summary>Co jest udostępniane</summary><div class="panel" style="padding:4px var(--mb) 12px"><p>Tylko punkty z bieżącego tygodnia i liczba dobrych dni. Waga, obwody, posiłki, badania i ochoty zostają w tym telefonie.</p><p>Punkty są za zachowania, nigdy za wagę: każde ciało reaguje inaczej. Trening daje punkty raz dziennie, więc dodatkowe sesje dla punktów nie przeciążają kolana.</p><p>Punkty zerują się w poniedziałek. Tryb (współpraca albo rywalizacja) wybiera każda osoba u siebie.</p></div></details>';
   document.getElementById('main').innerHTML=h;
 }
 
@@ -1866,7 +1965,7 @@ async function bkExport(){
   toast('Zapis pliku i schowek są niedostępne w tym widoku');
 }
 function bkHtml(){
-  let h=`<h2 id="kopia">Kopia danych</h2><div class="panel" style="padding:4px 16px 12px"><p class="small">Kopia to plik ze wszystkimi danymi z tego telefonu. Zapisz go w aplikacji Pliki na iCloud Drive, a na drugim telefonie wczytaj z tego samego miejsca.</p><p class="small muted">Ostatnia kopia: ${S.lastBackup?fmtDate(S.lastBackup):'jeszcze nie było'}. Dobry moment: dzień pomiaru BIA, raz na 4 tygodnie.</p><div class="field" style="padding:8px 0"><label for="bk_nh">Tylko ustawienia i ceny: bez wagi, pomiarów, posiłków i odpowiedzi</label><input type="checkbox" class="switch" id="bk_nh" data-k="bkNoHealth" ${S.bkNoHealth?'checked':''}></div><p><button class="btn" data-bkexp="1">Zapisz kopię</button></p><p style="margin:14px 0 6px">Wczytaj kopię</p><label class="btn ghost" style="display:flex;align-items:center;justify-content:center;width:100%">Wybierz plik kopii z Plików<input type="file" id="bk_file" accept=".json,application/json" style="display:none"></label>`;
+  let h=`<h2 id="kopia">Kopia danych</h2><div class="panel" style="padding:4px var(--mb) 12px"><p class="small">Kopia to plik ze wszystkimi danymi z tego telefonu. Zapisz go w aplikacji Pliki na iCloud Drive, a na drugim telefonie wczytaj z tego samego miejsca.</p><p class="small muted">Ostatnia kopia: ${S.lastBackup?fmtDate(S.lastBackup):'jeszcze nie było'}. Dobry moment: dzień pomiaru BIA, raz na 4 tygodnie.</p><div class="field" style="padding:8px 0"><label for="bk_nh">Tylko ustawienia i ceny: bez wagi, pomiarów, posiłków i odpowiedzi</label><input type="checkbox" class="switch" id="bk_nh" data-k="bkNoHealth" ${S.bkNoHealth?'checked':''}></div><p><button class="btn" data-bkexp="1">Zapisz kopię</button></p><p style="margin:14px 0 6px">Wczytaj kopię</p><label class="btn ghost" style="display:flex;align-items:center;justify-content:center;width:100%">Wybierz plik kopii z Plików<input type="file" id="bk_file" accept=".json,application/json" style="display:none"></label>`;
   h+=fold('bkpaste','albo wklej tekst kopii','<textarea id="bk_text" rows="3" aria-label="Tekst kopii" style="width:100%;font:inherit;border:1px solid var(--field);border-radius:10px;padding:8px;background:var(--bg);color:var(--ink)"></textarea><p><button class="btn ghost" data-bkpaste="1">Sprawdź kopię</button></p>');
   if(BK_PENDING)h+=`<div class="note warn"><b>Kopia z ${fmtDate(String(BK_PENDING.created||'').slice(0,10))}${BK_PENDING.noHealth?', tylko ustawienia i ceny':''}:</b> ${BK_PENDING.noHealth?'Wczytanie zmieni tylko ustawienia i ceny; Twoje dane w tym telefonie zostaną.':bkSummary(BK_PENDING.data)+'. Wczytanie zastąpi wszystkie dane w tym telefonie.'}<p><button class="btn" data-bkapply="1">${BK_PENDING.noHealth?'Wczytaj ustawienia':'Zastąp dane'}</button> <button class="btn ghost" data-bkcancel="1">Anuluj</button></p></div>`;
   h+='<p class="small muted">Plik nie jest zaszyfrowany i zawiera dane o zdrowiu: trzymaj go w prywatnym folderze.</p></div>';
@@ -1876,7 +1975,7 @@ document.addEventListener('change',e=>{const t=e.target;if(!t||t.id!=='bk_file'|
 
 // ---------- Stan ----------
 const LS='talerz-trening-v1';
-const DEF={gym:{min:45,next:'A',log:{},run:null,seen:false},trPlan:true,trHide:[],petNames:1,focus:false,still:false,frame:{wrist:'',ankle:''},kg:'70',cm:'165',age:'35',sex:'K',goal:'66,5',touched:{},wizyta:{hp:'brak'},sygSeen:{},wizList:[],suppTake:[],goalWay:'proc',goalRule:null,waistGoal:'',sez:true,loc:'all',muscle:false,muscleAuto:true,muscleAutoLast:null,bmiCut:'auto',korekta:true,tab:'meals',
+const DEF={gym:{min:45,next:'A',log:{},run:null,seen:false},trPlan:true,trHide:[],petNames:1,focus:false,still:false,frame:{wrist:'',ankle:''},kg:'70',cm:'165',age:'35',sex:'K',goal:'66,5',touched:{},wizyta:{hp:'brak'},sygSeen:{},wizList:[],suppTake:[],goalWay:'proc',goalRule:null,waistGoal:'',ciaza:false,sez:true,loc:'all',muscle:false,muscleAuto:true,muscleAutoLast:null,bmiCut:'auto',korekta:true,tab:'meals',
   f:{type:'obiad',chips:{},tags:{},minP:0,maxK:1000,maxC:130,carb:'auto',portion:1,sort:'p',noeq:[]},
   tr:{wmin:'',wk:'',cat:'silownia',opt:{silownia:'nogi',plywanie:'kraul1',inne:'nordic'},bMode:'marsz',speed:'5',grade:'3',sMode:'w',watts:'100',sClass:'spin',min:'45'},
   days:{},swaps:{},cel:null,modeKeep:'',mob:{done:{}},plan:{items:[],done:{}},insole:{days:{},pain:{}},gut:{},tmpPlan:{n:'',dose:'',days:[1,2,3,4,5,6,0]},hab:{},urges:{},meas:{},labs:[],labSel:'tsh',onb:false,introStep:0,reviews:{},pet:null,lite:false,unlock:[],unlockAt:'',unlockSnooze:'',body:false,once:false,toastLen:'std',pmLeft:false,vibr:true,ord:{dish:'sushi',sushi:12,kurczak:5,tofu:'1',alt:false,add:{}},prof:{cond:{},pill:''},tips:{},pain:{},cardsOk:{},discreet:false,consent:null,kopia:null,visit:null,petSeen:[],petCeleb:null,krok:null,guide:{hidden:false,dataOk:false,seenPet:false},legs:{},lip:false,mode:'redukcja',maintRef:0,maintSince:'',knee:{start:'',sessions:[],morning:{},days:[2,4,6],tmpPain:null,tmpCramp:null},wi:{snack:0,steps:0,train:0},chMode:'wspolpraca',bkNoHealth:false,lastBackup:'',prices:{twarog:{p:'',g:'250'},jajka:{p:'',g:'600'},skyr:{p:'',g:'150'},kurczak:{p:'',g:'1000'},soczewica:{p:'',g:'400'},tunczyk:{p:'',g:'120'},tofu:{p:'',g:'180'},wpc:{p:'',g:'700'}},shopDay:null,stores:[],promos:[],sosStep:'trig',sosTrig:'',ifthen:'Jeśli w pracy czuję stres i ochotę na przekąskę, to najpierw piję herbatę i wychodzę na 5 minut, a potem, jeśli dalej chcę, jem przygotowaną przekąskę białkową.'};
@@ -1924,9 +2023,9 @@ function wskTxt(){const b=bmiOf(S.kg),w=lastWaist();return `BMI ${fmt1(b)}: ${bm
 function bodyCompTxt(){const ffm=lastM('ffm'),fat=lastM('fat');if(!ffm&&!fat)return '';const h2=Math.pow((num(S.cm)||165)/100,2);
   return (ffm?` FFMI ${fmt1(ffm/h2)} (beztłuszczowa masa ciała na m²; mediana w wieku 18-34 lat: ${S.sex==='M'?'18,9 u mężczyzn':'15,4 u kobiet'}).`:'')+(fat?` Tłuszcz ${fmt1(fat)}%: pokazujemy jako trend, bo uznanych zakresów procentu tłuszczu brak.`:'')+srcHtml(['schutz','gallagher'])}
 // W redukcji cel musi być niższy niż waga; komunikat przy celu z dwiema drogami
-function goalErrHtml(){if(S.mode!=='redukcja')return '';const w=num(S.kg),g=num(S.goal);if(!(w>0)||!(g>0)||g<w)return '';return `<div class="note"><b>${g>w?'Cel wyższy niż waga':'Cel równy wadze'}.</b> W redukcji cel jest niższy niż obecna waga. Popraw cel albo wybierz utrzymanie.<p><button class="btn ghost" data-mode="utrzymanie">Przejdź na utrzymanie</button></p></div>`}
-function goalWayHtml(){if(S.mode!=='redukcja')return '';const w=S.goalWay||'proc',h2=Math.pow((num(S.cm)||165)/100,2);
-  let h='<p style="margin:12px 4px 4px"><b>Jak ustalić cel?</b></p>'+seg([['proc','5-10% mniej'],['bmi','Zdrowe BMI'],['talia','Obwód talii']],w,'goalway','','Sposób ustalenia celu');
+function goalErrHtml(){if(S.mode!=='redukcja'||ciaza())return '';const w=num(S.kg),g=num(S.goal);if(!(w>0)||!(g>0)||g<w)return '';return `<div class="note"><b>${g>w?'Cel wyższy niż waga':'Cel równy wadze'}.</b> W redukcji cel jest niższy niż obecna waga. Popraw cel albo wybierz utrzymanie.<p><button class="btn ghost" data-mode="utrzymanie">Przejdź na utrzymanie</button></p></div>`}
+function goalWayHtml(){if(S.mode!=='redukcja'||ciaza())return '';const w=S.goalWay||'proc',h2=Math.pow((num(S.cm)||165)/100,2);
+  let h='<p style="margin:12px 0 4px"><b>Jak ustalić cel?</b></p>'+seg([['proc','5-10% mniej'],['bmi','Zdrowe BMI'],['talia','Obwód talii']],w,'goalway','','Sposób ustalenia celu');
   if(w==='proc')return h+goalHint()+goalPctHtml();
   if(w==='bmi'){const n=bmiCut()==='nhs',up=n?22.9:24.9,a=num(S.age),nd=a>=70?24:a>=50?23:a>=35?22:0,o=[[up,`poniżej ${n?23:25}`]];if(nd&&nd<up)o.push([nd,'najniżej dla wieku']);
     h+='<div class="chips">'+o.map(([v,l])=>{const g=Math.round(v*h2*2)/2,on=Math.abs(num(S.goal)-g)<0.01;return `<button class="chip opt${on?' inc':''}" data-goalbmi="${v}" aria-pressed="${on}">BMI ${fmt1(v)} (${l}): ${fmt1(g)} kg</button>`}).join('')+'</div>';
@@ -1937,7 +2036,7 @@ function goalWayHtml(){if(S.mode!=='redukcja')return '';const w=S.goalWay||'proc
     +whyFold('celtalii',`<p>Talia do wzrostu 0,4-0,49 to zakres zdrowy, od 0,5 rośnie ryzyko (BHF za NICE). Dlatego własny cel jest między 0,4 a 0,5 wzrostu: przy Twoim wzroście od ${b.lo} do ${b.hi} cm. Poniżej 0,4 źródło nic nie mówi, więc Miara niżej nie schodzi.</p>`+srcHtml('bhfw'))+srcHtml('nhsob')}
 // „Plan na teraz” i „Gdy coś nie idzie”. Bez planu przy błędnym celu (komunikat celu wystarczy).
 // Glikogen i woda (Shiose 2016) pominięte: brak wiersza w mapie, przegląd z 2022 (PMID 36615811) nazywa związek niejasnym.
-function planNowHtml(){if(goalErrHtml())return '';
+function planNowHtml(){if(ciaza())return ciazaHtml();if(goalErrHtml())return '';
   const c=num(S.cm)||165,lw=lastWaist(),wa=lw||typWaist(),sn=S.seenNew||{},L=[];let mv=false;
   if(lowBmi())L.push('BMI poniżej 18,5 to niedowaga: porozmawiaj z lekarzem o przyroście masy.');
   else{if(S.mode==='redukcja')L.push(`Jedz ok. <b>${fmt(targetKcal())} kcal</b> dziennie.`);
@@ -1952,8 +2051,8 @@ function planNowHtml(){if(goalErrHtml())return '';
   return `<div class="note plan" id="plan"><h3>Plan na teraz${sn.plan?'':NOWE_H}</h3><ol>`+L.map(x=>'<li>'+x+'</li>').join('')+'</ol></div>'
     +(mv?whyFold('plan','<p>WHO 2020 zaleca dorosłym 150-300 min umiarkowanego ruchu tygodniowo; Miara zaczyna od 150 min. Trening tlenowy zmniejsza tłuszcz trzewny także bez diety, w badaniach po ok. 12 tygodniach. Duże grupy mięśni co najmniej 2 razy w tygodniu. Same ćwiczenia brzucha przez 6 tygodni nie zmniejszyły tłuszczu brzucha. Talię mierz w tym samym miejscu.</p>'+srcHtml(['who2020','vissers','ohkawara','schoenfeld','vispute']),'Plan na teraz'):'')
     +`<details class="fold" data-fold="prb"${OPEN_F.has('prb')?' open':''}><summary>Gdy coś nie idzie</summary><div style="padding:0 12px 12px">`
-    +P.map(([t,b,src],i)=>`<details class="fold" data-fold="prb${i}"${OPEN_F.has('prb'+i)?' open':''}><summary>${t}</summary><div style="padding:0 16px 12px"><p>${b}</p>${srcHtml(src)}</div></details>`).join('')+'</div></details>'}
-function bmiSetHtml(){const a=bmiCutFor(typeof navigator!=='undefined'&&navigator.language);return '<p style="margin:12px 4px 4px"><b>Progi BMI</b></p>'+seg([['auto','Kraj telefonu'],['who','WHO'],['nhs','NHS']],S.bmiCut||'auto','bmicut','','Progi BMI')+`<p class="small muted">Kraj telefonu: progi ${a==='nhs'?'NHS':'WHO'}.</p>`+whyFold('bmicut','<p>WHO: nadwaga od BMI 25, otyłość od 30. NHS: od 23 i 27,5 dla osób pochodzenia azjatyckiego, bliskowschodniego, afrykańskiego i afrykańsko-karaibskiego.</p>')+muscleHtml()}
+    +P.map(([t,b,src],i)=>`<details class="fold" data-fold="prb${i}"${OPEN_F.has('prb'+i)?' open':''}><summary>${t}</summary><div style="padding:0 var(--mb) 12px"><p>${b}</p>${srcHtml(src)}</div></details>`).join('')+'</div></details>'}
+function bmiSetHtml(){const a=bmiCutFor(typeof navigator!=='undefined'&&navigator.language);return '<p style="margin:12px 0 4px"><b>Progi BMI</b></p>'+seg([['auto','Kraj telefonu'],['who','WHO'],['nhs','NHS']],S.bmiCut||'auto','bmicut','','Progi BMI')+`<p class="small muted">Kraj telefonu: progi ${a==='nhs'?'NHS':'WHO'}.</p>`+whyFold('bmicut','<p>WHO: nadwaga od BMI 25, otyłość od 30. NHS: od 23 i 27,5 dla osób pochodzenia azjatyckiego, bliskowschodniego, afrykańskiego i afrykańsko-karaibskiego.</p>')+muscleHtml()}
 // Dużo mięśni z danych (15.11.2026): FFMI = ostatnia FFM / wzrost w m do kwadratu wobec mediany 18-34 lat z Schutz 2002 (PMID 12080449, abstrakt):
 // 18,9 kg/m² u mężczyzn, 15,4 u kobiet. Tabela centyli niedostępna, więc tylko mediana. Reguła Miary: powyżej mediany = włączone.
 function muscleRec(){const ffm=lastM('ffm'),cm=num(S.cm);if(!(ffm>0)||!(cm>0)||isStart('cm'))return null;const ffmi=ffm/Math.pow(cm/100,2),med=S.sex==='M'?18.9:15.4;return {ffmi,med,above:ffmi>med}}
@@ -1967,9 +2066,9 @@ function potDate(key){const d=Object.keys(S.meas||{}).filter(x=>num(S.meas[x][ke
 // Karta „Potencjał mięśniowy”: oś FFM w kg z markerami; pułap to granica z badań, nie cel. Liczby także w liście tekstowej pod osią.
 function potHtml(){const ffm=lastM('ffm');if(!(ffm>0))return '';
   const head='<section id="potencjal"><h3>Potencjał mięśniowy</h3>',E='</section>';
-  if(S.sex!=='M')return head+'<div class="panel"><p class="small muted" style="padding:8px 16px;margin:0">Oba modele (pułap FFMI i wzór Butta) opisano tylko u mężczyzn, więc ich tu nie liczę. Sprawdź swoje FFMI wobec mediany: przełącznik „Dużo mięśni” w Ustawieniach.</p></div>'+E;
+  if(S.sex!=='M')return head+'<div class="panel"><p class="small muted" style="padding:8px var(--mb);margin:0">Oba modele (pułap FFMI i wzór Butta) opisano tylko u mężczyzn, więc ich tu nie liczę. Sprawdź swoje FFMI wobec mediany: przełącznik „Dużo mięśni” w Ustawieniach.</p></div>'+E;
   const k=potKouri(),b=potButt();
-  if(!k)return head+'<div class="panel"><p class="small muted" style="padding:8px 16px;margin:0">Wpisz wzrost w Ustawieniach, a Miara pokaże pułap z badań dla Twojego wzrostu.</p></div>'+E;
+  if(!k)return head+'<div class="panel"><p class="small muted" style="padding:8px var(--mb);margin:0">Wpisz wzrost w Ustawieniach, a Miara pokaże pułap z badań dla Twojego wzrostu.</p></div>'+E;
   const h2=Math.pow(num(S.cm)/100,2),med=muscleRec().med*h2;
   const pts=[['Teraz',ffm,'now',''],['Mediana 18-34 lat',med,'med','']];
   pts.push(['Pułap FFMI 25 (Kouri 1995)',k.ffmCap,'cap','kouri']);
@@ -1990,7 +2089,7 @@ function potHtml(){const ffm=lastM('ffm');if(!(ffm>0))return '';
   const dF=potDate('ffm'),dT=potDate('fat');
   const over=k.gap===0||(b&&b.gap===0)?' Powyżej pułapu z badania: sprawdź pomiar lub zapytaj specjalistę.':'';const note=`<p class="small muted">Pułap to górna granica z badań, nie cel. Wiele osób łączy siłę z wytrzymałością i świadomie zostaje poniżej. Twoje FFMI: ${fmt1(k.ffmi)} kg/m², z korektą wzrostu ${fmt1(k.ffmiN)}. Masa beztłuszczowa z pomiaru z ${dF}${b&&dT?`, tłuszcz (${fmt1(b.f)}%) z ${dT}`:''}. Liczby są szacunkiem z badań na wybranych grupach, nie wynikiem dla Ciebie.${over}</p>`;
   const bh=b?'<p class="small muted">Wzór Butta pochodzi ze źródła wtórnego: wzór przepisany przez kalkulator, strona autora niedostępna.</p>':'<p class="small muted">Wpisz nadgarstek i kostkę w Pomiarach dnia, w obwodach, a Miara doliczy też wzór Butta.</p>';
-  return head+'<div class="panel" style="padding:12px 16px">'+g+ul+note+bh+srcHtml(b?['kouri','butt']:['kouri'])+'</div>'+E}
+  return head+'<div class="panel" style="padding:12px var(--mb)">'+g+ul+note+bh+srcHtml(b?['kouri','butt']:['kouri'])+'</div>'+E}
 // Sprawność: VO2max z zegarka albo szacunek Uth 2004 (PMID 14624296): 15,3 x HRmax / HRspoczynkowe, SEE około 4,5% przy zmierzonym HRmax i 7,8% przy HRmax z wieku;
 // HRmax z wieku: 208 - 0,7 x wiek (Tanaka 2001); 1 MET = 3,5 ml/kg/min (Jetté 1990); progi 7,9 i 10,9 MET z metaanalizy Kodama 2009 (PMID 19454641)
 function fitNow(){const ds=Object.keys(S.meas||{}).sort(),last=key=>{const d=ds.filter(x=>num(S.meas[x][key])>0).pop();return d?{d,v:num(S.meas[d][key])}:null};
@@ -2001,14 +2100,14 @@ function fitNow(){const ds=Object.keys(S.meas||{}).sort(),last=key=>{const d=ds.
   const met=vo2/3.5,cat=met<7.9?'niska':met<10.9?'średnia':'wysoka',toNext=met<7.9?7.9-met:met<10.9?10.9-met:0;
   return {vo2,src,date,hrMaxSrc:hs,met,cat,toNext}}
 function fitHtml(){const head='<section id="sprawnosc"><h3>Sprawność</h3>',E='</section>',r=fitNow();
-  if(!r)return head+'<div class="panel"><p class="small muted" style="padding:8px 16px;margin:0">Wpisz VO2max z zegarka albo tętno spoczynkowe w Mój dzień, Sprawność. Miara pokaże poziom wydolności i krok do następnego progu.</p></div>'+E;
+  if(!r)return head+'<div class="panel"><p class="small muted" style="padding:8px var(--mb);margin:0">Wpisz VO2max z zegarka albo tętno spoczynkowe w Mój dzień, Sprawność. Miara pokaże poziom wydolności i krok do następnego progu.</p></div>'+E;
   const est=r.src==='szacunek',nx=r.cat==='niska'?'średniej':'wysokiej';
   let p=`<p style="margin:0"><b>${fmt1(r.vo2)} ml/kg/min</b>${est?' (szacunek z tętna)':' (z zegarka)'}, czyli ${fmt1(r.met)} MET. Wydolność ${r.cat} według progów z metaanalizy.</p>`;
   p+='<p class="small muted">'+(r.toNext>0?`Do następnego progu: ${fmt1(r.toNext)} MET (do ${nx} wydolności). `:'Powyżej ostatniego progu z metaanalizy. ')+'1 MET to realny krok: 1 MET więcej wiązał się w metaanalizie z ryzykiem zgonu niższym o 13% (33 badania, 102 980 osób). To związek z badań, nie obietnica dla Ciebie.</p>';
   if(est){const mx=r.hrMaxSrc==='wpis'?'Tętno maksymalne z Twojego wpisu: błąd około 4,5%.':'Tętno maksymalne z wieku (208 − 0,7 × wiek): błąd około 8%.';
     p+=`<p class="small muted">To szacunek, nie pomiar. ${mx} Badanie objęło tylko wytrenowanych mężczyzn, więc wzór jest sprawdzony tylko u nich.${S.sex!=='M'?' Dlatego wynik jest u Ciebie mniej pewny.':''} Wpisz VO2max z zegarka, a Miara użyje go zamiast szacunku.</p>`}
   p+=`<p class="small muted">Z wpisu z ${fmtDate(r.date)}.</p>`;
-  return head+'<div class="panel" style="padding:12px 16px">'+p+srcHtml(est?['uth','tanaka','jette','kodama']:['jette','kodama'])+'</div>'+E}
+  return head+'<div class="panel" style="padding:12px var(--mb)">'+p+srcHtml(est?['uth','tanaka','jette','kodama']:['jette','kodama'])+'</div>'+E}
 // Automat wyłączony do czasu źródła z centylami FFMI; FFMI zostaje jako informacja, przełącznik ręczny działa
 const MUSCLE_AUTO=false;
 function muscleSync(){const r=muscleRec();if(!MUSCLE_AUTO||S.muscleAuto===false||!r||S.muscleAutoLast===r.above)return '';S.muscleAutoLast=r.above;if(!!S.muscle===r.above)return '';S.muscle=r.above;
@@ -2022,7 +2121,7 @@ function petNameFix(raw,s){if(raw&&typeof raw==='object'&&!('petNames' in raw)){
 function viewFix(raw,s){if(raw&&typeof raw==='object'&&raw.once===true&&!('focus' in raw)){s.focus=true;s.lite=true;s.once=false}return s}
 function muscleFix(raw,s){if(raw&&typeof raw==='object'&&!('muscleAuto' in raw))s.muscleAuto=!s.muscle;return s}
 function muscleHtml(){const r=muscleRec(),on=!!S.muscle,a=num(S.age);
-  let h=`<div class="panel"><div class="field"><label for="muscle">Dużo mięśni: oceniaj cel talią, nie samym BMI</label><input type="checkbox" class="switch" id="muscle" data-k="muscle" ${on?'checked':''}></div><div style="padding:0 16px 12px">`;
+  let h=`<div class="panel"><div class="field"><label for="muscle">Dużo mięśni: oceniaj cel talią, nie samym BMI</label><input type="checkbox" class="switch" id="muscle" data-k="muscle" ${on?'checked':''}></div><div style="padding:0 var(--mb) 12px">`;
   if(!r)return h+(lastM('ffm')>0&&isStart('cm')?'<p class="small muted">Brak wzrostu. Wpisz wzrost w Ustawieniach, a Miara podpowie ustawienie.</p>':'<p class="small muted">Brak pomiaru masy beztłuszczowej (FFM). Wpisz FFM z wagi składu ciała w Mój dzień, Skład ciała, a Miara podpowie ustawienie.</p>')+'</div></div>';
   const f=fmt1(r.ffmi)===fmt1(r.med)?fmt2:fmt1;
   h+=`<p class="small muted">Twoje FFMI: ${f(r.ffmi)} kg/m² (masa beztłuszczowa na m² wzrostu). Mediana w badaniu dla ${S.sex==='M'?'mężczyzn':'kobiet'} 18-34 lat: ${f(r.med)}. Masz ${r.above?'więcej':'mniej'} niż połowa badanych. Mediana obejmuje połowę osób, więc Miara nie włącza tego sama: włącz, jeśli od lat trenujesz siłowo i talia mówi więcej niż BMI.${a&&!isStart('age')&&(a<18||a>34)?' Mediana dotyczy wieku 18-34 lat; w badaniu u mężczyzn nie zmieniała się z wiekiem, u kobiet lekko rosła.':''}</p>`;
@@ -2256,8 +2355,8 @@ function katName(k){const x=KAT.find(y=>y[0]===k);return x?x[1]:''}
 // „Dla mnie”: zasady jedzenia z profilu; dziś tylko IO ma regułę dla składu dań, reszta schorzeń nie
 function forMe(){return !!((S.prof||{}).cond||{}).io&&S.f.forme!==false}
 function forMeHtml(){const c=(S.prof||{}).cond||{};if(!Object.values(c).some(Boolean))return '';
-  if(!c.io)return '<p class="small muted" style="margin:4px 8px">Twój profil nie zmienia doboru dań: dla Hashimoto, migreny i lipodemii nie ma diety z dowodami. Liczą się regularne posiłki i cały plan; soję przy Hashimoto oznaczamy.</p>';
-  return `<div class="chips"><button class="chip${forMe()?' inc':''}" data-forme="1" aria-pressed="${forMe()}">Dla mnie</button></div><p class="small muted" style="margin:4px 8px">${forMe()?'Pokazuję dania zgodne z Twoim profilem: reguła Przy IO. Plan dnia też jest do niej dopasowany.':'Pokazuję wszystkie dania.'}</p>`}
+  if(!c.io)return '<p class="small muted" style="margin:4px 0">Twój profil nie zmienia doboru dań: dla Hashimoto, migreny i lipodemii nie ma diety z dowodami. Liczą się regularne posiłki i cały plan; soję przy Hashimoto oznaczamy.</p>';
+  return `<div class="chips"><button class="chip${forMe()?' inc':''}" data-forme="1" aria-pressed="${forMe()}">Dla mnie</button></div><p class="small muted" style="margin:4px 0">${forMe()?'Pokazuję dania zgodne z Twoim profilem: reguła Przy IO. Plan dnia też jest do niej dopasowany.':'Pokazuję wszystkie dania.'}</p>`}
 function ioFit(m,x){return m.t==='przekaska'?x.c<=20&&(x.p>=10||x.f>=8):x.p>=20&&x.c<=50}
 function mealTags(m,x){const t=[];if(m.sw)t.push(['Słodkie','danie na słodko, słodycz z owoców']);
   if(ioFit(m,x))t.push(['Przy IO',m.t==='przekaska'?'do 20 g węglowodanów z białkiem albo tłuszczem':'co najmniej 20 g białka i do 50 g węglowodanów']);
@@ -2414,13 +2513,13 @@ function liteStanHtml(k){const D=lastKeys(7).reverse(),M=x=>(S.meas||{})[x]||{},
   const nx=unlockNext();if(nx)h+=`<p><b>Co dalej:</b> ${UNLOCK_TXT[nx]}</p>`;
   return h}
 function liteDoneHtml(k){const op=LITE_UI.sum===k;
-  return `<section id="lite" class="panel" style="padding:4px 16px 12px"><h2 style="margin:12px 0 0">Szybki wpis dnia</h2><p class="lite-line"><b>✓ Zapisane na dziś:</b> ${liteVals(k).join(' · ')}</p>`
+  return `<section id="lite" class="panel" style="padding:4px var(--mb) 12px"><h2 style="margin:12px 0 0">Szybki wpis dnia</h2><p class="lite-line"><b>✓ Zapisane na dziś:</b> ${liteVals(k).join(' · ')}</p>`
     +`<div class="lite-act"><button class="btn ghost" id="lite_see" data-litesum="1" aria-expanded="${op}" aria-controls="lite_stan">Podsumowanie</button><button class="btn ghost" id="lite_edit" data-liteedit="1">Zmień</button></div>`
     +`<div class="wp-sum lite-stan" id="lite_stan" role="region" aria-labelledby="lite_stan_h"${op?'':' hidden'}>${op?liteStanHtml(k):''}</div></section>`}
 function liteCardHtml(){const k=todayKey(),m=(S.meas||{})[k]||{};
   if(liteFull(k)&&LITE_UI.open!==k)return liteDoneHtml(k);
-  const row=(t,sub,f,cur,opts)=>`<p style="margin:12px 4px 4px"><b>${t}</b>${sub?`<br><span class="small muted">${sub}</span>`:''}</p><div class="chips" role="group" aria-label="${t}">`+opts.map(([v,l])=>`<button class="chip${String(cur)===String(v)?' inc':''}" data-lite="${f}:${v}" aria-pressed="${String(cur)===String(v)}">${l}</button>`).join('')+'</div>';
-  return `<section id="lite" class="panel" style="padding:4px 16px 12px"><h2 style="margin:12px 0 0">Szybki wpis dnia</h2>`
+  const row=(t,sub,f,cur,opts)=>`<p style="margin:12px 0 4px"><b>${t}</b>${sub?`<br><span class="small muted">${sub}</span>`:''}</p><div class="chips" role="group" aria-label="${t}">`+opts.map(([v,l])=>`<button class="chip${String(cur)===String(v)?' inc':''}" data-lite="${f}:${v}" aria-pressed="${String(cur)===String(v)}">${l}</button>`).join('')+'</div>';
+  return `<section id="lite" class="panel" style="padding:4px var(--mb) 12px"><h2 style="margin:12px 0 0">Szybki wpis dnia</h2>`
     +'<div class="wp-qbox">'+stepsRowHtml(m,k)+'</div>'
     +'<p class="small muted lite-fold">Po odpowiedziach karta zwinie się do podsumowania dnia.</p>'
     +row('Jak się czujesz?','','feel',m.feel||'',[['dobrze','Dobrze'],['glowa','Ból głowy'],['brzuch','Brzuch'],['inne','Inne']])
@@ -2452,7 +2551,7 @@ function guideActive(){return !S.lite&&!(S.guide||{}).hidden&&guideSteps().some(
 // Na wierzchu tylko następny krok z jednym przyciskiem; lista z podpowiedziami i Ukryj w zwiniętej sekcji
 function guideHtml(){if(!guideActive())return '';const st=guideSteps(),n=st.filter(x=>x.done).length,nx=st.find(x=>!x.done);
   return `<div class="guide gnext"><span class="gtx">Następny krok: ${nx.label}</span><button class="btn small" data-${nx.act}="${nx.arg}">${nx.btn}</button></div>`
-    +`<details class="fold" data-fold="kroki"${OPEN_F.has('kroki')?' open':''}><summary>Pierwsze kroki: ${n} z ${st.length}</summary><div style="padding:0 16px 12px">`
+    +`<details class="fold" data-fold="kroki"${OPEN_F.has('kroki')?' open':''}><summary>Pierwsze kroki: ${n} z ${st.length}</summary><div style="padding:0 var(--mb) 12px">`
     +st.map(x=>`<div class="step${x.done?' done':''}${x===nx?' next':''}"><span class="box">${x.done?'✓':''}</span><span class="lab">${x.label}${x.done?'':`<small class="hint">${x.hint}</small>`}</span>${x.done||x===nx?'':`<button class="btn small ghost" data-${x.act}="${x.arg}">${x.btn}</button>`}</div>`).join('')
     +'<p style="text-align:right;margin:8px 0 0"><button class="btn ghost small" data-guidehide="1">Ukryj</button></p></div></details>'}
 // Komunikat po akcji z następnym krokiem, dopóki trwają pierwsze kroki
@@ -2469,6 +2568,31 @@ function auraDays(){return Object.entries(S.pain||{}).filter(([k,p])=>p&&p.aura&
 function urges3(){return [0,1,2].reduce((a,i)=>a+((S.urges||{})[nAgo(i)]||[]).length,0)}
 // ---------- Źródła sprawdzone 08.11.2026: link otwarty w sesji, wartość zgodna z cytatem ----------
 const SRC={
+  obwk:['https://pubmed.ncbi.nlm.nih.gov/32580282/','Obwody ciała przy redukcji, badanie kobiet'],
+  obwm:['https://pubmed.ncbi.nlm.nih.gov/39683611/','Obwody a masa ciała'],
+  szpot:['https://pubmed.ncbi.nlm.nih.gov/36611582/','Ćwiczenia przy kolanach szpotawych'],
+  mlszpot:['https://medlineplus.gov/ency/article/001585.htm','MedlinePlus: kolana szpotawe'],
+  kolsro:['https://pubmed.ncbi.nlm.nih.gov/34268014/','Kolana uciekające do środka, przegląd 10 badań'],
+  mlkosl:['https://medlineplus.gov/ency/article/001263.htm','MedlinePlus: kolana koślawe'],
+  skrkol:['https://pubmed.ncbi.nlm.nih.gov/41827433/','Skręt piszczeli a kolano'],
+  skrlecz:['https://pubmed.ncbi.nlm.nih.gov/11092002/','Leczenie skrętu nóg'],
+  orthoin:['https://www.orthoinfo.org/en/diseases--conditions/intoeing/','OrthoInfo: stopy do środka, o dzieciach'],
+  sheaf:['https://pubmed.ncbi.nlm.nih.gov/28689306/','Badanie SHEAF: ćwiczenia a zaokrąglenie pleców'],
+  kifmeta:['https://pubmed.ncbi.nlm.nih.gov/34546447/','Ćwiczenia a zaokrąglenie pleców, metaanaliza 2021'],
+  postbol:['https://pubmed.ncbi.nlm.nih.gov/31451200/','Postawa a ból pleców'],
+  miesm:['https://pubmed.ncbi.nlm.nih.gov/32079265/','Trening siłowy a mięśnie mężczyzn, 111 badań'],
+  silred:['https://pubmed.ncbi.nlm.nih.gov/35191588/','Trening siłowy a skład ciała, 114 badań'],
+  morton:['https://pubmed.ncbi.nlm.nih.gov/28698222/','Białko a mięśnie, metaanaliza'],
+  defmie:['https://pubmed.ncbi.nlm.nih.gov/34623696/','Deficyt kalorii a mięśnie'],
+  wskbio:['https://pubmed.ncbi.nlm.nih.gov/29747603/','Progi talii do bioder'],
+  rozkl:['https://pubmed.ncbi.nlm.nih.gov/30575882/','Rozkład tłuszczu a choroby'],
+  utrtl:['https://pubmed.ncbi.nlm.nih.gov/28148928/','Skąd ubywa tłuszczu'],
+  lipred:['https://pubmed.ncbi.nlm.nih.gov/41767202/','Lipodemia a redukcja'],
+  ng246:['https://www.nice.org.uk/guidance/ng246/chapter/Identifying-and-assessing-overweight-obesity-and-central-adiposity','NICE NG246: talia i waga'],
+  nhsciaza:['https://www.nhs.uk/pregnancy/keeping-well/overweight/','NHS: waga w ciąży'],
+  nhspop:['https://www.nhs.uk/baby/support-and-services/your-post-pregnancy-body/','NHS: ciało po porodzie'],
+  nhsbmi:['https://www.nhs.uk/health-assessment-tools/calculate-your-body-mass-index/','NHS: kalkulator BMI'],
+  cdcbmi:['https://www.cdc.gov/bmi/child-teen-calculator/index.html','CDC: BMI dzieci i nastolatków'],
   l_btf:['https://www.btf-thyroid.org/thyroid-function-tests','British Thyroid Foundation: badania tarczycy'],
   l_ata:['https://www.thyroid.org/patient-thyroid-information/ct-for-patients/may-2017/vol-10-issue-5-p-3-7/','American Thyroid Association: TSH a planowanie ciąży'],
   l_glu:['https://medlineplus.gov/ency/article/003482.htm','MedlinePlus: glukoza we krwi'],
@@ -2727,12 +2851,12 @@ function planActs(){const c=(S.prof||{}).cond||{},P=pillOf(),pn=P[1].split(' (')
   if(c.lip){a(8,'Mierz talię i uda osobno','Tkanka przy lipodemii słabo reaguje na dietę i ćwiczenia, ale przy nadwadze redukcja masy zmniejsza też objętość nóg. Mierz talię i uda osobno i zapisuj ból i ciężkość nóg w dzienniku nóg.','s',['lipcons','s2k']);
     a(10,'Ruch w wodzie i kompresja','Kompresja razem z ruchem poprawia jakość życia i zmniejsza ból, a ćwiczenia w wodzie są szczególnie skuteczne. Kompresja nie zmniejsza tkanki tłuszczowej.','s','s2k');
     if(est)a(15,'Hormony a objawy lipodemii','Objawy pojawiają się albo nasilają prawie zawsze w okresach zmian hormonalnych. Powiedz o lipodemii przy wyborze antykoncepcji.','s','s2k')}
-  if(c.io){a(11,`Cel: co najmniej 7% mniej masy ciała, czyli ok. ${fmt1(kg()*0.07)} kg`,'W programie DPP taki cel razem ze 150 minutami ruchu tygodniowo zmniejszył zachorowania na cukrzycę o 58%.','m','dpp');
+  if(c.io){if(!ciaza())a(11,`Cel: co najmniej 7% mniej masy ciała, czyli ok. ${fmt1(kg()*0.07)} kg`,'W programie DPP taki cel razem ze 150 minutami ruchu tygodniowo zmniejszył zachorowania na cukrzycę o 58%.','m','dpp');
     a(12,'Słodkie śniadanie może zostać','Reguła Miary „Przy IO”: co najmniej 20 g białka i do 50 g węglowodanów, owoce w całości zamiast cukru. W badaniu pilotażowym (11 osób) białko i warzywa zjedzone przed węglowodanami obniżały glukozę po posiłku. W Posiłkach filtr „Słodkie” i „Przy IO” pokazuje takie przepisy.','s','order');
     a(13,'150 minut ruchu tygodniowo i pełny sen','Trening tlenowy i siłowy poprawia działanie insuliny także bez spadku masy ciała, a jedna noc z 4 godzinami snu obniżyła wrażliwość na insulinę o ok. 25%.','m',['ada','sleepIR'])}
-  if(c.io&&mig)a(18,'Razem: insulinooporność i migrena','Bez postu przerywanego i długich przerw w jedzeniu: niejedzenie i post to dobrze opisane wyzwalacze migreny, a przy insulinooporności cel osiąga się deficytem kalorii i ruchem.','u',['fast','dpp']);
+  if(c.io&&mig)a(18,'Razem: insulinooporność i migrena','Bez postu przerywanego i długich przerw w jedzeniu: niejedzenie i post to dobrze opisane wyzwalacze migreny, a przy insulinooporności '+(ciaza()?'pomaga ruch. Jedzenie ustal z lekarzem albo położną.':'cel osiąga się deficytem kalorii i ruchem.'),'u',['fast','dpp']);
   if(c.io&&c.hashi)a(19,'Razem: insulinooporność i Hashimoto','Zasady się nie wykluczają: porę leku względem śniadania ustal z lekarzem, a śniadanie zgodne z regułą „Przy IO”.','u','ata');
-  if(c.lip&&c.io)a(20,'Razem: lipodemia i insulinooporność','Redukcja pomaga przy insulinooporności, a przy nadwadze zmniejsza też objętość nóg; tkanka lipodemiczna reaguje słabiej, więc oceniaj talię, ból i ciężkość nóg, nie tylko obwód uda.','s',['dpp','s2k']);
+  if(c.lip&&c.io&&!ciaza())a(20,'Razem: lipodemia i insulinooporność','Redukcja pomaga przy insulinooporności, a przy nadwadze zmniejsza też objętość nóg; tkanka lipodemiczna reaguje słabiej, więc oceniaj talię, ból i ciężkość nóg, nie tylko obwód uda.','s',['dpp','s2k']);
   if(c.flat)a(21,'Płaskostopie: kiedy nic nie robić, kiedy do lekarza','Płaskostopie, które nie powodują dolegliwości, nie wymaga leczenia (NHS). Do lekarza albo podiatry: gdy stopy bolą, są sztywne, słabe lub drętwieją, przy częstych urazach stopy lub kostki, kłopotach z chodzeniem lub równowagą, gdy płaskostopie jest nowe albo dotyczy tylko jednej stopy. Wkładki, obuwie i ćwiczenia stopy dobiera specjalista; nie zmieniają kształtu stopy, ale mogą pomóc przy bólu lub sztywności.','m',['nhsflat','orth23']);
   if(c.acl)a(22,'Po rekonstrukcji ACL: plan od fizjoterapeuty','Wytyczne Aspetar 2023: ćwiczenia są podstawą rehabilitacji, ale brakuje dowodów na dawkę i na kryteria przejścia do kolejnej fazy, więc o progresji decyduje fizjoterapeuta. Wpisz jego zalecenia w Trening, Mobilność, Mój plan od specjalisty.','m','aspetar');
   if(c.gut){a(1.5,'Brzuch: kiedy do lekarza','Do lekarza: wzdęcia regularnie albo mimo zmiany jedzenia, z niezamierzoną utratą wagi albo krew w stolcu. Pilnie: wzdęcie z wymiotami, biegunką lub zaparciem, z bólem brzucha albo gorączką, guz w brzuchu, brak moczu, stolca lub gazów. 112: nagły silny ból brzucha, wymioty krwią albo jak fusy od kawy, duszność.','m','nhsbloat');
@@ -2755,14 +2879,17 @@ function healthPlanHtml(){const A=planActs();if(!A.length)return '';
 // 12 tygodni: waga w przedziale z deficytu planu (±25%), kamienie milowe z badań; wyniki badań, ból i samopoczucie tylko z wpisów
 function weeksHtml(){const c=(S.prof||{}).cond||{},est=!!pillOf()[2],mig=!!c.aura||!!c.mig||auraDays()>0,w0=avg7()||kg(),goal=num(S.goal)||0,M=measuredTdee(),def=(M?M.tdee:rmr()*1.3)-targetKcal(),wk=Math.max(0,def*7/7700),ms={};
   const m=(w,t)=>(ms[w]=ms[w]||[]).push(t);
-  m(1,'Waga spada szybciej: to woda i glikogen, nie tylko tłuszcz.');m(2,'Pierwszy pomiar obwodów: talia, biodra, uda.');
+  if(!ciaza())m(1,'Waga spada szybciej: to woda i glikogen, nie tylko tłuszcz.');m(2,'Pierwszy pomiar obwodów: talia, biodra, uda.');
   m(4,'Porównanie średnich wagi i obwodów; sylwetka w ekranie zwierzaka.');if(c.lip)m(4,'Uda mogą zmieniać się wolniej niż talia.');
-  if(c.hashi&&est)m(6,'Powiedz lekarzowi, jeśli w ostatnich tygodniach zmieniły się tabletki albo leki, i zapytaj o TSH.');m(8,'Przegląd tempa: jeśli waga stoi 3 tygodnie, sprawdź zapis jedzenia.');
+  if(c.hashi&&est)m(6,'Powiedz lekarzowi, jeśli w ostatnich tygodniach zmieniły się tabletki albo leki, i zapytaj o TSH.');if(!ciaza())m(8,'Przegląd tempa: jeśli waga stoi 3 tygodnie, sprawdź zapis jedzenia.');
   if(mig)m(12,'Ocena 3 cykli dziennika bólu: czy bóle trzymają się dni miesiączki albo przerwy.');if(c.io)m(12,'Glukoza i insulina na czczo albo HbA1c z lekarzem.');m(12,'Przegląd z lekarzem: lista na wizytę zbierze dane.');
   let h='<table class="weeks"><tr><th>Tydz.</th><th>Waga</th><th>Co sprawdzić</th></tr>';
-  for(let i=1;i<=12;i++){const lo=Math.max(goal,w0-wk*1.25*i),hi=Math.max(goal,w0-wk*0.75*i);h+=`<tr class="wk"><td>${i}</td><td>${wk>0?`${fmt1(lo)}-${fmt1(hi)} kg`:'bez zmian'}</td><td>${(ms[i]||[]).join(' ')}</td></tr>`}
-  return h+`</table><p class="small muted">Waga z deficytu planu (${fmt(Math.max(0,def))} kcal dziennie), przedział ±25%. Miara nie prognozuje wyników badań, bólu ani samopoczucia; pokazuje je z Twoich wpisów w Stanie dziś i ekranie zwierzaka.</p>${srcHtml(['hall','glyc'])}`}
+  for(let i=1;i<=12;i++){const lo=Math.max(goal,w0-wk*1.25*i),hi=Math.max(goal,w0-wk*0.75*i);h+=`<tr class="wk"><td>${i}</td><td>${wk>0?`${fmt1(lo)}-${fmt1(hi)} kg`:ciaza()?'z lekarzem':'bez zmian'}</td><td>${(ms[i]||[]).join(' ')}</td></tr>`}
+  return h+`</table><p class="small muted">${ciaza()?'Ciąża albo czas po porodzie: Miara nie przewiduje tu wagi.':`Waga z deficytu planu (${fmt(Math.max(0,def))} kcal dziennie), przedział ±25%.`} Miara nie prognozuje wyników badań, bólu ani samopoczucia; pokazuje je z Twoich wpisów w Stanie dziś i ekranie zwierzaka.</p>${srcHtml(['hall','glyc'])}`}
 function migGap(h){const c=(S.prof||{}).cond||{};return (!!c.mig||!!c.aura||auraDays()>0)&&!S.once&&h>=12&&!day().some(e=>e.kind==='m')}
+// Spadek średniej wagi o ponad 1% w tydzień
+const tempoZa=()=>{const a=wAvg(0,6),b=wAvg(7,13);return a.n>=3&&b.n>=3&&(b.avg-a.avg)/b.avg>0.01};
+const tempoSrc=()=>{const a=wAvg(0,6),b=wAvg(7,13);return `średnia teraz ${fmt1(a.avg)} kg (${a.n} ważeń), tydzień wcześniej ${fmt1(b.avg)} kg (${b.n} ważeń): spadek ${fmt1((b.avg-a.avg)/b.avg*100)}% w tydzień`};
 const CARDS=[
   {id:'przerwa',sens:1,ev:'u',ref:['kelman','fast'],when:()=>migGap(new Date().getHours()),src:()=>'profil: migrena; dziś brak zapisanego posiłku po 12:00',
     t:'Długa przerwa w jedzeniu',why:'Niejedzenie to jeden z najczęstszych wyzwalaczy migreny: zgłosiło go 57% osób w dużym badaniu. Zjedz coś, nawet małego.',todo:['Posiłki','tab','meals']},
@@ -2788,8 +2915,10 @@ const CARDS=[
   {id:'waga_stoi',ev:'u',ref:['glyc','meds'],when:()=>{const a=wAvg(0,6),b=wAvg(21,27);return a.n>=2&&b.n>=2&&Math.abs(a.avg-b.avg)<0.2},src:()=>{const a=wAvg(0,6),b=wAvg(21,27);return `średnia teraz ${fmt1(a.avg)} kg (${a.n} ważeń), 3 tygodnie temu ${fmt1(b.avg)} kg (${b.n} ważeń)`},
     t:'Waga stoi mimo starań',why:'Glikogen z wodą zmienia wagę niezależnie od tłuszczu, a część leków (np. na migrenę) zmienia masę ciała. Obwód talii pokazuje zmianę niezależnie od wody.',todo:['Wpisz obwód talii','goto','m_waist']},
   // Karta tempa: ostrzeżenie, nie cel; średnia 7 dni względem tygodnia wcześniej, po 3 ważenia; tylko redukcja
-  {id:'tempo',ev:'s',ref:['helms'],when:()=>{if(S.mode!=='redukcja')return false;const a=wAvg(0,6),b=wAvg(7,13);return a.n>=3&&b.n>=3&&(b.avg-a.avg)/b.avg>0.01},src:()=>{const a=wAvg(0,6),b=wAvg(7,13);return `średnia teraz ${fmt1(a.avg)} kg (${a.n} ważeń), tydzień wcześniej ${fmt1(b.avg)} kg (${b.n} ważeń): spadek ${fmt1((b.avg-a.avg)/b.avg*100)}% w tydzień`},
-    t:'Waga spada szybciej niż ok. 1% tygodniowo',why:'U zawodników kulturystyki tempo ok. 0,5-1% masy tygodniowo pomagało zachować mięśnie; szybszy spadek to większe ryzyko ich utraty (badania na zawodnikach). Nie dokręcaj diety: jedz do celu kalorii z Miary i trenuj siłowo 2 razy w tygodniu.',todo:['Trening','tab','train']}
+  {id:'tempo',ev:'s',ref:['helms'],when:()=>trybEf()==='redukcja'&&tempoZa(),src:tempoSrc,
+    t:'Waga spada szybciej niż ok. 1% tygodniowo',why:'U zawodników kulturystyki tempo ok. 0,5-1% masy tygodniowo pomagało zachować mięśnie; szybszy spadek to większe ryzyko ich utraty (badania na zawodnikach). Nie dokręcaj diety: jedz do celu kalorii z Miary i trenuj siłowo 2 razy w tygodniu.',todo:['Trening','tab','train']},
+  {id:'tempoc',ev:'m',ref:['nhsciaza','nhspop'],when:()=>ciaza()&&tempoZa(),src:tempoSrc,
+    t:'Waga szybko spada: powiedz o tym na wizycie',why:'W ciąży nie próbuj chudnąć. Po porodzie o wagę i jedzenie zapytaj na wizycie kontrolnej. Pokaż te liczby lekarzowi albo położnej.',todo:['Lista na wizytę','tab','visit']}
 ];
 function cardHtml(c,day){return `<div class="card panel" data-card="${c.id}"><h3>${typeof c.t==='function'?c.t():c.t}</h3><p>${typeof c.why==='function'?c.why():c.why}</p>${c.more?`<p class="small">${typeof c.more==='function'?c.more():c.more}</p>`:''}<p class="small muted">Na podstawie: ${c.src()}. <span class="ev">${EV[c.ev]}</span></p>${srcHtml(c.ref)}`
   +((c.todo||day)?`<p class="cardact">${c.todo?`<button class="btn small" data-${c.todo[1]}="${c.todo[2]}">${c.todo[0]}</button>`:''}${day&&!(c.todo&&c.todo[1]==='cardok')?`<button class="btn ghost small" data-cardok="${c.id}">Rozumiem</button>`:''}</p>`:'')+'</div>'}
@@ -2886,7 +3015,7 @@ function renderTabs(){const tb=document.getElementById('tabs');if(tb&&tb.style)t
   document.getElementById('tabs').innerHTML=btn('meals','Posiłki','Posiłki',T_('meals')[2],S.tab==='meals')+btn('train','Trening','Trening',T_('train')[2],S.tab==='train')
     +`<button class="add${SHEET?' on':''}" data-addsheet="1" aria-label="Dodaj wpis" aria-haspopup="dialog" aria-expanded="${SHEET}">${SV('<path d="M12 5v14M5 12h14"/>')}<span class="l">Dodaj</span></button>`
     +btn('day','Mój dzień','Dzień',T_('day')[2],S.tab==='day',S.focus?0:left)+btn(jt,'Ja: Zdrowie i Ustawienia','Ja',JA_IC,JA.includes(S.tab));
-  document.getElementById('title').textContent=(TABS.find(x=>x[0]===S.tab)||[0,{help:'Pomoc',sos:'Ochota na przekąskę',labs:'Moje badania',visit:'Lista na wizytę',intro:'Wprowadzenie',review:'Przegląd tygodnia',krok:'Krok po kroku',import:'Dane ze Skrótu',recipe:'Przepis',knee:'Program kolana',mob:'Mobilność',nogi:'Nogi',impact:'Mój wpływ',challenge:'Wspólne wyzwanie',pet:'Mój zwierzak'}[S.tab]||''])[1];
+  document.getElementById('title').textContent=(TABS.find(x=>x[0]===S.tab)||[0,{help:'Pomoc',sos:'Ochota na przekąskę',labs:'Moje badania',visit:'Lista na wizytę',intro:'Wprowadzenie',review:'Przegląd tygodnia',krok:'Krok po kroku',import:'Dane ze Skrótu',recipe:'Przepis',knee:'Program kolana',mob:'Mobilność',nogi:'Nogi',cel:'Cel sylwetki',impact:'Mój wpływ',challenge:'Wspólne wyzwanie',pet:'Mój zwierzak'}[S.tab]||''])[1];
   document.getElementById('who').textContent=new Date().toLocaleDateString('pl-PL',{weekday:'short',day:'numeric',month:'numeric'});
 }
 // Grupa wyboru jednej opcji: nazwa grupy (label) jest obowiązkowa, stan opcji w aria-pressed
@@ -3008,7 +3137,7 @@ const TR_REC={redukcja:[['marsz',30,'Tlenowy: mniej tłuszczu niż po samym sił
   utrzymanie:[['marsz',30,'150-300 min w tygodniu, tak zaleca WHO',['who2020']],['sil',45,'Siłowy 2 dni w tygodniu, tak zaleca WHO',['who2020']],['inter',20,'Minuta intensywnie liczy się jak dwie spokojnie',['who2020']]],
   masa:[['sil',45,'8-12 powtórzeń, 2-3 razy w tygodniu: buduje mięśnie',['acsm09','schoenfeld']],['marsz',30,'Serce i kondycja: 150 min w tygodniu',['who2020']],['inter',20,'Kondycja rośnie trochę szybciej niż przy marszu',['milanovic15']]]};
 const TR_GOAL={redukcja:'redukcję',utrzymanie:'utrzymanie',masa:'przyrost masy'},TR_UI={open:-1,min:{},t:0,td:''};
-const trMode=()=>TR_REC[S.mode]?S.mode:'redukcja',trKind=p=>/^Siłownia/.test(p.n)?'sil':p.n==='Interwały'?'inter':'marsz';
+const trMode=()=>TR_REC[trybEf()]?trybEf():'redukcja',trKind=p=>/^Siłownia/.test(p.n)?'sil':p.n==='Interwały'?'inter':'marsz';
 function trLast(it){const ks=Object.keys(S.days||{}).sort().reverse();for(const k of ks){const e=(S.days[k]||[]).slice().reverse().find(x=>isMove(x)&&num(x.min)>0&&(x.label===it.l||x.label===it.n||trShort(x.label)===it.n));if(e)return num(e.min)}return 0}
 function trRec(){const L=TR_REC[trMode()],P=trPlanDay(),hide=S.trHide||[],out=[],today=selKey()===todayKey();
   if(P){const k=trKind(P.p),r=L.find(x=>x[0]===k);out.push({k,n:P.p.n,l:P.p.l,met:P.p.met,min:P.m,plan:1,done:P.done,from:`w planie${today?' na dziś':''}${P.p.sauna?', potem sauna':''}`,why:r?r[2]:'Dziś w planie tygodnia',src:r?r[3]:[]})}
@@ -3352,8 +3481,8 @@ function renderTrain(){
   h+=`<section class="readout trest"><h3>${sp.label}</h3><p class="trk"><span class="big">${fmt(km.net)}</span> kcal netto <span class="trg">brutto ${fmt(km.gross)}</span></p>${actHtml('train','data-addtrain="1"',ACT_L.train,false)}</section>`;
   if(sp.knee)h+=`<div class="note warn">Kolano: ${sp.knee}</div>`;
   if(sp.warn)h+=`<div class="note warn">${sp.warn}</div>`;
-  h+=`<details class="fold" data-fold="zegarek"${OPEN_F.has('zegarek')?' open':''}><summary>Mam kalorie z zegarka</summary><div class="panel" style="padding:0 16px 16px">${rwHtml('tr',['wk'])}<p class="small muted">Czas jak wyżej. Liczy się netto: kalorie z zegarka minus spoczynek w tym czasie.</p><p>${actHtml('watch','data-addwatch="1"',ACT_L.watch,false)}</p></div></details>`;
-  h+=`<details class="fold" data-fold="trinfo"${OPEN_F.has('trinfo')?' open':''}><summary>Jak liczymy kalorie treningu</summary><div style="padding:0 16px 16px"><p class="small muted">Źródło wartości: ${sp.src}${sp.met?`, MET ${fmt1(sp.met)}`:''}. Wynik jest szacunkiem dla przeciętnej osoby; rzeczywiste spalanie może różnić się o kilkadziesiąt procent.</p>`
+  h+=`<details class="fold" data-fold="zegarek"${OPEN_F.has('zegarek')?' open':''}><summary>Mam kalorie z zegarka</summary><div class="panel" style="padding:0 var(--mb) 16px">${rwHtml('tr',['wk'])}<p class="small muted">Czas jak wyżej. Liczy się netto: kalorie z zegarka minus spoczynek w tym czasie.</p><p>${actHtml('watch','data-addwatch="1"',ACT_L.watch,false)}</p></div></details>`;
+  h+=`<details class="fold" data-fold="trinfo"${OPEN_F.has('trinfo')?' open':''}><summary>Jak liczymy kalorie treningu</summary><div style="padding:0 var(--mb) 16px"><p class="small muted">Źródło wartości: ${sp.src}${sp.met?`, MET ${fmt1(sp.met)}`:''}. Wynik jest szacunkiem dla przeciętnej osoby; rzeczywiste spalanie może różnić się o kilkadziesiąt procent.</p>`
     +`<p class="small muted">Kcal brutto przy ${fmt1(kg())} kg${S.korekta?', z korektą na spoczynkowe zużycie energii':''}; netto to część ponad spoczynek.</p><p class="small muted">Zegarek też szacuje kalorie, zwykle z tętna, a błąd bywa większy niż 20%.</p>${A&&A.note?`<p class="small muted">${A.note}</p>`:''}</div></details>`;
   h+='<p><button class="btn ghost" data-tab="knee">Program kolana, 12 tygodni</button></p><p><button class="btn ghost" data-tab="mob">Mobilność, ok. 10 min</button></p><p><button class="btn ghost" data-tab="nogi">Nogi: ćwiczenia i buty</button></p>';
   document.getElementById('main').innerHTML=h;
@@ -3422,7 +3551,7 @@ function renderDay(){
   if(S.lite){if(S.focus){const sh=skupDayHtml();if(sh!=null){document.getElementById('main').innerHTML=sh;skupAfter();return}}document.getElementById('main').innerHTML=liteCardHtml()+unlockHtml()+petCardHtml()+'<p><button class="btn ghost" data-litefull="1">Pokaż całą Miarę</button></p>';return}
   const d=day(),tr=d.filter(e=>e.kind==='t'),ml=d.filter(e=>e.kind==='m');
   if(pastOn()){const k=selKey();let p=resHtml()+pastHtml()+`<h2>Zapisane: ${ml.length} ${plMeal(ml.length)}</h2><div class="panel">${ml.length?ml.map(e=>mentHtml(e,d.indexOf(e))).join(''):'<div class="empty">Brak posiłków w tym dniu.</div>'}</div>`;
-    if(tr.length)p+='<h3 class="rh" style="margin:12px 16px 8px">Treningi</h3><div class="panel">'+tr.map(e=>`<div class="entry"><span class="txt">${esc(e.label)}, ${fmt(e.min)} min</span><span class="val">${fmt(e.gross)} kcal</span><button class="del" data-del="${d.indexOf(e)}" aria-label="Usuń: ${esc(e.label)}">×</button></div>`).join('')+'</div>';
+    if(tr.length)p+='<h3 class="rh" style="margin:12px var(--mb) 8px">Treningi</h3><div class="panel">'+tr.map(e=>`<div class="entry"><span class="txt">${esc(e.label)}, ${fmt(e.min)} min</span><span class="val">${fmt(e.gross)} kcal</span><button class="del" data-del="${d.indexOf(e)}" aria-label="Usuń: ${esc(e.label)}">×</button></div>`).join('')+'</div>';
     p+=`<p><button class="btn" data-tab="meals">Dodaj do ${DW_G[kDate(k).getDay()]}</button></p>`;document.getElementById('main').innerHTML=p;return}
   const net=tr.reduce((a,e)=>a+e.net,0),eat={k:0,p:0,f:0,c:0};ml.forEach(e=>{eat.k+=e.k;eat.p+=e.p;eat.f+=e.f;eat.c+=e.c});
   const R=rmr(),target=targetKcal(),pT=protTarget();
@@ -3434,19 +3563,19 @@ function renderDay(){
   // U osoby wracającej Pomiary dnia zwinięte dopiero po wpisaniu wagi i snu (rano zostają otwarte pod „Teraz”), reszta dnia w „Więcej na dziś”
   let h=resHtml()+(gh?'':sy)+guideHtml()+modePropHtml()+focusHtml(teraz)+painHtml()+(due?measHtml('top')+gb:'')+cardsHtml('day')+(teraz?(due?legHtml():fold('pomiary','Pomiary dnia',measHtml().replace('<h2>Pomiary dnia</h2>','')+legHtml(),1)):rest+(due?measHtml('rest'):measHtml())+legHtml())+(due?'':gb)+kneeBannerHtml();
   const top=h;if(teraz)h=rest+(due?measHtml('rest'):'');
-  let more=modeHtml()+`<h3 class="rh" style="margin:4px 4px 8px">Energia i białko dziś</h3><div class="panel" style="padding:8px 16px">${bar('Energia z posiłków',eat.k,target,'kcal')}${bar('Białko',eat.p,pT,'g')}<p class="small muted">Tłuszcz ${fmt(eat.f)} g, węglowodany ${fmt(eat.c)} g. Treningi dziś: ${fmt(net)} kcal netto.${tgtApx()?' Cel: '+tgtApx()+'.':''}</p></div>`;
+  let more=modeHtml()+`<h3 class="rh" style="margin:4px 0 8px">Energia i białko dziś</h3><div class="panel" style="padding:8px var(--mb)">${bar('Energia z posiłków',eat.k,target,'kcal')}${bar('Białko',eat.p,pT,'g')}<p class="small muted">Tłuszcz ${fmt(eat.f)} g, węglowodany ${fmt(eat.c)} g. Treningi dziś: ${fmt(net)} kcal netto.${tgtApx()?' Cel: '+tgtApx()+'.':''}</p></div>`;
   more+=fold('nawyki','Nawyki i punkty: '+fmt(dayPts(todayKey()))+' pkt dziś',habitsHtml(tr.length>0));
   more+=fold('prognoza','Prognoza i Twój priorytet',projHtml()+sexHtml());
   more+=relHtml();
   // Ochoty z „Mam ochotę coś przekąsić” dają się usunąć tak jak posiłki (stare wpisy bez godziny i wyzwalacza: „bez godziny”)
   const ur=(S.urges||{})[todayKey()]||[],urLab=u=>(isFinite(u.h)&&u.h!==null?String(u.h).padStart(2,'0')+':00':'bez godziny')+((TRIG.find(x=>x[0]===u.trig)||[])[1]?', '+TRIG.find(x=>x[0]===u.trig)[1]:'');
-  const urH=ur.length?'<h3 class="rh" style="margin:12px 16px 8px">Ochoty</h3><div class="panel">'+ur.map((u,i)=>`<div class="entry"><span class="txt">${esc(urLab(u))}</span><span class="val"></span><button class="del" data-delurge="${i}" aria-label="Usuń ochotę: ${esc(urLab(u))}">×</button></div>`).join('')+'</div>':'';
-  h+='<details class="fold" data-fold="zapisane"'+(OPEN_F.has('zapisane')?' open':'')+'><summary>Zapisane dziś: posiłki '+ml.length+', treningi '+tr.length+(ur.length?', ochoty '+ur.length:'')+'</summary>'+(tr.length?'<h3 class="rh" style="margin:4px 16px 8px">Treningi</h3><div class="panel">'+tr.map(e=>`<div class="entry"><span class="txt">${e.label}, ${fmt(e.min)} min</span><span class="val">${fmt(e.gross)} kcal</span><button class="del" data-del="${d.indexOf(e)}" aria-label="Usuń">×</button></div>`).join('')+'</div>':'<p style="margin:4px 16px"><button class="btn ghost small" data-tab="train">Przejdź do Treningu</button></p>');
-  h+='<h3 class="rh" style="margin:12px 16px 8px">Posiłki</h3><div class="panel">'+(ml.length?ml.map(e=>mentHtml(e,d.indexOf(e))).join(''):'<div class="empty">Brak posiłków. <button class="btn ghost small" data-tab="meals">Przejdź do Posiłków</button></div>')+'</div>'+urH+'</details>';
-  h+=`<details class="fold" data-fold="szybki"${OPEN_F.has('szybki')?' open':''}><summary>Szybki wpis albo powtórz wczoraj</summary><div class="panel"><div class="field"><label for="q_n">Co</label><input type="text" id="q_n" style="width:170px;text-align:left" placeholder="np. kawa z mlekiem"></div><div class="field"><label for="q_k">Ile</label><input type="text" inputmode="numeric" enterkeyhint="done" id="q_k" placeholder="0"><span class="unit">kcal</span></div>${kcalChips('q_k')}</div><p><button class="btn" data-quick="1">Zapisz</button> <button class="btn ghost" data-repeat="1">Powtórz wczorajsze posiłki</button><button class="btn ghost" data-nav="meals#zamowione#zamowione">Zamówione jedzenie</button></p><p class="small muted" style="padding:0 16px">Wpis przybliżony wystarczy. W badaniach z wynikiem redukcji wiązała się częstość zapisywania, nie jego dokładność.</p></details>`;
+  const urH=ur.length?'<h3 class="rh" style="margin:12px var(--mb) 8px">Ochoty</h3><div class="panel">'+ur.map((u,i)=>`<div class="entry"><span class="txt">${esc(urLab(u))}</span><span class="val"></span><button class="del" data-delurge="${i}" aria-label="Usuń ochotę: ${esc(urLab(u))}">×</button></div>`).join('')+'</div>':'';
+  h+='<details class="fold" data-fold="zapisane"'+(OPEN_F.has('zapisane')?' open':'')+'><summary>Zapisane dziś: posiłki '+ml.length+', treningi '+tr.length+(ur.length?', ochoty '+ur.length:'')+'</summary>'+(tr.length?'<h3 class="rh" style="margin:4px var(--mb) 8px">Treningi</h3><div class="panel">'+tr.map(e=>`<div class="entry"><span class="txt">${e.label}, ${fmt(e.min)} min</span><span class="val">${fmt(e.gross)} kcal</span><button class="del" data-del="${d.indexOf(e)}" aria-label="Usuń">×</button></div>`).join('')+'</div>':'<p style="margin:4px var(--mb)"><button class="btn ghost small" data-tab="train">Przejdź do Treningu</button></p>');
+  h+='<h3 class="rh" style="margin:12px var(--mb) 8px">Posiłki</h3><div class="panel">'+(ml.length?ml.map(e=>mentHtml(e,d.indexOf(e))).join(''):'<div class="empty">Brak posiłków. <button class="btn ghost small" data-tab="meals">Przejdź do Posiłków</button></div>')+'</div>'+urH+'</details>';
+  h+=`<details class="fold" data-fold="szybki"${OPEN_F.has('szybki')?' open':''}><summary>Szybki wpis albo powtórz wczoraj</summary><div class="panel"><div class="field"><label for="q_n">Co</label><input type="text" id="q_n" style="width:170px;text-align:left" placeholder="np. kawa z mlekiem"></div><div class="field"><label for="q_k">Ile</label><input type="text" inputmode="numeric" enterkeyhint="done" id="q_k" placeholder="0"><span class="unit">kcal</span></div>${kcalChips('q_k')}</div><p><button class="btn" data-quick="1">Zapisz</button> <button class="btn ghost" data-repeat="1">Powtórz wczorajsze posiłki</button><button class="btn ghost" data-nav="meals#zamowione#zamowione">Zamówione jedzenie</button></p><p class="small muted" style="padding:0 var(--mb)">Wpis przybliżony wystarczy. W badaniach z wynikiem redukcji wiązała się częstość zapisywania, nie jego dokładność.</p></details>`;
   more+='<div class="navrow"><button class="btn ghost" data-tab="impact">Mój wpływ</button>'+(CH.state==='on'?'<button class="btn ghost" data-tab="challenge">Wspólne wyzwanie</button>':'')+'<button class="btn ghost" data-tab="review">Przegląd tygodnia</button></div>';
   if(d.length)more+='<p><button class="btn ghost" data-clear="1">Wyczyść dzień</button></p>';
-  more+=`<details class="fold" data-fold="cel"${OPEN_F.has('cel')?' open':''}><summary>Jak liczony jest cel</summary><div class="note small" style="margin:0 12px 12px">${S.mode==='masa'?'Przyrost masy: cel to zapotrzebowanie plus ok. 10%, '+(measuredTdee()?'zapotrzebowanie zmierzone z jedzenia i trendu wagi.':'na razie zapotrzebowanie ze wzoru (spoczynkowe zużycie × 1,3 plus treningi netto).'):S.mode==='utrzymanie'?'Tryb utrzymania: cel to zapotrzebowanie bez deficytu, '+(measuredTdee()?'zmierzone z jedzenia i trendu wagi.':'na razie ze wzoru (spoczynkowe zużycie × 1,3 plus treningi netto).'):measuredTdee()?'Jak liczony jest cel: zmierzone zapotrzebowanie (jedzenie i trend wagi) minus 20%.':`Jak liczony jest cel: na start szacunek, czyli spoczynkowe zużycie energii ${fmt(R)} kcal (wzór Mifflina-St Jeora) × 1,3 dla pracy siedzącej, plus treningi netto, minus 20%. Po 2-4 tygodniach ważenia i zapisywania aplikacja przejdzie na zapotrzebowanie zmierzone.`} Nigdy poniżej spoczynkowego zużycia. Białko: 1,4 g na kg wagi docelowej. Mnożnik 1,3 i deficyt 20% to założenia planu, nie pomiar. Zapisuj na bieżąco, najlepiej zaraz po każdym posiłku.</div></details>`;
+  more+=`<details class="fold" data-fold="cel"${OPEN_F.has('cel')?' open':''}><summary>Jak liczony jest cel</summary><div class="note small" style="margin:0 12px 12px">${S.mode==='masa'?'Przyrost masy: cel to zapotrzebowanie plus ok. 10%, '+(measuredTdee()?'zapotrzebowanie zmierzone z jedzenia i trendu wagi.':'na razie zapotrzebowanie ze wzoru (spoczynkowe zużycie × 1,3 plus treningi netto).'):S.mode==='utrzymanie'||ciaza()?(ciaza()?'Ciąża albo czas po porodzie':'Tryb utrzymania')+': cel to zapotrzebowanie bez deficytu, '+(measuredTdee()?'zmierzone z jedzenia i trendu wagi.':'na razie ze wzoru (spoczynkowe zużycie × 1,3 plus treningi netto).'):measuredTdee()?'Jak liczony jest cel: zmierzone zapotrzebowanie (jedzenie i trend wagi) minus 20%.':`Jak liczony jest cel: na start szacunek, czyli spoczynkowe zużycie energii ${fmt(R)} kcal (wzór Mifflina-St Jeora) × 1,3 dla pracy siedzącej, plus treningi netto, minus 20%. Po 2-4 tygodniach ważenia i zapisywania aplikacja przejdzie na zapotrzebowanie zmierzone.`} Nigdy poniżej spoczynkowego zużycia. Białko: 1,4 g na kg wagi docelowej. Mnożnik 1,3 i deficyt 20% to założenia planu, nie pomiar. Zapisuj na bieżąco, najlepiej zaraz po każdym posiłku.</div></details>`;
   h+=fold('wiecej','Więcej: nawyki, prognoza, przeglądy',more);
   if(teraz)h=top+fold('dzien','Więcej na dziś',h,1);
   document.getElementById('main').innerHTML=h;
@@ -3522,56 +3651,21 @@ function splashOut(){const sp=document.getElementById('splash');if(!sp||!sp.clas
       if(body){const ch=typeof document.querySelectorAll==='function'?[...document.querySelectorAll('#main > :not(.hres)')]:[];ch.forEach((c,i)=>{if(c.style)c.style.transitionDelay=Math.min(i,6)*60+'ms'});
         if(!ENTRY_ON)return;body.classList.add('entered');body.classList.remove('entering');setTimeout(entryEnd,800)}},rm?0:500)},200)}
 function updToast(){if(!S.onb||S.lite||S.nowe===false||S.updToast||DEMO)return;const u=tourUnseen();if(!u.length)return;S.updToast=true;save();toast(nFun(u.length),{act:'tourstart',arg:'new',label:'Pokaż',ms:12000})}
-const NOWE_L=['Liczba kcal w pasku przełącza: zostaje albo zjedzone z celu.','Makra w pasku otwierają rachunek dnia.','Makra w karcie dania otwierają „Dopasuj danie”.','Dania mają warianty: jedna karta, kilka wersji.','„Mam tylko”: dania na sprzęt, który masz, i szybkie dania bez gotowania.','Ustawienia: wartości typowe w Polsce i „Plan na teraz”.','Powitanie w 3 planszach.'];
-function firstHtml(){return `<details class="fold" data-fold="pierwsze"${OPEN_F.has('pierwsze')?' open':''}><summary>Pierwsze kroki i co nowego</summary><div class="panel" style="padding:4px 16px 12px"><p><button class="btn ghost" data-intro="1">Pokaż powitanie</button></p><p><button class="btn ghost" data-tourstart="all">Przejdź samouczek</button></p><p><button class="btn ghost" data-tipsreset="1">Pokaż wskazówki ponownie</button></p><div class="field"><label for="nowe">Oznaczaj nowe funkcje znakiem NOWE</label><input type="checkbox" class="switch" id="nowe" data-k="nowe" ${S.nowe!==false?'checked':''}></div><h3>Co nowego</h3><ul>${NOWE_L.map(x=>'<li>'+x+'</li>').join('')}</ul></div></details>`}
-// „Twoja sylwetka”: ta sama postać co w ilustracjach ćwiczeń (sylwetka.js, wzorzec v33),
-// stoi prosto w profilu; reguły rysunku, nie wiedza o ciele: brzuch z talii do wzrostu, masa i głębokość tułowia z BMI.
-// Ilustracja kierunku, nie prognoza. Ruch: Teraz → Cel w pętli; przy „Bez ruchu”, ograniczonym ruchu albo „Zatrzymaj ruch” dwie postacie obok siebie.
-const SIL_P={tor:0,hd:-2,shN:-10,elN:6,shF:-6,elF:6};
-function silCm(){return num(S.cm)||165}
-function silBelly(k){return Math.max(0,Math.min(1,(k/Math.pow(silCm()/100,2)-19)/14))}
-function silMass(k){return Math.max(0.85,Math.min(1.6,1+0.6*(k/Math.pow(silCm()/100,2)-22)/22))}
-function silGut(w){return Math.max(0,Math.min(1,(w/silCm()-0.40)/0.25))}
+const NOWE_L=['Liczba kcal w pasku przełącza: zostaje albo zjedzone z celu.','Makra w pasku otwierają rachunek dnia.','Makra w karcie dania otwierają „Dopasuj danie”.','Dania mają warianty: jedna karta, kilka wersji.','„Mam tylko”: dania na sprzęt, który masz, i szybkie dania bez gotowania.','Ustawienia: wartości typowe w Polsce i „Plan na teraz”.','Powitanie w 3 planszach.','Ustawienia: „Cel sylwetki” pokazuje kierunek i docelowe obwody.'];
+function firstHtml(){return `<details class="fold" data-fold="pierwsze"${OPEN_F.has('pierwsze')?' open':''}><summary>Pierwsze kroki i co nowego</summary><div class="panel" style="padding:4px var(--mb) 12px"><p><button class="btn ghost" data-intro="1">Pokaż powitanie</button></p><p><button class="btn ghost" data-tourstart="all">Przejdź samouczek</button></p><p><button class="btn ghost" data-tipsreset="1">Pokaż wskazówki ponownie</button></p><div class="field"><label for="nowe">Oznaczaj nowe funkcje znakiem NOWE</label><input type="checkbox" class="switch" id="nowe" data-k="nowe" ${S.nowe!==false?'checked':''}></div><h3>Co nowego</h3><ul>${NOWE_L.map(x=>'<li>'+x+'</li>').join('')}</ul></div></details>`}
+// Bez ruchu: przełącznik w Miarze, Skupienie albo ustawienie systemu
 function silRm(){return typeof window!=='undefined'&&!!window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches}
-function silData(){const k0=kg(),w0=lastWaist()||typWaist(),c=silCm(),byW=S.mode==='redukcja'&&S.goalWay==='talia';
-  const k1=S.mode==='utrzymanie'?k0:S.mode==='masa'?k0*1.04:num(S.goal)||k0,w1=byW?Math.min(w0,waistGoalOf()||c/2-0.5):w0*k1/k0;
-  const lab=S.mode==='utrzymanie'?'bez zmian':S.mode==='masa'?fmt1(k0)+' kg → przyrost masy':byW?'talia '+fmt1(w0)+' → '+fmt1(w1)+' cm':fmt1(k0)+' → '+fmt1(k1)+' kg';
-  return {now:{b:silBelly(k0),m:silMass(k0),g:silGut(w0)},goal:{b:silBelly(k1),m:silMass(k1),g:silGut(w1)},lab:'Twoja sylwetka: '+lab,
-    capN:byW?fmt1(w0)+' cm':fmt1(k0)+' kg',capG:byW?fmt1(w1)+' cm':fmt1(k1)+' kg'}}
 function silStill(){return !!S.still||!!S.focus||silRm()}
-function silMove(){return S.silAnim!==false&&!silStill()}
-function silGhost(d){return S.mode!=='utrzymanie'&&Math.abs(d.now.g-d.goal.g)+Math.abs(d.now.m-d.goal.m)>0.01}
-function silHtml(){if(goalErrHtml())return '';const d=silData(),run=silMove(),gh=silGhost(d),fig=(id,l)=>`<svg class="sil-fig" id="${id}" data-k="${id}" role="img" aria-label="${l}"></svg>`;
-  const figs=run?`<div class="sil-st">${fig('silA',d.lab+'. Ilustracja kierunku, nie prognoza wymiarów.')}<span class="sil-cap" aria-hidden="true"><span id="capNow">Teraz ${d.capN}</span><span id="capGoal" style="visibility:hidden">Cel ${d.capG}</span></span></div>`
-    :`<div class="sil-st two">${fig('silNow','Teraz '+(S.goalWay==='talia'&&S.mode==='redukcja'?'talia ':'')+d.capN)}${fig('silGoal','Cel '+(S.goalWay==='talia'&&S.mode==='redukcja'?'talia ':'')+d.capG+(gh?', przerywana linia pokazuje brzuch teraz':''))}<span class="sil-cap2" aria-hidden="true"><span>Teraz</span><span>Cel</span></span></div>`;
-  return `<div class="sil panel">${figs}<div class="sil-t"><b>${d.lab}</b><span class="small muted">${gh?'Linia przerywana: brzuch teraz. ':''}Ilustracja, nie prognoza.</span>${silStill()?'':`<button class="btn ghost small" data-silanim="1">${run?'Zatrzymaj ruch':'Pokaż ruch'}</button>`}</div></div>`}
-let SIL_VB=null,SIL_RAF=0;
-function silY(){return typeof window!=='undefined'&&window.SYL&&typeof document!=='undefined'&&document.createElementNS?window.SYL:null}
-function silFront(Y,b){let pts=null;const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.dataset.k='silTmp';
-  const ex=Object.assign({},Y.EX[0],{extra:(T,g,P,tp)=>{pts=tp.pr.map((q,i)=>[q[0],T(tp.fr[i])]).filter(x=>x[0]>=-0.06&&x[0]<=0.55).map(x=>x[1]);return ''}});
-  Y.drawRaw(svg,Y.P(Object.assign({},SIL_P,{belly:b.b,mass:b.m,gut:b.g})),ex,S.sex==='M'?'m':'k');return pts&&pts.length>1?pts:null}
-function silPath(p){const r=v=>v.toFixed(1);let d='M'+r(p[0][0])+' '+r(p[0][1]);for(let i=0;i<p.length-1;i++){const a=p[i-1]||p[i],b=p[i],c=p[i+1],e=p[i+2]||c;
-  d+='C'+r(b[0]+(c[0]-a[0])/6)+' '+r(b[1]+(c[1]-a[1])/6)+' '+r(c[0]-(e[0]-b[0])/6)+' '+r(c[1]-(e[1]-b[1])/6)+' '+r(c[0])+' '+r(c[1])}return d}
-function silFig(Y,svg,b,gh){if(!svg)return;const fig=S.sex==='M'?'m':'k',o=Y.EX[0].extra,ex=gh?Object.assign({},Y.EX[0],{extra:(T,g,P,tp)=>(o?o(T,g,P,tp):'')+`<path class="ghost" d="${silPath(gh)}" fill="none" stroke="var(--move)" stroke-width="2" stroke-dasharray="4 3" stroke-linecap="round"/>`}):Y.EX[0];
-  const draw=x=>Y.drawRaw(svg,Y.P(Object.assign({},SIL_P,{belly:x.b,mass:x.m,gut:x.g})),ex,fig);
-  if(!SIL_VB||SIL_VB.f!==fig){draw({b:1,m:1.6,g:1});const fb=svg.querySelector('.fb'),bb=fb&&fb.getBBox?fb.getBBox():null;if(bb&&bb.width){const p=0.1;SIL_VB={f:fig,v:`${(bb.x-bb.width*p).toFixed(1)} ${(bb.y-bb.height*p).toFixed(1)} ${(bb.width*(1+2*p)).toFixed(1)} ${((bb.height+4)*(1+p)).toFixed(1)}`}}}
-  draw(b);if(SIL_VB)svg.setAttribute('viewBox',SIL_VB.v)}
-function silDraw(){if(typeof cancelAnimationFrame==='function')cancelAnimationFrame(SIL_RAF);const Y=silY();if(!Y||S.tab!=='set'||!document.getElementById('silNow')&&!document.getElementById('silA'))return;
-  const d=silData(),gh=silGhost(d)?silFront(Y,d.now):null;silFig(Y,document.getElementById('silNow'),d.now);silFig(Y,document.getElementById('silGoal'),d.goal,gh);
-  const el=document.getElementById('silA');if(!el)return;silFig(Y,el,d.now,gh);if(typeof requestAnimationFrame!=='function')return;
-  const cn=document.getElementById('capNow'),cg=document.getElementById('capGoal'),t0=performance.now();let last=0;const mix=e=>({b:d.now.b+(d.goal.b-d.now.b)*e,m:d.now.m+(d.goal.m-d.now.m)*e,g:d.now.g+(d.goal.g-d.now.g)*e});
-  const step=t=>{if(!el.isConnected)return;if(t-last>33){last=t;const c=((t-t0)/4200)%1,u=c<0.4?c/0.4:c<0.6?1:c<0.9?1-(c-0.6)/0.3:0,e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;
-    silFig(Y,el,mix(e),gh);if(cn&&cg){cn.style.visibility=e>0.5?'hidden':'visible';cg.style.visibility=e>0.5?'visible':'hidden'}}SIL_RAF=requestAnimationFrame(step)};SIL_RAF=requestAnimationFrame(step)}
 function renderSet(){
   const bmi=kg()/Math.pow((num(S.cm)||165)/100,2);
   let h='<div class="dhead"><h2 id="dane">Twoje dane</h2>'+seg([['K','K'],['M','M']],S.sex,'sex','dsex','Płeć: K kobieta, M mężczyzna')+'</div><div class="panel dcells">'+rwHtml('pfh',['age','cm'])+'</div>'
-    +'<div class="panel">'+rwHtml('pf',['kg','waist'].concat(S.mode==='redukcja'&&S.goalWay==='talia'?['waistGoal']:[],['goal']))+RW_TIP+'</div>'+locHtml()+goalErrHtml()+silHtml()+goalWayHtml()+planNowHtml()+bmiSetHtml();
+    +'<div class="panel">'+rwHtml('pf',['kg','waist'].concat(S.mode==='redukcja'&&S.goalWay==='talia'?['waistGoal']:[],['goal']))+RW_TIP+'</div>'+locHtml()+goalErrHtml()+celRowHtml()+goalWayHtml()+planNowHtml()+bmiSetHtml();
   h+=dataHtml();
   // Ustawienia: na górze dane, plan, tryb z korektą i kopia;
   // wpisy, komunikaty, towarzysz, dane startowe, ekran główny, Fitatu, źródła, pierwsze kroki i reset w zwiniętym „Więcej ustawień” (jak „Wszystkie tematy” w Pomocy)
   h+='<h2 id="tryb">Tryb</h2>'+whyP('tryb')+seg([['redukcja','Redukcja'],['utrzymanie','Utrzymanie'],['masa','Przyrost masy']],S.mode,'mode','','Tryb')+modePropHtml();
   h+=`<div class="panel"><div class="field"><label for="korekta">Korekta na spoczynkowe zużycie energii</label><input type="checkbox" class="switch" id="korekta" data-k="korekta" ${S.korekta?'checked':''}></div>
-${S.sex==='K'?`<div class="field"><label for="lip">Śledź objawy nóg (lipodemia)</label><input type="checkbox" class="switch" id="lip" data-k="lip" ${S.lip?'checked':''}></div>`:''}</div>
+${S.sex==='K'?`<div class="field"><label for="lip">Śledź objawy nóg (lipodemia)</label><input type="checkbox" class="switch" id="lip" data-k="lip" ${S.lip?'checked':''}></div><div class="field"><label for="ciaza">Ciąża albo pierwsze miesiące po porodzie</label><input type="checkbox" class="switch" id="ciaza" data-k="ciaza" ${S.ciaza?'checked':''}></div>`:''}</div>
   <p class="small muted">Korekta liczy spoczynek w kaloriach z treningu ze wzoru dla Twojej płci, wieku i wagi.</p>${whyFold('korekta','<p>Korekta liczy spoczynek wzorem Mifflina-St Jeora zamiast stałego 1 kcal na kg na godzinę. Dla kobiet zwykle daje niższe wyniki (wniosek z definicji MET, niesprawdzony pomiarem).</p>')}
   <div class="note">${wskTxt()} Spoczynkowe zużycie energii ok. ${fmt(rmr())} kcal na dobę.</div>`;
   h+=bkHtml()+nextHtml('set')+`<details class="fold" data-fold="set_more"${OPEN_F.has('set_more')?' open':''}><summary>Więcej ustawień</summary>`;
@@ -3618,7 +3712,7 @@ const GLOSS=[
   ['profil','Mój profil zdrowia','Zaznacz choroby i tabletki, a Miara ułoży plan działań z Twoich wpisów i zaleceń. Profil zostaje w tym telefonie; kopia bez danych zdrowotnych go pomija.','health#profil'],
   ['dyskretny','Tryb dyskretny','Karty o migrenie i antykoncepcji pokazują się tylko w Zdrowiu, nie na ekranie Mój dzień.','set#discreet#set_more']];
 // „Dlaczego?”: pod wyborem jedno zdanie, dłuższe wyjaśnienie i źródła w zwiniętej sekcji (stan otwarcia w OPEN_F)
-function whyFold(id,inner,topic){return inner?`<details class="fold" data-fold="why_${id}"${OPEN_F.has('why_'+id)?' open':''}><summary aria-label="Dlaczego: ${esc(topic||WHY_T[id]||id)}">Dlaczego?</summary><div class="panel" style="padding:4px 16px 12px">${inner}</div></details>`:''}
+function whyFold(id,inner,topic){return inner?`<details class="fold" data-fold="why_${id}"${OPEN_F.has('why_'+id)?' open':''}><summary aria-label="Dlaczego: ${esc(topic||WHY_T[id]||id)}">Dlaczego?</summary><div class="panel" style="padding:4px var(--mb) 12px">${inner}</div></details>`:''}
 // Krótsze „Po co” tam, gdzie pierwsze zdanie opisu nie mówi całości; pełny opis zostaje w „Dlaczego?”
 // Temat „Dlaczego?” dla czytnika ekranu tam, gdzie nie wynika z hasła słowniczka (GLOSS)
 const WHY_T={mobczest:'częstość i czas ćwiczeń mobilności',mobzrodla:'źródła ćwiczeń mobilności',bmicel:'cel BMI',bmicut:'progi BMI',korekta:'korekta na spoczynek',fitatu:'kopiowanie składników',zrodla:'źródła'};
@@ -3651,11 +3745,11 @@ const hStep=(lab,how,attr,btn)=>`<div class="step"><span class="lab">${lab}<smal
 const hNav=to=>`data-${to.includes('#')?'nav':'tab'}="${to}"`;
 function helpRes(q){const w=fold0(q||'').split(/\s+/).filter(x=>x.length>1),hit=(...t)=>{const x=fold0(t.join(' '));return w.every(v=>x.includes(v))};
   const H=HELP.filter(x=>hit(x[0],x[1],x[2])),G=GLOSS.filter(x=>hit(x[1],x[2])),C=Object.entries(SCEN).filter(([,x])=>hit(x.t,x.chk));
-  if(w.length&&!H.length&&!G.length&&!C.length)return '<p>Nic nie znaleziono. Spróbuj innego słowa albo zacznij od najczęstszych zadań:</p><div class="panel" style="padding:0 16px">'+HELP.slice(0,3).map(([,lab,how,to])=>hStep(lab,how,hNav(to),'Pokaż')).join('')+'</div>';
+  if(w.length&&!H.length&&!G.length&&!C.length)return '<p>Nic nie znaleziono. Spróbuj innego słowa albo zacznij od najczęstszych zadań:</p><div class="panel" style="padding:0 var(--mb)">'+HELP.slice(0,3).map(([,lab,how,to])=>hStep(lab,how,hNav(to),'Pokaż')).join('')+'</div>';
   let h='',g='';
-  if(H.length){h+='<h2>Co chcesz zrobić?</h2><p class="small muted">Naciśnij Pokaż: Miara przeniesie Cię na właściwy ekran i podświetli miejsce.</p>';H.forEach(([grp,lab,how,to])=>{if(grp!==g){h+=(g?'</div>':'')+`<h3 class="rh">${grp}</h3><div class="panel" style="padding:0 16px">`;g=grp}h+=hStep(lab,how,hNav(to),'Pokaż')});h+='</div>'}
-  if(G.length)h+='<h2>Co to znaczy?</h2><div class="panel" style="padding:0 16px">'+G.map(([,t,x,to])=>hStep(t,x,hNav(to),'Pokaż')).join('')+'</div>';
-  if(C.length)h+='<h2>Sprawdź działanie</h2><p class="small muted">Dane przykładowe: nic się nie zapisuje, Twoje dane zostają. Wyjdź wraca do nich.</p><div class="panel" style="padding:0 16px">'+C.map(([n,x])=>hStep(x.t,x.chk,`data-scen="${n}"`,'Otwórz')).join('')+'</div>';
+  if(H.length){h+='<h2>Co chcesz zrobić?</h2><p class="small muted">Naciśnij Pokaż: Miara przeniesie Cię na właściwy ekran i podświetli miejsce.</p>';H.forEach(([grp,lab,how,to])=>{if(grp!==g){h+=(g?'</div>':'')+`<h3 class="rh">${grp}</h3><div class="panel" style="padding:0 var(--mb)">`;g=grp}h+=hStep(lab,how,hNav(to),'Pokaż')});h+='</div>'}
+  if(G.length)h+='<h2>Co to znaczy?</h2><div class="panel" style="padding:0 var(--mb)">'+G.map(([,t,x,to])=>hStep(t,x,hNav(to),'Pokaż')).join('')+'</div>';
+  if(C.length)h+='<h2>Sprawdź działanie</h2><p class="small muted">Dane przykładowe: nic się nie zapisuje, Twoje dane zostają. Wyjdź wraca do nich.</p><div class="panel" style="padding:0 var(--mb)">'+C.map(([n,x])=>hStep(x.t,x.chk,`data-scen="${n}"`,'Otwórz')).join('')+'</div>';
   return h}
 // Start Pomocy: przy pustym polu 5 najczęstszych zadań bez opisów, cała reszta w zwiniętym „Wszystkie tematy”;
 // wpisane słowo pokazuje pełne wyniki z opisami, Skrót i „Od początku” jak wcześniej
@@ -3663,9 +3757,9 @@ const HELP_TOP=['Zapisać zjedzony posiłek','Wpisać wagę','Dodać trening z z
 const helpTail=()=>skrotHelpHtml()+'<h2>Od początku</h2><p><button class="btn ghost" data-guideshow="1">Pokaż pierwsze kroki</button></p><p><button class="btn ghost" data-tipsreset="1">Pokaż wskazówki ponownie</button></p><p><button class="btn ghost" data-intro="1">Pokaż wprowadzenie</button></p>';
 function helpBody(q){if(String(q||'').trim())return helpRes(q)+helpTail();
   const top=HELP_TOP.map(t=>HELP.find(x=>x[1]===t)).filter(Boolean);
-  return '<h2>Najczęściej</h2><div class="panel" style="padding:0 16px">'+top.map(([,lab,,to])=>`<div class="step"><span class="lab">${lab}</span><button class="btn small ghost" ${hNav(to)}>Pokaż</button></div>`).join('')+'</div>'
+  return '<h2>Najczęściej</h2><div class="panel" style="padding:0 var(--mb)">'+top.map(([,lab,,to])=>`<div class="step"><span class="lab">${lab}</span><button class="btn small ghost" ${hNav(to)}>Pokaż</button></div>`).join('')+'</div>'
     +`<details class="fold" data-fold="help_all"${OPEN_F.has('help_all')?' open':''}><summary>Wszystkie tematy</summary>${helpRes('')}${helpTail()}</details>`}
-function renderHelp(){let h=`<div class="panel" style="padding:4px 16px"><div class="field"><label for="help_q">Szukaj w Pomocy</label><input type="search" id="help_q" style="width:180px;text-align:left" placeholder="np. białko, sen" value="${esc(S.helpQ||'')}"></div></div><div id="helpres">${helpBody(S.helpQ)}</div>`;
+function renderHelp(){let h=`<div class="panel" style="padding:4px var(--mb)"><div class="field"><label for="help_q">Szukaj w Pomocy</label><input type="search" id="help_q" style="width:180px;text-align:left" placeholder="np. białko, sen" value="${esc(S.helpQ||'')}"></div></div><div id="helpres">${helpBody(S.helpQ)}</div>`;
   document.getElementById('main').innerHTML=h}
 // Kafelki wyboru: napis w .lbl z niewidoczną pogrubioną kopią (::after, data-t), więc zaznaczenie nie zmienia zawijania ani wysokości kafelka.
 // Wołane na końcu render() i częściowych przerysowań (lista posiłków), bez obserwatora całego dokumentu.
@@ -3681,7 +3775,7 @@ function tileFit(root){if(!root||typeof root.querySelectorAll!=='function'||type
 // Po załadowaniu czcionek szerokość słów jest inna: kolumny kafelków liczone ponownie
 if(typeof document!=='undefined'&&document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>tileFit(document.getElementById('main'))).catch(()=>{});
 if(typeof window!=='undefined'&&window.addEventListener){window.addEventListener('resize',()=>{tileFit(document.getElementById('main'));if(TOUR)tourPlace()});document.addEventListener('toggle',()=>tileFit(document.getElementById('main')),true)}
-function render(){gymStale();toastPad();if(typeof document!=='undefined'&&document.body&&document.body.classList){/* przerysowanie w trakcie wejścia kończy wejście: nowa treść bez przenikania */if(ENTRY_ON)entryEnd();document.body.classList.toggle('hrestop',(['day','meals','train'].includes(S.tab)&&!S.lite&&S.onb)||S.tab==='intro');}if(S.tab!=='day'){LITE_UI.focus='';LITE_UI.say=''}if(S.tab!=='labs')LAB_KEEP=null;if(S.tab!=='nogi')NOGI_UI='';if(typeof document!=='undefined'&&document.documentElement&&document.documentElement.dataset){document.documentElement.dataset.pm=S.pmLeft?'l':'r';document.documentElement.dataset.tab=S.tab||'';document.documentElement.dataset.still=(S.still||S.focus)?'1':'';document.documentElement.dataset.nowe=S.nowe===false?'0':''}if(S.focus&&typeof PET!=='undefined'&&PET.drop)PET.drop();startSync();renderTabs();{if(S.tab!=='meals')FSH=null;const sh=document.getElementById('sheet');if(sh)sh.innerHTML=SHEET?sheetHtml():DOP?dopHtml():TODAY?todayHtml():FSH?fshHtml():CAL?calHtml():MEDIT?editHtml():'';navH()}({help:renderHelp,meals:renderMeals,train:renderTrain,day:renderDay,set:renderSet,sos:renderSos,health:renderHealth,labs:renderLabs,visit:renderVisit,intro:renderIntro,review:renderReview,krok:renderKrok,import:renderImport,recipe:renderRecipe,knee:renderKnee,mob:renderMob,nogi:renderNogi,impact:renderImpact,challenge:renderChallenge,pet:renderPet}[S.tab]||renderDay)();{const t=tipHtml(S.tab),el=document.getElementById('main');if(t){const H=el.innerHTML,e=H.indexOf('<section class="hres"')===0?H.indexOf('</section>')+10:0;el.innerHTML=H.slice(0,e)+t+H.slice(e)}if(S.tab==='health'||S.tab==='set')el.innerHTML=jaSw()+el.innerHTML;if(pastOn()&&['meals','train'].includes(S.tab)&&!S.lite){const H=el.innerHTML,e=H.indexOf('<section class="hres"')===0?H.indexOf('</section>')+10:0;el.innerHTML=H.slice(0,e)+pastHtml()+H.slice(e)}}if(DEMO)document.getElementById('main').insertAdjacentHTML('afterbegin','<div class="note demo">'+(DEMO_N?`<details class="demochk" data-fold="demochk"${OPEN_F.has('demochk')?' open':''}><summary><b>Scenariusz: ${SCEN[DEMO_N].t}</b></summary><p class="small">Sprawdź: ${SCEN[DEMO_N].chk} Nic się nie zapisuje.</p></details>`:'<span><b>Tryb pokazowy</b>, nic się nie zapisuje</span>')+'<button class="btn ghost small" data-demoexit="1">Wyjdź</button></div>');if(S.focus){const mt=skupMain(S.tab);if(mt)SKUP.fold(document.getElementById('main'),mt,'skupmore-'+S.tab,OPEN_F.has('skupmore-'+S.tab),'Więcej na tym ekranie')}if(typeof WPISY!=='undefined')WPISY.mount(document.getElementById('main'),{done:id=>{save();renderKeep((id&&document.getElementById(id))||document.activeElement);liteAfter()},say:t=>{const sr=document.getElementById('sr');if(sr)sr.textContent=t}});tileLabels(document.getElementById('main'));tileLabels(document.getElementById('sheet'));{const mn=document.getElementById('main');if(mn&&typeof mn.insertAdjacentHTML==='function'){const g=skrotyHtml(mn.textContent);if(g)mn.insertAdjacentHTML('beforeend',g)}}{const tw=document.getElementById('tour');if(tw){tw.innerHTML=TOUR?tourHtml():'';if(tw.classList&&tw.classList.toggle)tw.classList.toggle('on',!!TOUR);if(TOUR)tourPlace()}}if(S.tab==='set')silDraw();if(FSH&&FSH_FOC&&typeof document!=='undefined'&&document.querySelector){const b=document.querySelector('#sheet '+FSH_FOC);FSH_FOC='';if(b&&b.focus)b.focus()}PET.flush();navSync()}
+function render(){gymStale();toastPad();if(typeof document!=='undefined'&&document.body&&document.body.classList){/* przerysowanie w trakcie wejścia kończy wejście: nowa treść bez przenikania */if(ENTRY_ON)entryEnd();document.body.classList.toggle('hrestop',(['day','meals','train'].includes(S.tab)&&!S.lite&&S.onb)||S.tab==='intro');}if(S.tab!=='day'){LITE_UI.focus='';LITE_UI.say=''}if(S.tab!=='labs')LAB_KEEP=null;if(S.tab!=='nogi')NOGI_UI='';if(S.tab!=='cel')celClose();if(typeof document!=='undefined'&&document.documentElement&&document.documentElement.dataset){document.documentElement.dataset.pm=S.pmLeft?'l':'r';document.documentElement.dataset.tab=S.tab||'';document.documentElement.dataset.still=(S.still||S.focus)?'1':'';document.documentElement.dataset.nowe=S.nowe===false?'0':''}if(S.focus&&typeof PET!=='undefined'&&PET.drop)PET.drop();startSync();renderTabs();{if(S.tab!=='meals')FSH=null;const sh=document.getElementById('sheet');if(sh)sh.innerHTML=SHEET?sheetHtml():DOP?dopHtml():TODAY?todayHtml():FSH?fshHtml():CAL?calHtml():MEDIT?editHtml():'';navH()}({help:renderHelp,meals:renderMeals,train:renderTrain,day:renderDay,set:renderSet,sos:renderSos,health:renderHealth,labs:renderLabs,visit:renderVisit,intro:renderIntro,review:renderReview,krok:renderKrok,import:renderImport,recipe:renderRecipe,knee:renderKnee,mob:renderMob,nogi:renderNogi,cel:renderCel,impact:renderImpact,challenge:renderChallenge,pet:renderPet}[S.tab]||renderDay)();{const t=tipHtml(S.tab),el=document.getElementById('main');if(t){const H=el.innerHTML,e=H.indexOf('<section class="hres"')===0?H.indexOf('</section>')+10:0;el.innerHTML=H.slice(0,e)+t+H.slice(e)}if(S.tab==='health'||S.tab==='set')el.innerHTML=jaSw()+el.innerHTML;if(pastOn()&&['meals','train'].includes(S.tab)&&!S.lite){const H=el.innerHTML,e=H.indexOf('<section class="hres"')===0?H.indexOf('</section>')+10:0;el.innerHTML=H.slice(0,e)+pastHtml()+H.slice(e)}}if(DEMO)document.getElementById('main').insertAdjacentHTML('afterbegin','<div class="note demo">'+(DEMO_N?`<details class="demochk" data-fold="demochk"${OPEN_F.has('demochk')?' open':''}><summary><b>Scenariusz: ${SCEN[DEMO_N].t}</b></summary><p class="small">Sprawdź: ${SCEN[DEMO_N].chk} Nic się nie zapisuje.</p></details>`:'<span><b>Tryb pokazowy</b>, nic się nie zapisuje</span>')+'<button class="btn ghost small" data-demoexit="1">Wyjdź</button></div>');if(S.focus){const mt=skupMain(S.tab);if(mt)SKUP.fold(document.getElementById('main'),mt,'skupmore-'+S.tab,OPEN_F.has('skupmore-'+S.tab),'Więcej na tym ekranie')}if(typeof WPISY!=='undefined')WPISY.mount(document.getElementById('main'),{done:id=>{save();renderKeep((id&&document.getElementById(id))||document.activeElement);liteAfter()},say:t=>{const sr=document.getElementById('sr');if(sr)sr.textContent=t}});tileLabels(document.getElementById('main'));tileLabels(document.getElementById('sheet'));{const mn=document.getElementById('main');if(mn&&typeof mn.insertAdjacentHTML==='function'){const g=skrotyHtml(mn.textContent);if(g)mn.insertAdjacentHTML('beforeend',g)}}{const tw=document.getElementById('tour');if(tw){tw.innerHTML=TOUR?tourHtml():'';if(tw.classList&&tw.classList.toggle)tw.classList.toggle('on',!!TOUR);if(TOUR)tourPlace()}}celMount();if(FSH&&FSH_FOC&&typeof document!=='undefined'&&document.querySelector){const b=document.querySelector('#sheet '+FSH_FOC);FSH_FOC='';if(b&&b.focus)b.focus()}PET.flush();navSync()}
 // Komunikat: czas z długości tekstu, 3-12 s, wydłużany albo wyłączany w Ustawieniach (WCAG 2.2.1); zawsze z zamknięciem.
 // Drugi argument: liczba (najkrótszy czas w ms) albo {act,arg,label} (przycisk przejścia), {focus} (pole do pokazania)
 function toastMs(t){const m={std:1,long:2,stay:0}[S.toastLen];return (m==null?1:m)*Math.min(12000,Math.max(3000,1500+String(t).length*60))}
@@ -3716,6 +3810,7 @@ function navSync(){if(typeof history==='undefined'||!history.pushState)return;if
 // Skrót z ikony (#dodaj-…) dokłada własny wpis bez oznaczenia: dostaje kolejny poziom, żeby navSync zdjął wszystkie naraz
 function navHash(){if(!history.state&&NAV_N&&/^#(dodaj|import)/.test(location.hash)){NAV_N++;history.replaceState({miaraNav:NAV_N,miaraSheet:0},'');return true}return false}
 function navUp(){if(SHEET){SHEET=false;render();addFocus()}else if(DOP)dopClose();else if(TODAY)todayClose();else if(FSH)fshClose();else if(CAL)calClose();else if(MEDIT)medClose();
+  else if(S.tab==='cel')celBack();
   else if(S.tab==='nogi'&&NOGI_UI){NOGI_UI='';render();window.scrollTo(0,0);dopFocus('#nogi_h')}
   else{if(S.tab==='sos'){sosEnd=0;clearInterval(sosT)}if(S.tab==='intro')S.wel=null;S.tab=S.tab==='recipe'?(S.recipeBack||'meals'):NAV_FROM;save();window.scrollTo(0,0);render();focusEl(document.querySelector('header h1'))}}
 if(typeof window!=='undefined'&&window.addEventListener)window.addEventListener('popstate',()=>{if(navHash())return;NAV_N=navAt();if(NAV_BUSY){NAV_BUSY=0;navSync();return}for(let i=0;i<4&&navAt()<navWant();i++)navUp();navSync()});
@@ -3786,7 +3881,7 @@ if(typeof document!=='undefined'&&document.addEventListener)document.addEventLis
 let BAR_K2=false,TODAY=false;
 const DUMB='<svg class="dbic" viewBox="0 0 12 12" aria-hidden="true"><path d="M1.5 4.5v3M3.5 3v6M8.5 3v6M10.5 4.5v3M3.5 6h5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
 // Dodatek do celu kcal po dzisiejszym treningu (część targetKcal z trainNet); przy zmierzonym wydatku z wagi 0
-function trainPlus(){if(measuredTdee())return 0;const R=rmr(),f=S.mode==='utrzymanie'?1:S.mode==='masa'?1.1:0.8;return Math.max(0,targetKcal()-Math.max(R,R*1.3*f))}
+function trainPlus(){if(measuredTdee())return 0;const R=rmr(),f=kcalF();return Math.max(0,targetKcal()-Math.max(R,R*1.3*f))}
 function dayEat(){return day().filter(e=>e.kind==='m').reduce((a,e)=>({k:a.k+(e.k||0),p:a.p+(e.p||0),f:a.f+(e.f||0),c:a.c+(e.c||0),b:a.b+(e.fib||0)}),{k:0,p:0,f:0,c:0,b:0})}
 function dayGoals(){const cm=carbMult(),por=num(S.f.portion)||1,pk=planIds().map(id=>macros(MEALS.find(m=>m.id===id),cm,por,dopOf(id)));
   return {k:targetKcal(),plus:trainPlus(),p:protTarget(),f:pk.reduce((a,x)=>a+x.f,0),c:pk.reduce((a,x)=>a+x.c,0),b:25}}
@@ -3992,7 +4087,7 @@ document.addEventListener('click',e=>{
   else if(d.unlocklater){const t=new Date();t.setDate(t.getDate()+7);S.unlockAt=todayKey();S.unlockSnooze=keyOf(t)}
   else if(d.welnext||d.welskip){S.wel=d.welskip?WEL.length-1:Math.min(WEL.length-1,(S.wel|0)+1);save();render();dopFocus('#wh');return}
   else if(d.weldane){S.wel=null;save();render();dopFocus('#main h2');return}
-  else if(d.silanim){S.silAnim=!silMove();save();renderKeep(document.activeElement);return}
+  else if(celClick(d,b))return;
   else if(d.tourstart){tourStart(d.tourstart==='new'?tourUnseen():TOUR_ALL);return}
   else if(d.tournext){if(TOUR){TOUR.i=Math.min(TOUR.k.length-1,TOUR.i+1);render();dopFocus('#tbh')}return}
   else if(d.tourend){tourEnd();return}
