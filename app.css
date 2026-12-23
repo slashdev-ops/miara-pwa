@@ -61,6 +61,8 @@ header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var
 header h1{font-family:var(--serif);font-weight:600;font-size:32px;line-height:1.15;margin:0;letter-spacing:-.01em}
 header .who{font-size:15px;color:var(--muted)}
 main{padding:0 16px calc(104px + env(safe-area-inset-bottom,0px));max-width:640px;margin:0 auto}
+/* Komunikat nad paskiem: na końcu strony jest miejsce, żeby ostatni przycisk dało się przewinąć nad niego */
+body.tpad main{padding-bottom:calc(216px + env(safe-area-inset-bottom,0px))}
 h2{font-family:var(--serif);font-weight:600;font-size:20px;line-height:1.3;margin:32px 8px 12px;position:relative;padding-left:14px}
 h2::before{content:"";position:absolute;left:0;top:.25em;bottom:.25em;width:5px;border-radius:var(--pill);background:var(--green)}
 h3{font-size:17px;margin:0 0 8px}
@@ -240,7 +242,7 @@ details.fold>summary::after{content:'+';color:var(--muted);font-size:20px}
 details.fold[open]>summary::after{content:'\2212'}
 details.fold .panel,details.fold .meal{margin:0;border-radius:0;box-shadow:none}
 /* Przyciski w ramce bez własnego odstępu: 16 px od krawędzi jak tekst (15.11.2026); wiersze listy zostają od krawędzi do krawędzi */
-.panel:not([style*="padding"])>p:has(>.btn),details.fold>p:has(>.btn){padding-left:16px;padding-right:16px}
+.panel:not([style*="padding"])>p:has(>.btn),details.fold>p:has(>.btn),details.fold>.chips,details.fold>div:not(.panel)>.chips{padding-left:16px;padding-right:16px}
 @media (prefers-reduced-motion: reduce){*{transition:none!important}.pet,.pet *{animation:none!important}}
 
 /* Zwierzak (pet.js): kolory z motywu, animacje wyłączane przy prefers-reduced-motion */
@@ -618,7 +620,7 @@ details.fold{box-shadow:none}
 @media (max-width:600px){
   main .panel,main details.fold,main .note{margin-left:-16px;margin-right:-16px;border-radius:0}
   main details.fold{border-left:0;border-right:0}
-  main .fold .panel,main .panel .panel,main .fold .note,main .panel .note{margin-left:0;margin-right:0}
+  main .fold .panel,main .panel .panel,main .fold details.fold,main .panel details.fold,main .fold .note,main .panel .note{margin-left:0;margin-right:0}
   main .meal{margin-left:-16px;margin-right:-16px;border-radius:0;box-shadow:none}
   main .fold .meal{margin-left:0;margin-right:0}
 }
