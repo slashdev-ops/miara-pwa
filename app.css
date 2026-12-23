@@ -796,16 +796,6 @@ p>label:has(>input[type="checkbox"]){display:flex;align-items:center;gap:8px;min
 :root{--fl:#1F2A24;--paper:#FFFFFF;--inkS:#151515;--koHair:#151515;--koFar:#D6D2CA;--cloth:#9AA6AE;--clothF:#7E8990;--workFill:#D9480F;--workLine:#7A1F05;--stretchFill:#1D5FA8;--stretchLine:#0B3A70;--move:#B03A0A;--stage:#E8E1D3;--mat:#DCD3C1;--floorsh:rgb(31 42 36 / .14)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--stage:#C9C2B4;--mat:#ADA594;--floorsh:rgb(0 0 0 / .35)}}
 :root[data-theme="dark"]{--stage:#C9C2B4;--mat:#ADA594;--floorsh:rgb(0 0 0 / .35)}
-.sil{display:flex;gap:12px;align-items:center;padding:8px 12px}
-.sil-st{flex:none;position:relative;display:grid;background:var(--stage);border-radius:var(--r-s);padding:4px 4px 22px}
-.sil-st.two{grid-template-columns:1fr 1fr}
-.sil-fig{width:78px;height:118px}
-.sil-cap,.sil-cap2{position:absolute;left:0;right:0;bottom:3px;font-size:12px;font-weight:700;color:#1F2A24;text-align:center}
-.sil-cap{height:16px;line-height:16px}
-.sil-cap span{position:absolute;top:0;left:0;right:0;white-space:nowrap}
-.sil-cap2{display:grid;grid-template-columns:1fr 1fr}
-.sil-t{display:flex;flex-direction:column;gap:4px;min-width:0}
-.sil-t .btn{align-self:flex-start;min-height:44px}
 /* Wybór dania: pasek w jednej linii, rozwinięta grupa i aktywne filtry w tym samym wzorze zaznaczenia */
 /* od 360 px w jednej linii; na węższym ekranie zawija się, żeby żaden przycisk nie chował się za przewijaniem (WCAG 1.4.10) */
 .seg button small{font-size:13px;font-weight:400}
@@ -1107,3 +1097,18 @@ input.gymv{width:5.5em;min-height:44px;text-align:center;font-size:20px;font-wei
 .opt.nogio{padding:8px 0;border-top:1px solid var(--line)}
 .nogilek{border-left:4px solid var(--warn-ink);padding-left:12px;margin:12px 0}.nogilek h3,.nogilek b{color:var(--warn-ink)}.nogilek .btn{min-height:44px}
 .nogicw{border-top:1px solid var(--line);padding:12px 0}.nogicw p{margin:4px 0 0}.nogi h3{font-size:17px;line-height:24px;margin:0}.nogi .nogitop{margin:0;color:var(--accent);font-weight:600}
+/* Cel sylwetki: scena 3D, suwak zmiany, droga do celu, tabela obwodów */
+.cel{padding:0 16px}.cel .seg{margin:8px 0}.cel .seg button{padding:8px 4px}.cel .note{margin:12px 0}.cel h3{font-size:17px;line-height:24px;margin:0}
+.celpo{display:grid;grid-template-columns:1fr 1fr}
+.celsc{position:relative;height:430px;margin:12px 0 0;border-radius:var(--r-s);overflow:hidden;background:var(--surface2)}
+.celin{position:absolute;inset:0}.celin canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:pan-y}.celin.miary canvas{width:calc(100% - 88px)}
+.celw{position:absolute;inset:0;margin:0;display:grid;place-items:center}
+.celetyk div{position:absolute;right:8px;top:0;width:74px;font-size:13px;line-height:16px;color:var(--ink)}.celetyk b{display:block;font-size:15px;line-height:20px}
+.celprz{position:absolute;left:0;top:0;padding:2px 8px;border-radius:var(--r-s);background:var(--surface);font-weight:600;white-space:nowrap}.celprz[hidden]{display:none}
+.cleg{display:flex;flex-wrap:wrap;gap:4px 14px;margin:8px 0 0}
+.cleg i{display:inline-block;width:18px;height:18px;margin-right:6px;border-radius:50%;color:#fff;font-size:15px;font-weight:700;font-style:normal;line-height:17px;text-align:center;vertical-align:-2px}
+.cl-mn{background:#1A61C7}.cl-wi{background:#C22975}.cl-kol{background:#B8322A}.cl-sto{background:#1F63B5}
+.cels{display:grid;grid-template-columns:64px 1fr;gap:8px;align-items:center;margin:8px 0}.cels input{width:100%;height:44px;margin:0;accent-color:var(--green);touch-action:pan-y}
+.celg{margin:16px 0 0}.celg h3{font:600 24px/1.2 var(--serif)}.celg p{margin:4px 0 0}
+.celd{list-style:none;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px;margin:12px 0;padding:0}.celd li{padding:8px 10px;border-radius:var(--r-s);background:var(--surface2)}.celd li.tu{background:var(--green);color:var(--on-green)}.celd span{display:block;font-size:13px}.celd b{font-size:17px}
+.celt{width:100%;margin:12px 0 0;border-collapse:collapse;font-size:15px}.celt th,.celt td{padding:6px 4px;border-bottom:1px solid var(--line);text-align:right;font-weight:400}.celt th:first-child{text-align:left}.celt th span{display:block}.celt td b{white-space:nowrap}

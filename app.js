@@ -407,7 +407,12 @@ const PLAN={1:['s1','o1','k1','p2'],2:['s2','o6','k4','p1'],3:['s3','o16','k2','
 const SLOT_T={sniadanie:'Śniadanie',obiad:'Obiad',kolacja:'Kolacja',przekaska:'Przekąska'};
 function slotNow(){const h=new Date().getHours();return h<11?'sniadanie':h<18?'obiad':'kolacja'}
 const lowBmi=()=>{const w=num(S.kg),h=num(S.cm)/100;return w>0&&h>0&&w/(h*h)<18.5};
-function targetKcal(){const R=rmr(),M=measuredTdee(),f=S.mode==='utrzymanie'||(S.mode==='redukcja'&&lowBmi())?1:S.mode==='masa'?1.1:0.8;if(M)return Math.max(R,M.tdee*f);return Math.max(R,(R*1.3+trainNet())*f)}
+// Ciąża albo pierwsze miesiące po porodzie (Ustawienia): bez deficytu w każdym miejscu, które go liczy
+const ciaza=()=>S.sex==='K'&&!!S.ciaza;
+// Tryb do obliczeń i tekstów: w ciąży redukcja działa jak utrzymanie
+const trybEf=()=>S.mode==='redukcja'&&ciaza()?'utrzymanie':S.mode||'redukcja';
+const kcalF=()=>{const m=trybEf();return m==='utrzymanie'||(m==='redukcja'&&lowBmi())?1:m==='masa'?1.1:0.8};
+function targetKcal(){const R=rmr(),M=measuredTdee(),f=kcalF();if(M)return Math.max(R,M.tdee*f);return Math.max(R,(R*1.3+trainNet())*f)}
 // Klucz dnia i dni temu: dni kalendarza od dzisiejszego południa, nie co 24 h od teraz (przy zmianie czasu dzień się powtarzał albo znikał)
 function keyAgo(i){const d=new Date(Date.now());d.setHours(12,0,0,0);d.setDate(d.getDate()-i);return keyOf(d)}
 function lastKeys(n){const a=[];for(let i=0;i<n;i++)a.push(keyAgo(i));return a}
@@ -750,6 +755,7 @@ function eatenToday(){return day().filter(e=>e.kind==='m').reduce((a,e)=>a+e.k,0
 function walkPerMin(){return (3.5-1)*baseH()/60}
 function balanceFor(k){const e=S.days[k]||[],ms=e.filter(x=>x.kind==='m');if(!ms.length)return null;const net=e.filter(x=>x.kind==='t').reduce((a,x)=>a+x.net,0);const M=measuredTdee();return ms.reduce((a,x)=>a+x.k,0)-(M?M.tdee:rmr()*1.3+net)}
 function projHtml(){
+  if(ciaza())return '<h2>Dokąd prowadzą wybory</h2>'+ciazaHtml();
   const bs=[];for(let i=1;i<=7;i++){const b=balanceFor(keyAgo(i));if(b!=null)bs.push(b)}
   const goal=num(S.goal)||68,toLose=kg()-goal,M=measuredTdee(),planDef=(M?M.tdee:rmr()*1.3)-targetKcal();
   const line=(def,lab)=>{if(def<=0)return `<p>${lab}: bilans zerowy lub dodatni, masa ciała nie spada.</p>`;const w=def*7/7700;return `<p>${lab}: deficyt ok. ${fmt(def)} kcal dziennie, czyli ok. ${fmt1(w)} kg tygodniowo${toLose>0?`; ${fmt1(goal)} kg za ok. ${fmt(Math.ceil(toLose/w))} tyg.`:'.'}</p>`};
@@ -1234,7 +1240,7 @@ function sexHtml(){
   }else{
     h+='<p><b>Utrzymanie po szybkim starcie.</b> W badaniu DiOGenes mężczyźni chudli szybciej, ale w ciągu 6 miesięcy odzyskiwali więcej masy niż kobiety. Dlatego po etapie 5% przejdź do utrzymania, zanim zaczniesz kolejny etap.</p>';
   }
-  if(si&&S.mode==='redukcja')h+=`<p>Etap 5%: z ${fmt1(si.start)} na ${fmt1(si.goal)} kg, wykonano ${Math.round(si.pct)}%.${si.pct>=100?(S.sex==='M'?' <b>Etap osiągnięty: czas na utrzymanie.</b>':' <b>Etap osiągnięty.</b> Ocena z lekarzem i decyzja: utrzymanie albo kolejny etap.'):''}</p>`;
+  if(si&&trybEf()==='redukcja')h+=`<p>Etap 5%: z ${fmt1(si.start)} na ${fmt1(si.goal)} kg, wykonano ${Math.round(si.pct)}%.${si.pct>=100?(S.sex==='M'?' <b>Etap osiągnięty: czas na utrzymanie.</b>':' <b>Etap osiągnięty.</b> Ocena z lekarzem i decyzja: utrzymanie albo kolejny etap.'):''}</p>`;
   return h+'</div>';
 }
 function cycHtml(k){if(S.sex!=='K')return '';const c=(S.meas[k]||{}).cyc||'';return '<p id="cykl" style="margin:10px 16px 4px">Tydzień cyklu dziś</p>'+whyP('cykl')+'<div class="chips">'+[['1','Tydzień 1'],['2','Tydzień 2'],['3','Tydzień 3'],['4','Tydzień 4'],['P','Przerwa w tabletkach']].map(([v,l])=>`<button class="chip ${c===v?'inc':''}" data-cyc="${v}" aria-pressed="${c===v}">${l}</button>`).join('')+'</div>'}
@@ -1333,7 +1339,8 @@ function legHtml(){
 function avg7at(k){const b=Date.parse(k+'T12:00:00'),v=[];for(let i=0;i<7;i++){const x=num((S.meas[keyOf(new Date(b-i*864e5))]||{}).w);if(x>0)v.push(x)}return v.length?v.reduce((a,c)=>a+c,0)/v.length:null}
 function avg7(){return avg7at(todayKey())}
 function flat3w(){const W=[];lastKeys(21).reverse().forEach((k,i)=>{const v=num((S.meas[k]||{}).w);if(v>0)W.push([i,v])});if(W.length<6||W.at(-1)[0]-W[0][0]<14)return false;const n=W.length,mx=W.reduce((a,p)=>a+p[0],0)/n,my=W.reduce((a,p)=>a+p[1],0)/n,sl=W.reduce((a,p)=>a+(p[0]-mx)*(p[1]-my),0)/W.reduce((a,p)=>a+(p[0]-mx)**2,0);return Math.abs(sl*7)<0.1}
-function modeHtml(){if(S.mode==='masa')return '<div class="note">'+masaHtml()+'</div>';if(S.mode!=='redukcja')return '';if(lowBmi())return '<div class="note"><b>BMI poniżej 18,5.</b> Miara nie liczy deficytu: cel kalorii jest na poziomie utrzymania. Zanim zaczniesz chudnąć, porozmawiaj z lekarzem.<p><button class="btn" data-mode="utrzymanie">Przejdź na utrzymanie</button></p></div>';const si=stageInfo(),done=si&&si.pct>=100,flat=flat3w();if(!done&&!flat)return '';return `<div class="note"><b>${done?'Etap 5% osiągnięty.':'Waga stoi od 3 tygodni.'}</b> Zamiast dokręcać dietę, przejdź na utrzymanie: cel bez deficytu, średnia waga w paśmie ±1 kg.<p><button class="btn" data-mode="utrzymanie">Przejdź na utrzymanie</button></p></div>`}
+function ciazaHtml(){return '<div class="note"><b>Ciąża albo czas po porodzie.</b> Miara nie liczy deficytu: cel kalorii jest '+(S.mode==='masa'?'taki jak w trybie „Przyrost masy”':'na poziomie utrzymania')+'. O wagę i jedzenie zapytaj lekarza albo położną, bo potrzeby zmieniają się w ciąży i podczas karmienia.'+srcHtml(['nhsciaza','nhspop'])+'</div>'}
+function modeHtml(){if(S.mode==='masa')return '<div class="note">'+masaHtml()+'</div>';if(S.mode!=='redukcja')return '';if(ciaza())return ciazaHtml();if(lowBmi())return '<div class="note"><b>BMI poniżej 18,5.</b> Miara nie liczy deficytu: cel kalorii jest na poziomie utrzymania. Zanim zaczniesz chudnąć, porozmawiaj z lekarzem.<p><button class="btn" data-mode="utrzymanie">Przejdź na utrzymanie</button></p></div>';const si=stageInfo(),done=si&&si.pct>=100,flat=flat3w();if(!done&&!flat)return '';return `<div class="note"><b>${done?'Etap 5% osiągnięty.':'Waga stoi od 3 tygodni.'}</b> Zamiast dokręcać dietę, przejdź na utrzymanie: cel bez deficytu, średnia waga w paśmie ±1 kg.<p><button class="btn" data-mode="utrzymanie">Przejdź na utrzymanie</button></p></div>`}
 // Przyrost masy: nadwyżka ok. 10% (dolna granica 10-20%) i przyrost 0,25-0,5% masy ciała tygodniowo (Iraki i in. 2019), białko 1,6 g/kg (ISSN 2017: 1,4-2,0)
 function masaHtml(){const w=kg();return `<p><b>Przyrost masy.</b> Cel kalorii ok. 10% powyżej zapotrzebowania (przegląd badań: 10-20%). Tempo: 0,25-0,5% masy ciała tygodniowo, czyli ok. ${fmt1(w*0.0025)}-${fmt1(w*0.005)} kg; szybszy przyrost to częściej tłuszcz. Białko ok. ${fmt(protTarget())} g dziennie i trening siłowy.</p>`+srcHtml(['iraki','issn'])+'<p><button class="btn ghost" data-mode="utrzymanie">Przejdź na utrzymanie</button></p>'}
 // Cel białka: 1,4 g/kg wagi docelowej w redukcji i utrzymaniu, 1,6 g/kg obecnej masy przy przyroście masy
@@ -1342,7 +1349,7 @@ function protTarget(){return S.mode==='masa'?1.6*kg():1.4*(num(S.goal)||68)}
 function modeSuggest(){const w=num(S.kg),g=num(S.goal),h=num(S.cm)/100,bmi=w>0&&h>0?w/(h*h):0;if(bmi&&bmi<18.5)return {m:'masa',low:true};if(!(w>0)||!(g>0))return {m:S.mode||'redukcja'};return {m:g>w+1?'masa':g<w-1?'redukcja':'utrzymanie'}}
 const MODE_PL={redukcja:'Redukcja',utrzymanie:'Utrzymanie',masa:'Przyrost masy'};
 const modeSig=()=>[S.kg,S.goal,S.cm].join('|');
-function modePropHtml(){const p=modeSuggest(),cur=S.mode||'redukcja';if(p.m===cur||S.modeKeep===modeSig())return '';
+function modePropHtml(){if(ciaza())return '';const p=modeSuggest(),cur=S.mode||'redukcja';if(p.m===cur||S.modeKeep===modeSig())return '';
   const why={redukcja:'Waga docelowa jest niższa od obecnej o ponad 1 kg. Cel kalorii ok. 20% poniżej zapotrzebowania.',utrzymanie:'Waga docelowa różni się od obecnej najwyżej o 1 kg. Cel kalorii równy zapotrzebowaniu, waga w paśmie ±1 kg.',masa:p.low?'BMI poniżej 18,5. Przyrost masy: cel kalorii ok. 10% powyżej zapotrzebowania, białko i trening siłowy.':'Waga docelowa jest wyższa od obecnej o ponad 1 kg. Cel kalorii ok. 10% powyżej zapotrzebowania, białko i trening siłowy.'}[p.m];
   return `<section class="note" id="trybprop" aria-label="Proponowany tryb"><b>Proponowany tryb z Twoich danych: ${MODE_PL[p.m]}.</b> ${why}${p.low?' Przy BMI poniżej 18,5 porozmawiaj z lekarzem, zanim zaczniesz.':''} Teraz: ${MODE_PL[cur]}.<p class="cardact"><button class="btn small" data-mode="${p.m}">Wybieram: ${MODE_PL[p.m]}</button><button class="btn ghost small" data-modekeep="1">Zostaję przy: ${MODE_PL[cur]}</button></p></section>`}
 function maintHtml(){const r=num(S.maintRef)||kg(),a=avg7();return `<p><b>Tryb utrzymania${S.maintSince?' od '+fmtDate(S.maintSince):''}.</b> Pasmo: ${fmt1(r-1)}-${fmt1(r+1)} kg. ${a!=null?`Średnia z 7 dni: ${fmt1(a)} kg, ${Math.abs(a-r)<=1?'w paśmie':'poza pasmem'}.`:'Brak ważeń z ostatnich 7 dni.'}</p><p><button class="btn ghost" data-mode="redukcja">Wróć do redukcji</button></p>`}
@@ -1765,17 +1772,102 @@ function renderNogi(){document.getElementById('main').innerHTML='<div class="nog
 // Punkt na rysunku robi to samo co wiersz obok; rysunek jest ukryty dla czytnika ekranu
 document.addEventListener('click',e=>{const g=e.target&&e.target.closest&&e.target.closest('[data-nogip]'),k=g&&g.dataset&&g.dataset.nogip;if(k){const b=document.querySelector(`#main button[data-nogia="${k}"]`);if(b)b.click()}});
 
+// ---------- Cel sylwetki (23.12.2026): obliczenia w cel.js, model 3D w cialo*.js wczytywany na ekranie ----------
+// Dane tylko własne: wartość startowa z profilu to null, żeby nie rysować cudzej sylwetki
+function celDane(){const own=k=>!isStart(k)&&num(S[k])>0?num(S[k]):null,m=k=>lastM(k)||null,p=(S.prof||{}).cond||{};
+  return {sex:S.sex==='M'?'m':'k',cm:own('cm'),kg:m('w')||own('kg'),a:own('age'),w:m('waist'),b:m('hip'),u:m('thigh'),g:own('goal'),tryb:S.mode||'redukcja',sposob:S.goalWay||'proc',wg:waistGoalOf(),cz:ciaza(),lip:S.sex==='K'&&!!p.lip,tyg:mobTyg()}}
+// Tygodnie z co najmniej jedną zapisaną sesją mobilności w ostatnim półroczu; przerwa nie kasuje wcześniejszych
+function mobTyg(){let n=0;for(let w=0;w<26;w++)for(let i=0;i<7;i++)if(((S.days||{})[nAgo(w*7+i)]||[]).some(e=>e.kind==='t'&&e.mob)){n++;break}return n}
+
+// Model 3D (ok. 330 KB po kompresji) dociąga dopiero ten ekran. Zwraca false bez sieci; nieudaną próbę można powtórzyć.
+const CIALO_F=[['cialo-siatka.js','SIATKA'],['cialo.js','CIALO'],['cialo-rys.js','Bryla'],['cialo-scena.js','Scena']];
+let CIALO_P=null;
+function cialoLoad(){if(!CIALO_P)CIALO_P=CIALO_F.reduce((p,[f,g])=>p.then(ok=>ok&&(!!globalThis[g]||new Promise(res=>{const s=document.createElement('script');s.src=f;s.onload=()=>res(!!globalThis[g]);s.onerror=()=>{s.remove();res(false)};document.head.appendChild(s)}))),Promise.resolve(true)).then(ok=>{if(!ok)CIALO_P=null;return ok});return CIALO_P}
+// Wybory na ekranie tylko w pamięci: e etap ('' = propozycja), sy i po szczegóły etapu, tryb kolor/kontur, bok, bliz.
+// stan modelu: '' nie wczytany, 'wczytuje', 'jest', 'siec', 'brak' (bez WebGL), 'utrata' (telefon zamknął rysunek), 'zakres' (obwody poza modelem)
+const CEL_0=()=>({e:'',sy:'',po:'pl',tryb:'k',bok:false,bliz:true,u:1,stan:'',sc:null,el:null,wynik:null});
+let CEL_UI=CEL_0();
+const CEL_OB={klatka:'Klatka',ramie:'Ramię',talia:'Talia',biodra:'Biodra',udo:'Udo'};
+function celNow(){const o=celDane(),pr=CEL.etap(o),e=CEL_UI.e&&!(CEL.stop(o)&&CEL_UI.e==='sy')?CEL_UI.e:pr,sy=CEL.smaki(o).includes(CEL_UI.sy)?CEL_UI.sy:CEL.smak(o),p=CEL.plan(o,e,{sy,po:CEL_UI.po});return {o,pr,e,sy,p,rys:!p.bez&&o.w>0&&o.cm>0}}
+function celRowHtml(){const o=celDane(),p=CEL.plan(o,CEL.etap(o),{});return `<div class="panel"><button class="opt" id="celrow" data-celopen="1"><span class="lab"><b>Cel sylwetki</b><span class="small muted">${CEL.ET[CEL.etap(o)]}: ${p.c}</span></span><span class="chev" aria-hidden="true">›</span></button></div>`}
+const celZnak=v=>Math.abs(v)<.05?'bez zmian':(v>0?'+':'−')+CEL.pl(Math.abs(v))+' cm';
+// Tabela od razu z obliczeń; po wczytaniu modelu dochodzą klatka i ramię, których Miara nie mierzy
+function celTab(N){const R=CEL.obwody(N.o,N.p);if(!R.length)return '';const w=CEL_UI.wynik,all=w&&w.obwody.length?w.obwody.map(x=>R.find(y=>y.n===x.n)||Object.assign({szac:true},x)):R,z=v=>Math.round(v*10)/10;
+  return `<table class="celt"><thead><tr><th>Obwód</th><th>Teraz</th><th>Cel</th><th>Zmiana</th></tr></thead><tbody>${all.map(x=>`<tr><th>${CEL_OB[x.n]}${x.szac?' <span class="small muted">szacunek</span>':''}</th><td>${CEL.pl(x.od)}</td><td>${CEL.pl(x.do)}</td><td><b>${celZnak(z(x.do)-z(x.od))}</b></td></tr>`).join('')}</tbody></table><p class="small muted">Szacunek pochodzi z modelu, dopóki nie wpiszesz pomiaru. Zmienia się całe ciało, także twarz i szyja, ale u każdej osoby inaczej.</p>`}
+function celLeg(N){const w=CEL_UI.wynik,i=(c,s)=>`<i class="${c}" aria-hidden="true">${s}</i>`;if(CEL_UI.stan!=='jest'||!w)return '';
+  if(N.p.st)return `<span>${i('cl-kol','')}dokąd patrzy kolano</span><span>${i('cl-sto','')}dokąd patrzy stopa</span>`;
+  if(!w.obwody.length)return N.e==='po'?'<span>Kontur w tle: teraz</span>':'';if(CEL_UI.tryb==='o')return '<span>Kontur w tle: teraz</span>';
+  return (w.mniej?`<span>${i('cl-mn','−')}mniej</span>`:'')+(w.wiecej?`<span>${i('cl-wi','+')}więcej</span>`:'')+`<span>Najmocniejszy kolor: skóra przesuwa się o ${CEL.pl(w.max)} cm</span>`}
+function celScHtml(N){const st=CEL_UI.stan;if(!N.rys)return '';
+  if(st==='siec')return '<div class="note"><b>Rysunek wymaga internetu przy pierwszym otwarciu.</b> Cel i liczby są niżej.<p><button class="btn small" data-celsiec="1">Spróbuj ponownie</button></p></div>';
+  if(st==='utrata')return '<div class="note"><b>Rysunek 3D został zamknięty przez telefon.</b> Cel i liczby są niżej.<p><button class="btn small" data-celsiec="1">Spróbuj ponownie</button></p></div>';
+  if(st==='zakres')return '<div class="note"><b>Dla tych obwodów nie ma rysunku.</b> Cel i liczby są niżej. Sprawdź, czy talia i biodra są dobrze wpisane.</div>';
+  if(st==='brak')return '<div class="note"><b>Ta przeglądarka nie pokaże modelu 3D.</b> Cel i liczby są niżej.</div>';
+  return `<div class="celsc" id="celsc">${st==='jest'?'':'<p class="small celw" role="status">Wczytuję sylwetkę…</p>'}</div>`}
+const celB=(a,v,on,l)=>`<button class="${on?'on':''}" data-${a}="${v}" aria-pressed="${on}">${l}</button>`;
+function celSter(N){if(CEL_UI.stan!=='jest'||!N.rys)return '';const zm=!!(CEL_UI.wynik&&CEL_UI.wynik.obwody.length),still=silStill();
+  return `<div class="small muted cleg">${celLeg(N)}</div>`+(zm?`<div class="seg" role="group" aria-label="Jak pokazać zmianę">${celB('celtryb','k',CEL_UI.tryb==='k','Kolor')}${celB('celtryb','o',CEL_UI.tryb==='o','Kontur')}</div>`:'')
+    +`<div class="cels"><b id="celut">Cel</b><input type="range" id="celu" min="0" max="100" value="100" aria-label="Przejście od teraz do celu" aria-valuetext="Cel"></div>`
+    +(still?`<div class="seg" role="group" aria-label="Pokaż">${celB('celu','0',false,'Teraz')}${celB('celu','1',true,'Cel')}</div>`:'')
+    +`<div class="seg" role="group" aria-label="Widok sylwetki">${still?'':'<button data-celgraj="1">Pokaż zmianę</button>'}<button data-celbok="1">${CEL_UI.bok?'Skosem':'Bokiem'}</button>${N.e==='po'&&CEL_UI.po==='pl'?'':`<button data-celbliz="1">${CEL_UI.bliz?'Całe ciało':'Przybliż'}</button>`}</div>`}
+function celTyp(N){const {o,e}=N;if(e==='po'||CEL.low(o)||CEL.stop(o)||CEL.brak(o).length)return '';const k=CEL.typ(o);
+  if(!k)return '<div class="note"><h3>Rozkład tkanki tłuszczowej</h3><p>Do tego potrzebny jest obwód bioder. Zmierz go w najszerszym miejscu.</p><p><button class="btn small" data-nav="day#m_hip#obwody">Wpisz biodra</button></p></div>';
+  const T=CEL.TYP[k],wb=o.b>0?`Talia do bioder: ${(o.w/o.b).toFixed(2).replace('.',',')}. ${o.sex==='m'?'U mężczyzn':'U kobiet'} próg to ${CEL.prog(o).toFixed(2).replace('.',',')}. `:'';
+  return `<div class="note"><h3>Rozkład tkanki tłuszczowej: ${T[0].toLowerCase()}</h3><p>${T[1]}</p><p>${T[2]}</p><p class="small">${wb}To opis kształtu, a nie rozpoznanie choroby.</p>${srcHtml(CEL.TYP_SRC.concat(k==='l'?CEL.LIP_SRC:[]))}</div>`}
+// Choroby z profilu: ta sama treść co „Jak wygląda wyjście” w Zdrowiu
+function celCho(N){const c=(S.prof||{}).cond||{},ids=N.e!=='zd'||CEL.stop(N.o)?[]:CONDS.map(x=>x[0]).filter(id=>c[id]&&WYJ[id]&&!(id==='mig'&&c.aura)&&!(id==='lip'&&CEL.typ(N.o)==='l'));if(!ids.length)return '';
+  return '<div class="note"><h3>Twoje schorzenia</h3><p>Leczenie prowadzi lekarz. Cel sylwetki je wspiera, nie zastępuje.</p>'+ids.map(id=>`<p><b>${CONDS.find(x=>x[0]===id)[1]}: ${WYJ[id][0].toLowerCase()}.</b> ${WYJ[id][1]}</p>${srcHtml(WYJ[id][3])}`).join('')+'</div>'}
+function renderCel(){const N=celNow(),{o,pr,e,sy,p}=N,U=CEL_UI,dr=CEL.droga(o,p);if(N.rys&&!U.stan)U.stan='wczytuje';if(U.sc&&N.rys)celScene(N);
+  let h='<div class="cel"><p class="nogib"><button class="btn ghost small" data-celback="1">‹ Ustawienia</button></p><h2 class="gymh" id="cel_h" tabindex="-1">Twoja sylwetka</h2>';
+  h+=`<div class="seg" role="group" aria-label="Kierunek">${Object.entries(CEL.ET).filter(([k])=>k!=='sy'||!CEL.stop(o)).map(([k,n],i)=>celB('cele',k,k===e,`${i+1}. ${n}`)).join('')}</div>`;
+  h+=e===pr?`<div class="note celp"><b>Proponowane teraz.</b> ${CEL.powod(o)}</div>`:`<div class="note celp"><b>Twój wybór.</b> Miara proponuje: ${CEL.ET[pr]}. ${CEL.powod(o)}<p><button class="btn ghost small" data-cele="${pr}">Wróć do propozycji</button></p></div>`;
+  if(e==='sy'&&!p.bez&&CEL.smaki(o).length>1)h+=`<div class="seg" role="group" aria-label="Co zmienić">${CEL.smaki(o).map(k=>celB('celsy',k,k===sy,CEL.SMAK[k])).join('')}</div>`;
+  if(e==='po')h+=`<div class="seg celpo" role="group" aria-label="Część ciała">${Object.entries(CEL.PO).map(([k,n])=>celB('celpo',k,k===U.po,n)).join('')}</div>`;
+  h+=celScHtml(N)+`<div id="celster">${celSter(N)}</div>`;
+  h+=`<div class="celg"><h3>${p.c[0].toUpperCase()+p.c.slice(1)}</h3><p class="muted">Teraz: ${p.n}${p.czas?`. Czas: ${p.czas}`:''}</p></div>`;
+  if(dr.length)h+=`<ol class="celd">${dr.map(x=>`<li${x.t?' class="tu" aria-current="step"':''}><span>${x.n}</span><b>${CEL.pl(x.kg)} kg</b></li>`).join('')}</ol>`;
+  h+=`<p>${p.t}</p>`+(p.brak?'<p><button class="btn" data-nav="set#'+(p.brak[0]==='w'?'f_waist':'f_'+p.brak[0])+'">Wpisz pomiary</button></p>':'')+`<div id="celtab">${celTab(N)}</div>`;
+  if(e==='po'&&!N.rys)h+='<p class="small muted">Rysunek pojawi się, gdy wpiszesz wzrost i talię.</p>';
+  h+=celTyp(N)+(p.l.length?`<ul>${p.l.map(x=>`<li>${x}</li>`).join('')}</ul>`:'')+(p.w?`<div class="note warn">${p.w}</div>`:'')+celCho(N)+'<p class="small muted">Ilustracja kierunku, a nie prognoza wyglądu ani rozpoznanie.</p>'+srcHtml(p.s)+'</div>';
+  document.getElementById('main').innerHTML=h}
+function celScene(N){const {o,e,p}=N,U=CEL_UI;try{U.wynik=U.sc.pokaz({o,p,e,po:U.po,tryb:U.tryb,bok:U.bok,bliz:U.bliz,still:silStill(),opis:`Sylwetka. Teraz: ${p.n}. Cel: ${p.c}. Ilustracja, nie prognoza.`})}catch(_){celBrak(U.sc.martwa?'brak':'zakres')}}
+function celBrak(stan){const U=CEL_UI;if(U.sc){try{U.sc.zwolnij()}catch(_){}}U.sc=U.el=U.wynik=null;U.stan=stan||'brak'}
+function celU(u){CEL_UI.u=u;const s=document.getElementById('celu'),t=document.getElementById('celut'),n=u<.02?'Teraz':u>.98?'Cel':'Zmiana';if(!s||!s.setAttribute)return;s.value=Math.round(u*100);s.setAttribute('aria-valuetext',n==='Zmiana'?Math.round(u*100)+'% zmiany':n);if(t)t.textContent=n;
+  document.querySelectorAll('#celster [data-celu]').forEach(b=>{const on=b.dataset.celu==='1'?u>.98:u<.02;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)})}
+// Po każdym przerysowaniu scena wraca na swoje miejsce: ten sam element, więc telefon nie tworzy nowego rysunku WebGL
+function celMount(){if(S.tab!=='cel'||typeof document==='undefined'||!document.createElement)return;const U=CEL_UI,m=document.getElementById('celsc');if(!m||!m.replaceChildren)return;
+  if(U.el){m.replaceChildren(U.el);if(U.sc){U.sc.B.draw();celU(U.sc.u)}return}
+  if(U.stan!=='wczytuje'||U.czeka)return;U.czeka=true;
+  cialoLoad().then(ok=>new Promise(r=>setTimeout(()=>r(ok),30))).then(ok=>{if(CEL_UI!==U)return;U.czeka=false;if(!ok){U.stan='siec';renderKeep(document.activeElement);return}
+    const N=celNow();if(!N.rys)return;try{const el=document.createElement('div');el.className='celin';const mm=document.getElementById('celsc');if(mm)mm.replaceChildren(el);
+      U.sc=new Scena(el,{ruch:()=>!silStill(),ciemny:()=>matchMedia('(prefers-color-scheme:dark)').matches,zmiana:celU,utrata:()=>{if(CEL_UI!==U)return;celBrak('utrata');renderKeep(document.activeElement)}});if(U.sc.martwa)throw new Error('webgl');U.el=el;U.stan='jest'}catch(_){celBrak()}
+    renderKeep(document.activeElement)})}
+function celClose(){const sc=CEL_UI.sc;if(sc){try{sc.zwolnij()}catch(_){}}CEL_UI=CEL_0()}
+function celBack(){S.tab='set';save();render();const b=document.getElementById('celrow');if(b&&b.scrollIntoView){b.scrollIntoView({block:'center'});b.focus({preventScroll:true})}}
+// Safari nie ustawia fokusu na dotkniętym przycisku, dlatego wraca on tu po selektorze, a nie z document.activeElement
+function celClick(d,b){const U=CEL_UI,re=()=>{const sel=b&&btnSel(b);renderKeep(b||document.activeElement);if(sel)dopFocus('#main '+sel);return true};
+  if(d.celopen){S.tab='cel';save();render();window.scrollTo(0,0);dopFocus('#cel_h');return true}
+  if(d.celback){celBack();return true}
+  if(d.cele){U.e=d.cele;U.bok=false;return re()}if(d.celsy){U.sy=d.celsy;return re()}if(d.celpo){U.po=d.celpo;U.bok=false;return re()}
+  if(d.celtryb){U.tryb=d.celtryb;return re()}if(d.celbok){U.bok=!U.bok;return re()}if(d.celbliz){U.bliz=!U.bliz;return re()}
+  if(d.celsiec){U.stan='wczytuje';return re()}
+  if(d.celgraj||d.celu!=null){if(U.sc)d.celgraj?U.sc.graj():U.sc.ustaw(+d.celu);if(b&&b.focus)b.focus({preventScroll:true});return true}
+  return false}
+if(typeof document!=='undefined'&&document.addEventListener)document.addEventListener('input',e=>{const t=e.target;if(t&&t.id==='celu'&&CEL_UI.sc)CEL_UI.sc.ustaw(t.value/100)});
+if(typeof window!=='undefined'&&window.matchMedia){const q=window.matchMedia('(prefers-color-scheme:dark)');if(q&&q.addEventListener)q.addEventListener('change',()=>{if(S.tab==='cel')render()})}
+
 // ---------- Mój wpływ: decyzje i zmierzone efekty ----------
 function avgAgo(a,b,key){const v=[];for(let i=a;i<b;i++){const m=S.meas[keyAgo(i)]||{};if(measCp(m,key||'w'))continue;const x=num(m[key||'w']);if(x>0)v.push(x)}return v.length?v.reduce((s,x)=>s+x,0)/v.length:null}
 function ser(key,n){return lastKeys(n).reverse().map(k=>num((S.meas[k]||{})[key])).filter(v=>v>0)}
 function impactData(){const T=targetKcal(),pT=protTarget();let full=0,planDays=0,protDays=0,planned=0,extra=0,trainN=0,urAll=0,urTried=0;lastKeys(28).forEach(k=>{const e=S.days[k]||[],ms=e.filter(x=>x.kind==='m');if(ms.length>=3){full++;if(ms.reduce((a,x)=>a+x.k,0)<=T)planDays++;if(ms.reduce((a,x)=>a+(x.p||0),0)>=pT)protDays++}ms.forEach(x=>{if(x.id)planned++;else extra+=x.k});trainN+=e.filter(isMove).length;(S.urges[k]||[]).forEach(u=>{urAll++;if(u.way)urTried++})});return {full,planDays,protDays,planned,extra,trainN,urAll,urTried,pT}}
 function renderImpact(){
-  const D=impactData(),M=measuredTdee(),goal=num(S.goal)||68,toLose=kg()-goal,maint=S.mode!=='redukcja',W=S.wi||{snack:0,steps:0,train:0};
+  const D=impactData(),M=measuredTdee(),goal=num(S.goal)||68,toLose=kg()-goal,maint=trybEf()!=='redukcja',W=S.wi||{snack:0,steps:0,train:0};
   const planDef=(M?M.tdee:rmr()*1.3)-targetKcal(),base=maint?0:(M?-M.slope*7:planDef*7/7700),kps=walkPerMin()/100,tn=kcal({met:3.5},60).net;
   const dW=(-(W.snack*200)+W.steps*7*kps+W.train*tn)/7700,nw=base+dW,wk=p=>p>0&&toLose>0?`, ${fmt1(goal)} kg za ok. ${fmt(Math.ceil(toLose/p))} tygodni`:'';
   const chips=(key,vals,lab)=>`<p style="margin:12px 0 4px">${lab}</p><div class="chips">`+vals.map(v=>`<button class="chip ${W[key]===v?'inc':''}" data-wi="${key}:${v}" aria-pressed="${W[key]===v}">${fmt(v)}</button>`).join('')+'</div>';
   let h='<p><button class="btn ghost" data-tab="day">Wróć</button></p><h2>Co jeśli</h2><div class="panel" style="padding:4px 16px 12px">'+chips('snack',[0,1,3,5,7],'Przekąska spoza planu, ok. 200 kcal, razy w tygodniu')+chips('steps',[0,2000,4000],'Dodatkowe kroki dziennie')+chips('train',[0,1,2],'Dodatkowy trening w tygodniu, 60 min');
-  if(maint)h+=Math.abs(dW)<0.005?'<p><b>Te decyzje nie zmieniają wagi.</b></p>':`<p><b>W utrzymaniu te decyzje zmieniają wagę o ok. ${dW>0?'-':'+'}${fmt1(Math.abs(dW)*4.3)} kg w miesiącu</b> względem pasma ±1 kg.</p>`;
+  if(ciaza())h+='<p><b>Ciąża albo czas po porodzie.</b> Miara nie przelicza tych decyzji na wagę.</p>';
+  else if(maint)h+=Math.abs(dW)<0.005?'<p><b>Te decyzje nie zmieniają wagi.</b></p>':`<p><b>W utrzymaniu te decyzje zmieniają wagę o ok. ${dW>0?'-':'+'}${fmt1(Math.abs(dW)*4.3)} kg w miesiącu</b> względem pasma ±1 kg.</p>`;
   else h+=`<p>Teraz (${M?'z Twoich danych':'z planu, do czasu pomiaru'}): ok. ${fmt1(base)} kg tygodniowo${wk(base)}.</p><p><b>Z tymi decyzjami: ${nw>0?`ok. ${fmt1(nw)} kg tygodniowo${wk(nw)}`:'masa ciała nie spada'}.</b></p>`;
   h+='<p class="small muted">Szacunek: 7700 kcal na kg, ok. 100 kroków na minutę spaceru, trening o MET 3,5. W praktyce tempo z czasem maleje.</p></div>';
   const duo=(title,dec,eff)=>`<h2>${title}</h2><div class="duo"><div><h4>Twoje decyzje, 28 dni</h4>${dec.map(x=>`<p class="small">${x}</p>`).join('')}</div><div><h4>Zmierzony efekt</h4>${eff.map(x=>`<p class="small">${x}</p>`).join('')}</div></div>`;
@@ -1876,7 +1968,7 @@ document.addEventListener('change',e=>{const t=e.target;if(!t||t.id!=='bk_file'|
 
 // ---------- Stan ----------
 const LS='talerz-trening-v1';
-const DEF={gym:{min:45,next:'A',log:{},run:null,seen:false},trPlan:true,trHide:[],petNames:1,focus:false,still:false,frame:{wrist:'',ankle:''},kg:'70',cm:'165',age:'35',sex:'K',goal:'66,5',touched:{},wizyta:{hp:'brak'},sygSeen:{},wizList:[],suppTake:[],goalWay:'proc',goalRule:null,waistGoal:'',sez:true,loc:'all',muscle:false,muscleAuto:true,muscleAutoLast:null,bmiCut:'auto',korekta:true,tab:'meals',
+const DEF={gym:{min:45,next:'A',log:{},run:null,seen:false},trPlan:true,trHide:[],petNames:1,focus:false,still:false,frame:{wrist:'',ankle:''},kg:'70',cm:'165',age:'35',sex:'K',goal:'66,5',touched:{},wizyta:{hp:'brak'},sygSeen:{},wizList:[],suppTake:[],goalWay:'proc',goalRule:null,waistGoal:'',ciaza:false,sez:true,loc:'all',muscle:false,muscleAuto:true,muscleAutoLast:null,bmiCut:'auto',korekta:true,tab:'meals',
   f:{type:'obiad',chips:{},tags:{},minP:0,maxK:1000,maxC:130,carb:'auto',portion:1,sort:'p',noeq:[]},
   tr:{wmin:'',wk:'',cat:'silownia',opt:{silownia:'nogi',plywanie:'kraul1',inne:'nordic'},bMode:'marsz',speed:'5',grade:'3',sMode:'w',watts:'100',sClass:'spin',min:'45'},
   days:{},swaps:{},cel:null,modeKeep:'',mob:{done:{}},plan:{items:[],done:{}},insole:{days:{},pain:{}},gut:{},tmpPlan:{n:'',dose:'',days:[1,2,3,4,5,6,0]},hab:{},urges:{},meas:{},labs:[],labSel:'tsh',onb:false,introStep:0,reviews:{},pet:null,lite:false,unlock:[],unlockAt:'',unlockSnooze:'',body:false,once:false,toastLen:'std',pmLeft:false,vibr:true,ord:{dish:'sushi',sushi:12,kurczak:5,tofu:'1',alt:false,add:{}},prof:{cond:{},pill:''},tips:{},pain:{},cardsOk:{},discreet:false,consent:null,kopia:null,visit:null,petSeen:[],petCeleb:null,krok:null,guide:{hidden:false,dataOk:false,seenPet:false},legs:{},lip:false,mode:'redukcja',maintRef:0,maintSince:'',knee:{start:'',sessions:[],morning:{},days:[2,4,6],tmpPain:null,tmpCramp:null},wi:{snack:0,steps:0,train:0},chMode:'wspolpraca',bkNoHealth:false,lastBackup:'',prices:{twarog:{p:'',g:'250'},jajka:{p:'',g:'600'},skyr:{p:'',g:'150'},kurczak:{p:'',g:'1000'},soczewica:{p:'',g:'400'},tunczyk:{p:'',g:'120'},tofu:{p:'',g:'180'},wpc:{p:'',g:'700'}},shopDay:null,stores:[],promos:[],sosStep:'trig',sosTrig:'',ifthen:'Jeśli w pracy czuję stres i ochotę na przekąskę, to najpierw piję herbatę i wychodzę na 5 minut, a potem, jeśli dalej chcę, jem przygotowaną przekąskę białkową.'};
@@ -1924,8 +2016,8 @@ function wskTxt(){const b=bmiOf(S.kg),w=lastWaist();return `BMI ${fmt1(b)}: ${bm
 function bodyCompTxt(){const ffm=lastM('ffm'),fat=lastM('fat');if(!ffm&&!fat)return '';const h2=Math.pow((num(S.cm)||165)/100,2);
   return (ffm?` FFMI ${fmt1(ffm/h2)} (beztłuszczowa masa ciała na m²; mediana w wieku 18-34 lat: ${S.sex==='M'?'18,9 u mężczyzn':'15,4 u kobiet'}).`:'')+(fat?` Tłuszcz ${fmt1(fat)}%: pokazujemy jako trend, bo uznanych zakresów procentu tłuszczu brak.`:'')+srcHtml(['schutz','gallagher'])}
 // W redukcji cel musi być niższy niż waga; komunikat przy celu z dwiema drogami
-function goalErrHtml(){if(S.mode!=='redukcja')return '';const w=num(S.kg),g=num(S.goal);if(!(w>0)||!(g>0)||g<w)return '';return `<div class="note"><b>${g>w?'Cel wyższy niż waga':'Cel równy wadze'}.</b> W redukcji cel jest niższy niż obecna waga. Popraw cel albo wybierz utrzymanie.<p><button class="btn ghost" data-mode="utrzymanie">Przejdź na utrzymanie</button></p></div>`}
-function goalWayHtml(){if(S.mode!=='redukcja')return '';const w=S.goalWay||'proc',h2=Math.pow((num(S.cm)||165)/100,2);
+function goalErrHtml(){if(S.mode!=='redukcja'||ciaza())return '';const w=num(S.kg),g=num(S.goal);if(!(w>0)||!(g>0)||g<w)return '';return `<div class="note"><b>${g>w?'Cel wyższy niż waga':'Cel równy wadze'}.</b> W redukcji cel jest niższy niż obecna waga. Popraw cel albo wybierz utrzymanie.<p><button class="btn ghost" data-mode="utrzymanie">Przejdź na utrzymanie</button></p></div>`}
+function goalWayHtml(){if(S.mode!=='redukcja'||ciaza())return '';const w=S.goalWay||'proc',h2=Math.pow((num(S.cm)||165)/100,2);
   let h='<p style="margin:12px 4px 4px"><b>Jak ustalić cel?</b></p>'+seg([['proc','5-10% mniej'],['bmi','Zdrowe BMI'],['talia','Obwód talii']],w,'goalway','','Sposób ustalenia celu');
   if(w==='proc')return h+goalHint()+goalPctHtml();
   if(w==='bmi'){const n=bmiCut()==='nhs',up=n?22.9:24.9,a=num(S.age),nd=a>=70?24:a>=50?23:a>=35?22:0,o=[[up,`poniżej ${n?23:25}`]];if(nd&&nd<up)o.push([nd,'najniżej dla wieku']);
@@ -1937,7 +2029,7 @@ function goalWayHtml(){if(S.mode!=='redukcja')return '';const w=S.goalWay||'proc
     +whyFold('celtalii',`<p>Talia do wzrostu 0,4-0,49 to zakres zdrowy, od 0,5 rośnie ryzyko (BHF za NICE). Dlatego własny cel jest między 0,4 a 0,5 wzrostu: przy Twoim wzroście od ${b.lo} do ${b.hi} cm. Poniżej 0,4 źródło nic nie mówi, więc Miara niżej nie schodzi.</p>`+srcHtml('bhfw'))+srcHtml('nhsob')}
 // „Plan na teraz” i „Gdy coś nie idzie”. Bez planu przy błędnym celu (komunikat celu wystarczy).
 // Glikogen i woda (Shiose 2016) pominięte: brak wiersza w mapie, przegląd z 2022 (PMID 36615811) nazywa związek niejasnym.
-function planNowHtml(){if(goalErrHtml())return '';
+function planNowHtml(){if(ciaza())return ciazaHtml();if(goalErrHtml())return '';
   const c=num(S.cm)||165,lw=lastWaist(),wa=lw||typWaist(),sn=S.seenNew||{},L=[];let mv=false;
   if(lowBmi())L.push('BMI poniżej 18,5 to niedowaga: porozmawiaj z lekarzem o przyroście masy.');
   else{if(S.mode==='redukcja')L.push(`Jedz ok. <b>${fmt(targetKcal())} kcal</b> dziennie.`);
@@ -2469,6 +2561,31 @@ function auraDays(){return Object.entries(S.pain||{}).filter(([k,p])=>p&&p.aura&
 function urges3(){return [0,1,2].reduce((a,i)=>a+((S.urges||{})[nAgo(i)]||[]).length,0)}
 // ---------- Źródła sprawdzone 08.11.2026: link otwarty w sesji, wartość zgodna z cytatem ----------
 const SRC={
+  obwk:['https://pubmed.ncbi.nlm.nih.gov/32580282/','Obwody ciała przy redukcji, badanie kobiet'],
+  obwm:['https://pubmed.ncbi.nlm.nih.gov/39683611/','Obwody a masa ciała'],
+  szpot:['https://pubmed.ncbi.nlm.nih.gov/36611582/','Ćwiczenia przy kolanach szpotawych'],
+  mlszpot:['https://medlineplus.gov/ency/article/001585.htm','MedlinePlus: kolana szpotawe'],
+  kolsro:['https://pubmed.ncbi.nlm.nih.gov/34268014/','Kolana uciekające do środka, przegląd 10 badań'],
+  mlkosl:['https://medlineplus.gov/ency/article/001263.htm','MedlinePlus: kolana koślawe'],
+  skrkol:['https://pubmed.ncbi.nlm.nih.gov/41827433/','Skręt piszczeli a kolano'],
+  skrlecz:['https://pubmed.ncbi.nlm.nih.gov/11092002/','Leczenie skrętu nóg'],
+  orthoin:['https://www.orthoinfo.org/en/diseases--conditions/intoeing/','OrthoInfo: stopy do środka, o dzieciach'],
+  sheaf:['https://pubmed.ncbi.nlm.nih.gov/28689306/','Badanie SHEAF: ćwiczenia a zaokrąglenie pleców'],
+  kifmeta:['https://pubmed.ncbi.nlm.nih.gov/34546447/','Ćwiczenia a zaokrąglenie pleców, metaanaliza 2021'],
+  postbol:['https://pubmed.ncbi.nlm.nih.gov/31451200/','Postawa a ból pleców'],
+  miesm:['https://pubmed.ncbi.nlm.nih.gov/32079265/','Trening siłowy a mięśnie mężczyzn, 111 badań'],
+  silred:['https://pubmed.ncbi.nlm.nih.gov/35191588/','Trening siłowy a skład ciała, 114 badań'],
+  morton:['https://pubmed.ncbi.nlm.nih.gov/28698222/','Białko a mięśnie, metaanaliza'],
+  defmie:['https://pubmed.ncbi.nlm.nih.gov/34623696/','Deficyt kalorii a mięśnie'],
+  wskbio:['https://pubmed.ncbi.nlm.nih.gov/29747603/','Progi talii do bioder'],
+  rozkl:['https://pubmed.ncbi.nlm.nih.gov/30575882/','Rozkład tłuszczu a choroby'],
+  utrtl:['https://pubmed.ncbi.nlm.nih.gov/28148928/','Skąd ubywa tłuszczu'],
+  lipred:['https://pubmed.ncbi.nlm.nih.gov/41767202/','Lipodemia a redukcja'],
+  ng246:['https://www.nice.org.uk/guidance/ng246/chapter/Identifying-and-assessing-overweight-obesity-and-central-adiposity','NICE NG246: talia i waga'],
+  nhsciaza:['https://www.nhs.uk/pregnancy/keeping-well/overweight/','NHS: waga w ciąży'],
+  nhspop:['https://www.nhs.uk/baby/support-and-services/your-post-pregnancy-body/','NHS: ciało po porodzie'],
+  nhsbmi:['https://www.nhs.uk/health-assessment-tools/calculate-your-body-mass-index/','NHS: kalkulator BMI'],
+  cdcbmi:['https://www.cdc.gov/bmi/child-teen-calculator/index.html','CDC: BMI dzieci i nastolatków'],
   l_btf:['https://www.btf-thyroid.org/thyroid-function-tests','British Thyroid Foundation: badania tarczycy'],
   l_ata:['https://www.thyroid.org/patient-thyroid-information/ct-for-patients/may-2017/vol-10-issue-5-p-3-7/','American Thyroid Association: TSH a planowanie ciąży'],
   l_glu:['https://medlineplus.gov/ency/article/003482.htm','MedlinePlus: glukoza we krwi'],
@@ -2727,12 +2844,12 @@ function planActs(){const c=(S.prof||{}).cond||{},P=pillOf(),pn=P[1].split(' (')
   if(c.lip){a(8,'Mierz talię i uda osobno','Tkanka przy lipodemii słabo reaguje na dietę i ćwiczenia, ale przy nadwadze redukcja masy zmniejsza też objętość nóg. Mierz talię i uda osobno i zapisuj ból i ciężkość nóg w dzienniku nóg.','s',['lipcons','s2k']);
     a(10,'Ruch w wodzie i kompresja','Kompresja razem z ruchem poprawia jakość życia i zmniejsza ból, a ćwiczenia w wodzie są szczególnie skuteczne. Kompresja nie zmniejsza tkanki tłuszczowej.','s','s2k');
     if(est)a(15,'Hormony a objawy lipodemii','Objawy pojawiają się albo nasilają prawie zawsze w okresach zmian hormonalnych. Powiedz o lipodemii przy wyborze antykoncepcji.','s','s2k')}
-  if(c.io){a(11,`Cel: co najmniej 7% mniej masy ciała, czyli ok. ${fmt1(kg()*0.07)} kg`,'W programie DPP taki cel razem ze 150 minutami ruchu tygodniowo zmniejszył zachorowania na cukrzycę o 58%.','m','dpp');
+  if(c.io){if(!ciaza())a(11,`Cel: co najmniej 7% mniej masy ciała, czyli ok. ${fmt1(kg()*0.07)} kg`,'W programie DPP taki cel razem ze 150 minutami ruchu tygodniowo zmniejszył zachorowania na cukrzycę o 58%.','m','dpp');
     a(12,'Słodkie śniadanie może zostać','Reguła Miary „Przy IO”: co najmniej 20 g białka i do 50 g węglowodanów, owoce w całości zamiast cukru. W badaniu pilotażowym (11 osób) białko i warzywa zjedzone przed węglowodanami obniżały glukozę po posiłku. W Posiłkach filtr „Słodkie” i „Przy IO” pokazuje takie przepisy.','s','order');
     a(13,'150 minut ruchu tygodniowo i pełny sen','Trening tlenowy i siłowy poprawia działanie insuliny także bez spadku masy ciała, a jedna noc z 4 godzinami snu obniżyła wrażliwość na insulinę o ok. 25%.','m',['ada','sleepIR'])}
-  if(c.io&&mig)a(18,'Razem: insulinooporność i migrena','Bez postu przerywanego i długich przerw w jedzeniu: niejedzenie i post to dobrze opisane wyzwalacze migreny, a przy insulinooporności cel osiąga się deficytem kalorii i ruchem.','u',['fast','dpp']);
+  if(c.io&&mig)a(18,'Razem: insulinooporność i migrena','Bez postu przerywanego i długich przerw w jedzeniu: niejedzenie i post to dobrze opisane wyzwalacze migreny, a przy insulinooporności '+(ciaza()?'pomaga ruch. Jedzenie ustal z lekarzem albo położną.':'cel osiąga się deficytem kalorii i ruchem.'),'u',['fast','dpp']);
   if(c.io&&c.hashi)a(19,'Razem: insulinooporność i Hashimoto','Zasady się nie wykluczają: porę leku względem śniadania ustal z lekarzem, a śniadanie zgodne z regułą „Przy IO”.','u','ata');
-  if(c.lip&&c.io)a(20,'Razem: lipodemia i insulinooporność','Redukcja pomaga przy insulinooporności, a przy nadwadze zmniejsza też objętość nóg; tkanka lipodemiczna reaguje słabiej, więc oceniaj talię, ból i ciężkość nóg, nie tylko obwód uda.','s',['dpp','s2k']);
+  if(c.lip&&c.io&&!ciaza())a(20,'Razem: lipodemia i insulinooporność','Redukcja pomaga przy insulinooporności, a przy nadwadze zmniejsza też objętość nóg; tkanka lipodemiczna reaguje słabiej, więc oceniaj talię, ból i ciężkość nóg, nie tylko obwód uda.','s',['dpp','s2k']);
   if(c.flat)a(21,'Płaskostopie: kiedy nic nie robić, kiedy do lekarza','Płaskostopie, które nie powodują dolegliwości, nie wymaga leczenia (NHS). Do lekarza albo podiatry: gdy stopy bolą, są sztywne, słabe lub drętwieją, przy częstych urazach stopy lub kostki, kłopotach z chodzeniem lub równowagą, gdy płaskostopie jest nowe albo dotyczy tylko jednej stopy. Wkładki, obuwie i ćwiczenia stopy dobiera specjalista; nie zmieniają kształtu stopy, ale mogą pomóc przy bólu lub sztywności.','m',['nhsflat','orth23']);
   if(c.acl)a(22,'Po rekonstrukcji ACL: plan od fizjoterapeuty','Wytyczne Aspetar 2023: ćwiczenia są podstawą rehabilitacji, ale brakuje dowodów na dawkę i na kryteria przejścia do kolejnej fazy, więc o progresji decyduje fizjoterapeuta. Wpisz jego zalecenia w Trening, Mobilność, Mój plan od specjalisty.','m','aspetar');
   if(c.gut){a(1.5,'Brzuch: kiedy do lekarza','Do lekarza: wzdęcia regularnie albo mimo zmiany jedzenia, z niezamierzoną utratą wagi albo krew w stolcu. Pilnie: wzdęcie z wymiotami, biegunką lub zaparciem, z bólem brzucha albo gorączką, guz w brzuchu, brak moczu, stolca lub gazów. 112: nagły silny ból brzucha, wymioty krwią albo jak fusy od kawy, duszność.','m','nhsbloat');
@@ -2755,14 +2872,17 @@ function healthPlanHtml(){const A=planActs();if(!A.length)return '';
 // 12 tygodni: waga w przedziale z deficytu planu (±25%), kamienie milowe z badań; wyniki badań, ból i samopoczucie tylko z wpisów
 function weeksHtml(){const c=(S.prof||{}).cond||{},est=!!pillOf()[2],mig=!!c.aura||!!c.mig||auraDays()>0,w0=avg7()||kg(),goal=num(S.goal)||0,M=measuredTdee(),def=(M?M.tdee:rmr()*1.3)-targetKcal(),wk=Math.max(0,def*7/7700),ms={};
   const m=(w,t)=>(ms[w]=ms[w]||[]).push(t);
-  m(1,'Waga spada szybciej: to woda i glikogen, nie tylko tłuszcz.');m(2,'Pierwszy pomiar obwodów: talia, biodra, uda.');
+  if(!ciaza())m(1,'Waga spada szybciej: to woda i glikogen, nie tylko tłuszcz.');m(2,'Pierwszy pomiar obwodów: talia, biodra, uda.');
   m(4,'Porównanie średnich wagi i obwodów; sylwetka w ekranie zwierzaka.');if(c.lip)m(4,'Uda mogą zmieniać się wolniej niż talia.');
-  if(c.hashi&&est)m(6,'Powiedz lekarzowi, jeśli w ostatnich tygodniach zmieniły się tabletki albo leki, i zapytaj o TSH.');m(8,'Przegląd tempa: jeśli waga stoi 3 tygodnie, sprawdź zapis jedzenia.');
+  if(c.hashi&&est)m(6,'Powiedz lekarzowi, jeśli w ostatnich tygodniach zmieniły się tabletki albo leki, i zapytaj o TSH.');if(!ciaza())m(8,'Przegląd tempa: jeśli waga stoi 3 tygodnie, sprawdź zapis jedzenia.');
   if(mig)m(12,'Ocena 3 cykli dziennika bólu: czy bóle trzymają się dni miesiączki albo przerwy.');if(c.io)m(12,'Glukoza i insulina na czczo albo HbA1c z lekarzem.');m(12,'Przegląd z lekarzem: lista na wizytę zbierze dane.');
   let h='<table class="weeks"><tr><th>Tydz.</th><th>Waga</th><th>Co sprawdzić</th></tr>';
-  for(let i=1;i<=12;i++){const lo=Math.max(goal,w0-wk*1.25*i),hi=Math.max(goal,w0-wk*0.75*i);h+=`<tr class="wk"><td>${i}</td><td>${wk>0?`${fmt1(lo)}-${fmt1(hi)} kg`:'bez zmian'}</td><td>${(ms[i]||[]).join(' ')}</td></tr>`}
-  return h+`</table><p class="small muted">Waga z deficytu planu (${fmt(Math.max(0,def))} kcal dziennie), przedział ±25%. Miara nie prognozuje wyników badań, bólu ani samopoczucia; pokazuje je z Twoich wpisów w Stanie dziś i ekranie zwierzaka.</p>${srcHtml(['hall','glyc'])}`}
+  for(let i=1;i<=12;i++){const lo=Math.max(goal,w0-wk*1.25*i),hi=Math.max(goal,w0-wk*0.75*i);h+=`<tr class="wk"><td>${i}</td><td>${wk>0?`${fmt1(lo)}-${fmt1(hi)} kg`:ciaza()?'z lekarzem':'bez zmian'}</td><td>${(ms[i]||[]).join(' ')}</td></tr>`}
+  return h+`</table><p class="small muted">${ciaza()?'Ciąża albo czas po porodzie: Miara nie przewiduje tu wagi.':`Waga z deficytu planu (${fmt(Math.max(0,def))} kcal dziennie), przedział ±25%.`} Miara nie prognozuje wyników badań, bólu ani samopoczucia; pokazuje je z Twoich wpisów w Stanie dziś i ekranie zwierzaka.</p>${srcHtml(['hall','glyc'])}`}
 function migGap(h){const c=(S.prof||{}).cond||{};return (!!c.mig||!!c.aura||auraDays()>0)&&!S.once&&h>=12&&!day().some(e=>e.kind==='m')}
+// Spadek średniej wagi o ponad 1% w tydzień
+const tempoZa=()=>{const a=wAvg(0,6),b=wAvg(7,13);return a.n>=3&&b.n>=3&&(b.avg-a.avg)/b.avg>0.01};
+const tempoSrc=()=>{const a=wAvg(0,6),b=wAvg(7,13);return `średnia teraz ${fmt1(a.avg)} kg (${a.n} ważeń), tydzień wcześniej ${fmt1(b.avg)} kg (${b.n} ważeń): spadek ${fmt1((b.avg-a.avg)/b.avg*100)}% w tydzień`};
 const CARDS=[
   {id:'przerwa',sens:1,ev:'u',ref:['kelman','fast'],when:()=>migGap(new Date().getHours()),src:()=>'profil: migrena; dziś brak zapisanego posiłku po 12:00',
     t:'Długa przerwa w jedzeniu',why:'Niejedzenie to jeden z najczęstszych wyzwalaczy migreny: zgłosiło go 57% osób w dużym badaniu. Zjedz coś, nawet małego.',todo:['Posiłki','tab','meals']},
@@ -2788,8 +2908,10 @@ const CARDS=[
   {id:'waga_stoi',ev:'u',ref:['glyc','meds'],when:()=>{const a=wAvg(0,6),b=wAvg(21,27);return a.n>=2&&b.n>=2&&Math.abs(a.avg-b.avg)<0.2},src:()=>{const a=wAvg(0,6),b=wAvg(21,27);return `średnia teraz ${fmt1(a.avg)} kg (${a.n} ważeń), 3 tygodnie temu ${fmt1(b.avg)} kg (${b.n} ważeń)`},
     t:'Waga stoi mimo starań',why:'Glikogen z wodą zmienia wagę niezależnie od tłuszczu, a część leków (np. na migrenę) zmienia masę ciała. Obwód talii pokazuje zmianę niezależnie od wody.',todo:['Wpisz obwód talii','goto','m_waist']},
   // Karta tempa: ostrzeżenie, nie cel; średnia 7 dni względem tygodnia wcześniej, po 3 ważenia; tylko redukcja
-  {id:'tempo',ev:'s',ref:['helms'],when:()=>{if(S.mode!=='redukcja')return false;const a=wAvg(0,6),b=wAvg(7,13);return a.n>=3&&b.n>=3&&(b.avg-a.avg)/b.avg>0.01},src:()=>{const a=wAvg(0,6),b=wAvg(7,13);return `średnia teraz ${fmt1(a.avg)} kg (${a.n} ważeń), tydzień wcześniej ${fmt1(b.avg)} kg (${b.n} ważeń): spadek ${fmt1((b.avg-a.avg)/b.avg*100)}% w tydzień`},
-    t:'Waga spada szybciej niż ok. 1% tygodniowo',why:'U zawodników kulturystyki tempo ok. 0,5-1% masy tygodniowo pomagało zachować mięśnie; szybszy spadek to większe ryzyko ich utraty (badania na zawodnikach). Nie dokręcaj diety: jedz do celu kalorii z Miary i trenuj siłowo 2 razy w tygodniu.',todo:['Trening','tab','train']}
+  {id:'tempo',ev:'s',ref:['helms'],when:()=>trybEf()==='redukcja'&&tempoZa(),src:tempoSrc,
+    t:'Waga spada szybciej niż ok. 1% tygodniowo',why:'U zawodników kulturystyki tempo ok. 0,5-1% masy tygodniowo pomagało zachować mięśnie; szybszy spadek to większe ryzyko ich utraty (badania na zawodnikach). Nie dokręcaj diety: jedz do celu kalorii z Miary i trenuj siłowo 2 razy w tygodniu.',todo:['Trening','tab','train']},
+  {id:'tempoc',ev:'m',ref:['nhsciaza','nhspop'],when:()=>ciaza()&&tempoZa(),src:tempoSrc,
+    t:'Waga szybko spada: powiedz o tym na wizycie',why:'W ciąży nie próbuj chudnąć. Po porodzie o wagę i jedzenie zapytaj na wizycie kontrolnej. Pokaż te liczby lekarzowi albo położnej.',todo:['Lista na wizytę','tab','visit']}
 ];
 function cardHtml(c,day){return `<div class="card panel" data-card="${c.id}"><h3>${typeof c.t==='function'?c.t():c.t}</h3><p>${typeof c.why==='function'?c.why():c.why}</p>${c.more?`<p class="small">${typeof c.more==='function'?c.more():c.more}</p>`:''}<p class="small muted">Na podstawie: ${c.src()}. <span class="ev">${EV[c.ev]}</span></p>${srcHtml(c.ref)}`
   +((c.todo||day)?`<p class="cardact">${c.todo?`<button class="btn small" data-${c.todo[1]}="${c.todo[2]}">${c.todo[0]}</button>`:''}${day&&!(c.todo&&c.todo[1]==='cardok')?`<button class="btn ghost small" data-cardok="${c.id}">Rozumiem</button>`:''}</p>`:'')+'</div>'}
@@ -2886,7 +3008,7 @@ function renderTabs(){const tb=document.getElementById('tabs');if(tb&&tb.style)t
   document.getElementById('tabs').innerHTML=btn('meals','Posiłki','Posiłki',T_('meals')[2],S.tab==='meals')+btn('train','Trening','Trening',T_('train')[2],S.tab==='train')
     +`<button class="add${SHEET?' on':''}" data-addsheet="1" aria-label="Dodaj wpis" aria-haspopup="dialog" aria-expanded="${SHEET}">${SV('<path d="M12 5v14M5 12h14"/>')}<span class="l">Dodaj</span></button>`
     +btn('day','Mój dzień','Dzień',T_('day')[2],S.tab==='day',S.focus?0:left)+btn(jt,'Ja: Zdrowie i Ustawienia','Ja',JA_IC,JA.includes(S.tab));
-  document.getElementById('title').textContent=(TABS.find(x=>x[0]===S.tab)||[0,{help:'Pomoc',sos:'Ochota na przekąskę',labs:'Moje badania',visit:'Lista na wizytę',intro:'Wprowadzenie',review:'Przegląd tygodnia',krok:'Krok po kroku',import:'Dane ze Skrótu',recipe:'Przepis',knee:'Program kolana',mob:'Mobilność',nogi:'Nogi',impact:'Mój wpływ',challenge:'Wspólne wyzwanie',pet:'Mój zwierzak'}[S.tab]||''])[1];
+  document.getElementById('title').textContent=(TABS.find(x=>x[0]===S.tab)||[0,{help:'Pomoc',sos:'Ochota na przekąskę',labs:'Moje badania',visit:'Lista na wizytę',intro:'Wprowadzenie',review:'Przegląd tygodnia',krok:'Krok po kroku',import:'Dane ze Skrótu',recipe:'Przepis',knee:'Program kolana',mob:'Mobilność',nogi:'Nogi',cel:'Cel sylwetki',impact:'Mój wpływ',challenge:'Wspólne wyzwanie',pet:'Mój zwierzak'}[S.tab]||''])[1];
   document.getElementById('who').textContent=new Date().toLocaleDateString('pl-PL',{weekday:'short',day:'numeric',month:'numeric'});
 }
 // Grupa wyboru jednej opcji: nazwa grupy (label) jest obowiązkowa, stan opcji w aria-pressed
@@ -3008,7 +3130,7 @@ const TR_REC={redukcja:[['marsz',30,'Tlenowy: mniej tłuszczu niż po samym sił
   utrzymanie:[['marsz',30,'150-300 min w tygodniu, tak zaleca WHO',['who2020']],['sil',45,'Siłowy 2 dni w tygodniu, tak zaleca WHO',['who2020']],['inter',20,'Minuta intensywnie liczy się jak dwie spokojnie',['who2020']]],
   masa:[['sil',45,'8-12 powtórzeń, 2-3 razy w tygodniu: buduje mięśnie',['acsm09','schoenfeld']],['marsz',30,'Serce i kondycja: 150 min w tygodniu',['who2020']],['inter',20,'Kondycja rośnie trochę szybciej niż przy marszu',['milanovic15']]]};
 const TR_GOAL={redukcja:'redukcję',utrzymanie:'utrzymanie',masa:'przyrost masy'},TR_UI={open:-1,min:{},t:0,td:''};
-const trMode=()=>TR_REC[S.mode]?S.mode:'redukcja',trKind=p=>/^Siłownia/.test(p.n)?'sil':p.n==='Interwały'?'inter':'marsz';
+const trMode=()=>TR_REC[trybEf()]?trybEf():'redukcja',trKind=p=>/^Siłownia/.test(p.n)?'sil':p.n==='Interwały'?'inter':'marsz';
 function trLast(it){const ks=Object.keys(S.days||{}).sort().reverse();for(const k of ks){const e=(S.days[k]||[]).slice().reverse().find(x=>isMove(x)&&num(x.min)>0&&(x.label===it.l||x.label===it.n||trShort(x.label)===it.n));if(e)return num(e.min)}return 0}
 function trRec(){const L=TR_REC[trMode()],P=trPlanDay(),hide=S.trHide||[],out=[],today=selKey()===todayKey();
   if(P){const k=trKind(P.p),r=L.find(x=>x[0]===k);out.push({k,n:P.p.n,l:P.p.l,met:P.p.met,min:P.m,plan:1,done:P.done,from:`w planie${today?' na dziś':''}${P.p.sauna?', potem sauna':''}`,why:r?r[2]:'Dziś w planie tygodnia',src:r?r[3]:[]})}
@@ -3446,7 +3568,7 @@ function renderDay(){
   h+=`<details class="fold" data-fold="szybki"${OPEN_F.has('szybki')?' open':''}><summary>Szybki wpis albo powtórz wczoraj</summary><div class="panel"><div class="field"><label for="q_n">Co</label><input type="text" id="q_n" style="width:170px;text-align:left" placeholder="np. kawa z mlekiem"></div><div class="field"><label for="q_k">Ile</label><input type="text" inputmode="numeric" enterkeyhint="done" id="q_k" placeholder="0"><span class="unit">kcal</span></div>${kcalChips('q_k')}</div><p><button class="btn" data-quick="1">Zapisz</button> <button class="btn ghost" data-repeat="1">Powtórz wczorajsze posiłki</button><button class="btn ghost" data-nav="meals#zamowione#zamowione">Zamówione jedzenie</button></p><p class="small muted" style="padding:0 16px">Wpis przybliżony wystarczy. W badaniach z wynikiem redukcji wiązała się częstość zapisywania, nie jego dokładność.</p></details>`;
   more+='<div class="navrow"><button class="btn ghost" data-tab="impact">Mój wpływ</button>'+(CH.state==='on'?'<button class="btn ghost" data-tab="challenge">Wspólne wyzwanie</button>':'')+'<button class="btn ghost" data-tab="review">Przegląd tygodnia</button></div>';
   if(d.length)more+='<p><button class="btn ghost" data-clear="1">Wyczyść dzień</button></p>';
-  more+=`<details class="fold" data-fold="cel"${OPEN_F.has('cel')?' open':''}><summary>Jak liczony jest cel</summary><div class="note small" style="margin:0 12px 12px">${S.mode==='masa'?'Przyrost masy: cel to zapotrzebowanie plus ok. 10%, '+(measuredTdee()?'zapotrzebowanie zmierzone z jedzenia i trendu wagi.':'na razie zapotrzebowanie ze wzoru (spoczynkowe zużycie × 1,3 plus treningi netto).'):S.mode==='utrzymanie'?'Tryb utrzymania: cel to zapotrzebowanie bez deficytu, '+(measuredTdee()?'zmierzone z jedzenia i trendu wagi.':'na razie ze wzoru (spoczynkowe zużycie × 1,3 plus treningi netto).'):measuredTdee()?'Jak liczony jest cel: zmierzone zapotrzebowanie (jedzenie i trend wagi) minus 20%.':`Jak liczony jest cel: na start szacunek, czyli spoczynkowe zużycie energii ${fmt(R)} kcal (wzór Mifflina-St Jeora) × 1,3 dla pracy siedzącej, plus treningi netto, minus 20%. Po 2-4 tygodniach ważenia i zapisywania aplikacja przejdzie na zapotrzebowanie zmierzone.`} Nigdy poniżej spoczynkowego zużycia. Białko: 1,4 g na kg wagi docelowej. Mnożnik 1,3 i deficyt 20% to założenia planu, nie pomiar. Zapisuj na bieżąco, najlepiej zaraz po każdym posiłku.</div></details>`;
+  more+=`<details class="fold" data-fold="cel"${OPEN_F.has('cel')?' open':''}><summary>Jak liczony jest cel</summary><div class="note small" style="margin:0 12px 12px">${S.mode==='masa'?'Przyrost masy: cel to zapotrzebowanie plus ok. 10%, '+(measuredTdee()?'zapotrzebowanie zmierzone z jedzenia i trendu wagi.':'na razie zapotrzebowanie ze wzoru (spoczynkowe zużycie × 1,3 plus treningi netto).'):S.mode==='utrzymanie'||ciaza()?(ciaza()?'Ciąża albo czas po porodzie':'Tryb utrzymania')+': cel to zapotrzebowanie bez deficytu, '+(measuredTdee()?'zmierzone z jedzenia i trendu wagi.':'na razie ze wzoru (spoczynkowe zużycie × 1,3 plus treningi netto).'):measuredTdee()?'Jak liczony jest cel: zmierzone zapotrzebowanie (jedzenie i trend wagi) minus 20%.':`Jak liczony jest cel: na start szacunek, czyli spoczynkowe zużycie energii ${fmt(R)} kcal (wzór Mifflina-St Jeora) × 1,3 dla pracy siedzącej, plus treningi netto, minus 20%. Po 2-4 tygodniach ważenia i zapisywania aplikacja przejdzie na zapotrzebowanie zmierzone.`} Nigdy poniżej spoczynkowego zużycia. Białko: 1,4 g na kg wagi docelowej. Mnożnik 1,3 i deficyt 20% to założenia planu, nie pomiar. Zapisuj na bieżąco, najlepiej zaraz po każdym posiłku.</div></details>`;
   h+=fold('wiecej','Więcej: nawyki, prognoza, przeglądy',more);
   if(teraz)h=top+fold('dzien','Więcej na dziś',h,1);
   document.getElementById('main').innerHTML=h;
@@ -3522,56 +3644,21 @@ function splashOut(){const sp=document.getElementById('splash');if(!sp||!sp.clas
       if(body){const ch=typeof document.querySelectorAll==='function'?[...document.querySelectorAll('#main > :not(.hres)')]:[];ch.forEach((c,i)=>{if(c.style)c.style.transitionDelay=Math.min(i,6)*60+'ms'});
         if(!ENTRY_ON)return;body.classList.add('entered');body.classList.remove('entering');setTimeout(entryEnd,800)}},rm?0:500)},200)}
 function updToast(){if(!S.onb||S.lite||S.nowe===false||S.updToast||DEMO)return;const u=tourUnseen();if(!u.length)return;S.updToast=true;save();toast(nFun(u.length),{act:'tourstart',arg:'new',label:'Pokaż',ms:12000})}
-const NOWE_L=['Liczba kcal w pasku przełącza: zostaje albo zjedzone z celu.','Makra w pasku otwierają rachunek dnia.','Makra w karcie dania otwierają „Dopasuj danie”.','Dania mają warianty: jedna karta, kilka wersji.','„Mam tylko”: dania na sprzęt, który masz, i szybkie dania bez gotowania.','Ustawienia: wartości typowe w Polsce i „Plan na teraz”.','Powitanie w 3 planszach.'];
+const NOWE_L=['Liczba kcal w pasku przełącza: zostaje albo zjedzone z celu.','Makra w pasku otwierają rachunek dnia.','Makra w karcie dania otwierają „Dopasuj danie”.','Dania mają warianty: jedna karta, kilka wersji.','„Mam tylko”: dania na sprzęt, który masz, i szybkie dania bez gotowania.','Ustawienia: wartości typowe w Polsce i „Plan na teraz”.','Powitanie w 3 planszach.','Ustawienia: „Cel sylwetki” pokazuje kierunek i docelowe obwody.'];
 function firstHtml(){return `<details class="fold" data-fold="pierwsze"${OPEN_F.has('pierwsze')?' open':''}><summary>Pierwsze kroki i co nowego</summary><div class="panel" style="padding:4px 16px 12px"><p><button class="btn ghost" data-intro="1">Pokaż powitanie</button></p><p><button class="btn ghost" data-tourstart="all">Przejdź samouczek</button></p><p><button class="btn ghost" data-tipsreset="1">Pokaż wskazówki ponownie</button></p><div class="field"><label for="nowe">Oznaczaj nowe funkcje znakiem NOWE</label><input type="checkbox" class="switch" id="nowe" data-k="nowe" ${S.nowe!==false?'checked':''}></div><h3>Co nowego</h3><ul>${NOWE_L.map(x=>'<li>'+x+'</li>').join('')}</ul></div></details>`}
-// „Twoja sylwetka”: ta sama postać co w ilustracjach ćwiczeń (sylwetka.js, wzorzec v33),
-// stoi prosto w profilu; reguły rysunku, nie wiedza o ciele: brzuch z talii do wzrostu, masa i głębokość tułowia z BMI.
-// Ilustracja kierunku, nie prognoza. Ruch: Teraz → Cel w pętli; przy „Bez ruchu”, ograniczonym ruchu albo „Zatrzymaj ruch” dwie postacie obok siebie.
-const SIL_P={tor:0,hd:-2,shN:-10,elN:6,shF:-6,elF:6};
-function silCm(){return num(S.cm)||165}
-function silBelly(k){return Math.max(0,Math.min(1,(k/Math.pow(silCm()/100,2)-19)/14))}
-function silMass(k){return Math.max(0.85,Math.min(1.6,1+0.6*(k/Math.pow(silCm()/100,2)-22)/22))}
-function silGut(w){return Math.max(0,Math.min(1,(w/silCm()-0.40)/0.25))}
+// Bez ruchu: przełącznik w Miarze, Skupienie albo ustawienie systemu
 function silRm(){return typeof window!=='undefined'&&!!window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches}
-function silData(){const k0=kg(),w0=lastWaist()||typWaist(),c=silCm(),byW=S.mode==='redukcja'&&S.goalWay==='talia';
-  const k1=S.mode==='utrzymanie'?k0:S.mode==='masa'?k0*1.04:num(S.goal)||k0,w1=byW?Math.min(w0,waistGoalOf()||c/2-0.5):w0*k1/k0;
-  const lab=S.mode==='utrzymanie'?'bez zmian':S.mode==='masa'?fmt1(k0)+' kg → przyrost masy':byW?'talia '+fmt1(w0)+' → '+fmt1(w1)+' cm':fmt1(k0)+' → '+fmt1(k1)+' kg';
-  return {now:{b:silBelly(k0),m:silMass(k0),g:silGut(w0)},goal:{b:silBelly(k1),m:silMass(k1),g:silGut(w1)},lab:'Twoja sylwetka: '+lab,
-    capN:byW?fmt1(w0)+' cm':fmt1(k0)+' kg',capG:byW?fmt1(w1)+' cm':fmt1(k1)+' kg'}}
 function silStill(){return !!S.still||!!S.focus||silRm()}
-function silMove(){return S.silAnim!==false&&!silStill()}
-function silGhost(d){return S.mode!=='utrzymanie'&&Math.abs(d.now.g-d.goal.g)+Math.abs(d.now.m-d.goal.m)>0.01}
-function silHtml(){if(goalErrHtml())return '';const d=silData(),run=silMove(),gh=silGhost(d),fig=(id,l)=>`<svg class="sil-fig" id="${id}" data-k="${id}" role="img" aria-label="${l}"></svg>`;
-  const figs=run?`<div class="sil-st">${fig('silA',d.lab+'. Ilustracja kierunku, nie prognoza wymiarów.')}<span class="sil-cap" aria-hidden="true"><span id="capNow">Teraz ${d.capN}</span><span id="capGoal" style="visibility:hidden">Cel ${d.capG}</span></span></div>`
-    :`<div class="sil-st two">${fig('silNow','Teraz '+(S.goalWay==='talia'&&S.mode==='redukcja'?'talia ':'')+d.capN)}${fig('silGoal','Cel '+(S.goalWay==='talia'&&S.mode==='redukcja'?'talia ':'')+d.capG+(gh?', przerywana linia pokazuje brzuch teraz':''))}<span class="sil-cap2" aria-hidden="true"><span>Teraz</span><span>Cel</span></span></div>`;
-  return `<div class="sil panel">${figs}<div class="sil-t"><b>${d.lab}</b><span class="small muted">${gh?'Linia przerywana: brzuch teraz. ':''}Ilustracja, nie prognoza.</span>${silStill()?'':`<button class="btn ghost small" data-silanim="1">${run?'Zatrzymaj ruch':'Pokaż ruch'}</button>`}</div></div>`}
-let SIL_VB=null,SIL_RAF=0;
-function silY(){return typeof window!=='undefined'&&window.SYL&&typeof document!=='undefined'&&document.createElementNS?window.SYL:null}
-function silFront(Y,b){let pts=null;const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.dataset.k='silTmp';
-  const ex=Object.assign({},Y.EX[0],{extra:(T,g,P,tp)=>{pts=tp.pr.map((q,i)=>[q[0],T(tp.fr[i])]).filter(x=>x[0]>=-0.06&&x[0]<=0.55).map(x=>x[1]);return ''}});
-  Y.drawRaw(svg,Y.P(Object.assign({},SIL_P,{belly:b.b,mass:b.m,gut:b.g})),ex,S.sex==='M'?'m':'k');return pts&&pts.length>1?pts:null}
-function silPath(p){const r=v=>v.toFixed(1);let d='M'+r(p[0][0])+' '+r(p[0][1]);for(let i=0;i<p.length-1;i++){const a=p[i-1]||p[i],b=p[i],c=p[i+1],e=p[i+2]||c;
-  d+='C'+r(b[0]+(c[0]-a[0])/6)+' '+r(b[1]+(c[1]-a[1])/6)+' '+r(c[0]-(e[0]-b[0])/6)+' '+r(c[1]-(e[1]-b[1])/6)+' '+r(c[0])+' '+r(c[1])}return d}
-function silFig(Y,svg,b,gh){if(!svg)return;const fig=S.sex==='M'?'m':'k',o=Y.EX[0].extra,ex=gh?Object.assign({},Y.EX[0],{extra:(T,g,P,tp)=>(o?o(T,g,P,tp):'')+`<path class="ghost" d="${silPath(gh)}" fill="none" stroke="var(--move)" stroke-width="2" stroke-dasharray="4 3" stroke-linecap="round"/>`}):Y.EX[0];
-  const draw=x=>Y.drawRaw(svg,Y.P(Object.assign({},SIL_P,{belly:x.b,mass:x.m,gut:x.g})),ex,fig);
-  if(!SIL_VB||SIL_VB.f!==fig){draw({b:1,m:1.6,g:1});const fb=svg.querySelector('.fb'),bb=fb&&fb.getBBox?fb.getBBox():null;if(bb&&bb.width){const p=0.1;SIL_VB={f:fig,v:`${(bb.x-bb.width*p).toFixed(1)} ${(bb.y-bb.height*p).toFixed(1)} ${(bb.width*(1+2*p)).toFixed(1)} ${((bb.height+4)*(1+p)).toFixed(1)}`}}}
-  draw(b);if(SIL_VB)svg.setAttribute('viewBox',SIL_VB.v)}
-function silDraw(){if(typeof cancelAnimationFrame==='function')cancelAnimationFrame(SIL_RAF);const Y=silY();if(!Y||S.tab!=='set'||!document.getElementById('silNow')&&!document.getElementById('silA'))return;
-  const d=silData(),gh=silGhost(d)?silFront(Y,d.now):null;silFig(Y,document.getElementById('silNow'),d.now);silFig(Y,document.getElementById('silGoal'),d.goal,gh);
-  const el=document.getElementById('silA');if(!el)return;silFig(Y,el,d.now,gh);if(typeof requestAnimationFrame!=='function')return;
-  const cn=document.getElementById('capNow'),cg=document.getElementById('capGoal'),t0=performance.now();let last=0;const mix=e=>({b:d.now.b+(d.goal.b-d.now.b)*e,m:d.now.m+(d.goal.m-d.now.m)*e,g:d.now.g+(d.goal.g-d.now.g)*e});
-  const step=t=>{if(!el.isConnected)return;if(t-last>33){last=t;const c=((t-t0)/4200)%1,u=c<0.4?c/0.4:c<0.6?1:c<0.9?1-(c-0.6)/0.3:0,e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;
-    silFig(Y,el,mix(e),gh);if(cn&&cg){cn.style.visibility=e>0.5?'hidden':'visible';cg.style.visibility=e>0.5?'visible':'hidden'}}SIL_RAF=requestAnimationFrame(step)};SIL_RAF=requestAnimationFrame(step)}
 function renderSet(){
   const bmi=kg()/Math.pow((num(S.cm)||165)/100,2);
   let h='<div class="dhead"><h2 id="dane">Twoje dane</h2>'+seg([['K','K'],['M','M']],S.sex,'sex','dsex','Płeć: K kobieta, M mężczyzna')+'</div><div class="panel dcells">'+rwHtml('pfh',['age','cm'])+'</div>'
-    +'<div class="panel">'+rwHtml('pf',['kg','waist'].concat(S.mode==='redukcja'&&S.goalWay==='talia'?['waistGoal']:[],['goal']))+RW_TIP+'</div>'+locHtml()+goalErrHtml()+silHtml()+goalWayHtml()+planNowHtml()+bmiSetHtml();
+    +'<div class="panel">'+rwHtml('pf',['kg','waist'].concat(S.mode==='redukcja'&&S.goalWay==='talia'?['waistGoal']:[],['goal']))+RW_TIP+'</div>'+locHtml()+goalErrHtml()+celRowHtml()+goalWayHtml()+planNowHtml()+bmiSetHtml();
   h+=dataHtml();
   // Ustawienia: na górze dane, plan, tryb z korektą i kopia;
   // wpisy, komunikaty, towarzysz, dane startowe, ekran główny, Fitatu, źródła, pierwsze kroki i reset w zwiniętym „Więcej ustawień” (jak „Wszystkie tematy” w Pomocy)
   h+='<h2 id="tryb">Tryb</h2>'+whyP('tryb')+seg([['redukcja','Redukcja'],['utrzymanie','Utrzymanie'],['masa','Przyrost masy']],S.mode,'mode','','Tryb')+modePropHtml();
   h+=`<div class="panel"><div class="field"><label for="korekta">Korekta na spoczynkowe zużycie energii</label><input type="checkbox" class="switch" id="korekta" data-k="korekta" ${S.korekta?'checked':''}></div>
-${S.sex==='K'?`<div class="field"><label for="lip">Śledź objawy nóg (lipodemia)</label><input type="checkbox" class="switch" id="lip" data-k="lip" ${S.lip?'checked':''}></div>`:''}</div>
+${S.sex==='K'?`<div class="field"><label for="lip">Śledź objawy nóg (lipodemia)</label><input type="checkbox" class="switch" id="lip" data-k="lip" ${S.lip?'checked':''}></div><div class="field"><label for="ciaza">Ciąża albo pierwsze miesiące po porodzie</label><input type="checkbox" class="switch" id="ciaza" data-k="ciaza" ${S.ciaza?'checked':''}></div>`:''}</div>
   <p class="small muted">Korekta liczy spoczynek w kaloriach z treningu ze wzoru dla Twojej płci, wieku i wagi.</p>${whyFold('korekta','<p>Korekta liczy spoczynek wzorem Mifflina-St Jeora zamiast stałego 1 kcal na kg na godzinę. Dla kobiet zwykle daje niższe wyniki (wniosek z definicji MET, niesprawdzony pomiarem).</p>')}
   <div class="note">${wskTxt()} Spoczynkowe zużycie energii ok. ${fmt(rmr())} kcal na dobę.</div>`;
   h+=bkHtml()+nextHtml('set')+`<details class="fold" data-fold="set_more"${OPEN_F.has('set_more')?' open':''}><summary>Więcej ustawień</summary>`;
@@ -3681,7 +3768,7 @@ function tileFit(root){if(!root||typeof root.querySelectorAll!=='function'||type
 // Po załadowaniu czcionek szerokość słów jest inna: kolumny kafelków liczone ponownie
 if(typeof document!=='undefined'&&document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>tileFit(document.getElementById('main'))).catch(()=>{});
 if(typeof window!=='undefined'&&window.addEventListener){window.addEventListener('resize',()=>{tileFit(document.getElementById('main'));if(TOUR)tourPlace()});document.addEventListener('toggle',()=>tileFit(document.getElementById('main')),true)}
-function render(){gymStale();toastPad();if(typeof document!=='undefined'&&document.body&&document.body.classList){/* przerysowanie w trakcie wejścia kończy wejście: nowa treść bez przenikania */if(ENTRY_ON)entryEnd();document.body.classList.toggle('hrestop',(['day','meals','train'].includes(S.tab)&&!S.lite&&S.onb)||S.tab==='intro');}if(S.tab!=='day'){LITE_UI.focus='';LITE_UI.say=''}if(S.tab!=='labs')LAB_KEEP=null;if(S.tab!=='nogi')NOGI_UI='';if(typeof document!=='undefined'&&document.documentElement&&document.documentElement.dataset){document.documentElement.dataset.pm=S.pmLeft?'l':'r';document.documentElement.dataset.tab=S.tab||'';document.documentElement.dataset.still=(S.still||S.focus)?'1':'';document.documentElement.dataset.nowe=S.nowe===false?'0':''}if(S.focus&&typeof PET!=='undefined'&&PET.drop)PET.drop();startSync();renderTabs();{if(S.tab!=='meals')FSH=null;const sh=document.getElementById('sheet');if(sh)sh.innerHTML=SHEET?sheetHtml():DOP?dopHtml():TODAY?todayHtml():FSH?fshHtml():CAL?calHtml():MEDIT?editHtml():'';navH()}({help:renderHelp,meals:renderMeals,train:renderTrain,day:renderDay,set:renderSet,sos:renderSos,health:renderHealth,labs:renderLabs,visit:renderVisit,intro:renderIntro,review:renderReview,krok:renderKrok,import:renderImport,recipe:renderRecipe,knee:renderKnee,mob:renderMob,nogi:renderNogi,impact:renderImpact,challenge:renderChallenge,pet:renderPet}[S.tab]||renderDay)();{const t=tipHtml(S.tab),el=document.getElementById('main');if(t){const H=el.innerHTML,e=H.indexOf('<section class="hres"')===0?H.indexOf('</section>')+10:0;el.innerHTML=H.slice(0,e)+t+H.slice(e)}if(S.tab==='health'||S.tab==='set')el.innerHTML=jaSw()+el.innerHTML;if(pastOn()&&['meals','train'].includes(S.tab)&&!S.lite){const H=el.innerHTML,e=H.indexOf('<section class="hres"')===0?H.indexOf('</section>')+10:0;el.innerHTML=H.slice(0,e)+pastHtml()+H.slice(e)}}if(DEMO)document.getElementById('main').insertAdjacentHTML('afterbegin','<div class="note demo">'+(DEMO_N?`<details class="demochk" data-fold="demochk"${OPEN_F.has('demochk')?' open':''}><summary><b>Scenariusz: ${SCEN[DEMO_N].t}</b></summary><p class="small">Sprawdź: ${SCEN[DEMO_N].chk} Nic się nie zapisuje.</p></details>`:'<span><b>Tryb pokazowy</b>, nic się nie zapisuje</span>')+'<button class="btn ghost small" data-demoexit="1">Wyjdź</button></div>');if(S.focus){const mt=skupMain(S.tab);if(mt)SKUP.fold(document.getElementById('main'),mt,'skupmore-'+S.tab,OPEN_F.has('skupmore-'+S.tab),'Więcej na tym ekranie')}if(typeof WPISY!=='undefined')WPISY.mount(document.getElementById('main'),{done:id=>{save();renderKeep((id&&document.getElementById(id))||document.activeElement);liteAfter()},say:t=>{const sr=document.getElementById('sr');if(sr)sr.textContent=t}});tileLabels(document.getElementById('main'));tileLabels(document.getElementById('sheet'));{const mn=document.getElementById('main');if(mn&&typeof mn.insertAdjacentHTML==='function'){const g=skrotyHtml(mn.textContent);if(g)mn.insertAdjacentHTML('beforeend',g)}}{const tw=document.getElementById('tour');if(tw){tw.innerHTML=TOUR?tourHtml():'';if(tw.classList&&tw.classList.toggle)tw.classList.toggle('on',!!TOUR);if(TOUR)tourPlace()}}if(S.tab==='set')silDraw();if(FSH&&FSH_FOC&&typeof document!=='undefined'&&document.querySelector){const b=document.querySelector('#sheet '+FSH_FOC);FSH_FOC='';if(b&&b.focus)b.focus()}PET.flush();navSync()}
+function render(){gymStale();toastPad();if(typeof document!=='undefined'&&document.body&&document.body.classList){/* przerysowanie w trakcie wejścia kończy wejście: nowa treść bez przenikania */if(ENTRY_ON)entryEnd();document.body.classList.toggle('hrestop',(['day','meals','train'].includes(S.tab)&&!S.lite&&S.onb)||S.tab==='intro');}if(S.tab!=='day'){LITE_UI.focus='';LITE_UI.say=''}if(S.tab!=='labs')LAB_KEEP=null;if(S.tab!=='nogi')NOGI_UI='';if(S.tab!=='cel')celClose();if(typeof document!=='undefined'&&document.documentElement&&document.documentElement.dataset){document.documentElement.dataset.pm=S.pmLeft?'l':'r';document.documentElement.dataset.tab=S.tab||'';document.documentElement.dataset.still=(S.still||S.focus)?'1':'';document.documentElement.dataset.nowe=S.nowe===false?'0':''}if(S.focus&&typeof PET!=='undefined'&&PET.drop)PET.drop();startSync();renderTabs();{if(S.tab!=='meals')FSH=null;const sh=document.getElementById('sheet');if(sh)sh.innerHTML=SHEET?sheetHtml():DOP?dopHtml():TODAY?todayHtml():FSH?fshHtml():CAL?calHtml():MEDIT?editHtml():'';navH()}({help:renderHelp,meals:renderMeals,train:renderTrain,day:renderDay,set:renderSet,sos:renderSos,health:renderHealth,labs:renderLabs,visit:renderVisit,intro:renderIntro,review:renderReview,krok:renderKrok,import:renderImport,recipe:renderRecipe,knee:renderKnee,mob:renderMob,nogi:renderNogi,cel:renderCel,impact:renderImpact,challenge:renderChallenge,pet:renderPet}[S.tab]||renderDay)();{const t=tipHtml(S.tab),el=document.getElementById('main');if(t){const H=el.innerHTML,e=H.indexOf('<section class="hres"')===0?H.indexOf('</section>')+10:0;el.innerHTML=H.slice(0,e)+t+H.slice(e)}if(S.tab==='health'||S.tab==='set')el.innerHTML=jaSw()+el.innerHTML;if(pastOn()&&['meals','train'].includes(S.tab)&&!S.lite){const H=el.innerHTML,e=H.indexOf('<section class="hres"')===0?H.indexOf('</section>')+10:0;el.innerHTML=H.slice(0,e)+pastHtml()+H.slice(e)}}if(DEMO)document.getElementById('main').insertAdjacentHTML('afterbegin','<div class="note demo">'+(DEMO_N?`<details class="demochk" data-fold="demochk"${OPEN_F.has('demochk')?' open':''}><summary><b>Scenariusz: ${SCEN[DEMO_N].t}</b></summary><p class="small">Sprawdź: ${SCEN[DEMO_N].chk} Nic się nie zapisuje.</p></details>`:'<span><b>Tryb pokazowy</b>, nic się nie zapisuje</span>')+'<button class="btn ghost small" data-demoexit="1">Wyjdź</button></div>');if(S.focus){const mt=skupMain(S.tab);if(mt)SKUP.fold(document.getElementById('main'),mt,'skupmore-'+S.tab,OPEN_F.has('skupmore-'+S.tab),'Więcej na tym ekranie')}if(typeof WPISY!=='undefined')WPISY.mount(document.getElementById('main'),{done:id=>{save();renderKeep((id&&document.getElementById(id))||document.activeElement);liteAfter()},say:t=>{const sr=document.getElementById('sr');if(sr)sr.textContent=t}});tileLabels(document.getElementById('main'));tileLabels(document.getElementById('sheet'));{const mn=document.getElementById('main');if(mn&&typeof mn.insertAdjacentHTML==='function'){const g=skrotyHtml(mn.textContent);if(g)mn.insertAdjacentHTML('beforeend',g)}}{const tw=document.getElementById('tour');if(tw){tw.innerHTML=TOUR?tourHtml():'';if(tw.classList&&tw.classList.toggle)tw.classList.toggle('on',!!TOUR);if(TOUR)tourPlace()}}celMount();if(FSH&&FSH_FOC&&typeof document!=='undefined'&&document.querySelector){const b=document.querySelector('#sheet '+FSH_FOC);FSH_FOC='';if(b&&b.focus)b.focus()}PET.flush();navSync()}
 // Komunikat: czas z długości tekstu, 3-12 s, wydłużany albo wyłączany w Ustawieniach (WCAG 2.2.1); zawsze z zamknięciem.
 // Drugi argument: liczba (najkrótszy czas w ms) albo {act,arg,label} (przycisk przejścia), {focus} (pole do pokazania)
 function toastMs(t){const m={std:1,long:2,stay:0}[S.toastLen];return (m==null?1:m)*Math.min(12000,Math.max(3000,1500+String(t).length*60))}
@@ -3716,6 +3803,7 @@ function navSync(){if(typeof history==='undefined'||!history.pushState)return;if
 // Skrót z ikony (#dodaj-…) dokłada własny wpis bez oznaczenia: dostaje kolejny poziom, żeby navSync zdjął wszystkie naraz
 function navHash(){if(!history.state&&NAV_N&&/^#(dodaj|import)/.test(location.hash)){NAV_N++;history.replaceState({miaraNav:NAV_N,miaraSheet:0},'');return true}return false}
 function navUp(){if(SHEET){SHEET=false;render();addFocus()}else if(DOP)dopClose();else if(TODAY)todayClose();else if(FSH)fshClose();else if(CAL)calClose();else if(MEDIT)medClose();
+  else if(S.tab==='cel')celBack();
   else if(S.tab==='nogi'&&NOGI_UI){NOGI_UI='';render();window.scrollTo(0,0);dopFocus('#nogi_h')}
   else{if(S.tab==='sos'){sosEnd=0;clearInterval(sosT)}if(S.tab==='intro')S.wel=null;S.tab=S.tab==='recipe'?(S.recipeBack||'meals'):NAV_FROM;save();window.scrollTo(0,0);render();focusEl(document.querySelector('header h1'))}}
 if(typeof window!=='undefined'&&window.addEventListener)window.addEventListener('popstate',()=>{if(navHash())return;NAV_N=navAt();if(NAV_BUSY){NAV_BUSY=0;navSync();return}for(let i=0;i<4&&navAt()<navWant();i++)navUp();navSync()});
@@ -3786,7 +3874,7 @@ if(typeof document!=='undefined'&&document.addEventListener)document.addEventLis
 let BAR_K2=false,TODAY=false;
 const DUMB='<svg class="dbic" viewBox="0 0 12 12" aria-hidden="true"><path d="M1.5 4.5v3M3.5 3v6M8.5 3v6M10.5 4.5v3M3.5 6h5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
 // Dodatek do celu kcal po dzisiejszym treningu (część targetKcal z trainNet); przy zmierzonym wydatku z wagi 0
-function trainPlus(){if(measuredTdee())return 0;const R=rmr(),f=S.mode==='utrzymanie'?1:S.mode==='masa'?1.1:0.8;return Math.max(0,targetKcal()-Math.max(R,R*1.3*f))}
+function trainPlus(){if(measuredTdee())return 0;const R=rmr(),f=kcalF();return Math.max(0,targetKcal()-Math.max(R,R*1.3*f))}
 function dayEat(){return day().filter(e=>e.kind==='m').reduce((a,e)=>({k:a.k+(e.k||0),p:a.p+(e.p||0),f:a.f+(e.f||0),c:a.c+(e.c||0),b:a.b+(e.fib||0)}),{k:0,p:0,f:0,c:0,b:0})}
 function dayGoals(){const cm=carbMult(),por=num(S.f.portion)||1,pk=planIds().map(id=>macros(MEALS.find(m=>m.id===id),cm,por,dopOf(id)));
   return {k:targetKcal(),plus:trainPlus(),p:protTarget(),f:pk.reduce((a,x)=>a+x.f,0),c:pk.reduce((a,x)=>a+x.c,0),b:25}}
@@ -3992,7 +4080,7 @@ document.addEventListener('click',e=>{
   else if(d.unlocklater){const t=new Date();t.setDate(t.getDate()+7);S.unlockAt=todayKey();S.unlockSnooze=keyOf(t)}
   else if(d.welnext||d.welskip){S.wel=d.welskip?WEL.length-1:Math.min(WEL.length-1,(S.wel|0)+1);save();render();dopFocus('#wh');return}
   else if(d.weldane){S.wel=null;save();render();dopFocus('#main h2');return}
-  else if(d.silanim){S.silAnim=!silMove();save();renderKeep(document.activeElement);return}
+  else if(celClick(d,b))return;
   else if(d.tourstart){tourStart(d.tourstart==='new'?tourUnseen():TOUR_ALL);return}
   else if(d.tournext){if(TOUR){TOUR.i=Math.min(TOUR.k.length-1,TOUR.i+1);render();dopFocus('#tbh')}return}
   else if(d.tourend){tourEnd();return}

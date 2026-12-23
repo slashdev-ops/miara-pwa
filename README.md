@@ -158,6 +158,9 @@ Dla osób, które nie chcą wpisywać danych kilka razy dziennie:
 | `wpisy.js` | karta „Dziś” w Pomiarach dnia i szybki wpis: suwaki snu i kroków, wpis po dotknięciu wartości, waga z wykresem 14 dni i pasem zwykłego wahania; zapis przez `app.js`, testowana w `tests/smoke.js` |
 | `zdarzenia.js` | „Co się wydarzyło” i jeden cel aktywny z mapą wpływów: czyste funkcje bez DOM, testowane w `tests/smoke.js` |
 | `pet.js` | zwierzak: stan, rysunek SVG, reakcje, ekran postępu, tryb pokazowy |
+| `cel.js` | „Cel sylwetki”: etap, powód, próg talii, plan i docelowe obwody z profilu i pomiarów; czyste funkcje bez DOM, testowane w `tests/smoke.js` |
+| `cialo.js`, `cialo-siatka.js` | kształt sylwetki 3D dopasowany do obwodów i jego siatka (MakeHuman, licencja CC0), testowane w `tests/cialo.js` |
+| `cialo-rys.js`, `cialo-scena.js` | rysowanie sylwetki w WebGL i przejście „teraz” → „cel”; ładowane dopiero po otwarciu ekranu |
 | `sw.js`, `sw-register.js` | działanie offline; rejestracja tylko na HTTPS lub localhost |
 | `manifest.webmanifest`, `icons/` | instalacja na ekranie początkowym |
 | `brand/` | logo w SVG: logotyp jasny i ciemny, znak, ikona, favicon |

@@ -31,11 +31,13 @@ const gymPath = path.join(root, 'silownia.js');
 if (fs.existsSync(gymPath)) vm.runInContext(fs.readFileSync(gymPath, 'utf8'), sandbox);
 const nogiPath = path.join(root, 'nogi.js');
 if (fs.existsSync(nogiPath)) vm.runInContext(fs.readFileSync(nogiPath, 'utf8'), sandbox);
+const celPath = path.join(root, 'cel.js');
+if (fs.existsSync(celPath)) vm.runInContext(fs.readFileSync(celPath, 'utf8'), sandbox);
 const skPath = path.join(root, 'skupienie.js');
 if (fs.existsSync(skPath)) vm.runInContext(fs.readFileSync(skPath, 'utf8'), sandbox);
 const wpPath = path.join(root, 'wpisy.js');
 if (fs.existsSync(wpPath)) vm.runInContext(fs.readFileSync(wpPath, 'utf8'), sandbox);
-vm.runInContext(code + '\n;globalThis.__T={ACTD:typeof ACT=="undefined"?{}:ACT,HELPN:typeof HELP=="undefined"?[]:HELP.map(x=>x[3]),GLOSSN:typeof GLOSS=="undefined"?[]:GLOSS.map(x=>x[3]),selKey:()=>typeof selKey=="undefined"?null:selKey(),weekKeys:(m)=>typeof weekKeys=="undefined"?[]:weekKeys(m),undo:()=>UNDO,acts:()=>ACTS,TIPS:()=>TIPS,setDemoN:(v)=>{DEMO_N=v},wpModel:()=>wpCfg(),wpCfg:()=>wpCfg(),wpParse:(k,t)=>wpParse(k,t),wpStore:(k,v)=>wpStore(k,v),wpBand:(w,r)=>wpBand(w,r),wpOnSaved:(k,v)=>wpOnSaved(k,v),wpGrace:()=>wpGrace(),measCp:(m,f)=>measCp(m,f),dataGap:()=>dataGap(),wpCommit:(v,o)=>wpCommit(v,o),wpRestore:(p)=>wpRestore(p),qSet:(a,v,o)=>qSet(a,v,o),sleepAt:(k)=>sleepAt(k),avgAgo:(a,b,k)=>avgAgo(a,b,k),guideActive:()=>guideActive(),S:()=>S,egfrRows:()=>typeof egfrRows=="undefined"?[]:egfrRows(),nonHdlRows:()=>typeof nonHdlRows=="undefined"?[]:nonHdlRows(),egfrCat:(v)=>typeof egfrCat=="undefined"?"":egfrCat(v),muscleRec:()=>typeof muscleRec=="undefined"?undefined:muscleRec(),muscleSync:()=>muscleSync(),fitNow:()=>typeof fitNow=="undefined"?undefined:fitNow(),potKouri:()=>typeof potKouri=="undefined"?undefined:potKouri(),potButt:()=>typeof potButt=="undefined"?undefined:potButt(),muscleFix:(r,x)=>muscleFix(r,x),CHIPS,MOB:()=>typeof MOB=="undefined"?[]:MOB,WARM:()=>typeof WARM=="undefined"?[]:WARM,WARM_SRC:()=>typeof WARM_SRC=="undefined"?{}:WARM_SRC,modeSuggest:()=>modeSuggest(),targetKcal:()=>targetKcal(),protTarget:()=>protTarget(),PROT:()=>PROT,DEF:()=>DEF,nhKeep:()=>typeof BK_NH_KEEP=="undefined"?null:BK_NH_KEEP,setPending:(v)=>{BK_PENDING=v},render,MEALS,STEPS,PLAN,ING,LABS,num,checkNum,level,esc,save,setDemo:(v)=>{DEMO=v},setRedraw:(v)=>{REDRAW=v},ch:()=>CH,chSync,petCtx,dayPts,todayKey,guideSteps:()=>guideSteps(),guideToast:(b)=>guideToast(b),streak,bkBuild,kopiaDerive,kopiaEncrypt,kopiaDecrypt,kopiaSetup,KS,kopiaDue,kopiaSend,kopiaAuto,toast,toastMs,filtered,planIds,SCEN,scenS,mealTags,macros,planFor,ioFit,migGap,shopLines,ordCalc,CARDS,SRC,ORD,ORD_ADD,KROKI,kProg,krokMeals,mondayOf,reviewKey,ZAP,helpRes,PET,fixTouched,bmiCutFor,parseImport,impFromHash,setSygAl:(v)=>{SYG_AL=v},quickFromHash:(h)=>typeof quickFromHash=="function"?quickFromHash(h):false,SUPP:typeof SUPP=="undefined"?[]:SUPP,SUPP_PARY:typeof SUPP_PARY=="undefined"?[]:SUPP_PARY,promoParse:typeof promoParse=="undefined"?undefined:promoParse,promoMatch:typeof promoMatch=="undefined"?undefined:promoMatch,nextShop:typeof nextShop=="undefined"?undefined:nextShop,promosActive:typeof promosActive=="undefined"?undefined:promosActive,promoDishes:typeof promoDishes=="undefined"?undefined:promoDishes,promoFix:typeof promoFix=="undefined"?undefined:promoFix,promoPending:()=>typeof PROMO_PENDING=="undefined"?undefined:PROMO_PENDING,labStatus:typeof labStatus=="undefined"?undefined:labStatus,load:typeof load=="undefined"?undefined:load,stepsBand:typeof stepsBand=="undefined"?undefined:stepsBand,liteFull:typeof liteFull=="undefined"?undefined:liteFull,liteCardHtml:typeof liteCardHtml=="undefined"?undefined:liteCardHtml,liteUi:()=>typeof LITE_UI=="undefined"?{}:LITE_UI,liteStanHtml:(k)=>typeof liteStanHtml=="undefined"?"":liteStanHtml(k),unlockTxt:()=>UNLOCK_TXT,dayOk:typeof dayOk=="undefined"?undefined:dayOk,eggCrack:typeof eggCrack=="undefined"?undefined:eggCrack,liteDays:typeof liteDays=="undefined"?undefined:liteDays,dayLeft:typeof dayLeft=="undefined"?undefined:dayLeft,petCardHtml:typeof petCardHtml=="undefined"?undefined:petCardHtml,healthReact:typeof healthReact=="undefined"?undefined:healthReact,bodyDue:typeof bodyDue=="undefined"?undefined:bodyDue,qSet:typeof qSet=="undefined"?undefined:qSet,unlockNext:typeof unlockNext=="undefined"?undefined:unlockNext,unlockHtml:typeof unlockHtml=="undefined"?undefined:unlockHtml,labKeep:()=>LAB_KEEP,KAT:typeof KAT=="undefined"?[]:KAT,FORMY:typeof FORMY=="undefined"?[]:FORMY,mealUi:()=>typeof MEAL_UI=="undefined"?{}:MEAL_UI,rowSpecs:(g)=>typeof rowSpecs=="undefined"?[]:rowSpecs(g),stpFmt:(v,st)=>stpFmt(v,st)};', sandbox);
+vm.runInContext(code + '\n;globalThis.__T={ACTD:typeof ACT=="undefined"?{}:ACT,HELPN:typeof HELP=="undefined"?[]:HELP.map(x=>x[3]),GLOSSN:typeof GLOSS=="undefined"?[]:GLOSS.map(x=>x[3]),selKey:()=>typeof selKey=="undefined"?null:selKey(),weekKeys:(m)=>typeof weekKeys=="undefined"?[]:weekKeys(m),undo:()=>UNDO,acts:()=>ACTS,TIPS:()=>TIPS,setDemoN:(v)=>{DEMO_N=v},wpModel:()=>wpCfg(),wpCfg:()=>wpCfg(),wpParse:(k,t)=>wpParse(k,t),wpStore:(k,v)=>wpStore(k,v),wpBand:(w,r)=>wpBand(w,r),wpOnSaved:(k,v)=>wpOnSaved(k,v),wpGrace:()=>wpGrace(),measCp:(m,f)=>measCp(m,f),dataGap:()=>dataGap(),wpCommit:(v,o)=>wpCommit(v,o),wpRestore:(p)=>wpRestore(p),qSet:(a,v,o)=>qSet(a,v,o),sleepAt:(k)=>sleepAt(k),avgAgo:(a,b,k)=>avgAgo(a,b,k),guideActive:()=>guideActive(),S:()=>S,egfrRows:()=>typeof egfrRows=="undefined"?[]:egfrRows(),nonHdlRows:()=>typeof nonHdlRows=="undefined"?[]:nonHdlRows(),egfrCat:(v)=>typeof egfrCat=="undefined"?"":egfrCat(v),muscleRec:()=>typeof muscleRec=="undefined"?undefined:muscleRec(),muscleSync:()=>muscleSync(),fitNow:()=>typeof fitNow=="undefined"?undefined:fitNow(),potKouri:()=>typeof potKouri=="undefined"?undefined:potKouri(),potButt:()=>typeof potButt=="undefined"?undefined:potButt(),muscleFix:(r,x)=>muscleFix(r,x),CHIPS,MOB:()=>typeof MOB=="undefined"?[]:MOB,WARM:()=>typeof WARM=="undefined"?[]:WARM,WARM_SRC:()=>typeof WARM_SRC=="undefined"?{}:WARM_SRC,modeSuggest:()=>modeSuggest(),targetKcal:()=>targetKcal(),protTarget:()=>protTarget(),PROT:()=>PROT,DEF:()=>DEF,SRC:()=>SRC,nhKeep:()=>typeof BK_NH_KEEP=="undefined"?null:BK_NH_KEEP,setPending:(v)=>{BK_PENDING=v},render,MEALS,STEPS,PLAN,ING,LABS,num,checkNum,level,esc,save,setDemo:(v)=>{DEMO=v},setRedraw:(v)=>{REDRAW=v},ch:()=>CH,chSync,petCtx,dayPts,todayKey,guideSteps:()=>guideSteps(),guideToast:(b)=>guideToast(b),streak,bkBuild,kopiaDerive,kopiaEncrypt,kopiaDecrypt,kopiaSetup,KS,kopiaDue,kopiaSend,kopiaAuto,toast,toastMs,filtered,planIds,SCEN,scenS,mealTags,macros,planFor,ioFit,migGap,shopLines,ordCalc,CARDS,SRC,ORD,ORD_ADD,KROKI,kProg,krokMeals,mondayOf,reviewKey,ZAP,helpRes,PET,fixTouched,bmiCutFor,parseImport,impFromHash,setSygAl:(v)=>{SYG_AL=v},quickFromHash:(h)=>typeof quickFromHash=="function"?quickFromHash(h):false,SUPP:typeof SUPP=="undefined"?[]:SUPP,SUPP_PARY:typeof SUPP_PARY=="undefined"?[]:SUPP_PARY,promoParse:typeof promoParse=="undefined"?undefined:promoParse,promoMatch:typeof promoMatch=="undefined"?undefined:promoMatch,nextShop:typeof nextShop=="undefined"?undefined:nextShop,promosActive:typeof promosActive=="undefined"?undefined:promosActive,promoDishes:typeof promoDishes=="undefined"?undefined:promoDishes,promoFix:typeof promoFix=="undefined"?undefined:promoFix,promoPending:()=>typeof PROMO_PENDING=="undefined"?undefined:PROMO_PENDING,labStatus:typeof labStatus=="undefined"?undefined:labStatus,load:typeof load=="undefined"?undefined:load,stepsBand:typeof stepsBand=="undefined"?undefined:stepsBand,liteFull:typeof liteFull=="undefined"?undefined:liteFull,liteCardHtml:typeof liteCardHtml=="undefined"?undefined:liteCardHtml,liteUi:()=>typeof LITE_UI=="undefined"?{}:LITE_UI,liteStanHtml:(k)=>typeof liteStanHtml=="undefined"?"":liteStanHtml(k),unlockTxt:()=>UNLOCK_TXT,dayOk:typeof dayOk=="undefined"?undefined:dayOk,eggCrack:typeof eggCrack=="undefined"?undefined:eggCrack,liteDays:typeof liteDays=="undefined"?undefined:liteDays,dayLeft:typeof dayLeft=="undefined"?undefined:dayLeft,petCardHtml:typeof petCardHtml=="undefined"?undefined:petCardHtml,healthReact:typeof healthReact=="undefined"?undefined:healthReact,bodyDue:typeof bodyDue=="undefined"?undefined:bodyDue,qSet:typeof qSet=="undefined"?undefined:qSet,unlockNext:typeof unlockNext=="undefined"?undefined:unlockNext,unlockHtml:typeof unlockHtml=="undefined"?undefined:unlockHtml,labKeep:()=>LAB_KEEP,KAT:typeof KAT=="undefined"?[]:KAT,FORMY:typeof FORMY=="undefined"?[]:FORMY,mealUi:()=>typeof MEAL_UI=="undefined"?{}:MEAL_UI,rowSpecs:(g)=>typeof rowSpecs=="undefined"?[]:rowSpecs(g),stpFmt:(v,st)=>stpFmt(v,st)};', sandbox);
 const T = sandbox.__T;
 T.S().lite = false; // dotychczasowe testy zakładają pełny widok
 
@@ -159,7 +161,7 @@ check('app.css: prefers-reduced-motion wyłącza animacje zwierzaka', /prefers-r
 tryc('pet.svg: nastrój alert ma klasę pet-alert i etykietę „uwaga”', () => { const v = P().svg('gaska', 'chick', 'alert', null); return v.includes('pet-alert') && /aria-label="[^"]*uwaga/.test(v); });
 check('app.css: nastrój alert bez animacji (figura i oczy)', appCss.includes('.pet-alert .figure{animation:none') && appCss.includes('.pet-alert .eyes{animation:none'));
 
-const views = ['meals', 'train', 'day', 'health', 'set', 'sos', 'labs', 'intro', 'review', 'recipe', 'knee', 'mob', 'nogi', 'impact', 'challenge', 'pet', 'krok', 'import'];
+const views = ['meals', 'train', 'day', 'health', 'set', 'sos', 'labs', 'intro', 'review', 'recipe', 'knee', 'mob', 'nogi', 'cel', 'impact', 'challenge', 'pet', 'krok', 'import'];
 let renderErr = '';
 for (const tab of views) for (const sex of ['K', 'M']) for (const mode of ['redukcja', 'utrzymanie']) {
   const S = T.S(); S.onb = true; S.tab = tab; S.sex = sex; S.mode = mode; S.recipe = 'o1';
@@ -186,7 +188,10 @@ tryc('odznaka świętowana raz (petSeen)', () => {
 });
 tryc('wprowadzenie: 1 ekran danych, Zaczynam, bez kropek postępu i bez wyboru zwierzaka', () => { const a = view('intro', { introStep: 0, wel: null }); return a.includes('Twoje dane') && !a.includes('data-intronext') && a.includes('>Zaczynam<') && !a.includes('Krok 1 z') && !a.includes('data-petkind'); });
 const swSrc = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
-check('sw.js: pet.js, silownia.js i krój pisma w pamięci podręcznej, CACHE miara-v26 (poprawki po testach)', swSrc.includes("'./pet.js'") && swSrc.includes("'./silownia.js'") && swSrc.includes("'./nogi.js'") && swSrc.includes("'miara-v26'") && swSrc.includes("'./fonts/fraunces-latin-ext-600-normal.woff2'"));
+check('sw.js: pet.js, silownia.js i krój pisma w pamięci podręcznej, CACHE miara-v27 (cel sylwetki)', swSrc.includes("'./pet.js'") && swSrc.includes("'./silownia.js'") && swSrc.includes("'./nogi.js'") && swSrc.includes("'./cel.js'") && swSrc.includes("'miara-v27'") && swSrc.includes("'./fonts/fraunces-latin-ext-600-normal.woff2'"));
+check('sw.js: model 3D nie jest pobierany z góry', !/cialo/.test(swSrc));
+check('sw.js: bez sieci strona główna zastępuje tylko stronę, nie skrypt', /req\.mode === 'navigate'/.test(swSrc));
+check('index.html: cel.js przed app.js, model 3D tylko na żądanie', /"cel\.js[\s\S]*src="app\.js/.test(html) && !/cialo/.test(html));
 check('index.html: nogi.js przed app.js', /nogi\.js[\s\S]*src="app\.js/.test(html));
 check('index.html: pet.js i silownia.js przed app.js', /pet\.js[\s\S]*app\.js/.test(html) && /silownia\.js[\s\S]*app\.js/.test(html));
 
@@ -658,7 +663,7 @@ tryc('12 tygodni: bez prognoz wyników badań i samopoczucia', () => { const h =
 tryc('profil: kopia bez danych zdrowotnych usuwa profil', () => { Object.assign(T.S(), PROF(['hashi'], 'yaz')); const d = JSON.parse(T.bkBuild(true)).data; return !d.prof; });
 // Kopia bez danych o zdrowiu: lista tego, co zostaje
 const NH_KEEP = ['trPlan', 'trHide', 'toastLen', 'tips', 'discreet', 'pet', 'prices', 'ord', 'shopDay', 'stores', 'promos', 'lite', 'unlock', 'unlockAt', 'unlockSnooze', 'pmLeft', 'vibr', 'petNames', 'focus', 'still', 'sez'];
-const NH_DROP = ['gym', 'kg', 'cm', 'age', 'sex', 'goal', 'touched', 'goalWay', 'goalRule', 'waistGoal', 'loc', 'muscle', 'muscleAuto', 'muscleAutoLast', 'bmiCut', 'korekta', 'tab', 'f', 'tr', 'days', 'hab', 'urges', 'meas', 'labs', 'labSel', 'onb', 'introStep', 'reviews', 'body', 'once', 'prof', 'cardsOk', 'pain', 'consent', 'kopia', 'visit', 'petSeen', 'petCeleb', 'krok', 'wizyta', 'sygSeen', 'wizList', 'suppTake', 'guide', 'legs', 'lip', 'mode', 'maintRef', 'maintSince', 'knee', 'wi', 'chMode', 'bkNoHealth', 'lastBackup', 'sosStep', 'sosTrig', 'ifthen', 'swaps', 'cel', 'modeKeep', 'mob', 'plan', 'insole', 'tmpPlan', 'gut', 'frame'];
+const NH_DROP = ['gym', 'kg', 'cm', 'age', 'sex', 'goal', 'touched', 'goalWay', 'goalRule', 'waistGoal', 'ciaza', 'loc', 'muscle', 'muscleAuto', 'muscleAutoLast', 'bmiCut', 'korekta', 'tab', 'f', 'tr', 'days', 'hab', 'urges', 'meas', 'labs', 'labSel', 'onb', 'introStep', 'reviews', 'body', 'once', 'prof', 'cardsOk', 'pain', 'consent', 'kopia', 'visit', 'petSeen', 'petCeleb', 'krok', 'wizyta', 'sygSeen', 'wizList', 'suppTake', 'guide', 'legs', 'lip', 'mode', 'maintRef', 'maintSince', 'knee', 'wi', 'chMode', 'bkNoHealth', 'lastBackup', 'sosStep', 'sosTrig', 'ifthen', 'swaps', 'cel', 'modeKeep', 'mob', 'plan', 'insole', 'tmpPlan', 'gut', 'frame'];
 tryc('kopia bez zdrowia: każde pole stanu ma przypisanie (zostaje albo pomijane)', () => { const bad = Object.keys(T.DEF()).filter((k) => NH_KEEP.includes(k) === NH_DROP.includes(k)); if (bad.length) throw new Error('bez przypisania albo w obu: ' + bad.join(', ')); return JSON.stringify(T.nhKeep()) === JSON.stringify(NH_KEEP); });
 tryc('kopia bez zdrowia: tylko ustawienia i ceny, bez wagi, pomiarów, posiłków, kolana i odpowiedzi', () => {
   view('day', BASE({ kg: '90', age: '50', sex: 'M', muscle: true, bmiCut: 'nhs', meas: { [dk(0)]: { w: '90', steps: '8000', waist: '100' } }, days: { [dk(0)]: ML(1, 500, 30) }, krok: { step: 1, since: dk(3), ans: { why: 'zmeczenie' } }, knee: { start: dk(3), sessions: [{ d: dk(1), pain: 4 }], morning: {}, days: [2], tmpPain: null, tmpCramp: null } }));
@@ -3565,7 +3570,7 @@ const swRun = () => {
   };
   vm.runInNewContext(fs.readFileSync(path.join(root, 'sw.js'), 'utf8'), sb);
   const res = (body, etag, ok = true) => ({ ok, body, headers: { get: (k) => (/etag/i.test(k) ? etag : null) }, clone() { return res(body, etag, ok); } });
-  const go = (url) => { let out; const ev = { request: { method: 'GET', url: new URL(url, 'https://m.test/').href }, respondWith: (p) => { out = p; }, waitUntil: (p) => waits.push(p) }; L.fetch(ev); return out; };
+  const go = (url, mode) => { let out; const ev = { request: { method: 'GET', mode, url: new URL(url, 'https://m.test/').href }, respondWith: (p) => { out = p; }, waitUntil: (p) => waits.push(p) }; L.fetch(ev); return out; };
   const settle = () => new Promise((r) => setTimeout(r, 20)).then(() => Promise.all(waits));
   return { sb, store, msgs, res, go, settle };
 };
@@ -3589,7 +3594,11 @@ tryAsync('start z pamięci: ten sam ETag i pliki inne niż app.js i index.html b
 });
 tryAsync('start z pamięci: bez sieci i bez kopii strony strona główna z pamięci', () => {
   const t = swRun(); t.store.set('https://m.test/index.html', t.res('index', '"i1"')); t.sb.fetch = () => Promise.reject(new Error('offline'));
-  return t.go('/?x=1').then((r) => r && r.body === 'index');
+  return t.go('/?x=1', 'navigate').then((r) => r && r.body === 'index');
+});
+tryAsync('start z pamięci: bez sieci brakujący skrypt zgłasza błąd zamiast strony głównej', () => {
+  const t = swRun(); t.store.set('https://m.test/index.html', t.res('index', '"i1"')); t.sb.fetch = () => Promise.reject(new Error('offline'));
+  return t.go('/cialo.js', 'no-cors').then(() => false, (e) => e.message === 'offline');
 });
 // Okno: wiadomość „nowa-wersja” pokazuje komunikat z przyciskiem Odśwież; przycisk przeładowuje stronę
 tryc('start z pamięci: sw-register pokazuje „Jest nowa wersja Miary” z przyciskiem Odśwież', () => {
@@ -3899,7 +3908,6 @@ tryc('cel talii: bez pomiaru wskazuje wiersz Talia, po celu „Cel osiągnięty�
   return a.includes('Talię wpiszesz wyżej, w wierszu Talia') && !a.includes('Pomiarach dnia') && b.includes('Cel osiągnięty') && c.includes('Twój cel: próg zdrowia');
 });
 tryc('cel talii: skąd granice ze źródłem BHF', () => { const h = view('set', WG()); return h.includes('0,4-0,49') && h.includes('bhf.org.uk/informationsupport/heart-matters-magazine/medical/measuring-your-waist'); });
-tryc('cel talii: sylwetka rysuje talię do własnego celu', () => view('set', WG({ touched: { kg: true, cm: true, goal: true, waist: true, age: true }, waistGoal: '80', still: true, meas: { [dk(1)]: { waist: '86,5' } } })).includes('Twoja sylwetka: talia 86,5 → 80 cm'));
 tryc('cel talii: w pełnej kopii, bez niego w kopii bez danych zdrowotnych', () => { view('set', WG({ waistGoal: '80' })); return JSON.parse(T.bkBuild(false)).data.waistGoal === '80' && !('waistGoal' in JSON.parse(T.bkBuild(true)).data); });
 tryc('źródła wartości typowych w Ustawieniach: Eurostat EHIS i WOBASZ II', () => {
   const h = view('set', U2()); return h.includes('hlth_ehis_bm1u') && h.includes('pubmed.ncbi.nlm.nih.gov/27535012');
@@ -4283,8 +4291,7 @@ tryc('joga: postać z przodu: szyja na stołku (sit), ręka przechodząca przez 
 tryc('wejście B: osoba wracająca: ekran startowy przechodzi w wynik (to-day i to-res), znika; nowa osoba bez zmian (powitanie)', () => { const a = bootSp(null), b = bootSp({ onb: true, lite: false }); return a.cls.includes('to-welcome') && !a.cls.includes('to-res') && b.cls.includes('to-res') && b.gone; });
 tryc('wejście B: doliczanie liczby tylko przy pierwszym wejściu danego dnia (zapisany dzień wejścia)', () => { const S = T.S(); delete S.inDay; const a = sandbox.entryFirstToday(), b = sandbox.entryFirstToday(); return a === true && b === false && S.inDay === T.todayKey(); });
 tryc('wejście B: style przelotu, wypełniania pasków, pojawienia zwierzaka i warstw; przy ograniczonym ruchu bez animacji', () => /@keyframes hgrow/.test(CSS9) && /\.hres\.grow \.hbar i\{[^}]*animation:hgrow/.test(CSS9) && /\.hres\.pop \.hpet\{[^}]*animation/.test(CSS9) && /body\.entering #main > :not\(\.hres\)/.test(CSS9) && /prefers-reduced-motion:reduce\)\{[^}]*\.hres\.grow \.hbar i/.test(CSS9));
-// „Twoja sylwetka” w Ustawieniach: ta sama postać co w ilustracjach ćwiczeń (silnik v33),
-// brzuch z talii do wzrostu, masa z wagi; ilustracja kierunku, nie prognoza
+// Postać z ilustracji ćwiczeń i rozgrzewki (silnik v33)
 tryc('silnik postaci w sylwetka.js, wczytany przed app.js i w pamięci service workera', () => {
   const sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
   return fs.existsSync(path.join(root, 'sylwetka.js')) && html.indexOf('sylwetka.js') > 0 && html.indexOf('sylwetka.js') < html.indexOf('app.js') && /'\.\/sylwetka\.js'/.test(sw);
@@ -4295,30 +4302,6 @@ tryc('silnik rysuje postać K i M; większa masa i brzuch zmieniają obrys', () 
   const d = (o, f) => { const s = svg(); Y.drawRaw(s, Y.P(Object.assign({}, FP, o)), Y.EX[0], f); return s.innerHTML; };
   const a = d({ belly: 0, mass: 1, gut: 0 }, 'k'), b = d({ belly: 1, mass: 1.6, gut: 1 }, 'k'), m = d({ belly: 0, mass: 1, gut: 0 }, 'm');
   return a.includes('class="fb"') && a !== b && a !== m;
-});
-tryc('reguły rysunku: brzuch z talii do wzrostu (0,40 płasko, 0,65 największy), masa z BMI w granicach 0,85-1,6', () => {
-  const S = T.S(); Object.assign(S, { cm: '170' });
-  return sandbox.silGut(68) === 0 && sandbox.silGut(110.5) === 1 && Math.abs(sandbox.silGut(85) - 0.4) < 1e-9 && sandbox.silMass(40) === 0.85 && sandbox.silMass(200) === 1.6 && Math.abs(sandbox.silMass(22 * 2.89) - 1) < 1e-9;
-});
-tryc('Ustawienia, redukcja z wagi: „Twoja sylwetka: 80 → 72 kg”, postać Teraz i Cel, podpis „Ilustracja, nie prognoza”', () => {
-  const h = view('set', BASE({ touched: { kg: true, cm: true, goal: true, waist: true, age: true }, mode: 'redukcja', kg: '80', cm: '170', goal: '72', sex: 'K', goalWay: 'proc', still: false, silAnim: true }));
-  const s = h.slice(h.indexOf('class="sil panel"'), h.indexOf('class="sil panel"') + 1500);
-  return h.includes('class="sil panel"') && s.includes('Twoja sylwetka: 80 → 72 kg') && s.includes('id="silA"') && s.includes('role="img"') && s.includes('Ilustracja, nie prognoza') && s.includes('data-silanim') && s.includes('Zatrzymaj ruch')
-    && h.indexOf('class="sil panel"') < h.indexOf('Jak ustalić cel');
-});
-tryc('bez ruchu (przełącznik w Miarze albo „Zatrzymaj ruch”): dwie postacie obok siebie, Teraz i Cel', () => {
-  const a = view('set', BASE({ touched: { kg: true, cm: true, goal: true, waist: true, age: true }, mode: 'redukcja', kg: '80', cm: '170', goal: '72', still: true, silAnim: true })), b = view('set', BASE({ touched: { kg: true, cm: true, goal: true, waist: true, age: true }, mode: 'redukcja', kg: '80', cm: '170', goal: '72', still: false, silAnim: false }));
-  return a.includes('id="silNow"') && a.includes('id="silGoal"') && !a.includes('id="silA"') && !a.includes('data-silanim') && b.includes('id="silNow"') && b.includes('Pokaż ruch');
-});
-tryc('utrzymanie „bez zmian”, przyrost masy z wagą teraz; cel z talii: talia teraz → poniżej połowy wzrostu; przy błędnym celu bez postaci', () => {
-  const u = view('set', BASE({ touched: { kg: true, cm: true, goal: true, waist: true, age: true }, mode: 'utrzymanie', kg: '80', cm: '170', still: true })), m = view('set', BASE({ touched: { kg: true, cm: true, goal: true, waist: true, age: true }, mode: 'masa', kg: '60', cm: '170', still: true }));
-  const t = view('set', BASE({ touched: { kg: true, cm: true, goal: true, waist: true, age: true }, mode: 'redukcja', kg: '80', cm: '170', goal: '', goalWay: 'talia', still: true, meas: { [dk(1)]: { waist: '92' } } }));
-  const e = view('set', BASE({ touched: { kg: true, cm: true, goal: true, waist: true, age: true }, mode: 'redukcja', kg: '80', cm: '170', goal: '95', goalWay: 'proc', still: true }));
-  return u.includes('Twoja sylwetka: bez zmian') && m.includes('Twoja sylwetka: 60 kg → przyrost masy') && t.includes('Twoja sylwetka: talia 92 → 84,5 cm') && !e.includes('class="sil panel"');
-});
-tryc('„Zatrzymaj ruch” przełącza na dwie postacie i zapamiętuje wybór', () => {
-  view('set', BASE({ mode: 'redukcja', kg: '80', cm: '170', goal: '72', still: false, silAnim: true })); click({ silanim: '1' }); const h = mainHtml(); const v = T.S().silAnim;
-  return v === false && h.includes('id="silNow"') && h.includes('Pokaż ruch');
 });
 // Motyw A „Szałwia”: jeden kolor działania (zieleń marki), karty wyraźnie oddzielone od tła, obrys „Mam ochotę” 3:1
 tryc('motyw A: przycisk główny w zieleni marki w obu motywach (--accent = --green, napis jak na zieleni)', () => {
@@ -4884,6 +4867,86 @@ tryc('nogi: Wróć z tematu do spisu, ze spisu do Treningu; wyjście z ekranu za
 tryc('nogi: nieznany temat nie psuje ekranu', () => { ngOpen(); click({ nogia: 'constructor' }); return mainHtml().includes('Wybierz temat'); });
 tryc('nogi: wejście z Treningu i tytuł ekranu', () => { const h = view('train', BASE()); view('nogi', {}); return h.includes('data-tab="nogi">Nogi: ćwiczenia i buty<') && (els.title || {}).textContent === 'Nogi'; });
 tryc('nogi: teksty bez straszenia, rozpoznań, obietnic i zwrotów doboru', () => { const x = JSON.stringify([NG().P, NG().RED]) + ngOpen(); return !/krzyw|wada|wady|skrzywie|nieprawidłow|wyprostuj|wylecz|diagnoz|zapaleni|dla ciebie|twój plan|zalecamy/i.test(x); });
+// ---------- Cel sylwetki (23.12.2026): etap, cel i obwody z profilu i własnych pomiarów ----------
+const CL = () => sandbox.CEL;
+const OS = (o) => ({ sex: 'k', cm: 168, kg: 78, a: 40, w: 86, b: 104, u: null, g: 70, tryb: 'redukcja', sposob: 'proc', wg: null, cz: false, lip: false, tyg: 0, ...o });
+const zd = (o) => CL().plan(OS(o), 'zd', {}), syl = (o, sy) => CL().plan(OS(o), 'sy', { sy });
+tryc('cel sylwetki: poniżej 18 lat i w ciąży bez celu obwodów', () => CL().stop(OS({ a: 17 })) === 'w' && CL().stop(OS({ a: 30, cz: true })) === 'c' && CL().stop(OS()) === ''
+  && [zd({ a: 17 }), zd({ cz: true })].every((p) => p.bez === true && !Object.keys(p.d).length) && CL().etap(OS({ cz: true, w: 70, tyg: 20 })) === 'zd');
+tryc('cel sylwetki: etap z talii, BMI i tygodni ćwiczeń', () => CL().etap(OS()) === 'zd' && CL().etap(OS({ w: 80 })) === 'po' && CL().etap(OS({ w: 80, tyg: 8 })) === 'sy' && CL().etap(OS({ w: 66, kg: 51, tyg: 8 })) === 'zd' && CL().etap(OS({ w: null, tyg: 8 })) === 'zd');
+tryc('cel sylwetki: żaden cel nie schodzi poniżej BMI 18,5', () => {
+  for (const cm of [150, 168, 185]) for (const bmi of [18.6, 19, 21, 25, 33]) for (const w of [0.42, 0.5, 0.56, 0.65]) for (const g of [null, 40, 60]) for (const sposob of ['proc', 'talia']) {
+    const kg = bmi * (cm / 100) ** 2, o = { cm, kg, w: w * cm, g, sposob, wg: sposob === 'talia' ? 0.41 * cm : null };
+    for (const p of [zd(o), syl(o, 't'), syl(o, 'o'), syl(o, 'm')]) if (kg - (p.dr || 0) < 18.5 * (cm / 100) ** 2 - 1e-6) throw new Error(JSON.stringify(o) + ' ' + p.dr);
+  }
+  return true;
+});
+tryc('cel sylwetki: własny cel talii 80 cm', () => { const p = zd({ sposob: 'talia', wg: 80, g: null }), x = CL().obwody(OS({ sposob: 'talia', wg: 80 }), p).find((y) => y.n === 'talia'); return p.c === 'talia 80 cm' && Math.abs(x.do - 80) < 0.05 && x.od === 86; });
+tryc('cel sylwetki: daleki cel to pierwszy etap, najwyżej 10% masy ciała', () => { const p = zd({ w: 110, b: 118, kg: 100, g: null }); return Math.abs(p.dr - 10) < 1e-9 && p.t.includes('pierwszy etap') && /^talia około \d+ cm$/.test(p.c); });
+tryc('cel sylwetki: rysunek nie idzie dalej niż waga docelowa z profilu', () => { const p = zd({ w: 100, b: 110, kg: 90, g: 86 }); return Math.abs(p.dr - 4) < 1e-9 && p.t.includes('86 kg'); });
+tryc('cel sylwetki: przyrost masy i utrzymanie nie zmniejszają wagi z profilu', () => {
+  const m = [zd({ tryb: 'masa', g: 82 }), syl({ tryb: 'masa', w: 80, g: 82 }, 't'), syl({ tryb: 'masa', w: 80, g: 82 }, 'o'), syl({ tryb: 'masa', w: 80, g: 82 }, 'm')];
+  return m.every((p) => !p.dr && !((p.d.talia || 0) < 0)) && !syl({ tryb: 'utrzymanie', w: 80 }, 't').dr && CL().smak(OS({ tryb: 'masa' })) === 'm' && CL().smak(OS({ tryb: 'utrzymanie' })) === 'o' && CL().smak(OS()) === 't';
+});
+tryc('cel sylwetki: rozkład tkanki z talii i bioder; bez bioder brak typu', () => CL().typ(OS({ b: null })) === null && CL().typ(OS({ w: 90, b: 102 })) === 'b' && CL().typ(OS({ w: 80, b: 112 })) === 'u' && CL().typ(OS({ w: 86, b: 107 })) === 'r'
+  && CL().typ(OS({ lip: true })) === 'l' && CL().typ(OS({ sex: 'm', w: 86, b: 100, lip: true })) === 'r' && CL().typ(OS({ w: null })) === null);
+tryc('cel sylwetki: brak talii, wzrostu albo wagi to prośba o pomiar, bez obwodów', () => ['w', 'cm', 'kg'].every((k) => { const o = OS({ [k]: null }), p = CL().plan(o, 'zd', {}); return CL().brak(o).join() === k && p.bez === true && !CL().obwody(o, p).length && CL().plan(o, 'sy', {}).bez === true; }));
+tryc('cel sylwetki: postawa ma cztery przykłady z tekstem i źródłami, także bez pomiarów', () => ['pl', 'sz', 'ks', 'pi'].every((po) => { const p = CL().plan(OS({ w: null, b: null }), 'po', { po }); return p.t && p.l.length === 3 && p.s.length && p.w.includes('Do lekarza'); }));
+tryc('cel sylwetki: udo z pomiaru zastępuje szacunek', () => { const a = CL().obwody(OS(), zd()).find((x) => x.n === 'udo'), b = CL().obwody(OS({ u: 61 }), zd({ u: 61 })).find((x) => x.n === 'udo'); return a.szac === true && b.szac === false && b.od === 61; });
+tryc('cel sylwetki: tabela szacunków zgodna z modelem 3D do 1 cm', () => {
+  const b = vm.createContext({ atob }); ['cialo-siatka.js', 'cialo.js'].forEach((f) => vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), b));
+  return [['k', 168], ['m', 180]].every(([sex, cm]) => [0.43, 0.49, 0.55, 0.63].every((x) => { const m = b.CIALO.ksztalt(sex, { cm, talia: x * cm }).cm, t = CL().model(sex, cm, x * cm); return ['biodra', 'udo', 'ramie'].every((n) => Math.abs(m[n] - t[n]) <= 1); }));
+});
+tryc('cel sylwetki: wszystkie źródła są na liście SRC', () => {
+  const k = new Set(); for (const o of [{}, { a: 17 }, { cz: true }, { w: 80 }, { sex: 'm' }]) for (const e of ['zd', 'po', 'sy']) for (const y of [{ po: 'pl' }, { po: 'sz' }, { po: 'ks' }, { po: 'pi' }, { sy: 't' }, { sy: 'm' }, { sy: 'o' }]) CL().plan(OS(o), e, y).s.forEach((s) => k.add(s));
+  CL().TYP_SRC.concat(CL().LIP_SRC).forEach((s) => k.add(s)); const bad = [...k].filter((s) => !vm.runInContext('SRC', sandbox)[s]); if (bad.length) throw new Error(bad.join()); return k.size > 15;
+});
+tryc('cel sylwetki: teksty bez obietnic, rozpoznań i zwrotów o wadach', () => { let x = ''; for (const o of [{}, { a: 17 }, { cz: true }, { w: 80 }, { kg: 50, w: 66 }, { tryb: 'masa' }]) for (const e of ['zd', 'po', 'sy']) for (const po of ['pl', 'sz', 'ks', 'pi']) x += JSON.stringify(CL().plan(OS(o), e, { po })) + CL().powod(OS(o)); return !/wylecz|diagnoz|gwarant|na pewno|wada |wady |NaN|undefined|null (cm|kg)/i.test(x); });
+// Dane z Miary: tylko własne pomiary i wartości z profilu, nie dane startowe
+const CS = (o) => BASE({ sex: 'K', cm: '168', kg: '78', age: '40', goal: '70', mode: 'redukcja', goalWay: 'proc', touched: { kg: true, cm: true, age: true, goal: true }, meas: { [dk(3)]: { waist: '86', hip: '104' } }, days: {}, ciaza: false, lip: false, prof: { cond: {}, pill: '' }, ...o });
+const cd = (o) => { view('set', CS(o)); return sandbox.celDane(); };
+tryc('cel sylwetki: dane z profilu i ostatnich pomiarów', () => { const o = cd(); return o.sex === 'k' && o.cm === 168 && o.kg === 78 && o.a === 40 && o.w === 86 && o.b === 104 && o.u === null && o.g === 70 && o.tryb === 'redukcja' && o.cz === false; });
+tryc('cel sylwetki: dane startowe nie udają własnych', () => { const o = cd({ touched: {}, meas: {} }); return ['cm', 'kg', 'a', 'w', 'b', 'u', 'g'].every((k) => o[k] === null); });
+tryc('cel sylwetki: tygodnie z ćwiczeniami na postawę liczone raz na tydzień', () => { const t = { kind: 't', label: 'Mobilność', min: 15, mob: ['m_kol'], gross: 40, net: 20 }; return cd({ days: { [dk(1)]: [t], [dk(2)]: [t], [dk(9)]: [t], [dk(30)]: [t] } }).tyg === 3 && cd().tyg === 0; });
+tryc('ciąża: pole w DEF i poza kopią bez zdrowia; przełącznik tylko przy K', () => {
+  const l = 'Ciąża albo pierwsze miesiące po porodzie'; return T.DEF().ciaza === false && NH_DROP.includes('ciaza') && view('set', CS()).includes(l) && !view('set', CS({ sex: 'M' })).includes(l) && cd({ ciaza: true }).cz === true && cd({ sex: 'M', ciaza: true }).cz === false;
+});
+tryc('ciąża: bez deficytu kalorii, z odesłaniem do lekarza; po odznaczeniu i u mężczyzn jak dotąd', () => {
+  const k = (o) => { view('set', CS(o)); return T.targetKcal(); }, u = k({ mode: 'utrzymanie' }), h = view('set', CS({ ciaza: true }));
+  return Math.abs(k({ ciaza: true }) - u) < 1e-9 && k() < u && k({ sex: 'M', ciaza: true }) < k({ sex: 'M', mode: 'utrzymanie' }) && k({ ciaza: true, mode: 'masa' }) > u
+    && h.includes('Miara nie liczy deficytu') && h.includes('położn') && !h.includes('data-goalpct') && !h.includes('Proponowany tryb');
+});
+tryc('ciąża: plan przy insulinooporności nie proponuje mniejszej wagi', () => { const h = (z) => view('health', CS({ ciaza: z, prof: { cond: { io: true }, pill: '' } })); return h(false).includes('7% mniej masy ciała, czyli') && !h(true).includes('7% mniej masy ciała, czyli'); });
+tryc('ciąża: ekran Mój wpływ i opis celu nie mówią o deficycie', () => { const o = { ciaza: true }, d = view('day', CS({ ...o, onb: true, lite: false, once: false })); return !d.includes('minus 20%') && !view('impact', CS(o)).includes('NaN'); });
+const celW = (o, d) => { view('set', CS(o)); click({ celopen: '1' }); (d || []).forEach((x) => click(x)); return mainHtml(); };
+tryc('ciąża: bez premii za trening, którego nie było (także przy BMI poniżej 18,5)', () => { const p = (o) => { view('set', CS(o)); return sandbox.trainPlus(); }; return p({ ciaza: true }) === 0 && p({ kg: '50', goal: '48' }) === 0 && p({}) === 0; });
+tryc('ciąża: bez etapu, tempa i odliczania tygodni do wagi', () => {
+  const o = { ciaza: true, onb: true, lite: false, once: false, meas: { [dk(20)]: { w: '80' }, [dk(1)]: { w: '78' } } }, zle = /Etap 5%|deficyt ok\.|za ok\. \d+ tyg|mniej spadku|kg tygodniowo|Tryb: redukcja|Polecane na redukcję|Waga spada szybciej|osiąga się deficytem|Redukcja pomaga/;
+  const w = (x) => ['day', 'impact', 'train', 'health'].map((t) => view(t, CS({ ...o, prof: { cond: { io: true, mig: true, lip: true }, pill: '' }, ...x }))).join(' '), jest = w({ ciaza: false }), h = w();
+  return zle.test(jest) && !zle.test(h) && h.includes('Miara nie przelicza tych decyzji na wagę');
+});
+tryc('ciąża: szybki spadek wagi odsyła na wizytę, bez rad o treningu i diecie', () => {
+  const m = {}; for (let i = 0; i < 14; i++) m[dk(i)] = { w: i < 7 ? '76' : '78' }; const id = (z) => { view('health', CS({ ciaza: z, meas: m })); return vm.runInContext("CARDS.filter(c=>/^tempo/.test(c.id)&&c.when()).map(c=>c.id).join()", sandbox); };
+  return id(false) === 'tempo' && id(true) === 'tempoc';
+});
+tryc('ciąża: opis kalorii zgodny z trybem przyrostu masy', () => { const h = view('set', CS({ ciaza: true, mode: 'masa' })); return h.includes('Miara nie liczy deficytu') && !h.includes('na poziomie utrzymania'); });
+tryc('cel sylwetki: własna waga bez zaokrąglenia, zaokrąglony tylko etap', () => { const h = celW({ kg: '78,3', goal: '62,2' }), d = h.slice(h.indexOf('class="celd"'), h.indexOf('</ol>')); return d.includes('<b>78,3 kg</b>') && d.includes('<b>62,2 kg</b>') && /Ten etap<\/span><b>\d+(,5)? kg/.test(d); });
+tryc('cel sylwetki: liczba kilogramów do celu nigdy nie schodzi poniżej BMI 18,5', () => { const o = OS({ cm: 140, kg: 43.1, w: 98, b: null, g: 40 }), t = CL().plan(o, 'zd', {}).t; return !/wymaga około/.test(t) && t.includes('ustal go z lekarzem'); });
+tryc('ekran celu: wiersz w Ustawieniach z etapem i celem zamiast dawnej sylwetki', () => { const h = view('set', CS()); return h.includes('data-celopen="1"') && h.includes('Zdrowie: talia poniżej 84 cm') && !h.includes('class="sil') && !h.includes('silanim') && !/function sil(Html|Draw|Fig|Data|Path|Front)/.test(code); });
+tryc('ekran celu: propozycja, trzy kierunki, cel, droga i tabela z liczbami od razu', () => {
+  const h = celW(); return (els.title || {}).textContent === 'Cel sylwetki' && h.includes('id="cel_h"') && h.includes('Proponowane teraz.') && ['zd', 'po', 'sy'].every((k) => h.includes(`data-cele="${k}"`)) && h.includes('Talia poniżej 84 cm') && h.includes('class="celt"') && h.includes('<td>86</td>') && h.includes('Cel z profilu') && h.includes('Talia do bioder: 0,83') && h.includes('nie prognoza');
+});
+tryc('ekran celu: bez własnej talii prośba o pomiar, bez rysunku i tabeli', () => { const h = celW({ meas: {} }); return h.includes('Najpierw wpisz talię') && h.includes('data-nav="set#f_waist"') && !h.includes('id="celsc"') && !h.includes('class="celt"') && !h.includes('Rozkład tkanki'); });
+tryc('ekran celu: bez bioder prośba o biodra zamiast rozkładu tkanki', () => { const h = celW({ meas: { [dk(3)]: { waist: '86' } } }); return h.includes('data-nav="day#m_hip#obwody"') && !h.includes('Talia do bioder') && h.includes('id="celsc"'); });
+tryc('ekran celu: lipodemia tylko z profilu zdrowia, nie z domyślnego dziennika nóg', () => cd({ lip: true }).lip === false && cd({ prof: { cond: { lip: true }, pill: '' } }).lip === true && !celW({ lip: true }).includes('tłuszczowej: lipodemia'));
+tryc('ekran celu: udo z pomiaru bez dopisku „szacunek”', () => { const w = (h) => { const i = h.indexOf('<th>Udo'); return h.slice(i, h.indexOf('</tr>', i)); }; return w(celW()).includes('szacunek') && !w(celW({ meas: { [dk(3)]: { waist: '86', hip: '104', thigh: '61' } } })).includes('szacunek'); });
+tryc('ekran celu: ciąża i wiek poniżej 18 lat bez etapu Sylwetka, tabeli i rysunku', () => [{ ciaza: true }, { age: '17' }].every((o) => { const h = celW(o, [{ cele: 'sy' }]); return h.includes('Bez celu obwodów') && !h.includes('data-cele="sy"') && !h.includes('class="celt"') && !h.includes('id="celsc"') && !h.includes('Rozkład tkanki'); }));
+tryc('ekran celu: własny wybór i powrót do propozycji; postawa ma cztery części', () => { const a = celW({}, [{ cele: 'po' }]), b = celW({}, [{ cele: 'po' }, { celpo: 'sz' }]), c = celW({}, [{ cele: 'po' }, { cele: 'zd' }]); return a.includes('Twój wybór.') && a.includes('Wróć do propozycji') && ['pl', 'sz', 'ks', 'pi'].every((k) => a.includes(`data-celpo="${k}"`)) && b.includes('kolana szpotawe') && c.includes('Proponowane teraz.'); });
+tryc('ekran celu: Sylwetka z trzema wyborami, w przyroście masy bez nich', () => { const a = celW({}, [{ cele: 'sy' }]), b = celW({ mode: 'masa', goal: '82' }, [{ cele: 'sy' }]); return ['t', 'm', 'o'].every((k) => a.includes(`data-celsy="${k}"`)) && !b.includes('data-celsy') && b.includes('Więcej mięśni'); });
+tryc('ekran celu: choroby z profilu tą samą treścią co w Zdrowiu, tylko w etapie Zdrowie', () => { const o = { prof: { cond: { io: true }, pill: '' } }; return celW(o).includes('Twoje schorzenia') && celW(o).includes('Insulinooporność: odwracalne.') && !celW(o, [{ cele: 'po' }]).includes('Twoje schorzenia'); });
+tryc('ekran celu: nieznany wybór nie psuje ekranu, a ekran niczego nie zapisuje', () => { celW(); const a = js(T.S()); click({ cele: 'po' }); click({ celpo: 'constructor' }); const h = mainHtml(); click({ cele: 'sy' }); click({ celtryb: 'o' }); return js(T.S()) === a && h.includes('Wyprost na co dzień'); });
+tryc('ekran celu: Wróć prowadzi do Ustawień, a następne wejście zaczyna od propozycji', () => { celW({}, [{ cele: 'po' }]); click({ celback: '1' }); const s = T.S().tab; click({ celopen: '1' }); return s === 'set' && mainHtml().includes('Proponowane teraz.'); });
+require('./cialo.js')(check);
 chain.then(() => {
   console.log(`WYNIK: ${ok} OK, ${bad} BLAD`);
   process.exit(bad ? 1 : 0);

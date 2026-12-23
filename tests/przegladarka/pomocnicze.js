@@ -59,4 +59,7 @@ const test = base.extend({
   },
 });
 
-module.exports = { test, expect, OSOBA_WRACAJACA, OSOBA_NOWA };
+// Ekran „Cel sylwetki” dociąga model 3D; widok jest kompletny dopiero po jego wczytaniu (albo gdy brakuje pomiarów)
+const celGotowy = (page) => page.waitForFunction(() => S.tab !== 'cel' || !celNow().rys || !['', 'wczytuje'].includes(CEL_UI.stan), null, { timeout: 15000 });
+
+module.exports = { celGotowy, test, expect, OSOBA_WRACAJACA, OSOBA_NOWA };
