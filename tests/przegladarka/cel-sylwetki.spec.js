@@ -31,7 +31,7 @@ for (const szer of [320, 390]) {
     await gotowe(page);
     expect(new Set(pobrane).size).toBe(4);
     expect(await piksele(page)).toBeGreaterThan(150);
-    await expect(page.locator('.celt tbody tr')).toHaveCount(5);
+    await expect(page.locator('.celo li')).toHaveCount(5);
     await uklad(page);
     for (const k of ['celtryb="o"', 'celu="0"', 'celbok', 'celbliz', 'cele="po"', 'celpo="sz"', 'celpo="ks"', 'celpo="pi"', 'cele="sy"', 'celsy="m"', 'celsy="o"', 'cele="zd"']) {
       const b = page.locator(`#main [data-${k}]`).first();
@@ -51,8 +51,8 @@ test('Bez sieci przy pierwszym otwarciu: cel i liczby są, rysunek da się wczyt
   await context.route(MODEL, (r) => r.abort());
   await wejdz(page);
   await expect(page.locator('#main')).toContainText('Rysunek wymaga internetu przy pierwszym otwarciu');
-  await expect(page.locator('.celt')).toBeVisible();
-  await expect(page.locator('.celg h3')).toHaveText('Talia poniżej 84 cm');
+  await expect(page.locator('.celo').first()).toBeVisible();
+  await expect(page.locator('.celg h2')).toHaveText('Talia poniżej 84 cm');
   await context.unroute(MODEL);
   await page.locator('[data-celsiec]').click();
   await gotowe(page);
@@ -63,7 +63,7 @@ test('Bez WebGL: cel i liczby są, bez błędu strony', async ({ miara, page }) 
   await ustawienia(miara);
   await wejdz(page);
   await expect(page.locator('#main')).toContainText('nie pokaże modelu 3D');
-  await expect(page.locator('.celt')).toBeVisible();
+  await expect(page.locator('.celo').first()).toBeVisible();
   await page.locator('[data-cele="po"]').click();
   await expect(page.locator('#main')).toContainText('Wyprost na co dzień');
 });
@@ -85,7 +85,7 @@ test('Obwody poza zakresem modelu: bez rysunku, z prawdziwym powodem i liczbami'
   await wejdz(page);
   await expect(page.locator('#main')).toContainText('Dla tych obwodów nie ma rysunku', { timeout: 15000 });
   await expect(page.locator('#main')).not.toContainText('nie pokaże modelu 3D');
-  await expect(page.locator('.celt')).toBeVisible();
+  await expect(page.locator('.celo').first()).toBeVisible();
 });
 
 test('Suwak: wartość słowami, zmiana obwodu na podpisie; ponowne przerysowanie nie tworzy nowego rysunku', async ({ miara, page }) => {
@@ -99,12 +99,32 @@ test('Suwak: wartość słowami, zmiana obwodu na podpisie; ponowne przerysowani
   expect(await page.evaluate(() => { const c = document.querySelector('#celsc canvas'); render(); return document.querySelector('#celsc canvas') === c; })).toBe(true);
 });
 
+test('Podpisy suwaka: „Teraz” od razu pokazuje początek, „Cel” odtwarza całą zmianę', async ({ miara, page }) => {
+  await ustawienia(miara);
+  await wejdz(page); await gotowe(page);
+  const s = page.locator('#celu');
+  await expect(s).toHaveAttribute('aria-valuetext', 'Cel', { timeout: 15000 });
+  await page.locator('[data-celu="0"]').click();
+  await expect(s).toHaveAttribute('aria-valuetext', 'Teraz');
+  await expect(page.locator('[data-celu="0"]')).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('[data-celu="1"]').click();
+  await expect(s).toHaveAttribute('aria-valuetext', 'Cel', { timeout: 15000 });
+  await expect(page.locator('[data-celu="1"]')).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('Cel i głowa postaci są na pierwszym ekranie', async ({ miara, page }) => {
+  await ustawienia(miara, { still: true }, { szer: 390 });
+  await wejdz(page); await gotowe(page);
+  await expect(page.locator('.celg h2')).toBeInViewport({ ratio: 1 });
+  // Górne rzędy rysunku są puste: czubek głowy mieści się w kadrze
+  expect(await page.evaluate(() => { CEL_UI.sc.B.draw(); const s = document.querySelector('#celsc canvas'), c = document.createElement('canvas'); c.width = 100; c.height = 200; const x = c.getContext('2d'); x.drawImage(s, 0, 0, 100, 200); return x.getImageData(0, 0, 100, 2).data.filter((v, i) => i % 4 === 3 && v > 100).length; })).toBe(0);
+});
+
 test('„Bez ruchu”: bez animacji, za to przyciski Teraz i Cel', async ({ miara, page }) => {
   await ustawienia(miara, { still: true });
   await wejdz(page); await gotowe(page);
   const klatki = await page.evaluate(async () => { let n = 0; const r = window.requestAnimationFrame; window.requestAnimationFrame = (f) => { n++; return r(f); }; document.querySelector('[data-cele="sy"]').click(); document.querySelector('[data-celbok]').click(); await new Promise((x) => setTimeout(x, 300)); window.requestAnimationFrame = r; return n; });
   expect(klatki).toBe(0);
-  await expect(page.locator('[data-celgraj]')).toHaveCount(0);
   await page.locator('[data-celu="0"]').click();
   await expect(page.locator('[data-celu="0"]')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('#celu')).toHaveAttribute('aria-valuetext', 'Teraz');

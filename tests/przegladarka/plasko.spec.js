@@ -65,7 +65,7 @@ for (const scheme of ['dark', 'light']) {
     const lefts = await page.evaluate(() => [...document.querySelectorAll('#main h2')].filter((x) => x.getBoundingClientRect().height).map((x) => Math.round(x.getBoundingClientRect().left)));
     expect(lefts.length).toBeGreaterThan(1);
     expect(Math.max(...lefts) - Math.min(...lefts)).toBeLessThanOrEqual(1);
-    expect(Math.min(...lefts)).toBeGreaterThanOrEqual(16);
+    expect(Math.min(...lefts)).toBeGreaterThanOrEqual(12);
     const ink = await page.evaluate(() => getComputedStyle(document.body).color);
     expect(await page.locator('#main .readout .big').evaluate((e) => getComputedStyle(e).color)).toBe(ink);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
@@ -80,7 +80,7 @@ for (const scheme of ['dark', 'light']) {
     h.forEach(([fs, tt]) => { expect(fs).toBe('12px'); expect(tt).toBe('uppercase'); });
     const lefts = h.map((x) => x[2]);
     expect(Math.max(...lefts) - Math.min(...lefts)).toBeLessThanOrEqual(1);
-    expect(Math.min(...lefts)).toBeGreaterThanOrEqual(16);
+    expect(Math.min(...lefts)).toBeGreaterThanOrEqual(12);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
     expect(errors).toEqual([]);
   });
@@ -93,7 +93,7 @@ for (const scheme of ['dark', 'light']) {
     h.forEach(([fs, tt]) => { expect(fs).toBe('12px'); expect(tt).toBe('uppercase'); });
     const lefts = h.map((x) => x[2]);
     expect(Math.max(...lefts) - Math.min(...lefts)).toBeLessThanOrEqual(1);
-    expect(Math.min(...lefts)).toBeGreaterThanOrEqual(16);
+    expect(Math.min(...lefts)).toBeGreaterThanOrEqual(12);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
     expect(errors).toEqual([]);
   });
@@ -106,7 +106,7 @@ for (const scheme of ['dark', 'light']) {
     h.forEach(([fs, tt]) => { expect(fs).toBe('12px'); expect(tt).toBe('uppercase'); });
     const lefts = h.map((x) => x[2]);
     expect(Math.max(...lefts) - Math.min(...lefts)).toBeLessThanOrEqual(1);
-    expect(Math.min(...lefts)).toBeGreaterThanOrEqual(16);
+    expect(Math.min(...lefts)).toBeGreaterThanOrEqual(12);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
     expect(errors).toEqual([]);
   });

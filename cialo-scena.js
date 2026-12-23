@@ -175,7 +175,7 @@
       return {
         yaw: bok ? -Math.PI / 2 : n ? 0 : e === 'po' ? -1.15 : -0.55,
         pitch: n && po === 'pi' && !bok ? 0.42 : 0.04,
-        dist: (z ? (n ? 21 : 19.5) : 40) * w,
+        dist: (z ? (n ? 21 : 19.5) : 40) * (z && !n ? Math.max(1.35, w) : w), // 1,35: cała głowa w kadrze także w szerszym polu
         t: [0, !z ? this.srodek : n ? (J['l-upper-leg'][1] + J['l-ankle'][1]) / 2 - 0.3 : J['spine-4'][1] + 0.5, z && n ? 0.5 : 0.3],
       };
     }
