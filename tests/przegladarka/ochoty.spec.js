@@ -39,13 +39,17 @@ for (const H of [0, 600, 560]) test('po usunięciu ostatniej ochoty fokus zostaj
   const del = page.locator('[data-delurge="0"]');
   await del.focus();
   await del.evaluate((b) => b.scrollIntoView({ block: 'center' }));
-  const przed = await page.evaluate(() => ({ y: window.scrollY, h: document.documentElement.scrollHeight }));
+  // Długość treści bez dolnego odstępu, bo komunikat dokłada go na chwilę
+  const tresc = () => page.evaluate(() => { const a = document.activeElement; return { y: window.scrollY, h: document.documentElement.scrollHeight - parseFloat(getComputedStyle(document.querySelector('main')).paddingBottom), txt: (a.textContent || '').trim(), tag: a.tagName, gora: a.getBoundingClientRect().top }; });
+  const przed = await tresc();
   await page.keyboard.press('Enter');
   await expect(page.locator('[data-delurge]')).toHaveCount(0);
-  const po = await page.evaluate(() => { const a = document.activeElement; return { y: window.scrollY, h: document.documentElement.scrollHeight, txt: (a.textContent || '').trim(), tag: a.tagName }; });
+  const po = await tresc();
   expect(po.tag).toBe('SUMMARY');
   expect(po.txt.startsWith('Zapisane dziś')).toBe(true);
-  expect(Math.abs(przed.y - po.y)).toBeLessThanOrEqual(przed.h - po.h + 1);
+  // Dalej niż o skrócenie treści tylko wtedy, gdy trzeba odsłonić nagłówek z fokusem: wtedy stoi tuż pod górną krawędzią
+  expect(po.gora).toBeGreaterThanOrEqual(0);
+  if (Math.abs(przed.y - po.y) > przed.h - po.h + 1) expect(po.gora).toBeLessThanOrEqual(100);
 });
 
 // Sposoby na ochotę: przy powodzie widać sposób i czas, dotknięcie powodu startuje odliczanie sposobu.

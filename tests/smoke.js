@@ -186,7 +186,7 @@ tryc('odznaka świętowana raz (petSeen)', () => {
 });
 tryc('wprowadzenie: 1 ekran danych, Zaczynam, bez kropek postępu i bez wyboru zwierzaka', () => { const a = view('intro', { introStep: 0, wel: null }); return a.includes('Twoje dane') && !a.includes('data-intronext') && a.includes('>Zaczynam<') && !a.includes('Krok 1 z') && !a.includes('data-petkind'); });
 const swSrc = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
-check('sw.js: pet.js, silownia.js i krój pisma w pamięci podręcznej, CACHE miara-v25 (Trening: czas)', swSrc.includes("'./pet.js'") && swSrc.includes("'./silownia.js'") && swSrc.includes("'./nogi.js'") && swSrc.includes("'miara-v25'") && swSrc.includes("'./fonts/fraunces-latin-ext-600-normal.woff2'"));
+check('sw.js: pet.js, silownia.js i krój pisma w pamięci podręcznej, CACHE miara-v26 (poprawki po testach)', swSrc.includes("'./pet.js'") && swSrc.includes("'./silownia.js'") && swSrc.includes("'./nogi.js'") && swSrc.includes("'miara-v26'") && swSrc.includes("'./fonts/fraunces-latin-ext-600-normal.woff2'"));
 check('index.html: nogi.js przed app.js', /nogi\.js[\s\S]*src="app\.js/.test(html));
 check('index.html: pet.js i silownia.js przed app.js', /pet\.js[\s\S]*app\.js/.test(html) && /silownia\.js[\s\S]*app\.js/.test(html));
 
@@ -2068,6 +2068,16 @@ tryc('lista na wizytę: rodzRak i ferrytyna poniżej zakresu z datą', () => {
   return t.includes('Rak żołądka u rodzica, rodzeństwa lub dziecka.') && t.includes('Ferrytyna poniżej zakresu z wydruku (' + FD(dk(2)) + ').') && !t.includes('Biorę regularnie');
 });
 tryc('lista na wizytę: ekran escapuje linie', () => { const h = view('visit', VG()); return !/<script|<img/.test(h) && T.esc('<b>') === '&lt;b&gt;'; });
+tryc('wyniki: każdy zakres docelowy ma źródło z linkiem, bez „niesprawdzone”', () => {
+  const b = T.LABS.filter((l) => l.tg && (/wiedza ogólna|niesprawdzone/i.test(l.tg.src) || !(l.tg.s || []).length || !l.tg.s.every((k) => T.SRC[k])));
+  if (b.length) throw new Error(b.map((l) => l.id).join()); return true;
+});
+tryc('wyniki: ferrytyna równo 30 ng/ml jest poniżej zakresu (ASH: próg do 30 włącznie)', () => { const f = (v) => T.labStatus({ test: 'ferr', val: v, unit: 'ng/ml' }).w; return f('30') === 1 && f('31') === 0; });
+tryc('wyniki: trójglicerydy i glukoza: osobna ocena, gdy badanie nie było na czczo', () => { const f = (test, val, fast) => T.labStatus({ test, val, unit: 'mg/dl', fast }); return f('tg', '160', true).w === 1 && f('tg', '160', false).w === 0 && f('tg', '180', false).w === 1 && /175/.test(f('tg', '180', false).t) && f('glu', '120', true).w === 1 && f('glu', '120', false).w === 0 && /na czczo/.test(f('glu', '120', false).t) && f('glu', '120').w === 1; });
+tryc('wyniki: TSH poniżej 2,5 tylko przy leczonej niedoczynności; HDL i lipidy z właściwym źródłem', () => {
+  const g = (id) => T.LABS.find((l) => l.id === id).tg.src;
+  return /leczonej niedoczynności/.test(g('tsh')) && /MedlinePlus/.test(g('hdl')) && /EAS\/EFLM/.test(g('chol')) && /EAS\/EFLM/.test(g('tg')) && !/ESC/.test(g('hdl') + g('chol') + g('tg'));
+});
 check('wyniki: notatki bez wiedzy ogólnej i niesprawdzonych', T.LABS.every(l => !/wiedza ogólna|niesprawdzone/i.test(l.note || '')) && T.LABS.every(l => !l.note || !l.src || T.SRC[l.src]));
 // Poprawki po przeglądzie końcowym (13.11.2026)
 tryc('sygnały: tryb dyskretny, karta w Zdrowiu pokazuje pilne, dymek w Mój dzień tylko alarm', () => {
@@ -4139,6 +4149,18 @@ tryc('czas: wybór z wczoraj nie zostaje na dziś (aplikacja w pamięci przez p�
 tryc('czas: obwód o umiarkowanym wysiłku ma inną nazwę niż mocniejszy „Obwód z masą ciała” z listy', () => !vm.runInContext('TR_CK', sandbox).obwod.l.includes('z masą ciała'));
 tryc('czas: nieznana wartość i inny dzień niż dziś nie psują listy', () => {
   czas(0); click({ trczas: '7' }); const a = LOGP(mainHtml()); vm.runInContext(`DSEL='${dk(1)}'`, sandbox); let b; try { b = LOGP(view('train')); } finally { vm.runInContext('DSEL=null', sandbox); }
+// Poprawki po teście całej aplikacji: komunikaty, start nowej osoby, wartości typowe
+tryc('poprawki: zachęta „Dalej” najwyżej raz dziennie', () => {
+  const N = (d) => { view('meals', BASE({ guide: { hidden: false, dataOk: false, seenPet: false, ...(d || {}) }, pet: null, days: {} })); els.toast.innerHTML = ''; vm.runInContext("actGuide('Dodano do dnia')", sandbox); return els.toast.innerHTML; };
+  const a = N(), g = T.S().guide.tDay; const b = N({ tDay: dk(0) }), c = N({ tDay: dk(1) }); return a.includes('Dalej:') && g === dk(0) && b === '' && c.includes('Dalej:'); });
+tryc('poprawki: udany zapis chowa stary komunikat o błędzie', () => { const L = els.toast.classList, r = L.remove; let n = 0; L.remove = function (...x) { if (x.includes('show')) n++; return r.apply(this, x); }; try { view('train', BASE({ days: {} })); els.toast.innerHTML = 'Wpisz wynik liczbowo'; n = 0; vm.runInContext("actSave('train',()=>{},()=>true,{})", sandbox); return n > 0; } finally { L.remove = r; } });
+tryc('poprawki: kto wpisał swoje dane, zaczyna od całej Miary i bez oznaczeń NOWE; bez danych zostaje prosty widok', () => {
+  view('intro', BASE({ onb: false, lite: true, wel: null, days: {}, meas: {}, seenNew: {}, updToast: false, touched: { kg: true, cm: true, age: true, goal: true } })); click({ introdone: 'ok' }); const s = T.S(), a = !s.lite && s.updToast === true && s.seenNew.kcal && s.seenNew.mac && s.seenNew.czas && !mainHtml().includes('NOWE</span>');
+  view('intro', BASE({ onb: false, lite: true, wel: null, days: {}, meas: {}, seenNew: {}, updToast: false, touched: {} })); click({ introdone: '1' }); const b = T.S().lite === true;
+  view('intro', BASE({ onb: false, lite: true, wel: null, days: { [dk(1)]: [{ kind: 'm', label: 'x', k: 1 }] }, meas: {}, seenNew: {}, updToast: false, touched: { kg: true, cm: true, age: true, goal: true } })); click({ introdone: 'ok' }); const c = !T.S().seenNew.kcal; Object.assign(T.S(), { lite: false, onb: true, seenNew: {}, updToast: false, touched: {} }); return a && b && c; });
+tryc('poprawki: typowa talia jest ta sama w Moim dniu i w Ustawieniach', () => ['K', 'M'].every((x) => { T.S().sex = x; T.S().meas = {}; const t = vm.runInContext('typWaist()', sandbox), r = vm.runInContext("msRows().find(x=>x.key==='waist').start.v", sandbox); return t === r; }));
+tryc('poprawki: Lista na wizytę nie powtarza tytułu ekranu', () => { const a = view('visit', BASE({ visit: {} })), b = view('visit', BASE({ visit: { who: 'Endokrynolog', date: dk(0) } })); return !a.includes('<h2>Lista na wizytę') && !b.includes('<h2>Lista na wizytę') && b.includes('Endokrynolog'); });
+tryc('poprawki: wybór czasu ma pełne zdanie o minutach', () => czEnd(czas(0).includes('Czas w minutach. Możesz go podzielić na krótsze części.')));
   return czEnd(a.includes('data-trrec="0"') && !b.includes('data-trczas'));
 });
 tryc('Trening A: wiersz planu dnia zapisuje trening z planu (MET × waga × czas), potem ✓ bez przycisku', () => {

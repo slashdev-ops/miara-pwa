@@ -683,7 +683,7 @@ let ACT_AY=null;
 // Krótka wibracja po zapisie, tam gdzie urządzenie ją obsługuje; niezależna od ograniczenia ruchu (to nie ruch na ekranie), wyłączana w Ustawieniach
 function buzz(){if(S.vibr===false)return;try{if(typeof navigator!=='undefined'&&typeof navigator.vibrate==='function')navigator.vibrate(15)}catch(_){}}
 function actSay(key,at){const sr=document.getElementById('sr');if(sr)sr.textContent='';if(ACT_AY&&ACT_AY.key===key&&ACT_AY.sy===at.sy&&at.y!=null)at.y=ACT_AY.y;save();render();actDone(at);if(at.y!=null&&typeof window.scrollY==='number')ACT_AY={key,y:at.y,sy:window.scrollY};const p=sr?String(sr.textContent||''):'',l=AB[key]?actOf(key).label:'';if(sr&&l)sr.textContent=l+(p?'. '+p:'')}
-function actSave(key,undo,live,at){buzz();Object.values(ACTS).forEach(a=>{a.end=true});ACTS[key]={at:Date.now(),end:false,undo,live};clearTimeout(ACT_T);const g=wpGrace();if(isFinite(g))ACT_T=setTimeout(actPaint,g+20);actSay(key,at)}
+function actSave(key,undo,live,at){buzz();toastHide();Object.values(ACTS).forEach(a=>{a.end=true});ACTS[key]={at:Date.now(),end:false,undo,live};clearTimeout(ACT_T);const g=wpGrace();if(isFinite(g))ACT_T=setTimeout(actPaint,g+20);actSay(key,at)}
 function actUndo(key,at){const a=ACTS[key];delete ACTS[key];clearTimeout(ACT_T);if(a&&a.undo)a.undo();actSay(key,at)}
 // Po oknie „Cofnij”: napis zmieniany w miejscu, bez przerysowania; ogłaszany, gdy przycisk ma fokus
 function actPaint(){if(typeof document.querySelectorAll!=='function')return;const sr=document.getElementById('sr');
@@ -693,8 +693,8 @@ function actIdx(arr,e){if(!Array.isArray(arr))return -1;let i=arr.indexOf(e);if(
 function actDrop(arr,e){const i=actIdx(arr,e);if(i>=0)arr.splice(i,1)}
 // Wpisy es dodane do dnia k: cofnięcie usuwa je (more: np. oddanie wpisanej wartości), okno trwa, dopóki choć jeden jest w dniu
 function actDay(key,k,es,at,more){actSave(key,()=>{es.forEach(e=>actDrop(S.days[k],e));if(more)more()},()=>es.some(e=>actIdx(S.days[k],e)>=0),at)}
-// Komunikat tylko z następnym krokiem pierwszych kroków; poza nimi potwierdzeniem jest sam przycisk
-function actGuide(t){const g=guideAct();if(g)toast(guideToast(t),g)}
+// Komunikat tylko z następnym krokiem pierwszych kroków, najwyżej raz dziennie; poza nimi potwierdzeniem jest sam przycisk
+function actGuide(t){const g=guideAct(),k=todayKey();if(!g||S.guide.tDay===k)return;S.guide.tDay=k;save();toast(guideToast(t),g)}
 let ATE_FLASH='';
 const mealEaten=id=>day().some(e=>e.kind==='m'&&e.id===id);
 function eatBtn(id,lab,cls,sub){return actHtml('meal:'+id,`data-addmeal="${esc(id)}"`,ACT_L.meal(lab),mealEaten(id),cls,sub)}
@@ -774,7 +774,7 @@ function renderSos(){
   const st=S.sosStep;
   let h='<p><button class="btn ghost" data-tab="day">Wróć</button></p>';
   if(st==='trig'){
-    h+='<h2>Co się teraz dzieje?</h2><div class="panel">'+TRIG.map(([k,l])=>{const w=SOSW[SOSD[k]];return `<button class="opt" data-trig="${k}"><span>${l}<br><span class="small muted">${w?`${w[0]}, ${w[1]} min`:'zjedz posiłek albo planowaną przekąskę'}</span></span><span class="val" aria-hidden="true">›</span></button>`}).join('')+'</div>'+srcHtml(['walk_o','defu_m','tetris'])+'<p class="small muted">Nazwanie powodu to też zapis. Po kilku tygodniach zobaczysz, kiedy ochota przychodzi najczęściej.</p>';
+    h+='<h2>Co się teraz dzieje?</h2><div class="panel">'+TRIG.map(([k,l])=>{const w=SOSW[SOSD[k]];return `<button class="opt" data-trig="${k}"><span style="flex:1">${l}<br><span class="small muted">${w?`${w[0]}, ${w[1]} min`:'zjedz posiłek albo planowaną przekąskę'}</span></span><span class="val" aria-hidden="true">›</span></button>`}).join('')+'</div>'+srcHtml(['walk_o','defu_m','tetris'])+'<p class="small muted">Nazwanie powodu to też zapis. Po kilku tygodniach zobaczysz, kiedy ochota przychodzi najczęściej.</p>';
   }else{
     if(S.sosTrig==='glod')h+='<div class="note warn">Jeśli od ostatniego posiłku minęło ponad 3-4 godziny, to może być zwykły głód. Wtedy zjedz posiłek albo planowaną przekąskę bez czekania.</div>';
     const w=sosWay(),left=Math.max(0,Math.ceil((sosEnd-Date.now())/1000)),OUT=(c)=>`<button class="opt" data-sosout="minela"><span>Ochota minęła</span></button><button class="opt" data-sosout="plan"><span>Zjem planowaną przekąskę</span></button><button class="opt" data-sosout="inne"><span>${c}</span></button>`;
@@ -973,7 +973,7 @@ const LABS=[
 ];
 const LABN=Object.fromEntries(LABS.map(x=>[x.id,x]));
 function fmtDate(d){return d?d.slice(8,10)+'.'+d.slice(5,7)+'.'+d.slice(0,4):''}
-function labStatus(e){const L=LABN[e.test],T=L&&L.tg;if(!T)return {t:'brak jednego zakresu docelowego; oceniaj trend z lekarzem',w:0};const v=toCanon(T,e),tt=tgTxt(T);if(v==null)return {t:'jednostka nierozpoznana, nie da się porównać z celem ('+tt+')',w:1};const lo=typeof T.lo==='function'?T.lo():T.lo;if(lo!=null&&v<lo)return {t:'poniżej zakresu docelowego: '+tt,w:1};if((T.hi!=null&&v>T.hi)||(T.lt!=null&&v>=T.lt))return {t:'powyżej zakresu docelowego: '+tt,w:1};return {t:'w zakresie docelowym: '+tt,w:0}}
+function labStatus(e){const L=LABN[e.test];let T=L&&L.tg;if(!T)return {t:'brak jednego zakresu docelowego; oceniaj trend z lekarzem',w:0};if(T.nf&&e.fast===false){if(T.nf===true)return {t:'zakres '+tgTxt(T)+' dotyczy wyniku na czczo; ten wynik omów z lekarzem',w:0};T=T.nf}const v=toCanon(T,e),tt=tgTxt(T);if(v==null)return {t:'jednostka nierozpoznana, nie da się porównać z celem ('+tt+')',w:1};const lo=typeof T.lo==='function'?T.lo():T.lo;if((lo!=null&&v<lo)||(T.gt!=null&&v<=T.gt))return {t:'poniżej zakresu docelowego: '+tt,w:1};if((T.hi!=null&&v>T.hi)||(T.lt!=null&&v>=T.lt))return {t:'powyżej zakresu docelowego: '+tt,w:1};return {t:'w zakresie docelowym: '+tt,w:0}}
 // eGFR z kreatyniny (18.11.2026): równanie CKD-EPI 2021 ze strony NIDDK „GFR equations, adults” (SCr w mg/dl, wiek ≥ 18 lat);
 // kategorie z NHS „Kidney disease: diagnosis” (przegląd 22.03.2023). Wiek z profilu, bez wartości startowej.
 function egfrOf(cr,age,fem){const k=fem?0.7:0.9,a=fem?-0.241:-0.302,r=cr/k;return 142*Math.pow(Math.min(r,1),a)*Math.pow(Math.max(r,1),-1.2)*Math.pow(0.9938,age)*(fem?1.012:1)}
@@ -1005,7 +1005,7 @@ function renderLabs(){
   if(S.sex==='K')h+='<div class="field"><label for="l_cyc">Tydzień cyklu lub przerwa w tabletkach</label><input type="text" id="l_cyc" placeholder="np. 2"'+(fb.cyc?` value="${esc(fb.cyc)}"`:'')+'><span class="unit"></span></div>';
   if(sel==='kreat')h+='<div class="field"><label for="l_cr">Przyjmuję kreatynę</label><input type="checkbox" class="switch" id="l_cr"'+(fb.cr?' checked':'')+'></div>';
   h+='</div><p>'+actHtml('lab','data-labsave="1"',ACT_L.lab,false)+'</p>';
-  h+=L.tg?`<p class="small"><b>Zakres docelowy:</b> ${tgTxt(L.tg)}. Źródło: ${L.tg.src}.</p>`:'<p class="small muted">Dla tego badania nie ma jednego zakresu docelowego: wynik zależy od metody laboratorium. Aplikacja pokaże trend, ocenę zostaw lekarzowi.</p>';
+  h+=L.tg?`<p class="small"><b>Zakres docelowy:</b> ${tgTxt(L.tg)}. Skąd: ${L.tg.src}.</p>`+srcHtml(L.tg.s):'<p class="small muted">Dla tego badania nie ma jednego zakresu docelowego: wynik zależy od metody laboratorium. Aplikacja pokaże trend, ocenę zostaw lekarzowi.</p>';
   if(L.note)h+=`<p class="small muted">${L.note}</p>`+srcHtml(L.src);
   const tested=LABS.filter(x=>S.labs.some(e=>e.test===x.id));
   if(tested.length)h+='<h2>Wyniki</h2>'+tested.map(x=>{const es=S.labs.filter(e=>e.test===x.id).sort((a,b)=>b.date.localeCompare(a.date));return `<article class="meal"><div class="mhead"><div class="name">${x.n}</div></div><div class="mdet" style="border-top:0">`+es.map((e,i)=>{const st=labStatus(e),prev=es.at(i+1),d=prev?num(e.val)-num(prev.val):null,norm='',ctx=[e.fast?'na czczo':'',x.thy&&e.bio===false?'biotyna nieodstawiona':'',e.cyc?`tydzień cyklu ${esc(e.cyc)}`:'',e.cr?'przy kreatynie':''].filter(Boolean).join(', ');return `<div class="entry" style="padding:8px 0"><span class="txt">${fmtDate(e.date)}: <b>${esc(e.val)} ${esc(e.unit)}</b>${d!=null?` <span class="small muted">(${d>0?'+':''}${fmt1(d)} od poprzedniego)</span>`:''}<br><span class="small" style="color:${st.w?'var(--clay)':'var(--muted)'}">${st.t}${norm}${ctx?'; '+ctx:''}</span></span><button class="del" data-labdel="${e.id}" aria-label="Usuń wynik">×</button></div>`}).join('')+'</div></article>'}).join('');
@@ -1022,16 +1022,16 @@ function renderLabs(){
 
 // ---------- Zakresy docelowe badań: wytyczne i badania, nie normy laboratoriów ----------
 const TGT={
-  tsh:{cv:[['iu',1]],lo:0.4,hi:4.0,t:'0,4-4,0 mIU/l',src:'typowy zakres dla dorosłych; przy planowaniu ciąży lekarze często celują poniżej 2,5 (wiedza ogólna, niesprawdzone)'},
-  glu:{cv:[['mmol',18],['mg',1]],lo:70,lt:100,t:'70-99 mg/dl',src:'kryteria ADA dla glukozy na czczo (wiedza ogólna, niesprawdzone)'},
-  hba1c:{cv:[['mmol',v=>0.09148*v+2.152],['%',1]],lt:5.7,t:'poniżej 5,7%',src:'kryteria ADA (wiedza ogólna, niesprawdzone)'},
-  vitd:{cv:[['nmol',0.4],['ng',1]],lo:30,hi:50,t:'30-50 ng/ml',src:'polskie wytyczne 2023, stężenie optymalne'},
-  ferr:{cv:[['ng|µg|ug',1]],lo:30,t:'co najmniej 30 ng/ml, przy objawach niedoboru co najmniej 50',src:'wytyczne diagnostyki niedoboru żelaza z 2026 r.'},
-  mg:{cv:[['mmol',1],['mg',0.411]],lo:0.85,hi:0.95,t:'0,85-0,95 mmol/l',src:'propozycja ekspertów MaGNet, Eur J Nutr 2022 (nie standard laboratoriów)'},
-  chol:{cv:[['mmol',38.67],['mg',1]],lt:190,t:'poniżej 190 mg/dl',src:'wytyczne ESC (wiedza ogólna, niesprawdzone)'},
-  ldl:{cv:[['mmol',38.67],['mg',1]],lt:116,t:'poniżej 116 mg/dl przy niskim ryzyku',src:'wytyczne ESC (wiedza ogólna, niesprawdzone)'},
-  hdl:{cv:[['mmol',38.67],['mg',1]],lo:()=>S.sex==='M'?40:50,t:()=>S.sex==='M'?'co najmniej 40 mg/dl':'co najmniej 50 mg/dl',src:'wytyczne ESC (wiedza ogólna, niesprawdzone)'},
-  tg:{cv:[['mmol',88.57],['mg',1]],lt:150,t:'poniżej 150 mg/dl',src:'wytyczne ESC (wiedza ogólna, niesprawdzone)'}
+  tsh:{cv:[['iu',1]],lo:0.4,hi:4.0,t:'0,4-4,0 mIU/l',src:'British Thyroid Foundation, zakres dla dorosłych; przy leczonej niedoczynności i planowaniu ciąży cel bywa niższy, poniżej 2,5, ustala go lekarz',s:['l_btf','l_ata']},
+  glu:{cv:[['mmol',18],['mg',1]],lo:70,lt:100,t:'70-99 mg/dl',nf:true,src:'MedlinePlus, glukoza na czczo',s:['l_glu']},
+  hba1c:{cv:[['mmol',v=>0.09148*v+2.152],['%',1]],lt:5.7,t:'poniżej 5,7%',src:'kryteria ADA',s:['l_ada']},
+  vitd:{cv:[['nmol',0.4],['ng',1]],lo:30,hi:50,t:'30-50 ng/ml',src:'polskie wytyczne 2023, stężenie optymalne',s:['l_vitd']},
+  ferr:{cv:[['ng|µg|ug',1]],gt:30,t:'powyżej 30 ng/ml, przy objawach niedoboru powyżej 50',src:'wytyczne ASH 2026, rozpoznawanie niedoboru żelaza u dorosłych',s:['l_ash']},
+  mg:{cv:[['mmol',1],['mg',0.411]],lo:0.85,hi:0.95,t:'0,85-0,95 mmol/l',src:'propozycja ekspertów MaGNet, Eur J Nutr 2022 (nie standard laboratoriów)',s:['l_mg']},
+  chol:{cv:[['mmol',38.67],['mg',1]],lt:190,t:'poniżej 190 mg/dl',src:'EAS/EFLM 2016',s:['l_eas']},
+  ldl:{cv:[['mmol',38.67],['mg',1]],lt:116,t:'poniżej 116 mg/dl przy niskim ryzyku',src:'wytyczne ESC/EAS 2019',s:['l_ldl']},
+  hdl:{cv:[['mmol',38.67],['mg',1]],lo:()=>S.sex==='M'?40:50,t:()=>S.sex==='M'?'co najmniej 40 mg/dl':'co najmniej 50 mg/dl',src:'MedlinePlus',s:['l_hdl']},
+  tg:{cv:[['mmol',88.57],['mg',1]],lt:150,t:'na czczo poniżej 150 mg/dl, nie na czczo poniżej 175',nf:{cv:[['mmol',88.57],['mg',1]],lt:175,t:'nie na czczo poniżej 175 mg/dl'},src:'EAS/EFLM 2016',s:['l_eas']}
 };
 LABS.forEach(x=>{if(TGT[x.id])x.tg=TGT[x.id]});
 const tgTxt=T=>typeof T.t==='function'?T.t():T.t;
@@ -1158,7 +1158,7 @@ function parseImport(t){const r={date:todayKey(),vals:{},bad:[]};
     const f=IMP_K[k];if(!f||v==='')return;const c=checkNum('meas.d.'+f,v);if(c.err)r.bad.push(`${IMP_N[f]}: ${v}`);else r.vals[f]=c.s});
   return r}
 function impFromHash(h){h=String(h||'');if(!/^#import[?]/.test(h))return false;S.imp=parseImport(h.slice(8));S.tab='import';
-  try{if(typeof history!=='undefined'&&history.replaceState)history.replaceState(null,'',location.pathname+location.search)}catch(e){}return true}
+  try{if(typeof history!=='undefined'&&history.replaceState)history.replaceState(history.state||null,'',location.pathname+location.search)}catch(e){}return true}
 const impShow=(f,v)=>f==='w'?fmt1(num(v))+' kg':f==='steps'?fmt(num(v)):fmtSleep(num(v));
 function renderImport(){const I=S.imp;let h='<h2>Dane ze Skrótu</h2>';
   if(!I){document.getElementById('main').innerHTML=h+'<p>Brak danych do zapisania.</p><p><button class="btn ghost" data-tab="day">Mój dzień</button></p>';return}
@@ -1237,7 +1237,7 @@ function sexHtml(){
   if(si&&S.mode==='redukcja')h+=`<p>Etap 5%: z ${fmt1(si.start)} na ${fmt1(si.goal)} kg, wykonano ${Math.round(si.pct)}%.${si.pct>=100?(S.sex==='M'?' <b>Etap osiągnięty: czas na utrzymanie.</b>':' <b>Etap osiągnięty.</b> Ocena z lekarzem i decyzja: utrzymanie albo kolejny etap.'):''}</p>`;
   return h+'</div>';
 }
-function cycHtml(k){if(S.sex!=='K')return '';const c=(S.meas[k]||{}).cyc||'';return '<p id="cykl" style="margin:10px 4px 4px">Tydzień cyklu dziś</p>'+whyP('cykl')+'<div class="chips">'+[['1','Tydzień 1'],['2','Tydzień 2'],['3','Tydzień 3'],['4','Tydzień 4'],['P','Przerwa w tabletkach']].map(([v,l])=>`<button class="chip ${c===v?'inc':''}" data-cyc="${v}" aria-pressed="${c===v}">${l}</button>`).join('')+'</div>'}
+function cycHtml(k){if(S.sex!=='K')return '';const c=(S.meas[k]||{}).cyc||'';return '<p id="cykl" style="margin:10px 16px 4px">Tydzień cyklu dziś</p>'+whyP('cykl')+'<div class="chips">'+[['1','Tydzień 1'],['2','Tydzień 2'],['3','Tydzień 3'],['4','Tydzień 4'],['P','Przerwa w tabletkach']].map(([v,l])=>`<button class="chip ${c===v?'inc':''}" data-cyc="${v}" aria-pressed="${c===v}">${l}</button>`).join('')+'</div>'}
 // Wiersze z zapisem od razu (wpisy.js, runda 2): kroki w szybkim wpisie i skale 0-10; zapis w dotychczasowym formacie danych
 function qSet(act,v,meta){const k=todayKey();v=Math.round(+v);if(!isFinite(v))return;
   // Kroki: kopia ostatniej wartości (dotknięcie suwaka) ze znacznikiem meas.cp; prawdziwa wartość go zdejmuje
@@ -1258,7 +1258,7 @@ function stepsRowHtml(m,k){const ts=String(m.steps==null?'':m.steps).trim(),l=wp
 // Zapis od razu (save:'immediate') do tej samej ścieżki danych co dawne pole: format stpFmt, wpis przez checkNum i zakresy LIM, reakcje Zdrowia jak po polu.
 // Trening: wiersze to wartości formularza (S.tr), nie pomiary; trening dodaje dopiero przycisk, więc wiersz nie potrzebuje osobnego zatwierdzenia.
 // Start: dzisiejsza (zapisana) wartość, inaczej ostatnia wyszarzona z datą, inaczej typowa wyszarzona; wyszarzona trafia do danych dopiero po zmianie albo potwierdzeniu.
-const RW_DEF={waist:[80,92],hip:[100,100],thigh:[55,55],wrist:[15.5,17.5],ankle:[21,23],fat:[30,20],ffm:[46,62],ecw:[39,39],vo2:[33,40],hrRest:[65,65]};
+const RW_DEF={hip:[100,100],thigh:[55,55],wrist:[15.5,17.5],ankle:[21,23],fat:[30,20],ffm:[46,62],ecw:[39,39],vo2:[33,40],hrRest:[65,65]};
 function rwNum(st){return v=>numStep(v,st,true)}
 function rwSpec(o){const st=o.step,nf=rwNum(st),u=o.unit,raw=stpVal(o.path),stT=nf(st);
   const today=o.today!==undefined?o.today:raw!=null&&String(raw).trim()!==''&&num(raw)>0?num(raw):null,last=o.last||null;
@@ -1290,7 +1290,7 @@ function msRows(){const k=todayKey(),m=(S.meas||{})[k]||{},sx=S.sex==='M'?1:0,F=
   const ms=(key,label,unit,step,o)=>{const l=lastMeasK(key,k),lv=l&&num(l[1])>0?{v:num(l[1]),date:fmtDate(l[0]),y:l[0]===nAgo(1)}:null,path='meas.'+k+'.'+key;
     return rwSpec(Object.assign({key,id:'m_'+key,label,unit,step,path,today:val(m[key]),last:lv,def:(RW_DEF[key]||[])[sx],after:rwHealth(path)},o||{}))};
   const fr=(key,label)=>rwSpec({key,id:'f_frame.'+key,label,unit:'cm',step:.5,path:'frame.'+key,today:val(F[key]),last:null,def:RW_DEF[key][sx],after:rwHealth('frame.'+key)});
-  return [ms('waist','Talia','cm',.5),ms('hip','Biodra','cm',.5),ms('thigh','Udo','cm',.5),fr('wrist','Nadgarstek'),fr('ankle','Kostka'),
+  return [ms('waist','Talia','cm',.5,{def:typWaist()}),ms('hip','Biodra','cm',.5),ms('thigh','Udo','cm',.5),fr('wrist','Nadgarstek'),fr('ankle','Kostka'),
     ms('fat','Tłuszcz (BIA)','%',.1),ms('ffm','FFM (BIA)','kg',.1),ms('ecw','ECW/TBW (BIA)','%',.1),ms('bmr','BMR (BIA, kJ ÷ 4,184)','kcal',10,{def:Math.round(rmr()/10)*10}),
     ms('vo2','VO2max (zegarek)','ml/kg/min',1),ms('hrRest','Tętno spoczynkowe','ud./min',1),ms('hrMax','Tętno maksymalne (jeśli zmierzone)','ud./min',1,{def:isStart('age')?180:Math.round(208-0.7*num(S.age))})]}
 // Profil: ustawienia, nie pomiar dnia. Wartość startowa (isStart) wyszarzona z podpisem „wartość startowa”; zmiana albo wpis bez zmiany ustawia S.touched
@@ -1611,6 +1611,8 @@ function gymKneeDay(){const K=S.knee||{};if(!K.start)return false;const dd=Date.
 function gymClose(min){const r=S.gym.run;if(!r)return 0;const n=Object.values(r.s||{}).reduce((a,x)=>a+x.length,0);if(n){const it=TR_K.sil,k=kcal({met:it.met},min);(S.days[r.d]=S.days[r.d]||[]).push({kind:'t',label:it.l,min,gross:k.gross,net:k.net,gym:1})}return GYM.commit(S.gym)}
 // Sesja z poprzedniego dnia (zamknięta aplikacja): zamknięcie z czasem z planu; sesja trwająca przez północ (start do 4 h temu) zostaje
 const gymUiReset=()=>{GYM_UI.key=null;GYM_UI.w=null;GYM_UI.r=null;GYM_UI.list=false};
+// Sesja z ostatnich 4 h: po otwarciu aplikacji od razu widać bieżącą serię; starsza czeka w Treningu
+const gymLive=()=>!!(S.gym&&S.gym.run&&gymOn()&&Date.now()-S.gym.run.t0<4*36e5);
 function gymStale(){const r=S.gym&&S.gym.run;if(r&&r.d<todayKey()&&Date.now()-r.t0>4*36e5){gymClose(r.min);gymUiReset();save()}}
 function kneeWeek(){const s=S.knee.start;if(!s)return 0;return Math.max(1,Math.min(12,Math.floor((Date.parse(todayKey())-Date.parse(s))/(7*864e5))+1))}
 function kneeBannerHtml(){const K=S.knee;if(!K.start)return '';const dw=new Date().getDay(),t=todayKey(),done=K.sessions.some(x=>x.d===t),last=K.sessions.at(-1),y=keyAgo(1);let h='';if(last&&last.d===y&&!K.morning[t])h+='<div class="note"><b>Kolano rano po wczorajszej sesji:</b><div class="chips" style="margin-top:8px">'+['lepiej','tak samo','gorzej'].map(v=>`<button class="chip" data-kmorn="${v}">${v}</button>`).join('')+'</div></div>';if(K.days.includes(dw)&&!done)h+='<p><button class="btn" data-tab="knee">Dziś sesja programu kolana</button></p>';return h}
@@ -2167,7 +2169,7 @@ const TIPS={day:'Tu widzisz, ile zostało na dziś i co zrobić dalej.',
   set:'Sprawdź swoje dane i naciśnij Zapisz i sprawdź.',
   krok:'Odpowiedz na 5 pytań, a Miara pokaże jeden mały krok.',
   pet:'Zwierzak rośnie z dni z wpisami i nigdy się nie cofa.'};
-function tipHtml(tab){if(DEMO||S.focus||!TIPS[tab]||(S.tips||{})[tab]||(tab==='day'&&guideActive()))return '';return `<div class="tip panel" role="note"><p><b>Pierwszy raz tutaj?</b> ${TIPS[tab]}</p><button class="btn small" data-tipok="${tab}">Rozumiem</button></div>`}
+function tipHtml(tab){if(DEMO||S.focus||!TIPS[tab]||(S.tips||{})[tab]||(tab==='day'&&guideActive())||(tab==='train'&&S.gym.run))return '';return `<div class="tip panel" role="note"><p><b>Pierwszy raz tutaj?</b> ${TIPS[tab]}</p><button class="btn small" data-tipok="${tab}">Rozumiem</button></div>`}
 // Dzień aktywny: 30 pkt albo, w trybie raz dziennie, zapisany wpis dnia (posiłki oraz trening albo kroki)
 function onceDone(k){const e=S.days[k]||[];return e.some(x=>x.kind==='m')&&(e.some(x=>x.kind==='t')||num((S.meas[k]||{}).steps)>0)}
 function dayOk(k){return dayPts(k)>=30||(!!S.once&&onceDone(k))||liteFull(k)}
@@ -2289,6 +2291,8 @@ const GL_C={p:'mB',c:'mW',f:'mT',v:'mBl'},GL_N={p:'białko',c:'węglowodany',f:'
 function glNeed(m){const n=m.n.toLowerCase();return mainIng(m).some(x=>!n.includes(x.s.toLowerCase().slice(0,4)))}
 // nm: widoczna nazwa; składnik już w niej wymieniony nie powtarza się w kolorowych etykietach (czytnik dostaje pełną listę)
 function glHtml(m,nm){const L=mainIng(m),q=(nm||'').toLowerCase();return `<span class="gl" aria-hidden="true">${L.filter(x=>!q||!q.includes(x.s.toLowerCase().slice(0,4))).map(x=>`<span style="--c:var(--${GL_C[x.g]})">${x.s}</span>`).join('')}</span><span class="sr">Główne składniki: ${L.map(x=>`${x.s} (${GL_N[x.g]})`).join(', ')}.</span>`}
+// Klucze oznaczeń NOWE: dla osoby, która dopiero zaczyna, nic nie jest nowością (oznaczane jako poznane na koniec wprowadzenia)
+const NOWE_K=['kcal','mac','dop','plan','eq','quick','var','wg','wyj','sosend','meth','czas'];
 const NOWE_H='<span class="nowe" aria-hidden="true">NOWE</span>';
 function eqHtml(){const no=S.f.noeq||[],hid=eqHidden(),sn=S.seenNew||{};
   return `<h2 class="eqh">Mam tylko${sn.eq?'':NOWE_H}</h2><div class="eqf" role="group" aria-label="Sprzęt, który mam">`+EQF.map(([k,l])=>`<button data-eqf="${k}" aria-pressed="${!no.includes(k)}">${l}</button>`).join('')+`</div><p class="small muted eqn">${hid?`Ukryte: ${hid} (inny sprzęt)`:''}</p>`}
@@ -2465,6 +2469,16 @@ function auraDays(){return Object.entries(S.pain||{}).filter(([k,p])=>p&&p.aura&
 function urges3(){return [0,1,2].reduce((a,i)=>a+((S.urges||{})[nAgo(i)]||[]).length,0)}
 // ---------- Źródła sprawdzone 08.11.2026: link otwarty w sesji, wartość zgodna z cytatem ----------
 const SRC={
+  l_btf:['https://www.btf-thyroid.org/thyroid-function-tests','British Thyroid Foundation: badania tarczycy'],
+  l_ata:['https://www.thyroid.org/patient-thyroid-information/ct-for-patients/may-2017/vol-10-issue-5-p-3-7/','American Thyroid Association: TSH a planowanie ciąży'],
+  l_glu:['https://medlineplus.gov/ency/article/003482.htm','MedlinePlus: glukoza we krwi'],
+  l_ada:['https://diabetes.org/about-diabetes/diagnosis','American Diabetes Association: rozpoznanie cukrzycy'],
+  l_vitd:['https://pmc.ncbi.nlm.nih.gov/articles/PMC9920487/','Wytyczne witaminy D w Polsce, aktualizacja 2023 (PMC9920487)'],
+  l_ash:['https://pmc.ncbi.nlm.nih.gov/articles/PMC13743953/','ASH 2026: rozpoznawanie niedoboru żelaza (PMC13743953)'],
+  l_mg:['https://pmc.ncbi.nlm.nih.gov/articles/PMC9186275/','MaGNet 2022: zakres magnezu w surowicy (PMC9186275)'],
+  l_eas:['https://www.eflm.eu/upload/publications/1036-2.%20Clin%20Chem%202016.pdf','EAS/EFLM 2016: lipidogram (PDF)'],
+  l_ldl:['https://www.aerzteblatt.de/news/esc-eas-leitlinie-empfiehlt-aggressivere-lipidtherapie-ef518718-0e7f-400f-96a8-c51e6dfc8b9a','Deutsches Ärzteblatt o wytycznych ESC/EAS 2019 (po niemiecku)'],
+  l_hdl:['https://medlineplus.gov/hdlthegoodcholesterol.html','MedlinePlus: cholesterol HDL'],
   sau_lee:['https://pmc.ncbi.nlm.nih.gov/articles/PMC9394774/','Lee 2022 (PMC9394774): sauna po treningu, kondycja i ciśnienie, 47 osób'],
   sau_rev:['https://pmc.ncbi.nlm.nih.gov/articles/PMC10989710/','Laukkanen i Kunutsor 2024 (PMC10989710): przegląd, czas i przeciwwskazania'],
   sau_hyp:['https://pmc.ncbi.nlm.nih.gov/articles/PMC11913669/','PMID 40104529 (PMC11913669): sauna po treningu a przyrost mięśni'],
@@ -2851,7 +2865,7 @@ function gutVisitLines(L){const G=S.gut||{},al=Array.from({length:28},(_,i)=>nAg
   all.filter(x=>x.lvl==='wkrotce'||x.lvl==='badanie').forEach(q);(Array.isArray(S.wizList)?S.wizList:[]).forEach(id=>q(all.find(x=>x.id===id)));
   const pr=S.prof||{};if(pr.nlpz)L.push('Biorę regularnie ibuprofen lub aspirynę.');if(pr.rodzRak)L.push('Rak żołądka u rodzica, rodzeństwa lub dziecka.');
   if(all.some(x=>x.id==='zelazo')){const f=(S.labs||[]).filter(x=>x&&x.test==='ferr').sort((a,b)=>String(a.date||'').localeCompare(String(b.date||''))).pop();L.push('Ferrytyna poniżej zakresu z wydruku'+(f&&f.date?' ('+fmtDate(f.date)+')':'')+'.')}}
-function renderVisit(){const v=S.visit||{};document.getElementById('main').innerHTML=`<h2>Lista na wizytę${v.who?': '+esc(v.who):''}${v.date?', '+fmtDate(v.date):''}</h2><div class="panel card">`+visitLines().map(x=>`<p>${esc(x)}</p>`).join('')
+function renderVisit(){const v=S.visit||{};document.getElementById('main').innerHTML=`${v.who||v.date?`<h2>${[v.who?esc(v.who):'',v.date?fmtDate(v.date):''].filter(Boolean).join(', ')}</h2>`:''}<div class="panel card">`+visitLines().map(x=>`<p>${esc(x)}</p>`).join('')
   +'<p class="small muted">Liczby z dziennika bólu, cyklu i pomiarów w tym telefonie. Pokaż je lekarzowi albo skopiuj.</p></div><p class="cardact"><button class="btn" data-visitcopy="1">Kopiuj listę</button><button class="btn ghost" data-tab="health">Wróć do Zdrowia</button>'+(Array.isArray(S.wizList)&&S.wizList.length?'<button class="btn ghost" data-wizclear="1">Wyczyść pytania po wizycie</button>':'')+'</p>'}
 // ---------- Widoki ----------
 const TABS=[
@@ -2938,8 +2952,8 @@ function fshHtml(){const G=fGroups(),k=FSH,n=famPick(filtered()).length;let t,bo
   else{const g=G[k]||G.pora;t=g[0];body=g[1]}
   return `<button class="sheetbg" data-fshclose="1" aria-label="Zamknij" tabindex="-1"></button><div class="sheetbox fshbox" role="dialog" aria-modal="true" aria-labelledby="fsh_t"><div class="fshh"><h2 id="fsh_t">${t}</h2><button class="fshx" data-fshclose="1" aria-label="Zamknij">✕</button></div>${body}`
     +`<div class="fshf">${k==='pora'?'':`<button class="btn ghost" data-fshclr="${k}">Wyczyść</button>`}<button class="btn" data-fshclose="1">Pokaż ${danN(n)}</button></div></div>`}
-function fshOpen(k){FSH=k;FSH_FOC='';sheetPush();render();const b=typeof document!=='undefined'&&document.querySelector&&(document.querySelector('#sheet .fshbox [aria-pressed="true"]')||document.querySelector('#sheet .fshbox button'));if(b&&b.focus)b.focus()}
-function fshClose(){if(!FSH)return;const k=FSH;FSH=null;sheetPop();render();const b=typeof document!=='undefined'&&document.querySelector&&document.querySelector(`#main [data-fsh="${k}"]`);if(b&&b.focus)b.focus({preventScroll:true})}
+function fshOpen(k){FSH=k;FSH_FOC='';render();const b=typeof document!=='undefined'&&document.querySelector&&(document.querySelector('#sheet .fshbox [aria-pressed="true"]')||document.querySelector('#sheet .fshbox button'));if(b&&b.focus)b.focus()}
+function fshClose(){if(!FSH)return;const k=FSH;FSH=null;render();const b=typeof document!=='undefined'&&document.querySelector&&document.querySelector(`#main [data-fsh="${k}"]`);if(b&&b.focus)b.focus({preventScroll:true})}
 function fshClear(k){const f=S.f;if(k==='kat'||k==='all')delete f.kat;if(k==='fo'||k==='all')delete f.fo;if(k==='pace'||k==='all')f.pace='all';if(k==='sort'||k==='all')f.sort='p';
   if(k==='prod'||k==='all'){f.chips={};f.tags=Object.assign({},f.tags,{io:false})}if(k==='all')['minP','maxK','maxC','portion','carb'].forEach(clearF)}
 function mealPick(){const f=S.f,FP=formyPory(f.type);
@@ -3072,7 +3086,7 @@ const trCzOpts=t=>{const L=TR_CZAS[t]||[];return gymKneeHold()?L.filter(o=>o[0]!
 const trSilaD=es=>es.some(e=>isMove(e)&&(e.gym||e.knee||/^Siłownia/.test(e.label||'')));
 const trSila=()=>{const b=Date.parse(mondayOf(new Date())+'T12:00:00');return Array.from({length:7},(_,i)=>S.days[keyOf(new Date(b+i*864e5))]||[]).filter(trSilaD).length};
 function trCzasHtml(){if(selKey()!==todayKey())return '';const t=trCzas();
-  return `<p class="trczl" id="trcz_l">Ile masz dziś czasu?${(S.seenNew||{}).czas?'':' '+NOWE_H}</p><div class="trcz" role="group" aria-labelledby="trcz_l">`+Object.keys(TR_CZAS).map(m=>`<button class="chip${+m===t?' inc':''}" data-trczas="${m}" aria-pressed="${+m===t}" aria-label="${m} minut">${m}</button>`).join('')+'</div><p class="small muted trczp">minut. Możesz podzielić na krótsze części.</p>'}
+  return `<p class="trczl" id="trcz_l">Ile masz dziś czasu?${(S.seenNew||{}).czas?'':' '+NOWE_H}</p><div class="trcz" role="group" aria-labelledby="trcz_l">`+Object.keys(TR_CZAS).map(m=>`<button class="chip${+m===t?' inc':''}" data-trczas="${m}" aria-pressed="${+m===t}" aria-label="${m} minut">${m}</button>`).join('')+'</div><p class="small muted trczp">Czas w minutach. Możesz go podzielić na krótsze części.</p>'}
 function trCzasList(t){const n=trSila(),D=day(),sil=t>=50&&n<2&&gymOn()&&!S.gym.run&&!trSilaD(D)&&!gymKneeDay(),O=trCzOpts(t);
   return (sil?`<div class="trrow trrec trczs"><span class="trrn"><b>Siłownia, 45 min</b> <span class="small muted">W tym tygodniu ${n} z 2</span></span><button class="btn small" data-gymgo="1" data-gymmn="45" aria-label="Zaczynam siłownię, 45 min">Zaczynam</button></div>`:'')
     +O.map(([k,m],i)=>{const x=TR_CK[k],ok=D.some(e=>e.kind==='t'&&e.label===x.l&&num(e.min)===m);
@@ -3429,7 +3443,7 @@ function renderDay(){
   const urH=ur.length?'<h3 class="rh" style="margin:12px 16px 8px">Ochoty</h3><div class="panel">'+ur.map((u,i)=>`<div class="entry"><span class="txt">${esc(urLab(u))}</span><span class="val"></span><button class="del" data-delurge="${i}" aria-label="Usuń ochotę: ${esc(urLab(u))}">×</button></div>`).join('')+'</div>':'';
   h+='<details class="fold" data-fold="zapisane"'+(OPEN_F.has('zapisane')?' open':'')+'><summary>Zapisane dziś: posiłki '+ml.length+', treningi '+tr.length+(ur.length?', ochoty '+ur.length:'')+'</summary>'+(tr.length?'<h3 class="rh" style="margin:4px 16px 8px">Treningi</h3><div class="panel">'+tr.map(e=>`<div class="entry"><span class="txt">${e.label}, ${fmt(e.min)} min</span><span class="val">${fmt(e.gross)} kcal</span><button class="del" data-del="${d.indexOf(e)}" aria-label="Usuń">×</button></div>`).join('')+'</div>':'<p style="margin:4px 16px"><button class="btn ghost small" data-tab="train">Przejdź do Treningu</button></p>');
   h+='<h3 class="rh" style="margin:12px 16px 8px">Posiłki</h3><div class="panel">'+(ml.length?ml.map(e=>mentHtml(e,d.indexOf(e))).join(''):'<div class="empty">Brak posiłków. <button class="btn ghost small" data-tab="meals">Przejdź do Posiłków</button></div>')+'</div>'+urH+'</details>';
-  h+=`<details class="fold" data-fold="szybki"${OPEN_F.has('szybki')?' open':''}><summary>Szybki wpis albo powtórz wczoraj</summary><div class="panel"><div class="field"><label for="q_n">Co</label><input type="text" id="q_n" style="width:170px;text-align:left" placeholder="np. kawa z mlekiem"></div><div class="field"><label for="q_k">Ile</label><input type="text" inputmode="numeric" enterkeyhint="done" id="q_k" placeholder="0"><span class="unit">kcal</span></div>${kcalChips('q_k')}</div><p><button class="btn" data-quick="1">Zapisz</button> <button class="btn ghost" data-repeat="1">Powtórz wczorajsze posiłki</button><button class="btn ghost" data-nav="meals#zamowione#zamowione">Zamówione jedzenie</button></p><p class="small muted">Wpis przybliżony wystarczy. W badaniach z wynikiem redukcji wiązała się częstość zapisywania, nie jego dokładność.</p></details>`;
+  h+=`<details class="fold" data-fold="szybki"${OPEN_F.has('szybki')?' open':''}><summary>Szybki wpis albo powtórz wczoraj</summary><div class="panel"><div class="field"><label for="q_n">Co</label><input type="text" id="q_n" style="width:170px;text-align:left" placeholder="np. kawa z mlekiem"></div><div class="field"><label for="q_k">Ile</label><input type="text" inputmode="numeric" enterkeyhint="done" id="q_k" placeholder="0"><span class="unit">kcal</span></div>${kcalChips('q_k')}</div><p><button class="btn" data-quick="1">Zapisz</button> <button class="btn ghost" data-repeat="1">Powtórz wczorajsze posiłki</button><button class="btn ghost" data-nav="meals#zamowione#zamowione">Zamówione jedzenie</button></p><p class="small muted" style="padding:0 16px">Wpis przybliżony wystarczy. W badaniach z wynikiem redukcji wiązała się częstość zapisywania, nie jego dokładność.</p></details>`;
   more+='<div class="navrow"><button class="btn ghost" data-tab="impact">Mój wpływ</button>'+(CH.state==='on'?'<button class="btn ghost" data-tab="challenge">Wspólne wyzwanie</button>':'')+'<button class="btn ghost" data-tab="review">Przegląd tygodnia</button></div>';
   if(d.length)more+='<p><button class="btn ghost" data-clear="1">Wyczyść dzień</button></p>';
   more+=`<details class="fold" data-fold="cel"${OPEN_F.has('cel')?' open':''}><summary>Jak liczony jest cel</summary><div class="note small" style="margin:0 12px 12px">${S.mode==='masa'?'Przyrost masy: cel to zapotrzebowanie plus ok. 10%, '+(measuredTdee()?'zapotrzebowanie zmierzone z jedzenia i trendu wagi.':'na razie zapotrzebowanie ze wzoru (spoczynkowe zużycie × 1,3 plus treningi netto).'):S.mode==='utrzymanie'?'Tryb utrzymania: cel to zapotrzebowanie bez deficytu, '+(measuredTdee()?'zmierzone z jedzenia i trendu wagi.':'na razie ze wzoru (spoczynkowe zużycie × 1,3 plus treningi netto).'):measuredTdee()?'Jak liczony jest cel: zmierzone zapotrzebowanie (jedzenie i trend wagi) minus 20%.':`Jak liczony jest cel: na start szacunek, czyli spoczynkowe zużycie energii ${fmt(R)} kcal (wzór Mifflina-St Jeora) × 1,3 dla pracy siedzącej, plus treningi netto, minus 20%. Po 2-4 tygodniach ważenia i zapisywania aplikacja przejdzie na zapotrzebowanie zmierzone.`} Nigdy poniżej spoczynkowego zużycia. Białko: 1,4 g na kg wagi docelowej. Mnożnik 1,3 i deficyt 20% to założenia planu, nie pomiar. Zapisuj na bieżąco, najlepiej zaraz po każdym posiłku.</div></details>`;
@@ -3659,7 +3673,7 @@ function tileLabels(root){if(!root||typeof root.querySelectorAll!=='function')re
   const old=b.querySelector(':scope>.lbl');if(old)old.replaceWith(...old.firstElementChild.childNodes);const l=document.createElement('span'),i=document.createElement('span');l.className='lbl';l.dataset.t=b.textContent;i.append(...b.childNodes);l.append(i);b.append(l)}tileFit(root)}
 // Najdłuższe słowo musi zmieścić się w kafelku (przeglądarki nie dzielą polskich wyrazów): wtedy mniej kolumn, słowo nie pęka w środku
 function tileFit(root){if(!root||typeof root.querySelectorAll!=='function'||typeof getComputedStyle!=='function')return;const cv=tileFit.cv||(tileFit.cv=document.createElement('canvas')),cx=cv.getContext&&cv.getContext('2d');if(!cx)return;
-  for(const g of root.querySelectorAll('.chips,.seg')){if(g.closest('.rec'))continue;if(g.dataset.fit){g.style.removeProperty('--cols');delete g.dataset.fit}const kids=[...g.children],w=g.clientWidth;if(!w||!kids.length)continue;
+  for(const g of root.querySelectorAll('.chips,.seg')){if(g.closest('.rec'))continue;if(g.dataset.fit){g.style.removeProperty('--cols');delete g.dataset.fit}const kids=[...g.children],gs=getComputedStyle(g),w=g.clientWidth-(parseFloat(gs.paddingLeft)||0)-(parseFloat(gs.paddingRight)||0);if(!w||!kids.length)continue;
     const t0=Math.round(kids[0].getBoundingClientRect().top),cols=kids.filter(x=>Math.round(x.getBoundingClientRect().top)===t0).length;if(cols<2)continue;
     const cs=getComputedStyle(kids[0]),pad=parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight)+parseFloat(cs.borderLeftWidth)+parseFloat(cs.borderRightWidth),inner=kids[0].getBoundingClientRect().width-pad,gap=parseFloat(getComputedStyle(g).columnGap)||8;
     cx.font='700 '+cs.fontSize+' '+cs.fontFamily;let mw=0;for(const x of kids)for(const word of x.textContent.split(/\s+/))if(word)mw=Math.max(mw,cx.measureText(word).width);
@@ -3667,14 +3681,16 @@ function tileFit(root){if(!root||typeof root.querySelectorAll!=='function'||type
 // Po załadowaniu czcionek szerokość słów jest inna: kolumny kafelków liczone ponownie
 if(typeof document!=='undefined'&&document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>tileFit(document.getElementById('main'))).catch(()=>{});
 if(typeof window!=='undefined'&&window.addEventListener){window.addEventListener('resize',()=>{tileFit(document.getElementById('main'));if(TOUR)tourPlace()});document.addEventListener('toggle',()=>tileFit(document.getElementById('main')),true)}
-function render(){gymStale();if(typeof document!=='undefined'&&document.body&&document.body.classList){/* przerysowanie w trakcie wejścia kończy wejście: nowa treść bez przenikania */if(ENTRY_ON)entryEnd();document.body.classList.toggle('hrestop',(['day','meals','train'].includes(S.tab)&&!S.lite&&S.onb)||S.tab==='intro');}if(S.tab!=='day'){LITE_UI.focus='';LITE_UI.say=''}if(S.tab!=='labs')LAB_KEEP=null;if(S.tab!=='nogi')NOGI_UI='';if(typeof document!=='undefined'&&document.documentElement&&document.documentElement.dataset){document.documentElement.dataset.pm=S.pmLeft?'l':'r';document.documentElement.dataset.tab=S.tab||'';document.documentElement.dataset.still=(S.still||S.focus)?'1':'';document.documentElement.dataset.nowe=S.nowe===false?'0':''}if(S.focus&&typeof PET!=='undefined'&&PET.drop)PET.drop();startSync();renderTabs();{if(S.tab!=='meals')FSH=null;const sh=document.getElementById('sheet');if(sh)sh.innerHTML=SHEET?sheetHtml():DOP?dopHtml():TODAY?todayHtml():FSH?fshHtml():CAL?calHtml():MEDIT?editHtml():'';navH()}({help:renderHelp,meals:renderMeals,train:renderTrain,day:renderDay,set:renderSet,sos:renderSos,health:renderHealth,labs:renderLabs,visit:renderVisit,intro:renderIntro,review:renderReview,krok:renderKrok,import:renderImport,recipe:renderRecipe,knee:renderKnee,mob:renderMob,nogi:renderNogi,impact:renderImpact,challenge:renderChallenge,pet:renderPet}[S.tab]||renderDay)();{const t=tipHtml(S.tab),el=document.getElementById('main');if(t){const H=el.innerHTML,e=H.indexOf('<section class="hres"')===0?H.indexOf('</section>')+10:0;el.innerHTML=H.slice(0,e)+t+H.slice(e)}if(S.tab==='health'||S.tab==='set')el.innerHTML=jaSw()+el.innerHTML;if(pastOn()&&['meals','train'].includes(S.tab)&&!S.lite){const H=el.innerHTML,e=H.indexOf('<section class="hres"')===0?H.indexOf('</section>')+10:0;el.innerHTML=H.slice(0,e)+pastHtml()+H.slice(e)}}if(DEMO)document.getElementById('main').insertAdjacentHTML('afterbegin','<div class="note demo">'+(DEMO_N?`<details class="demochk" data-fold="demochk"${OPEN_F.has('demochk')?' open':''}><summary><b>Scenariusz: ${SCEN[DEMO_N].t}</b></summary><p class="small">Sprawdź: ${SCEN[DEMO_N].chk} Nic się nie zapisuje.</p></details>`:'<span><b>Tryb pokazowy</b>, nic się nie zapisuje</span>')+'<button class="btn ghost small" data-demoexit="1">Wyjdź</button></div>');if(S.focus){const mt=skupMain(S.tab);if(mt)SKUP.fold(document.getElementById('main'),mt,'skupmore-'+S.tab,OPEN_F.has('skupmore-'+S.tab),'Więcej na tym ekranie')}if(typeof WPISY!=='undefined')WPISY.mount(document.getElementById('main'),{done:id=>{save();renderKeep((id&&document.getElementById(id))||document.activeElement);liteAfter()},say:t=>{const sr=document.getElementById('sr');if(sr)sr.textContent=t}});tileLabels(document.getElementById('main'));tileLabels(document.getElementById('sheet'));{const mn=document.getElementById('main');if(mn&&typeof mn.insertAdjacentHTML==='function'){const g=skrotyHtml(mn.textContent);if(g)mn.insertAdjacentHTML('beforeend',g)}}{const tw=document.getElementById('tour');if(tw){tw.innerHTML=TOUR?tourHtml():'';if(tw.classList&&tw.classList.toggle)tw.classList.toggle('on',!!TOUR);if(TOUR)tourPlace()}}if(S.tab==='set')silDraw();if(FSH&&FSH_FOC&&typeof document!=='undefined'&&document.querySelector){const b=document.querySelector('#sheet '+FSH_FOC);FSH_FOC='';if(b&&b.focus)b.focus()}PET.flush()}
+function render(){gymStale();toastPad();if(typeof document!=='undefined'&&document.body&&document.body.classList){/* przerysowanie w trakcie wejścia kończy wejście: nowa treść bez przenikania */if(ENTRY_ON)entryEnd();document.body.classList.toggle('hrestop',(['day','meals','train'].includes(S.tab)&&!S.lite&&S.onb)||S.tab==='intro');}if(S.tab!=='day'){LITE_UI.focus='';LITE_UI.say=''}if(S.tab!=='labs')LAB_KEEP=null;if(S.tab!=='nogi')NOGI_UI='';if(typeof document!=='undefined'&&document.documentElement&&document.documentElement.dataset){document.documentElement.dataset.pm=S.pmLeft?'l':'r';document.documentElement.dataset.tab=S.tab||'';document.documentElement.dataset.still=(S.still||S.focus)?'1':'';document.documentElement.dataset.nowe=S.nowe===false?'0':''}if(S.focus&&typeof PET!=='undefined'&&PET.drop)PET.drop();startSync();renderTabs();{if(S.tab!=='meals')FSH=null;const sh=document.getElementById('sheet');if(sh)sh.innerHTML=SHEET?sheetHtml():DOP?dopHtml():TODAY?todayHtml():FSH?fshHtml():CAL?calHtml():MEDIT?editHtml():'';navH()}({help:renderHelp,meals:renderMeals,train:renderTrain,day:renderDay,set:renderSet,sos:renderSos,health:renderHealth,labs:renderLabs,visit:renderVisit,intro:renderIntro,review:renderReview,krok:renderKrok,import:renderImport,recipe:renderRecipe,knee:renderKnee,mob:renderMob,nogi:renderNogi,impact:renderImpact,challenge:renderChallenge,pet:renderPet}[S.tab]||renderDay)();{const t=tipHtml(S.tab),el=document.getElementById('main');if(t){const H=el.innerHTML,e=H.indexOf('<section class="hres"')===0?H.indexOf('</section>')+10:0;el.innerHTML=H.slice(0,e)+t+H.slice(e)}if(S.tab==='health'||S.tab==='set')el.innerHTML=jaSw()+el.innerHTML;if(pastOn()&&['meals','train'].includes(S.tab)&&!S.lite){const H=el.innerHTML,e=H.indexOf('<section class="hres"')===0?H.indexOf('</section>')+10:0;el.innerHTML=H.slice(0,e)+pastHtml()+H.slice(e)}}if(DEMO)document.getElementById('main').insertAdjacentHTML('afterbegin','<div class="note demo">'+(DEMO_N?`<details class="demochk" data-fold="demochk"${OPEN_F.has('demochk')?' open':''}><summary><b>Scenariusz: ${SCEN[DEMO_N].t}</b></summary><p class="small">Sprawdź: ${SCEN[DEMO_N].chk} Nic się nie zapisuje.</p></details>`:'<span><b>Tryb pokazowy</b>, nic się nie zapisuje</span>')+'<button class="btn ghost small" data-demoexit="1">Wyjdź</button></div>');if(S.focus){const mt=skupMain(S.tab);if(mt)SKUP.fold(document.getElementById('main'),mt,'skupmore-'+S.tab,OPEN_F.has('skupmore-'+S.tab),'Więcej na tym ekranie')}if(typeof WPISY!=='undefined')WPISY.mount(document.getElementById('main'),{done:id=>{save();renderKeep((id&&document.getElementById(id))||document.activeElement);liteAfter()},say:t=>{const sr=document.getElementById('sr');if(sr)sr.textContent=t}});tileLabels(document.getElementById('main'));tileLabels(document.getElementById('sheet'));{const mn=document.getElementById('main');if(mn&&typeof mn.insertAdjacentHTML==='function'){const g=skrotyHtml(mn.textContent);if(g)mn.insertAdjacentHTML('beforeend',g)}}{const tw=document.getElementById('tour');if(tw){tw.innerHTML=TOUR?tourHtml():'';if(tw.classList&&tw.classList.toggle)tw.classList.toggle('on',!!TOUR);if(TOUR)tourPlace()}}if(S.tab==='set')silDraw();if(FSH&&FSH_FOC&&typeof document!=='undefined'&&document.querySelector){const b=document.querySelector('#sheet '+FSH_FOC);FSH_FOC='';if(b&&b.focus)b.focus()}PET.flush();navSync()}
 // Komunikat: czas z długości tekstu, 3-12 s, wydłużany albo wyłączany w Ustawieniach (WCAG 2.2.1); zawsze z zamknięciem.
 // Drugi argument: liczba (najkrótszy czas w ms) albo {act,arg,label} (przycisk przejścia), {focus} (pole do pokazania)
 function toastMs(t){const m={std:1,long:2,stay:0}[S.toastLen];return (m==null?1:m)*Math.min(12000,Math.max(3000,1500+String(t).length*60))}
+// Miejsce pod komunikat znika dopiero przy następnym przerysowaniu, żeby strona nie uciekała spod palca
+function toastPad(){const t=document.getElementById('toast');if(document.body&&document.body.classList&&!(t&&t.classList&&t.classList.contains&&t.classList.contains('show')))document.body.classList.remove('tpad')}
 function toastHide(){const el=document.getElementById('toast');clearTimeout(toast._t);el.classList.remove('show')}
 function toast(t,o){const el=document.getElementById('toast'),a=o&&typeof o==='object'&&o.act?o:null;
   el.innerHTML=`<span class="tmsg">${esc(t)}</span><button class="tclose" data-toastclose="1" aria-label="Zamknij komunikat">×</button>`+(a?`<button class="btn small" data-${a.act}="${esc(a.arg)}">${esc(a.label)}</button>`:'');
-  el.classList.add('show');clearTimeout(toast._t);const ms=toastMs(t);if(ms)toast._t=setTimeout(()=>el.classList.remove('show'),Math.max(ms,typeof o==='number'?o:0,(a&&a.ms)||0));
+  el.classList.add('show');if(document.body&&document.body.classList)document.body.classList.add('tpad');clearTimeout(toast._t);const ms=toastMs(t);if(ms)toast._t=setTimeout(()=>el.classList.remove('show'),Math.max(ms,typeof o==='number'?o:0,(a&&a.ms)||0));
   if(o&&o.focus){const f=document.getElementById(o.focus);if(f&&f.scrollIntoView)f.scrollIntoView({behavior:'smooth',block:'center'});if(f&&f.focus)f.focus({preventScroll:true})}}
 // Cofanie: każde usunięcie danych jednym dotknięciem zapisuje stan sprzed zmiany i pokazuje „Cofnij”
 let UNDO=null;
@@ -3685,11 +3701,27 @@ function setPath(p,v){const a=p.split('.');let o=S;for(let i=0;i<a.length-1;i++)
 // ---------- Szybkie wpisy z każdego ekranu (11.11.2026) ----------
 // A: arkusz „Dodaj wpis” z paska; B: liczba braków z listy Dziś na zakładce; C: powtórz wczoraj; D: skróty ikony (#dodaj-…)
 let SHEET=false,QUICK_PENDING=false,QUICK_ID='';
-// Gesty systemu: gest i przycisk Wstecz systemu zamykają arkusz zamiast opuścić aplikację; wpis w historii istnieje tylko, gdy arkusz jest otwarty
-let SHEET_H=false;
-function sheetPush(){if(SHEET_H||typeof history==='undefined'||!history.pushState)return;try{history.pushState({miaraSheet:1},'');SHEET_H=true}catch(_){}}
-function sheetPop(){if(!SHEET_H)return;SHEET_H=false;try{if(history.state&&history.state.miaraSheet)history.back()}catch(_){}}
-if(typeof window!=='undefined'&&window.addEventListener)window.addEventListener('popstate',()=>{if(!SHEET_H)return;SHEET_H=false;if(SHEET){SHEET=false;render();addFocus()}else if(typeof DOP!=='undefined'&&DOP){const id=DOP.id;DOP=null;render();dopFocus(`[data-dop="${id}"]`)}else if(typeof TODAY!=='undefined'&&TODAY){TODAY=false;render();dopFocus('#main .hres '+TODAY_F)}else if(typeof FSH!=='undefined'&&FSH){const k=FSH;FSH=null;render();dopFocus(`#main [data-fsh="${k}"]`)}});
+// Wstecz telefonu cofa o jeden poziom: arkusz, temat w Nogach, podekran, a z głównej zakładki wychodzi z aplikacji. Historia ma tyle wpisów,
+// ile jest otwartych poziomów (navSync po każdym przerysowaniu); zdjęcie wpisu jest asynchroniczne, więc do jego zakończenia nic nie dokłada.
+const NAV_MAIN=['meals','train','day','health','set'];
+let NAV_FROM='meals',NAV_BUSY=0,NAV_N=0;
+const sheetAny=()=>!!(SHEET||DOP||TODAY||FSH||CAL||MEDIT);
+const navWant=()=>(S.onb&&!NAV_MAIN.includes(S.tab)?(S.tab==='nogi'&&NOGI_UI?2:1):0)+(sheetAny()?1:0);
+const navAt=()=>(history.state&&history.state.miaraNav)||0;
+function navSync(){if(typeof history==='undefined'||!history.pushState)return;if(NAV_MAIN.includes(S.tab))NAV_FROM=S.tab;
+  if(NAV_BUSY&&Date.now()-NAV_BUSY<1500)return;NAV_BUSY=0;
+  try{const w=navWant(),sh=sheetAny()?1:0;let a=navAt();while(a<w){a++;history.pushState({miaraNav:a,miaraSheet:a===w?sh:0},'')}
+    if(a>w){NAV_BUSY=Date.now();if(a-w===1)history.back();else history.go(w-a);if(navAt()===w)NAV_BUSY=0}
+    else if(w&&history.state.miaraSheet!==sh&&history.replaceState)history.replaceState({miaraNav:w,miaraSheet:sh},'');NAV_N=navAt()}catch(_){NAV_BUSY=0}}
+// Skrót z ikony (#dodaj-…) dokłada własny wpis bez oznaczenia: dostaje kolejny poziom, żeby navSync zdjął wszystkie naraz
+function navHash(){if(!history.state&&NAV_N&&/^#(dodaj|import)/.test(location.hash)){NAV_N++;history.replaceState({miaraNav:NAV_N,miaraSheet:0},'');return true}return false}
+function navUp(){if(SHEET){SHEET=false;render();addFocus()}else if(DOP)dopClose();else if(TODAY)todayClose();else if(FSH)fshClose();else if(CAL)calClose();else if(MEDIT)medClose();
+  else if(S.tab==='nogi'&&NOGI_UI){NOGI_UI='';render();window.scrollTo(0,0);dopFocus('#nogi_h')}
+  else{if(S.tab==='sos'){sosEnd=0;clearInterval(sosT)}if(S.tab==='intro')S.wel=null;S.tab=S.tab==='recipe'?(S.recipeBack||'meals'):NAV_FROM;save();window.scrollTo(0,0);render();focusEl(document.querySelector('header h1'))}}
+if(typeof window!=='undefined'&&window.addEventListener)window.addEventListener('popstate',()=>{if(navHash())return;NAV_N=navAt();if(NAV_BUSY){NAV_BUSY=0;navSync();return}for(let i=0;i<4&&navAt()<navWant();i++)navUp();navSync()});
+// Pozycję strony ustawia aplikacja: bez tego przeglądarka po zamknięciu arkusza przywraca starą i kasuje przewinięcie do pola.
+// Po przeładowaniu w podekranie aplikacja startuje od głównej zakładki, a navSync cofa historię o tyle poziomów, ile było otwartych.
+if(typeof history!=='undefined'&&history.replaceState){try{history.scrollRestoration='manual'}catch(_){}}
 function dayLeft(){if(S.lite)return liteFull(todayKey())||painAt(todayKey())?0:1;if(S.once||painAt(todayKey()))return 0;const k=todayKey(),m=(S.meas||{})[k]||{},d=day();
   return [num(m.w)>0,d.filter(e=>e.kind==='m').length>=3,d.some(e=>e.kind==='t')||num(m.steps)>0].filter(x=>!x).length}
 function yMeals(){return ((S.days||{})[prevKey(selKey())]||[]).filter(e=>e.kind==='m')}
@@ -3734,13 +3766,13 @@ function dopRefresh(){if(!DOP||typeof document.getElementById!=='function')retur
 // Zmiana w arkuszu: w przeglądarce tylko odświeżenie (stabilny układ), w atrapie testów pełne rysowanie
 function dopUpd(){if(typeof document!=='undefined'&&typeof document.getElementById==='function'&&document.getElementById('dop_sum')&&document.getElementById('dop_sum').innerHTML!==undefined&&typeof document.querySelectorAll==='function'&&document.querySelectorAll('#sheet [data-doptile]').length)dopRefresh();else render()}
 function dopFromTiles(){const c=dopCtx();let a=null;if(DOP.t.p)a=dopShift(c.m,a,'p',10,c.cm,c.por)||a;if(DOP.t.c)a=dopShift(c.m,a,'c',-15,c.cm,c.por)||a;if(DOP.t.l)a=dopLighter(c.m,a,c.cm,c.por);return a}
-function dopOpen(id){S.seenNew=Object.assign({},S.seenNew,{dop:true});save();DOP={id,a:dopOf(id)?Object.assign({},dopOf(id)):null,keep:false,t:{}};sheetPush();render();dopFocus('#dop_t')}
+function dopOpen(id){S.seenNew=Object.assign({},S.seenNew,{dop:true});save();DOP={id,a:dopOf(id)?Object.assign({},dopOf(id)):null,keep:false,t:{}};render();dopFocus('#dop_t')}
 function dopFocus(sel){if(typeof document.querySelector!=='function')return;const e=document.querySelector(sel);if(e&&e.focus)e.focus({preventScroll:true})}
-function dopClose(){if(!DOP)return;const id=DOP.id;DOP=null;sheetPop();render();dopFocus(`[data-dop="${id}"]`)}
+function dopClose(){if(!DOP)return;const id=DOP.id;DOP=null;render();dopFocus(`[data-dop="${id}"]`)}
 function dopSave(){const id=DOP.id,a=DOP.a&&Object.keys(DOP.a).some(k=>Math.abs(DOP.a[k]-1)>1e-9)?DOP.a:null,k=todayKey();
   if(DOP.keep){S.ver=S.ver||{};if(a)S.ver[id]=a;else delete S.ver[id];if(S.adj&&S.adj[k])delete S.adj[k][id]}
   else{S.adj=S.adj||{};S.adj[k]=S.adj[k]||{};if(a)S.adj[k][id]=a;else delete S.adj[k][id]}
-  save();DOP=null;sheetPop();render();dopFocus(`[data-dop="${id}"]`)}
+  save();DOP=null;render();dopFocus(`[data-dop="${id}"]`)}
 // Suwaki: krok zależny od prędkości jak w Dziś (WPISY.snapBySpeed); prędkość z czasu zdarzeń input w oknie 150 ms
 let DOP_IN=[];
 if(typeof document!=='undefined'&&document.addEventListener)document.addEventListener('input',e=>{const t=e.target;if(!DOP||!t||!t.dataset||!t.dataset.dopsl)return;
@@ -3796,7 +3828,7 @@ function calHtml(){const t=todayKey(),k=selKey(),lim=keyAgo(DSEL_MAX),ks=weekKey
   let mon=['pn','wt','śr','cz','pt','so','nd'].map(x=>`<span aria-hidden="true">${x}</span>`).join('')+'<span></span>'.repeat(off);
   for(let i=1;i<=n;i++){const x=keyOf(new Date(y,mo,i,12));mon+=db(x,`${i}${sr(x)}<span class="dot${has(x)?'':' no'}" aria-hidden="true"></span>`)}
   return `<button class="sheetbg" data-calclose="1" aria-label="Zamknij" tabindex="-1"></button><div class="sheetbox calbox" role="dialog" aria-modal="true" aria-labelledby="cal_t"><div class="dophd"><h2 id="cal_t" tabindex="-1">Wybierz dzień</h2><button class="btn ghost dopx" data-calclose="1" aria-label="Zamknij">×</button></div>${wk}<h3 class="rh calmh">${MON_N[mo]} ${y}</h3><div class="mon">${mon}</div></div>`}
-function calClose(){if(!CAL)return;CAL=null;sheetPop();render();dopFocus('#main .hdzb')}
+function calClose(){if(!CAL)return;CAL=null;render();dopFocus('#main .hdzb')}
 // Arkusz wpisu: porcja 50-200% co 25% (kalorie i białko na żywo), „Zapisz” i „Usuń” z „Cofnij” (krótkie etykiety, etykiety w jednej linii)
 function medRes(e,f){return `<b>${fmt(Math.round(e.k*f))} kcal</b>, białko ${fmt(Math.round(e.p*f))} g`}
 function editHtml(){const e=day()[MEDIT.i];if(!e||e.kind!=='m'){MEDIT=null;return ''}const f=MEDIT.por/100;
@@ -3804,7 +3836,7 @@ function editHtml(){const e=day()[MEDIT.i];if(!e||e.kind!=='m'){MEDIT=null;retur
     +`<p class="small meddt">${pastOn()?esc(dLong(selKey())):'Dziś'}</p><div class="medpor"><label for="med_sl">Porcja</label><b id="med_v">${MEDIT.por}%</b></div>`
     +`<input class="medrng" id="med_sl" type="range" min="50" max="200" step="25" value="${MEDIT.por}" data-medsl="1" aria-valuetext="${MEDIT.por} procent porcji"><div class="medticks" aria-hidden="true"><span>50%</span><span>100%</span><span>150%</span><span>200%</span></div>`
     +`<p class="medres" id="med_r">${medRes(e,f)}</p><div class="medrow"><button class="btn" data-medsave="1">Zapisz</button><button class="btn ghost" data-meddel="1">Usuń</button></div></div>`}
-function medClose(f){if(!MEDIT)return;const i=MEDIT.i;MEDIT=null;sheetPop();render();dopFocus(f||`#main [data-medit="${i}"]`)}
+function medClose(f){if(!MEDIT)return;const i=MEDIT.i;MEDIT=null;render();dopFocus(f||`#main [data-medit="${i}"]`)}
 if(typeof document!=='undefined'&&document.addEventListener)document.addEventListener('input',e=>{const t=e.target;if(!MEDIT||!t||!t.dataset||!t.dataset.medsl)return;MEDIT.por=+t.value;const x=day()[MEDIT.i];if(!x)return;
   t.setAttribute('aria-valuetext',MEDIT.por+' procent porcji');const v=document.getElementById('med_v'),r=document.getElementById('med_r');if(v)v.textContent=MEDIT.por+'%';if(r)r.innerHTML=medRes(x,MEDIT.por/100)});
 // Pasek nad menu przeniesiony do wyniku H; funkcja zostaje dla render() i ekranu startowego, który bez paska wybiera powitanie
@@ -3817,7 +3849,7 @@ function todayHtml(){const G=dayGoals(),E=dayEat(),g=G.k,plus=G.plus,row=(a,b,s)
 function navH(){if(typeof document==='undefined'||!document.documentElement||!document.documentElement.style)return;const n=document.getElementById('tabs');if(n&&n.offsetHeight)document.documentElement.style.setProperty('--navh',n.offsetHeight+'px')}
 if(typeof window!=='undefined'&&window.addEventListener)window.addEventListener('resize',navH);
 let TODAY_F='.hinfo';
-function todayClose(){if(!TODAY)return;TODAY=false;sheetPop();render();dopFocus('#main .hres '+TODAY_F)}
+function todayClose(){if(!TODAY)return;TODAY=false;render();dopFocus('#main .hres '+TODAY_F)}
 function sheetFocus(){if(!SHEET||typeof document.querySelector!=='function')return;const f=document.querySelector('#sheet .sheetbox button');if(f&&f.focus)f.focus()}
 function addFocus(){if(typeof document.querySelector!=='function')return;const a=document.querySelector('nav.tabs [data-addsheet]');if(a&&a.focus)a.focus()}
 // Prosty widok: pola, których tam nie ma, nie wyglądają na zepsute; komunikat prowadzi do całej Miary
@@ -3825,11 +3857,11 @@ function liteMiss(id){if(!S.lite)return false;const u=S.unlock||[];return (id===
 function liteMissToast(){toast('To pole jest w całej Miarze',{act:'litefull',arg:'1',label:'Pokaż całą Miarę'})}
 const QUICK={'#dodaj-waga':['day','m_w'],'#dodaj-posilek':['meals','plan'],'#dodaj-trening':['train','']};
 function quickFromHash(h){const q=QUICK[String(h||'')];if(!q)return false;S.tab=q[0];QUICK_ID=q[1];SHEET=false;if(q[0]==='day'&&liteMiss(q[1])){QUICK_ID='';liteMissToast()}
-  try{if(typeof history!=='undefined'&&history.replaceState)history.replaceState(null,'',location.pathname+location.search)}catch(_){}return true}
+  try{if(typeof history!=='undefined'&&history.replaceState)history.replaceState(history.state||null,'',location.pathname+location.search)}catch(_){}return true}
 function quickFocus(){if(typeof document.querySelector!=='function')return;window.scrollTo(0,0);const el=QUICK_ID&&document.getElementById(QUICK_ID);
   // Pole wagi u osoby wracającej bywa w zwiniętych „Pomiarach dnia”: skrót otwiera sekcje nad nim (jak data-goto)
   if(el){SKUP.reveal(el);if(el.scrollIntoView)el.scrollIntoView({block:'center'});focusEl(el)}else focusEl(document.querySelector('header h1'))}
-document.addEventListener('keydown',e=>{if(TOUR&&e.key==='Escape'){tourEnd();return}if(DOP&&e.key==='Escape'){dopClose();return}if(TODAY&&e.key==='Escape'){todayClose();return}if(FSH&&e.key==='Escape'){fshClose();return}if(CAL&&e.key==='Escape'){calClose();return}if(MEDIT&&e.key==='Escape'){medClose();return}if(!SHEET&&!FSH&&!CAL&&!MEDIT)return;if(e.key==='Escape'){SHEET=false;sheetPop();render();addFocus();return}
+document.addEventListener('keydown',e=>{if(TOUR&&e.key==='Escape'){tourEnd();return}if(DOP&&e.key==='Escape'){dopClose();return}if(TODAY&&e.key==='Escape'){todayClose();return}if(FSH&&e.key==='Escape'){fshClose();return}if(CAL&&e.key==='Escape'){calClose();return}if(MEDIT&&e.key==='Escape'){medClose();return}if(!SHEET&&!FSH&&!CAL&&!MEDIT)return;if(e.key==='Escape'){SHEET=false;render();addFocus();return}
   if(e.key==='Tab'){const bs=[...document.querySelectorAll('#sheet .sheetbox button:not([disabled]),#sheet .sheetbox input')];if(!bs.length)return;const i=bs.indexOf(document.activeElement);
     if(e.shiftKey&&i<=0){e.preventDefault();bs[bs.length-1].focus()}else if(!e.shiftKey&&i===bs.length-1){e.preventDefault();bs[0].focus()}}});
 // Po akcji (przegląd ekranów 11.11.2026, WCAG 2.4.3): przed przerysowaniem zapamiętaj przycisk, jego miejsce na ekranie
@@ -3838,21 +3870,23 @@ document.addEventListener('keydown',e=>{if(TOUR&&e.key==='Escape'){tourEnd();ret
 function btnSel(b){const a=[...(b.attributes||[])].filter(x=>/^data-/.test(x.name)).map(x=>`[${x.name}="${String(x.value).replace(/["\\]/g,'\\$&')}"]`).join('');return a?'button'+a:null}
 function headOf(el){const m=document.getElementById('main');if(!m||!m.querySelectorAll||!el.compareDocumentPosition)return '';let t='';
   for(const h of m.querySelectorAll('h2,h3'))if(h.compareDocumentPosition(el)&4)t=h.textContent;return t}
-function actAt(b){return {tab:S.tab,sel:btnSel(b),y:b.getBoundingClientRect?b.getBoundingClientRect().top:null,sy:window.scrollY,sh:document.documentElement?document.documentElement.scrollHeight:0,head:headOf(b),fold:(()=>{const d=b.closest&&b.closest('details[data-fold]');return d&&d.dataset?d.dataset.fold:''})(),own:!!(b.dataset.goto||b.dataset.nav)}}
+// Dolny odstęp strony: komunikat (tpad) dokłada go na chwilę, więc nie liczy się do długości treści
+function mainPad(){const m=document.querySelector&&document.querySelector('main');return m&&typeof getComputedStyle==='function'?parseFloat(getComputedStyle(m).paddingBottom)||0:0}
+function actAt(b){return {tab:S.tab,pad:mainPad(),sel:btnSel(b),y:b.getBoundingClientRect?b.getBoundingClientRect().top:null,sy:window.scrollY,sh:document.documentElement?document.documentElement.scrollHeight:0,head:headOf(b),fold:(()=>{const d=b.closest&&b.closest('details[data-fold]');return d&&d.dataset?d.dataset.fold:''})(),own:!!(b.dataset.goto||b.dataset.nav)}}
 function focusEl(el){if(!el||!el.focus)return;if(!/^(BUTTON|INPUT|SELECT|TEXTAREA|A|SUMMARY)$/.test(el.tagName))el.setAttribute('tabindex','-1');el.focus({preventScroll:true})}
 function actDone(at){if(!document.querySelector)return;
   if(S.tab!==at.tab){window.scrollTo(0,0);focusEl(document.querySelector('header h1'));return}
   if(at.rev&&typeof SYG!=='undefined'){const x=SYG.visible(S,todayKey())[0],l=x&&x.lvl==='112'&&document.querySelector('#main a[href="tel:112"]'),al=l&&l.closest('.petsay.syg,.note.warn');if(al&&al.scrollIntoView){al.scrollIntoView({block:'center',behavior:'auto'});focusEl(l);return}}
   // Usunięty wiersz (przycisk zniknął): przeglądarka (zakotwiczenie przewinięcia) potrafi przewinąć dalej, niż skróciła się strona,
   // np. przy pasku nad menu na niskim ekranie; przewinięcie zmienia się najwyżej o skrócenie strony (27.11.2026)
-  const de0=document.documentElement,gone=at.sel&&!document.querySelector(at.sel),cut=de0&&at.sh?at.sh-de0.scrollHeight:0;{
+  const de0=document.documentElement,gone=at.sel&&!document.querySelector(at.sel),cut=de0&&at.sh?(at.sh-at.pad)-(de0.scrollHeight-mainPad()):0;{
     const fix=()=>{if(at.sy-window.scrollY>cut+1)window.scrollTo(0,Math.max(0,at.sy-cut))};
     // zakotwiczenie działa przy następnej klatce, więc sprawdzenie teraz i w dwóch kolejnych klatkach
     if(gone&&cut>0){fix();if(typeof requestAnimationFrame==='function')requestAnimationFrame(()=>{fix();requestAnimationFrame(fix)})}}
   // Strona krótsza po usunięciu wiersza przy końcu: przeglądarka sama cofa przewinięcie do nowego końca. To nie jest przewinięcie przez akcję, fokus wraca (23.11.2026).
   const de=document.documentElement,clamp=de&&window.scrollY<at.sy&&Math.abs(window.scrollY-(de.scrollHeight-window.innerHeight))<=1;
-  // Przesunięcie w górę najwyżej o skrócenie strony po usuniętym wierszu to zakotwiczenie przewinięcia (WebKit), nie przewinięcie przez akcję: fokus wraca (29.11.2026)
-  const anch=gone&&cut>0&&window.scrollY<at.sy&&at.sy-window.scrollY<=cut+1;
+  // Przesunięcie (w górę albo w dół) najwyżej o skrócenie treści po usuniętym wierszu to zakotwiczenie przewinięcia (WebKit), nie przewinięcie przez akcję: fokus wraca (29.11.2026)
+  const anch=gone&&cut>0&&Math.abs(at.sy-window.scrollY)<=cut+1;
   if(at.own||(window.scrollY!==at.sy&&!clamp&&!anch))return;
   const b=at.sel&&document.querySelector(at.sel);
   // Przewinięcie o pełne piksele (połowa zawsze od zera), drugi przebieg poprawia resztę, gdy przeglądarka przewinęła inaczej (WebKit)
@@ -3864,7 +3898,7 @@ function actDone(at){if(!document.querySelector)return;
   if(h){if(h.scrollIntoView){const r=h.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)h.scrollIntoView({block:'start'})}focusEl(h)}}
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const d=b.dataset;const at=actAt(b);if(d.guta&&['krew','wymkrew','bol'].includes(d.guta)&&!(((S.gut||{})[todayKey()]||{}).a||[]).includes(d.guta))at.rev=1;
-  if(d.addsheet){SHEET=true;sheetPush();render();sheetFocus();return}
+  if(d.addsheet){SHEET=true;render();sheetFocus();return}
   if(d.fsh){fshOpen(d.fsh);return}
   if(d.fshclose){fshClose();return}
   if(d.fshclr){fshClear(d.fshclr);save();render();const b=document.querySelector&&document.querySelector('#sheet .fshbox [aria-pressed="true"]');if(b&&b.focus)b.focus();return}
@@ -3874,20 +3908,20 @@ document.addEventListener('click',e=>{
   if(d.k2){BAR_K2=!BAR_K2;S.seenNew=Object.assign({},S.seenNew,{kcal:true});save();render();dopFocus('#main .hres [data-k2]');return}
   if(d.petpat){PET.react('pat');PET.flush();/* z nagłówka prosto do ekranu zwierzaka */if(S.pet)toast(PET.nameOf(S.pet)+' się cieszy.',{act:'tab',arg:'pet',label:'Zobacz ›',ms:5000});return}
   if(d.trinfo){OPEN_F.add('trinfo');render();const q=document.querySelector('#main [data-fold="trinfo"] summary');if(q){if(q.scrollIntoView)q.scrollIntoView({block:'center'});q.focus()}return}
-  if(d.today&&!TODAY){TODAY_F=b.classList&&b.classList.contains('hkc')?'.hkc':b.classList&&b.classList.contains('hmac')?'.hmac':'.hinfo';S.seenNew=Object.assign({},S.seenNew,{mac:true});save();TODAY=true;sheetPush();render();dopFocus('#td_t');return}
+  if(d.today&&!TODAY){TODAY_F=b.classList&&b.classList.contains('hkc')?'.hkc':b.classList&&b.classList.contains('hmac')?'.hmac':'.hinfo';S.seenNew=Object.assign({},S.seenNew,{mac:true});save();TODAY=true;render();dopFocus('#td_t');return}
   if(TODAY&&d.todayclose){todayClose();return}
-  if(d.cal&&!CAL){CAL={mk:mondayOf(kDate(selKey()))};sheetPush();render();dopFocus('#cal_t');return}
+  if(d.cal&&!CAL){CAL={mk:mondayOf(kDate(selKey()))};render();dopFocus('#cal_t');return}
   if(CAL&&d.calclose){calClose();return}
   if(CAL&&d.calwk){const b=Date.parse(CAL.mk+'T12:00:00')+(+d.calwk)*7*864e5,mk=keyOf(new Date(b)),ks=weekKeys(mk);if(ks[6]<keyAgo(DSEL_MAX)||ks[0]>todayKey())return;CAL.mk=mk;render();const fb=typeof document.querySelector==='function'&&document.querySelector(`#sheet [data-calwk="${d.calwk}"]`);if(fb&&!fb.disabled&&fb.focus)fb.focus();else dopFocus('#cal_t');return}
-  if(d.dsel){const t=todayKey();DSEL=d.dsel>=t||d.dsel<keyAgo(DSEL_MAX)?null:d.dsel;MEDIT=null;if(CAL){CAL=null;sheetPop()}window.scrollTo(0,0);render();dopFocus('#main .hdzb');return}
-  if(d.medit!=null&&!MEDIT){const e=day()[+d.medit];if(!e||e.kind!=='m')return;MEDIT={i:+d.medit,por:100};sheetPush();render();dopFocus('#med_t');return}
+  if(d.dsel){const t=todayKey();DSEL=d.dsel>=t||d.dsel<keyAgo(DSEL_MAX)?null:d.dsel;MEDIT=null;CAL=null;window.scrollTo(0,0);render();dopFocus('#main .hdzb');return}
+  if(d.medit!=null&&!MEDIT){const e=day()[+d.medit];if(!e||e.kind!=='m')return;MEDIT={i:+d.medit,por:100};render();dopFocus('#med_t');return}
   if(MEDIT&&d.medclose){medClose();return}
   if(MEDIT&&d.medsave){const e=day()[MEDIT.i],f=MEDIT.por/100;if(e&&f!==1){undoable(`Zmieniono porcję: ${e.label}, ${MEDIT.por}%`);e.k=Math.round(e.k*f);['p','f','c','fib'].forEach(x=>{if(typeof e[x]==='number')e[x]=Math.round(e[x]*f*10)/10})}save();medClose();return}
   if(MEDIT&&d.meddel){const a=day(),e=a[MEDIT.i];if(e){undoable('Usunięto wpis: '+e.label);a.splice(MEDIT.i,1)}save();medClose('#main .hdzb');return}
   if(DOP){if(d.dopclose){dopClose();return}if(d.dopsave){dopSave();return}if(d.dopkeep){DOP.keep=!DOP.keep;dopUpd();return}
     if(d.dopreset){DOP.a=null;DOP.t={};dopUpd();return}
     if(d.doptile){DOP.t[d.doptile]=!DOP.t[d.doptile];DOP.a=dopFromTiles();dopUpd();return}}
-  if(SHEET){SHEET=false;sheetPop();if(d.sheetclose){render();addFocus();return}}
+  if(SHEET){SHEET=false;if(d.sheetclose){render();addFocus();return}}
   if(d.toastclose){toastHide();return}
   if(d.odswiez){if(typeof location!=='undefined'&&location.reload)location.reload();return}
   if(d.undo){if(UNDO){const tab=S.tab;S=JSON.parse(UNDO);S.tab=tab;UNDO=null;save();render();toast('Przywrócono')}else toastHide();return}
@@ -3895,12 +3929,12 @@ document.addEventListener('click',e=>{
   if(d.ab&&AB[d.ab]){const r=actOf(d.ab);if(r.tap==='skip')return;if(r.tap==='undo'){actUndo(d.ab,at);return}}
   if(d.preset||d.datasave)S.touched={kg:true,cm:true,age:true,goal:true};
   if(b.parentNode&&b.parentNode.id==='toast')toastHide();
-  if(d.nav||d.sygsrc){const [tab,id,fd]=(d.nav||'health#syg_'+d.sygsrc).split('#');if(tab==='day'&&liteMiss(id)){S.tab='day';SHEET=false;render();liteMissToast();return}S.tab=tab;if(fd)fd.split(',').forEach(x=>{if(x.slice(0,4)==='fui:'){FSH='all';sheetPush()}else OPEN_F.add(x)});save();render();const el=id&&document.getElementById(id);
+  if(d.nav||d.sygsrc){const [tab,id,fd]=(d.nav||'health#syg_'+d.sygsrc).split('#');if(tab==='day'&&liteMiss(id)){S.tab='day';SHEET=false;render();liteMissToast();return}S.tab=tab;if(fd)fd.split(',').forEach(x=>{if(x.slice(0,4)==='fui:')FSH='all';else OPEN_F.add(x)});save();render();const el=id&&document.getElementById(id);
     if(el){SKUP.reveal(el);if(el.scrollIntoView)el.scrollIntoView({behavior:'smooth',block:'center'});focusEl(el);if(el.classList){el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),2400)}}else window.scrollTo(0,0);return}
   if(d.cook){const m=MEALS.find(x=>x.id===d.cook),k=todayKey(),base=planFor(new Date().getDay()),i=m?base.findIndex(id=>MEALS.find(x=>x.id===id).t===m.t):-1;if(i<0)return;
     S.swaps=S.swaps||{};S.swaps[k]=S.swaps[k]||{};if(base[i]===m.id)delete S.swaps[k][i];else S.swaps[k][i]=m.id;save();render();
-    toast(`${SLOT_T[m.t]} na dziś: ${m.n}. Wieczorem „Według planu” zapisze to danie.`,{act:'tab',arg:'meals',label:'Plan dnia'});return}
-  if(d.tab){if(TODAY){TODAY=false;sheetPop()}if(S.tab==='train'&&d.tab!=='train')S.seenNew=Object.assign({},S.seenNew,{meth:true});S.tab=d.tab;if(d.tab==='sos'){S.sosStep='trig';sosEnd=0;clearInterval(sosT)}window.scrollTo(0,0)}
+    toast(`${SLOT_T[m.t]} na dziś: ${m.n}. Wieczorem „Według planu” zapisze to danie.`,{act:'tab',arg:'meals',label:'Plan dnia'});dopFocus(`#main [data-addmeal="${d.cook}"]`);return}
+  if(d.tab){if(TODAY)TODAY=false;if(S.tab==='train'&&d.tab!=='train')S.seenNew=Object.assign({},S.seenNew,{meth:true});S.tab=d.tab;if(d.tab==='sos'){S.sosStep='trig';sosEnd=0;clearInterval(sosT)}window.scrollTo(0,0)}
   else if(d.trig){S.sosTrig=d.trig;S.sosStep='plan';sosEnd=0;clearInterval(sosT);const w=sosWay();if(w)sosStart(w[1])}
   else if(d.sosstart)sosStart(10);
   else if(d.sosout){const out=d.sosout;S.seenNew=Object.assign({},S.seenNew,{sosend:true});if(out==='inne'){S.sosStep='inne'}else{logUrge(out);PET.react('urge');if(out==='plan'){const pid=PLAN[new Date().getDay()][3],m=MEALS.find(x=>x.id===pid),x=macros(m,1,1);day().push({kind:'m',id:pid,label:m.n,k:x.k,p:x.p,f:x.f,c:x.c,...FIBE(x)})}S.tab='day';sosEnd=0;clearInterval(sosT);toast(out==='minela'?'Zapisano: ochota minęła':'Zapisano przekąskę')}}
@@ -3962,7 +3996,7 @@ document.addEventListener('click',e=>{
   else if(d.tourstart){tourStart(d.tourstart==='new'?tourUnseen():TOUR_ALL);return}
   else if(d.tournext){if(TOUR){TOUR.i=Math.min(TOUR.k.length-1,TOUR.i+1);render();dopFocus('#tbh')}return}
   else if(d.tourend){tourEnd();return}
-  else if(d.introdone){S.wel=null;const ok=d.introdone==='ok',st=['kg','cm','age'].filter(isStart);if(ok&&st.length){S.onb=true;S.introStep=0;S.tab='day';window.scrollTo(0,0);save();render();const nm=st.map(k=>({kg:'waga',cm:'wzrost',age:'wiek'})[k]),lst=nm.length>1?nm.slice(0,-1).join(', ')+' i '+nm.at(-1):nm[0];toast(`${lst[0].toUpperCase()+lst.slice(1)} ${nm.length>1?'są':'jest'} na wartościach startowych. Ustaw swoje w Ustawieniach, żeby kalorie były liczone dla Ciebie.`,{act:'tab',arg:'set',label:'Ustawienia'});return}if(ok&&S.guide)S.guide.dataOk=true;S.onb=true;S.introStep=0;S.tab='day';window.scrollTo(0,0);if(ok){save();render();toast(`Twój cel na start: ${fmt(targetKcal())} kcal dziennie.`+(S.pet?'':' W Moim dniu czeka jajko: wybierz, kto się z niego wykluje.'),S.pet?0:{act:'tab',arg:'pet',label:'Wybierz'});return}}
+  else if(d.introdone){S.wel=null;const first=!S.onb;if(first&&!Object.values(S.days||{}).some(a=>a&&a.length)){S.seenNew=Object.assign({},S.seenNew,Object.fromEntries(NOWE_K.map(k=>[k,true])));S.updToast=true}if(first&&d.introdone==='ok'&&['kg','cm','age'].some(k=>!isStart(k)))S.lite=false;const ok=d.introdone==='ok',st=['kg','cm','age'].filter(isStart);if(ok&&st.length){S.onb=true;S.introStep=0;S.tab='day';window.scrollTo(0,0);save();render();const nm=st.map(k=>({kg:'waga',cm:'wzrost',age:'wiek'})[k]),lst=nm.length>1?nm.slice(0,-1).join(', ')+' i '+nm.at(-1):nm[0];toast(`${lst[0].toUpperCase()+lst.slice(1)} ${nm.length>1?'są':'jest'} na wartościach startowych. Ustaw swoje w Ustawieniach, żeby kalorie były liczone dla Ciebie.`,{act:'tab',arg:'set',label:'Ustawienia'});return}if(ok&&S.guide)S.guide.dataOk=true;S.onb=true;S.introStep=0;S.tab='day';window.scrollTo(0,0);if(ok){save();render();toast(`Twój cel na start: ${fmt(targetKcal())} kcal dziennie.`+(S.pet?'':' W Moim dniu czeka jajko: wybierz, kto się z niego wykluje.'),S.pet?0:{act:'tab',arg:'pet',label:'Wybierz'});return}}
   else if(d.intro){S.introStep=0;S.wel=0;S.tab='intro';window.scrollTo(0,0)}
   else if(d.goto){const el=document.getElementById(d.goto);if(el){SKUP.reveal(el);if(el.scrollIntoView)el.scrollIntoView({behavior:'smooth',block:'center'});if(el.focus)el.focus({preventScroll:true})}return}
   else if(d.kq){const [q,v]=d.kq.split(':');S.krok=S.krok||{ans:{},eq:{},done:false,conf:false,zap:{}};S.krok.ans[q]=v}
@@ -3990,7 +4024,7 @@ else if(d.krokrep){kStart(S.krok.step);toast('Powtarzasz krok od tego tygodnia')
   else if(d.mode){S.mode=d.mode;if(d.mode==='utrzymanie'){S.maintRef=Math.round((avg7()||kg())*10)/10;S.maintSince=todayKey()}else{S.maintSince=''}toast(d.mode==='utrzymanie'?'Tryb utrzymania':d.mode==='masa'?'Tryb przyrostu masy':'Tryb redukcji')}
   else if(d.modekeep){S.modeKeep=modeSig();toast('Zostajesz przy obecnym trybie. Propozycja wróci po zmianie danych.')}
   else if(d.cyc){const k=todayKey();S.meas[k]=S.meas[k]||{};const pv=S.meas[k].cyc||'';S.meas[k].cyc=pv===d.cyc?'':d.cyc;petHealth('cyc',S.meas[k].cyc,pv)}
-  else if(d.bkexp){bkExport();return}
+  else if(d.bkexp){bkExport().then(()=>dopFocus('[data-bkexp]'));return}
   else if(d.bkpaste){const o=bkParse(document.getElementById('bk_text').value.trim());if(!o){BK_PENDING=null;toast('To nie jest kopia tej aplikacji');return}BK_PENDING=o}
   else if(d.bkapply){if(!BK_PENDING)return;if(BK_PENDING.noHealth)BK_NH_KEEP.forEach(k=>{if(!(k in BK_PENDING.data))return;const v=clone(BK_PENDING.data[k]);S[k]=v&&typeof v==='object'&&!Array.isArray(v)?merge(clone(DEF[k]||{}),v):v});else S=muscleFix(BK_PENDING.data,merge(clone(DEF),fixTouched(BK_PENDING.data)));S=syFix(viewFix(BK_PENDING.data,petNameFix(BK_PENDING.data,S)));S.onb=true;S.tab='set';BK_PENDING=null;const mm=muscleSync();undoable('Wczytano kopię'+(mm?'. '+mm:''))}
   else if(d.bkcancel){BK_PENDING=null}
@@ -4176,11 +4210,11 @@ document.addEventListener('change',e=>{if(e.target.dataset&&e.target.dataset.lab
 document.addEventListener('change',e=>{const t=e.target;if(!t||!t.dataset||t.dataset.promoing==null||!PROMO_PENDING)return;const p=PROMO_PENDING[+t.dataset.promoing];if(p)p.ing=ING[t.value]?t.value:''});
 // usuń dni starsze niż 60
 (function(){const lim=Date.now()-60*864e5;for(const k in S.days){if(new Date(k).getTime()<lim)delete S.days[k]}save()})();
-// Ekran po wejściu: nowa osoba wprowadzenie; pozostali Posiłki z paskiem dnia, w prostym widoku Mój dzień z szybkim wpisem; nie ostatnia zakładka; skrót z ekranu głównego niżej zmienia zakładkę
-if(!S.onb){S.tab='intro';S.introStep=0}else if(!DEMO)S.tab=S.lite?'day':'meals';
+// Ekran po wejściu: nowa osoba wprowadzenie; pozostali Posiłki z paskiem dnia, w prostym widoku Mój dzień z szybkim wpisem; nie ostatnia zakładka; w trakcie sesji siłowni Trening z bieżącą serią; skrót z ekranu głównego niżej zmienia zakładkę
+if(!S.onb){S.tab='intro';S.introStep=0}else if(!DEMO){gymStale();S.tab=gymLive()?'train':S.lite?'day':'meals'}
 if(S.onb&&muscleToast())save();
 if(typeof location!=='undefined'&&S.onb&&!impFromHash(location.hash)&&quickFromHash(location.hash))QUICK_PENDING=true;
-if(typeof window!=='undefined'&&window.addEventListener)window.addEventListener('hashchange',()=>{if(!S.onb)return;if(impFromHash(location.hash))render();else if(quickFromHash(location.hash)){render();quickFocus()}});
+if(typeof window!=='undefined'&&window.addEventListener)window.addEventListener('hashchange',()=>{if(!S.onb)return;navHash();if(impFromHash(location.hash))render();else if(quickFromHash(location.hash)){render();quickFocus()}});
 render();
 updToast();
 splashOut();
