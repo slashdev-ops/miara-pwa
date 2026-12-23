@@ -186,7 +186,7 @@ tryc('odznaka świętowana raz (petSeen)', () => {
 });
 tryc('wprowadzenie: 1 ekran danych, Zaczynam, bez kropek postępu i bez wyboru zwierzaka', () => { const a = view('intro', { introStep: 0, wel: null }); return a.includes('Twoje dane') && !a.includes('data-intronext') && a.includes('>Zaczynam<') && !a.includes('Krok 1 z') && !a.includes('data-petkind'); });
 const swSrc = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
-check('sw.js: pet.js, silownia.js i krój pisma w pamięci podręcznej, CACHE miara-v24 (Nogi)', swSrc.includes("'./pet.js'") && swSrc.includes("'./silownia.js'") && swSrc.includes("'./nogi.js'") && swSrc.includes("'miara-v24'") && swSrc.includes("'./fonts/fraunces-latin-ext-600-normal.woff2'"));
+check('sw.js: pet.js, silownia.js i krój pisma w pamięci podręcznej, CACHE miara-v25 (Trening: czas)', swSrc.includes("'./pet.js'") && swSrc.includes("'./silownia.js'") && swSrc.includes("'./nogi.js'") && swSrc.includes("'miara-v25'") && swSrc.includes("'./fonts/fraunces-latin-ext-600-normal.woff2'"));
 check('index.html: nogi.js przed app.js', /nogi\.js[\s\S]*src="app\.js/.test(html));
 check('index.html: pet.js i silownia.js przed app.js', /pet\.js[\s\S]*app\.js/.test(html) && /silownia\.js[\s\S]*app\.js/.test(html));
 
@@ -4100,6 +4100,46 @@ tryc('polecane: „Nie dla mnie” ukrywa trening z Cofnij; „Pokaż wszystkie�
   T.S().trPlan = true; T.S().trHide = [];
   return hid.includes(r.l) && !h.includes(`<b>${r.n}</b>`) && h.includes('Ukryte polecane: 1') && h.includes('data-trunhide="*"') && t.includes('Cofnij')
     && back === 3 && off && T.DEF().trHide !== undefined && T.nhKeep().includes('trHide');
+});
+// „Ile masz dziś czasu?”: minuty podmieniają listę polecanych na opcje o podobnym wysiłku (MET × minuty)
+const CZ = () => vm.runInContext('TR_CZAS', sandbox);
+const czas = (t, o) => { vm.runInContext('TR_UI.t=0', sandbox); view('train', TRD({ mode: 'redukcja', trPlan: false, days: {}, gym: { min: 45, next: 'A', log: {}, run: null, seen: true }, ...o })); if (t) click({ trczas: String(t) }); return LOGP(mainHtml()); };
+const czEnd = (r) => { vm.runInContext('TR_UI.t=0', sandbox); T.S().trPlan = true; return r; };
+tryc('czas: opcje mieszczą się w wybranym czasie, a ich wysiłek różni się najwyżej o 12%', () => Object.entries(CZ()).every(([t, L]) => {
+  const E = L.map(([k, m]) => vm.runInContext('TR_CK', sandbox)[k].met * m); return L.length === 4 && L.every(([, m]) => m <= +t && m >= 10) && Math.max(...E) / Math.min(...E) <= 1.12; }) && Object.keys(CZ()).join() === '10,20,30,50,90');
+tryc('czas: bez wyboru zostają polecane pod cel; wybór pokazuje 4 opcje z minutami, ponowne dotknięcie wraca', () => {
+  const a = czas(0), b = czas(30); click({ trczas: '30' }); const c = LOGP(mainHtml());
+  return czEnd(a.includes('Ile masz dziś czasu?') && (a.match(/data-trczas="/g) || []).length === 5 && a.includes('data-trrec="0"') && !a.includes('data-trcz=')
+    && (b.match(/data-trcz="/g) || []).length === 4 && !b.includes('data-trrec') && b.includes('data-trczas="30" aria-pressed="true"') && b.includes('Szybki marsz') && b.includes('Pływanie') && b.includes('25 min') && b.includes('Zwykły posiłek wystarczy')
+    && c.includes('data-trrec="0"') && !c.includes('data-trcz='));
+});
+tryc('czas: „Zapisz” dodaje trening z minutami opcji i kcal z MET, potem ✓ zamiast przycisku', () => {
+  czas(30); click({ trcz: '2' }); const e = (T.S().days[dk(0)] || []).at(-1) || {}, b = vm.runInContext('baseH', sandbox)(), h = LOGP(mainHtml());
+  return czEnd(e.label.startsWith('Pływanie') && e.min === 25 && Math.round(e.net) === Math.round(4.8 * b * 25 / 60) && sandbox.isMove(e) && (h.match(/data-trcz="/g) || []).length === 3 && h.includes('aria-label="zapisane"'));
+});
+tryc('czas: siłownia na górze od 50 minut, dopóki w tygodniu nie ma dwóch dni siłowych; nie w trakcie sesji ani po dzisiejszej', () => {
+  const g = { kind: 't', label: 'Siłownia: sesja A', min: 45, gross: 200, net: 150, gym: 1 }, wd = (new Date().getDay() + 6) % 7, D = (n) => Object.fromEntries(Array.from({ length: n }, (_, i) => [dk(i + 1), [g]]));
+  const has = (h) => h.includes('data-gymmn="45"'), a = czas(50), b = czas(30), c = czas(50, { days: { [dk(0)]: [g] } }), n = vm.runInContext('trSila', sandbox);
+  czas(50, { days: D(2) }); const cnt = n();
+  return czEnd(has(a) && a.includes('W tym tygodniu 0 z 2') && !has(b) && !has(c) && cnt === Math.min(wd, 2) && has(LOGP(mainHtml())) === (wd < 2) && !has(czas(50, { gym: { min: 45, next: 'A', log: {}, run: { d: dk(0), ses: 'A', min: 45, sets: 3, t0: Date.now(), i: 0, s: {} }, seen: true } })));
+});
+tryc('czas: „Zaczynam” startuje sesję 45 min i nie zmienia czasu ustawionego w siłowni', () => {
+  czas(50, { gym: { min: 60, next: 'A', log: {}, run: null, seen: true } }); click({ gymgo: '1', gymmn: '45' }); const G = T.S().gym, r = G.run && G.run.min === 45 && G.min === 60 && G.run.sets > 0; T.S().gym.run = null; return czEnd(r);
+});
+tryc('czas: przy 90 minutach podpowiedź dodatkowej porcji bez liczb kalorii; wybór nie trafia do zapisu', () => { const h = czas(90), k = JSON.stringify(T.S()); return czEnd(h.includes('możesz dodać porcję') && !/\d+ kcal/.test(h) && !k.includes('trczas') && !('t' in T.S())); });
+tryc('czas: po bólu kolana ponad 3 bez schodów i obwodu, z wyjaśnieniem; zapis trafia we właściwą opcję', () => {
+  const K = { start: '', sessions: [{ d: dk(1), pain: 5 }], morning: {}, days: [], tmpPain: null, tmpCramp: null }, a = czas(10), b = czas(20, { knee: K }); click({ trcz: '2' }); const e = (T.S().days[dk(0)] || []).at(-1) || {}; const c = czas(50, { knee: K }); T.S().knee = { ...K, sessions: [] };
+  return czEnd(a.includes('Schody') && a.includes('Obwód') && !a.includes('ból kolana') && !b.includes('Schody') && !b.includes('Obwód w domu') && b.includes('ból kolana') && e.label.startsWith('Pływanie') && e.min === 17 && !c.includes('ból kolana'));
+});
+tryc('czas: siłowni nie ma, gdy dziś był już inny trening siłowy (wpis ręczny albo program kolana) ani w dniu kolana', () => {
+  const E = (o) => ({ kind: 't', label: 'x', min: 40, gross: 200, net: 150, ...o }), has = (o) => czas(50, o).includes('data-gymmn="45"'), Kd = { start: dk(3), sessions: [], morning: {}, days: [new Date().getDay()], tmpPain: null, tmpCramp: null };
+  const r = has({}) && !has({ days: { [dk(0)]: [E({ label: 'Siłownia: plecy' })] } }) && !has({ days: { [dk(0)]: [E({ knee: 1 })] } }) && !has({ knee: Kd }); T.S().knee = { ...Kd, start: '', days: [] }; return czEnd(r);
+});
+tryc('czas: wybór z wczoraj nie zostaje na dziś (aplikacja w pamięci przez północ)', () => { czas(30); vm.runInContext(`TR_UI.td='${dk(1)}'`, sandbox); const h = LOGP(view('train')); return czEnd(h.includes('data-trrec="0"') && !h.includes('data-trcz=')); });
+tryc('czas: obwód o umiarkowanym wysiłku ma inną nazwę niż mocniejszy „Obwód z masą ciała” z listy', () => !vm.runInContext('TR_CK', sandbox).obwod.l.includes('z masą ciała'));
+tryc('czas: nieznana wartość i inny dzień niż dziś nie psują listy', () => {
+  czas(0); click({ trczas: '7' }); const a = LOGP(mainHtml()); vm.runInContext(`DSEL='${dk(1)}'`, sandbox); let b; try { b = LOGP(view('train')); } finally { vm.runInContext('DSEL=null', sandbox); }
+  return czEnd(a.includes('data-trrec="0"') && !b.includes('data-trczas'));
 });
 tryc('Trening A: wiersz planu dnia zapisuje trening z planu (MET × waga × czas), potem ✓ bez przycisku', () => {
   const n = [0, 1, 2].find((i) => TPM(TPL()[WD(dk(i))]) > 0); if (n) vm.runInContext(`DSEL='${dk(n)}'`, sandbox);

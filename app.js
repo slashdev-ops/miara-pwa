@@ -2554,6 +2554,7 @@ const SRC={
   nhsstr:['https://www.nhs.uk/live-well/exercise/strength-and-flexibility-exercises/strength-exercises/','NHS: ćwiczenia siłowe'],
   csp:['https://www.csp.org.uk/conditions/back-pain/video-exercises-back-pain','CSP: ćwiczenia przy bólu pleców'],
   nhsback:['https://www.nhs.uk/live-well/exercise/exercises-for-back-pain/','NHS: ból pleców'],
+  comp24:['https://pacompendium.com/','Compendium 2024: wysiłek (MET) różnych aktywności'],
   neal24:['https://pubmed.ncbi.nlm.nih.gov/39401870/','Neal i in. 2024: ból wokół rzepki (przewodnik)'],
   hong23:['https://pubmed.ncbi.nlm.nih.gov/37980477/','Hong i in. 2023: program domowy przy bólu rzepki (badanie z losowym przydziałem)'],
   chen22:['https://pubmed.ncbi.nlm.nih.gov/35721679/','Chen i in. 2022: wkładki przy bólu rzepki (metaanaliza)'],
@@ -2992,7 +2993,7 @@ const TR_K={marsz:{n:'Marsz',l:'Marsz, ok. 5 km/h',met:3.8},inter:{n:'Interwały
 const TR_REC={redukcja:[['marsz',30,'Tlenowy: mniej tłuszczu niż po samym siłowym',['willis12']],['inter',25,'Ten sam efekt na tłuszcz w ok. 40% krótszym czasie',['wewege17']],['sil',45,'Chroni mięśnie, gdy jesz mniej',['bellicha21']]],
   utrzymanie:[['marsz',30,'150-300 min w tygodniu, tak zaleca WHO',['who2020']],['sil',45,'Siłowy 2 dni w tygodniu, tak zaleca WHO',['who2020']],['inter',20,'Minuta intensywnie liczy się jak dwie spokojnie',['who2020']]],
   masa:[['sil',45,'8-12 powtórzeń, 2-3 razy w tygodniu: buduje mięśnie',['acsm09','schoenfeld']],['marsz',30,'Serce i kondycja: 150 min w tygodniu',['who2020']],['inter',20,'Kondycja rośnie trochę szybciej niż przy marszu',['milanovic15']]]};
-const TR_GOAL={redukcja:'redukcję',utrzymanie:'utrzymanie',masa:'przyrost masy'},TR_UI={open:-1,min:{}};
+const TR_GOAL={redukcja:'redukcję',utrzymanie:'utrzymanie',masa:'przyrost masy'},TR_UI={open:-1,min:{},t:0,td:''};
 const trMode=()=>TR_REC[S.mode]?S.mode:'redukcja',trKind=p=>/^Siłownia/.test(p.n)?'sil':p.n==='Interwały'?'inter':'marsz';
 function trLast(it){const ks=Object.keys(S.days||{}).sort().reverse();for(const k of ks){const e=(S.days[k]||[]).slice().reverse().find(x=>isMove(x)&&num(x.min)>0&&(x.label===it.l||x.label===it.n||trShort(x.label)===it.n));if(e)return num(e.min)}return 0}
 function trRec(){const L=TR_REC[trMode()],P=trPlanDay(),hide=S.trHide||[],out=[],today=selKey()===todayKey();
@@ -3058,7 +3059,29 @@ function gymHtml(){if(!gymOn())return '';const nw=S.gym.seen?'':' '+NOWE_H;
   if(gymKneeDay()&&!S.gym.run)h+=`<p class="small gymp">Dziś w planie sesja kolana; zastępuje siłownię.</p><p><button class="btn ghost" data-tab="knee">Program kolana</button></p>`+fold('gymknee','Mimo to siłownia',gymListHtml());
   else h+=gymListHtml();
   return h+fold('gymguide','Jak rośnie ciężar',gymGuideHtml())+'</section>'}
-function trLogHtml(){const R=trRec(),hidN=(S.trHide||[]).filter(l=>TR_REC[trMode()].some(x=>TR_K[x[0]].l===l)).length;if(!R.length&&!hidN)return '';
+// „Ile masz dziś czasu?”: opcje w wierszu mają podobny wysiłek (MET × minuty, różnica do 12%) i mieszczą się w wybranym czasie.
+// MET: Compendium 2024 (kody przy pozycjach). Siłownia osobno, bo MET nie mierzy bodźca dla mięśni. Wybór tylko w pamięci (TR_UI.t).
+const TR_CK={marsz:{n:'Szybki marsz',l:'Marsz szybki, ok. 6 km/h',met:4.8}/* 17200 */,rower:{n:'Rower, spokojnie',l:'Rower stacjonarny, spokojnie',met:5.0}/* 01216 */,schody:{n:'Schody, spokojnie',l:'Schody, spokojnie',met:4.5}/* 17133 */,
+  obwod:{n:'Obwód w domu',l:'Obwód w domu, umiarkowanie',met:5.0,x:'ćwiczy też mięśnie'}/* 02035 */,plyw:{n:'Pływanie',l:'Pływanie: kraul, wolno lub umiarkowanie',met:5.8}/* 18292 */,spin:{n:'Spinning',l:'Spinning: zajęcia spinning (RPM)',met:9.0}/* 01270 */,teren:{n:'Marsz w terenie',l:'Marsz w terenie',met:5.3}/* 17082 */};
+const TR_CZAS={10:[['marsz',10],['rower',10],['schody',10],['obwod',10]],20:[['marsz',20],['rower',20],['plyw',17],['obwod',20]],30:[['marsz',30],['rower',30],['plyw',25],['obwod',30]],
+  50:[['marsz',50],['rower',50],['plyw',42],['spin',27]],90:[['marsz',90],['rower',85],['teren',80],['plyw',75]]};
+const trCzas=()=>selKey()===todayKey()&&TR_UI.td===todayKey()&&TR_CZAS[TR_UI.t]?TR_UI.t:0;
+// Po bólu kolana (ta sama reguła co ciężary nóg na siłowni) bez schodów i obwodu z przysiadami
+const trCzOpts=t=>{const L=TR_CZAS[t]||[];return gymKneeHold()?L.filter(o=>o[0]!=='schody'&&o[0]!=='obwod'):L};
+// Dni siłowe w tym tygodniu: siłownia albo program kolana; dwa dni w tygodniu zaleca WHO
+const trSilaD=es=>es.some(e=>isMove(e)&&(e.gym||e.knee||/^Siłownia/.test(e.label||'')));
+const trSila=()=>{const b=Date.parse(mondayOf(new Date())+'T12:00:00');return Array.from({length:7},(_,i)=>S.days[keyOf(new Date(b+i*864e5))]||[]).filter(trSilaD).length};
+function trCzasHtml(){if(selKey()!==todayKey())return '';const t=trCzas();
+  return `<p class="trczl" id="trcz_l">Ile masz dziś czasu?${(S.seenNew||{}).czas?'':' '+NOWE_H}</p><div class="trcz" role="group" aria-labelledby="trcz_l">`+Object.keys(TR_CZAS).map(m=>`<button class="chip${+m===t?' inc':''}" data-trczas="${m}" aria-pressed="${+m===t}" aria-label="${m} minut">${m}</button>`).join('')+'</div><p class="small muted trczp">minut. Możesz podzielić na krótsze części.</p>'}
+function trCzasList(t){const n=trSila(),D=day(),sil=t>=50&&n<2&&gymOn()&&!S.gym.run&&!trSilaD(D)&&!gymKneeDay(),O=trCzOpts(t);
+  return (sil?`<div class="trrow trrec trczs"><span class="trrn"><b>Siłownia, 45 min</b> <span class="small muted">W tym tygodniu ${n} z 2</span></span><button class="btn small" data-gymgo="1" data-gymmn="45" aria-label="Zaczynam siłownię, 45 min">Zaczynam</button></div>`:'')
+    +O.map(([k,m],i)=>{const x=TR_CK[k],ok=D.some(e=>e.kind==='t'&&e.label===x.l&&num(e.min)===m);
+      return `<div class="trrow trrec"><span class="trrn"><b>${x.n}</b> <span class="small muted">${m} min${x.x?', '+x.x:''}</span></span>${ok?'<span class="trok" role="img" aria-label="zapisane">✓</span>':`<button class="btn small" data-trcz="${i}" aria-label="Zapisz: ${x.n}, ${m} min">Zapisz</button>`}</div>`}).join('')
+    +(O.length<TR_CZAS[t].length?'<p class="small trczj">Bez schodów i obwodu: w dzienniku jest ból kolana.</p>':'')
+    +`<p class="small trczj"><b>Jedzenie:</b> ${t===90?'po tak długim ruchu możesz dodać porcję, na przykład owoc i jogurt.':'Zwykły posiłek wystarczy.'}</p>`
+    +whyFold('trczas','<p>Opcje dają podobny wysiłek w różnym czasie: im mocniejszy ruch, tym krócej trwa. To średnie dla dorosłych, nie pomiar.</p><p>Krótkie części dnia się sumują. Siłownia jest osobno, bo ćwiczy mięśnie, a tego ta miara wysiłku nie pokazuje. Podpowiedź o jedzeniu to reguła Miary.</p>'+srcHtml(['comp24','who2020']),'dobór minut')}
+function trLogHtml(){const R=trRec(),hidN=(S.trHide||[]).filter(l=>TR_REC[trMode()].some(x=>TR_K[x[0]].l===l)).length;if(trCzas())return `<section class="panel trrep"><h2 class="trh">Na dziś: ${trCzas()} min</h2>${trCzasHtml()}${trCzasList(trCzas())}<p class="trother"><button class="btn ghost small" data-trczas="0">Pokaż polecane</button><button class="btn ghost small" data-trother="1">Inny trening ›</button></p></section>`;
+  if(!R.length&&!hidN)return '';
   const dn='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>',up=dn.replace('M6 9l6 6 6-6','M6 15l6-6 6 6');
   const h=R.map((r,i)=>{const n=esc(r.n),m=trMinOf(r),op=TR_UI.open===i,sv=r.plan?'data-trplan="1"':`data-trrec="${i}"`;
     const head=`<span class="trrn"><b>${n}</b> <span class="small muted">${r.done?(r.plan?'zapisane, w planie':'zapisane'):r.from}</span></span>`;
@@ -3068,7 +3091,7 @@ function trLogHtml(){const R=trRec(),hidN=(S.trHide||[]).filter(l=>TR_REC[trMode
       +`<div class="trmi"><span><b>Dlaczego?</b> ${esc(r.why)}.</span>${srcHtml(r.src)}</div><button class="trmi" data-trhide="${i}">${r.plan?'Nie dla mnie: wyłącz plan':'Nie dla mnie: nie polecaj'}</button></div>`:'';
     return `<div class="trrow trrec">${head}${act}<span class="small trwhy">${esc(r.why)}</span></div>${menu}`}).join('');
   const hid=hidN?`<p class="small muted trhid">Ukryte polecane: ${hidN}. <button class="btn ghost small" data-trunhide="*">Pokaż wszystkie</button></p>`:'';
-  return `<section class="panel trrep"><h2 class="trh">Polecane na ${TR_GOAL[trMode()]}</h2>${h}${hid}<p class="trother"><button class="btn ghost small" data-trother="1">Inny trening ›</button><span class="small muted">Cel zmienisz w Ustawieniach.</span></p></section>`}
+  return `<section class="panel trrep"><h2 class="trh">Polecane na ${TR_GOAL[trMode()]}</h2>${trCzasHtml()}${h}${hid}<p class="trother"><button class="btn ghost small" data-trother="1">Inny trening ›</button><span class="small muted">Cel zmienisz w Ustawieniach.</span></p></section>`}
 // MET·h ruchu tlenowego: kcal brutto / masa ciała; bez siłowni i programu kolana (trening siłowy), sauny i rozgrzewki (isMove).
 // Próg 10 MET·h tygodniowo z przeglądu Ohkawara 2007 (SRC.ohkawara) dotyczy treningu tlenowego.
 function aeroMetH(es){const k=kg();return k>0?es.filter(e=>isMove(e)&&!e.knee&&!/^Siłownia/.test(e.label||'')).reduce((a,e)=>a+num(e.gross)/k,0):0}
@@ -3901,7 +3924,7 @@ document.addEventListener('click',e=>{
   else if(d.dayplan){const lg=new Set(day().filter(e=>e.kind==='m').map(e=>e.id)),es=planIds().filter(id=>!lg.has(id)&&lg.add(id)).map(id=>{const m=MEALS.find(x=>x.id===id),x=macros(m,carbMult(),num(S.f.portion)||1);return {kind:'m',id,label:m.n,k:x.k,p:x.p,f:x.f,c:x.c,...FIBE(x),plan:true}});es.forEach(e=>day().push(e));const n=es.length;
     if(!n){toast('Plan na dziś jest już zapisany');return}PET.react('meal');actDay('plan',selKey(),es,at);actGuide(`Dodano ${n} ${n===1?'posiłek':'posiłki'} z planu, wartości szacunkowe`);return}
   else if(d.dayother){OPEN_F.add('szybki')}
-  else if(d.gymgo){if(!S.gym.run){gymUiReset();S.gym.run={d:todayKey(),ses:S.gym.next,min:S.gym.min,sets:gymPlan().sets,t0:Date.now(),i:0,s:{}}}S.gym.seen=true;GYM_UI.list=false;save();render();dopFocus('#gym_ex');return}
+  else if(d.gymgo){if(!S.gym.run){const gm=+d.gymmn||S.gym.min;gymUiReset();S.gym.run={d:todayKey(),ses:S.gym.next,min:gm,sets:GYM.plan(S.gym.next,gm,trMode()).sets,t0:Date.now(),i:0,s:{}}}S.gym.seen=true;GYM_UI.list=false;save();render();dopFocus('#gym_ex');return}
   else if(d.nogia||d.nogib){NOGI_UI=d.nogia&&Object.prototype.hasOwnProperty.call(NOGI.P,d.nogia)?d.nogia:'';render();window.scrollTo(0,0);dopFocus('#nogi_h');return}
   else if(d.gymlist){GYM_UI.list=true;render();dopFocus('[data-gymgo]');return}
   else if(d.gymw||d.gymr){const v=S.gym.run&&gymVals();if(!v)return;if(d.gymw){const st=GYM.step(v.st.ex),w=gymWok(v.w)?num(v.w):0;GYM_UI.w=fmt1(Math.max(0,Math.min(500,Math.round((w+(+d.gymw)*st)*10)/10)))}else GYM_UI.r=Math.max(0,Math.min(100,v.r+(+d.gymr)));render();dopFocus(d.gymw?`[data-gymw="${d.gymw}"]`:`[data-gymr="${d.gymr}"]`);return}
@@ -3909,6 +3932,8 @@ document.addEventListener('click',e=>{
   else if(d.gymend){gymEnd();save();render();dopFocus('#gym_h');return}
   else if(d.gymmin){if(S.gym.run)return;S.gym.min=+d.gymmin;save();render();dopFocus(`[data-gymmin="${d.gymmin}"]`);return}
   else if(d.trrec!=null||d.trplan){const R=trRec(),r=d.trplan?R.find(x=>x.plan):R[+d.trrec];if(!r||r.done)return;const m=trMinOf(r),k=kcal({met:r.met},m),e={kind:'t',label:r.l,min:m,gross:k.gross,net:k.net};TR_UI.open=-1;delete TR_UI.min[r.l];day().push(e);PET.react('train');actDay('train',selKey(),[e],at);actGuide('Dodano do dnia');return}
+  else if(d.trczas!=null){const t=+d.trczas,was=trCzas();TR_UI.t=TR_CZAS[t]&&t!==was?t:0;TR_UI.td=todayKey();TR_UI.open=-1;if(TR_UI.t&&!(S.seenNew||{}).czas){S.seenNew=Object.assign({},S.seenNew,{czas:true});save()}render();dopFocus(`[data-trczas="${t||was}"]`);return}
+  else if(d.trcz!=null){const o=trCzOpts(trCzas())[+d.trcz];if(!o)return;const x=TR_CK[o[0]],k=kcal({met:x.met},o[1]),e={kind:'t',label:x.l,min:o[1],gross:k.gross,net:k.net};day().push(e);PET.react('train');actDay('train',selKey(),[e],at);actGuide('Dodano do dnia');return}
   else if(d.trmin!=null){const i=+d.trmin;TR_UI.open=TR_UI.open===i?-1:i;render();const f=document.querySelector(`#main [data-trmin="${i}"]`);if(f&&f.focus)f.focus({preventScroll:true});return}
   else if(d.trstep!=null){const r=trRec()[+d.trstep];if(!r)return;TR_UI.min[r.l]=Math.min(600,Math.max(5,trMinOf(r)+num(d.by)));render();const f=document.querySelector(`#main [data-trstep="${d.trstep}"][data-by="${d.by}"]`);if(f&&f.focus)f.focus({preventScroll:true});return}
   else if(d.trhide!=null){const r=trRec()[+d.trhide];if(!r)return;undoable(r.plan?'Plan tygodnia wyłączony':`${r.n}: nie polecam`);if(r.plan)S.trPlan=false;else S.trHide=[...new Set([...(S.trHide||[]),r.l])];TR_UI.open=-1;save();render();return}
