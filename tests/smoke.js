@@ -29,6 +29,8 @@ const sygPath = path.join(root, 'sygnaly.js');
 if (fs.existsSync(sygPath)) vm.runInContext(fs.readFileSync(sygPath, 'utf8'), sandbox);
 const gymPath = path.join(root, 'silownia.js');
 if (fs.existsSync(gymPath)) vm.runInContext(fs.readFileSync(gymPath, 'utf8'), sandbox);
+const nogiPath = path.join(root, 'nogi.js');
+if (fs.existsSync(nogiPath)) vm.runInContext(fs.readFileSync(nogiPath, 'utf8'), sandbox);
 const skPath = path.join(root, 'skupienie.js');
 if (fs.existsSync(skPath)) vm.runInContext(fs.readFileSync(skPath, 'utf8'), sandbox);
 const wpPath = path.join(root, 'wpisy.js');
@@ -157,7 +159,7 @@ check('app.css: prefers-reduced-motion wyłącza animacje zwierzaka', /prefers-r
 tryc('pet.svg: nastrój alert ma klasę pet-alert i etykietę „uwaga”', () => { const v = P().svg('gaska', 'chick', 'alert', null); return v.includes('pet-alert') && /aria-label="[^"]*uwaga/.test(v); });
 check('app.css: nastrój alert bez animacji (figura i oczy)', appCss.includes('.pet-alert .figure{animation:none') && appCss.includes('.pet-alert .eyes{animation:none'));
 
-const views = ['meals', 'train', 'day', 'health', 'set', 'sos', 'labs', 'intro', 'review', 'recipe', 'knee', 'mob', 'impact', 'challenge', 'pet', 'krok', 'import'];
+const views = ['meals', 'train', 'day', 'health', 'set', 'sos', 'labs', 'intro', 'review', 'recipe', 'knee', 'mob', 'nogi', 'impact', 'challenge', 'pet', 'krok', 'import'];
 let renderErr = '';
 for (const tab of views) for (const sex of ['K', 'M']) for (const mode of ['redukcja', 'utrzymanie']) {
   const S = T.S(); S.onb = true; S.tab = tab; S.sex = sex; S.mode = mode; S.recipe = 'o1';
@@ -184,7 +186,8 @@ tryc('odznaka świętowana raz (petSeen)', () => {
 });
 tryc('wprowadzenie: 1 ekran danych, Zaczynam, bez kropek postępu i bez wyboru zwierzaka', () => { const a = view('intro', { introStep: 0, wel: null }); return a.includes('Twoje dane') && !a.includes('data-intronext') && a.includes('>Zaczynam<') && !a.includes('Krok 1 z') && !a.includes('data-petkind'); });
 const swSrc = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
-check('sw.js: pet.js, silownia.js i krój pisma w pamięci podręcznej, CACHE miara-v23 (Siłownia)', swSrc.includes("'./pet.js'") && swSrc.includes("'./silownia.js'") && swSrc.includes("'miara-v23'") && swSrc.includes("'./fonts/fraunces-latin-ext-600-normal.woff2'"));
+check('sw.js: pet.js, silownia.js i krój pisma w pamięci podręcznej, CACHE miara-v24 (Nogi)', swSrc.includes("'./pet.js'") && swSrc.includes("'./silownia.js'") && swSrc.includes("'./nogi.js'") && swSrc.includes("'miara-v24'") && swSrc.includes("'./fonts/fraunces-latin-ext-600-normal.woff2'"));
+check('index.html: nogi.js przed app.js', /nogi\.js[\s\S]*src="app\.js/.test(html));
 check('index.html: pet.js i silownia.js przed app.js', /pet\.js[\s\S]*app\.js/.test(html) && /silownia\.js[\s\S]*app\.js/.test(html));
 
 // Zwierzak: sylwetka z pomiarów (opcjonalna)
@@ -4781,6 +4784,44 @@ tryc('siłownia: zmiana celu w trakcie sesji nie przesuwa serii (liczba serii za
   T.S().mode = 'utrzymanie'; const h = view('train'), r = T.S().gym.run; T.S().mode = 'redukcja'; T.S().gym = GYM0();
   return r.sets === 3 && h.includes('<h2 class="gymh" id="gym_ex" tabindex="-1">Wiosłowanie hantlem</h2>') && h.includes('seria 1 z 3') && G().fix({ run: { d: '2026-12-01', ses: 'A', sets: 2, s: {} } }).run.sets === 2 && G().fix({ run: { d: '2026-12-01', ses: 'A', sets: 7, s: {} } }).run.sets === null;
 });
+// Nogi (biblioteka, 23.12.2026): spis tematów i stała treść; bez pytań o objawy, doboru i zapisu
+const NG = () => sandbox.NOGI;
+const ngOpen = (o) => { view('train', BASE(o)); return view('nogi', BASE(o)); };
+const ngTemat = (k, o) => { ngOpen(o); click({ nogia: k }); return mainHtml(); };
+const NGK = ['kola', 'achi', 'kost', 'piet', 'palu'];
+tryc('nogi: 5 tematów z opisem, „do specjalisty”, 2-3 sposobami i źródłami z listy SRC', () => {
+  const P = NG().P;
+  return js(Object.keys(P)) === js(NGK) && NGK.every((a) => P[a].n && P[a].t && P[a].o.endsWith('.') && P[a].stop && P[a].acts.length >= 2 && P[a].acts.length <= 3 && P[a].acts.every((x) => x.n && x.how) && P[a].src.length && P[a].src.every((s) => new RegExp('\\n  ' + s + ":\\['https://").test(code)));
+});
+tryc('nogi: dawki jak w źródłach', () => {
+  const d = (a, i) => NG().P[a].acts[i].dose;
+  return d('piet', 0) === '20 razy po 10 s na stopę' && d('kost', 1) === 'do 30 minut, 3 razy w tygodniu' && d('kola', 0) === '3 serie po 15, 3 razy w tygodniu' && d('achi', 0) === '3 serie po 15 na stopniu, 2 razy dziennie' && !d('palu', 0);
+});
+tryc('nogi: dawka spoza badań ma podane źródło; dawka przy Achillesie ma źródło na liście', () => ngTemat('piet').includes('Zalecenie AAOS: 20 razy po 10 s') && NG().P.achi.src.includes('rabusin19'));
+tryc('nogi: wyniki przeciwne też są opisane (podpiętki, wspięcia przy pięcie, program z mobilizacją)', () => { const P = NG().P; return P.achi.src.includes('rabusin21') && P.achi.note.includes('podpiętki dały lepszy wynik') && P.piet.note.includes('po 3 miesiącach lepszy wynik niż rozciąganie') && P.palu.note.includes('mobilizację'); });
+tryc('nogi: objawy pilne w temacie mają termin; łydka: obrzęk i 112', () => NGK.every((k) => NG().P[k].stop.includes('jeszcze dziś')) && NG().P.achi.stop.includes('obrzęk i ból jednej łydki') && NG().P.achi.stop.includes('112') && NG().P.palu.stop.includes('rana') && /cukrzyc/i.test(NG().P.piet.stop));
+tryc('nogi: „Najlepiej zbadane” przy pierwszym sposobie; kostka: stabilizator przed treningiem równowagi', () => NGK.every((k) => {
+  const h = ngTemat(k), i = h.indexOf('Najlepiej zbadane'); return i > 0 && h.indexOf('Najlepiej zbadane', i + 1) < 0 && i < h.indexOf(NG().P[k].acts[0].n) && h.indexOf(NG().P[k].acts[0].n) < h.indexOf(NG().P[k].acts[1].n);
+}) && NG().P.kost.acts[0].n.startsWith('Stabilizator') && NG().P.palu.acts[0].n.startsWith('Ćwiczenia'));
+tryc('nogi: spis pokazuje wszystkie tematy i stałą listę „Najpierw lekarz” z numerem 112, bez pytań', () => {
+  const h = ngOpen();
+  return h.includes('Wybierz temat') && NGK.every((k) => h.includes(`data-nogia="${k}"`)) && NG().RED.length === 5 && NG().RED.every((x) => h.includes(x)) && h.includes('Najpierw lekarz, jeszcze dziś') && h.includes('href="tel:112"') && h.includes('nie ocenia objawów i nie dobiera leczenia') && !/<h2[^>]*>[^<]*\?/.test(h);
+});
+tryc('nogi: temat pokazuje „Do specjalisty” przed sposobami i wszystkie sposoby naraz', () => NGK.every((k) => {
+  const h = ngTemat(k), P = NG().P[k]; return h.includes(P.t) && h.includes(P.stop) && h.indexOf(P.stop) < h.indexOf(P.acts[0].n) && P.acts.every((x) => h.includes(x.n) && (!x.dose || h.includes((x.by || 'W badaniach') + ': ' + x.dose))) && !/<input|<select|aria-pressed/.test(h);
+}));
+tryc('nogi: ta sama treść dla każdej osoby (wiek, płeć, cel, choroby, ból)', () => ['', ...NGK].every((k) => {
+  const g = (o) => (k ? ngTemat(k, o) : ngOpen(o)), a = g({ age: '35', sex: 'K', prof: { cond: {}, pill: '' }, pain: {} });
+  return a === g({ age: '16', sex: 'M', mode: 'utrzymanie', prof: { cond: { acl: true }, pill: '' }, pain: { [dk(0)]: 7 } });
+}));
+tryc('nogi: niczego nie zapisuje i nie ma pola w DEF', () => { ngOpen(); const a = js(T.S()); click({ nogia: 'piet' }); click({ nogib: '1' }); return js(T.S()) === a && !('nogi' in T.DEF()); });
+tryc('nogi: Wróć z tematu do spisu, ze spisu do Treningu; wyjście z ekranu zaczyna od spisu', () => {
+  const a = ngOpen(), b = ngTemat('kost'); click({ nogib: '1' }); const c = mainHtml(); click({ nogia: 'kost' }); view('train', {}); const e = view('nogi', {});
+  return a.includes('data-tab="train"') && !a.includes('data-nogib') && b.includes('data-nogib') && !b.includes('data-nogia') && c.includes('Wybierz temat') && e.includes('Wybierz temat');
+});
+tryc('nogi: nieznany temat nie psuje ekranu', () => { ngOpen(); click({ nogia: 'constructor' }); return mainHtml().includes('Wybierz temat'); });
+tryc('nogi: wejście z Treningu i tytuł ekranu', () => { const h = view('train', BASE()); view('nogi', {}); return h.includes('data-tab="nogi">Nogi: ćwiczenia i buty<') && (els.title || {}).textContent === 'Nogi'; });
+tryc('nogi: teksty bez straszenia, rozpoznań, obietnic i zwrotów doboru', () => { const x = JSON.stringify([NG().P, NG().RED]) + ngOpen(); return !/krzyw|wada|wady|skrzywie|nieprawidłow|wyprostuj|wylecz|diagnoz|zapaleni|dla ciebie|twój plan|zalecamy/i.test(x); });
 chain.then(() => {
   console.log(`WYNIK: ${ok} OK, ${bad} BLAD`);
   process.exit(bad ? 1 : 0);

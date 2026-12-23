@@ -6,7 +6,7 @@ const { test, expect } = require('@playwright/test');
 
 test.beforeEach(({}, info) => { test.skip(!/-jasny$/.test(info.project.name), 'szerokość i schemat ustawia sam test'); });
 
-const VIEWS = ['day', 'meals', 'train', 'health', 'set', 'pet', 'intro', 'review', 'sos', 'mob', 'knee'];
+const VIEWS = ['day', 'meals', 'train', 'health', 'set', 'pet', 'intro', 'review', 'sos', 'mob', 'knee', 'nogi'];
 
 async function open(page, scheme) {
   const errors = [];
