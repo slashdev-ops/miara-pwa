@@ -132,6 +132,7 @@ Zasady:
 | Objaw | Co zrobić |
 | --- | --- |
 | `Executable doesn't exist` | Przeglądarki nie są pobrane: wróć do kroku 1.4. |
+| Krok „Probny start przegladarki” w CI kończy się błędem | Przeglądarka nie wstaje, zwykle przez brak biblioteki systemowej (nazwa jest w logu kroku). Uruchom ponownie samo to zadanie. Lokalnie: `node start.js webkit`. |
 | `No tests found` | Jesteś w złym katalogu: przejdź do `tests\przegladarka`. |
 | Port 8805 zajęty | Zamknij poprzedni przebieg testów (okno PowerShell) i uruchom ponownie. |
 | `Test timeout of 60000ms exceeded` albo `ERR_ABORTED` w wielu testach naraz | Komputer jest obciążony (inne programy, kontenery). Uruchom tylko te testy ponownie z `--last-failed --workers=4`; jeśli przechodzą, przyczyną było obciążenie. |
