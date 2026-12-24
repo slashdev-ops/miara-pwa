@@ -3,7 +3,7 @@
 // fokus po „Zrobione” (WCAG 2.4.3), przeładowanie w trakcie sesji wraca do tej samej serii.
 const { test, expect } = require('@playwright/test');
 
-const LOG = { legpress: [{ d: '2026-12-04', s: [[80, 12], [80, 12], [80, 12]] }], dbbench: [{ d: '2026-12-04', s: [[14, 12], [14, 11], [14, 10]] }] };
+const LOG = { legpress: [{ d: '2026-12-04', s: [[80, 12], [80, 12], [80, 12]] }], dbohp: [{ d: '2026-12-04', s: [[14, 12], [14, 11], [14, 10]] }] };
 
 async function open(page, gym) {
   const errors = [];
@@ -14,7 +14,7 @@ async function open(page, gym) {
   await page.evaluate((g) => {
     SHEET = false; S.onb = true; S.lite = false; S.focus = false; S.tab = 'train'; S.mode = 'redukcja'; S.days[todayKey()] = [];
     S.knee = { start: '', sessions: [], morning: {}, days: [2, 4, 6], tmpPain: null, tmpCramp: null };
-    S.gym = Object.assign({ min: 45, next: 'A', log: {}, run: null, seen: false }, g); save(); render(); window.scrollTo(0, 0);
+    S.gym = Object.assign({ min: 45, dni: 3, prio: null, next: 'A', log: {}, run: null, seen: false }, g); save(); render(); window.scrollTo(0, 0);
   }, gym || {});
   return errors;
 }
@@ -82,7 +82,7 @@ test('Sesja: wpis ciężaru z klawiatury, „Lista ćwiczeń” z fokusem na „
   expect(await page.evaluate(() => S.gym.run.s.legpress)).toEqual([[60, 9]]);
   await page.locator('#main [data-gymlist]').click();
   await expect(page.locator('#main [data-gymgo]')).toBeFocused();
-  await expect(page.locator('#main [data-gymgo]')).toHaveText('Wróć do sesji, seria 2 z 15');
+  await expect(page.locator('#main [data-gymgo]')).toHaveText('Wróć do sesji, seria 2 z 12');
   await page.locator('#main [data-gymgo]').click();
   await page.evaluate(() => { S.gym.run.t0 = Date.now() - 31 * 60000; });
   await page.locator('#main [data-gymend]').last().click();

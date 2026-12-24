@@ -1,4 +1,5 @@
 // Siłownia z progresją (22.12.2026): plan sesji, kolejność serii, podpowiedź ciężaru i naprawa zapisanych danych.
+// Od 24.12.2026 lista ćwiczeń przychodzi z planu tygodnia (partie.js), a sesje mają litery A-D.
 // Czyste funkcje bez DOM; widok i zapis są w app.js. Reguły aplikacji na podstawie ACSM 2009 (zakres 8-12, wzrost 2-10%),
 // Iversen 2021 i Zhang 2025 (krótka sesja, superserie par przeciwnych mięśni), Singer 2024 (przerwa 90 s).
 (function () {
@@ -15,9 +16,15 @@
     cablerow: { n: 'Wiosłowanie siedząc na wyciągu', eq: 'c', legs: false },
     curl: { n: 'Uginanie ramion z hantlami', eq: 'd2', legs: false },
     pushdown: { n: 'Prostowanie ramion na wyciągu', eq: 'c', legs: false },
-    calf: { n: 'Wspięcia na palce na maszynie', eq: 'm', legs: true },
+    calf: { n: 'Wspięcia na palce na maszynie, stojąc', eq: 'm', legs: true },
+    fly: { n: 'Rozpiętki na maszynie', eq: 'm', legs: false },
+    legcurl: { n: 'Uginanie nóg siedząc na maszynie', eq: 'm', legs: true },
+    abd: { n: 'Odwodzenie nóg na maszynie', eq: 'm', legs: true },
+    latraise: { n: 'Unoszenie hantli bokiem', eq: 'd2', legs: false },
+    ohext: { n: 'Prostowanie ramion nad głową na wyciągu', eq: 'c', legs: false },
   };
-  const REPS = [8, 12], REST = 90, KEEP = 12, MINS = [30, 45, 60];
+  const REPS = [8, 12], REST = 90, KEEP = 12, MINS = [30, 45, 60], LIT = ['A', 'B', 'C', 'D'], PARTIE = ['barki', 'klatka', 'plecy', 'ramiona', 'posladki', 'uda', 'lydki'];
+  // Dawne sesje z superseriami: tylko do dokończenia sesji rozpoczętej przed planem tygodnia
   const BLK = {
     A: [['legpress'], ['dbbench', 'dbrow'], ['rdl', 'lat'], ['curl', 'pushdown']],
     B: [['goblet'], ['dbohp', 'lat'], ['hipthrust', 'cablerow'], ['calf']],
@@ -26,14 +33,16 @@
   const step = (id) => (EX[id] && (EX[id].eq === 'd' || EX[id].eq === 'd2') ? 1 : 2.5);
   const r1 = (x) => Math.round(x * 10) / 10;
 
-  function plan(ses, min, mode) {
-    const s = BLK[ses] ? ses : 'A', m = MINS.includes(min) ? min : 45;
-    return { ses: s, min: m, sets: SETS[mode] || 3, blocks: BLK[s].slice(0, MINS.indexOf(m) + 2).map((b) => b.slice()) };
+  // Sesja: blocks to ćwiczenia w kolejności (dawne sesje mają też pary), sets to liczba serii każdego ćwiczenia
+  const plan = (L, ses, min) => ({ ses, min, sets: Object.fromEntries(L.map((x) => [x.id, x.s])), blocks: L.map((x) => [x.id]) });
+  function stary(ses, min, mode, n) {
+    const s = BLK[ses] ? ses : 'A', m = MINS.includes(min) ? min : 45, blocks = BLK[s].slice(0, MINS.indexOf(m) + 2).map((b) => b.slice());
+    return { ses: s, min: m, sets: Object.fromEntries(blocks.flat().map((id) => [id, n || SETS[mode] || 3])), blocks };
   }
-  // Para: runda po rundzie (A1, A2, przerwa); pojedyncze: seria, przerwa
+  // Pojedyncze: seria, przerwa. Para: runda po rundzie (A1, A2, przerwa)
   function order(p) {
     const out = [];
-    p.blocks.forEach((b, blk) => { for (let set = 1; set <= p.sets; set++) b.forEach((ex, j) => out.push({ ex, set, blk, rest: j === b.length - 1 })); });
+    p.blocks.forEach((b, blk) => { for (let set = 1; set <= p.sets[b[0]]; set++) b.forEach((ex, j) => out.push({ ex, set, blk, rest: j === b.length - 1 })); });
     return out;
   }
   // Podwójna progresja: górna granica we wszystkich seriach (co najmniej tyle, ile w planie) → +krok, inaczej ten sam ciężar
@@ -48,7 +57,8 @@
   const okSet = (x) => Array.isArray(x) && typeof x[0] === 'number' && x[0] >= 0 && x[0] <= 500 && Number.isInteger(x[1]) && x[1] >= 0 && x[1] <= 100;
   const okDay = (d) => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d);
   const sets = (L) => (Array.isArray(L) ? L.filter(okSet).map((x) => [r1(x[0]), x[1]]) : []);
-  // Naprawa przy wczytaniu i imporcie kopii: wartości domyślne, zakresy, znane ćwiczenia, historia do 12 wpisów
+  // Naprawa przy wczytaniu i imporcie kopii: wartości domyślne, zakresy, znane ćwiczenia, historia do 12 wpisów.
+  // prio: partie wybrane przez osobę, null = propozycja Miary; run.L: lista ćwiczeń i serii tej sesji, null = dawna sesja A lub B
   function fix(g) {
     const o = g && typeof g === 'object' ? g : {}, log = {};
     Object.keys(o.log && typeof o.log === 'object' ? o.log : {}).forEach((id) => {
@@ -58,14 +68,16 @@
     });
     let run = null;
     const r = o.run;
-    if (r && typeof r === 'object' && BLK[r.ses] && okDay(r.d)) {
+    const L = r && Array.isArray(r.L) ? r.L.filter((x, i, a) => Array.isArray(x) && Object.hasOwn(EX, x[0]) && a.findIndex((y) => y && y[0] === x[0]) === i).slice(0, 7).map((x) => [x[0], x[1] === 2 ? 2 : 3]) : [];
+    if (r && typeof r === 'object' && okDay(r.d) && (L.length ? LIT.includes(r.ses) : Object.hasOwn(BLK, r.ses))) {
       const s = {};
       Object.keys(r.s && typeof r.s === 'object' ? r.s : {}).forEach((id) => { if (EX[id]) { const L = sets(r.s[id]); if (L.length) s[id] = L; } });
-      run = { d: r.d, ses: r.ses, min: MINS.includes(r.min) ? r.min : 45, sets: r.sets === 2 || r.sets === 3 ? r.sets : null, t0: typeof r.t0 === 'number' ? r.t0 : 0, i: Number.isInteger(r.i) && r.i >= 0 ? r.i : 0, s };
+      run = { d: r.d, ses: r.ses, min: MINS.includes(r.min) ? r.min : 45, L: L.length ? L : null, sets: r.sets === 2 || r.sets === 3 ? r.sets : null, t0: typeof r.t0 === 'number' ? r.t0 : 0, i: Number.isInteger(r.i) && r.i >= 0 ? r.i : 0, s };
     }
-    return { min: MINS.includes(o.min) ? o.min : 45, next: BLK[o.next] ? o.next : 'A', log, run, seen: o.seen === true };
+    const dni = [2, 3, 4].includes(o.dni) ? o.dni : 3, prio = Array.isArray(o.prio) ? [...new Set(o.prio)].filter((p) => PARTIE.includes(p)).slice(0, 2) : null;
+    return { min: MINS.includes(o.min) ? o.min : 45, dni, prio, next: LIT.indexOf(o.next) < dni && LIT.includes(o.next) ? o.next : 'A', log, run, seen: o.seen === true };
   }
-  // Zakończenie sesji: serie do historii z datą sesji; przy co najmniej jednej serii następna sesja to druga z pary A/B
+  // Zakończenie sesji: serie do historii z datą sesji; przy co najmniej jednej serii następna litera tygodnia, po ostatniej znów A
   function commit(g) {
     const r = g.run;
     g.run = null;
@@ -77,8 +89,8 @@
       n += s.length;
       g.log[id] = (g.log[id] || []).concat([{ d: r.d, s: s.map((x) => x.slice()) }]).slice(-KEEP);
     });
-    if (n) g.next = r.ses === 'A' ? 'B' : 'A';
+    if (n) g.next = LIT[(LIT.indexOf(r.ses) + 1) % (g.dni || 3)];
     return n;
   }
-  globalThis.GYM = { EX, REPS, REST, MINS, step, plan, order, suggest, fix, commit };
+  globalThis.GYM = { EX, REPS, REST, MINS, LIT, step, plan, stary, order, suggest, fix, commit };
 })();
