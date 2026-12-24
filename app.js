@@ -436,7 +436,7 @@ function lastMeasK(f,k){const ks=Object.keys(S.meas||{}).filter(x=>x<k&&String((
 // Reakcja zwierzaka na wpis w Zdrowiu: bez nagradzania bólu, bez oceny wyników badań, tryb dyskretny.
 // key: data-k pola (meas.<dzień>.ffm, frame.wrist, vo2…) albo pain, cyc, gutb, gutu, guta, leg:b, leg:c, lab; o={discreet, due, out}.
 // Wynik 'note' | 'rest' | 'series' | null; reakcja nie zmienia punktów, serii ani nastroju.
-const HR_NOTE=['ffm','fat','waist','hip','thigh','frame.wrist','frame.ankle','vo2','hrRest','hrMax'],HR_BODY=['ffm','fat','waist','hip','thigh'];
+const HR_NOTE=['ffm','fat','waist','hip','thigh','barki','klatka','ramie','lydka','frame.wrist','frame.ankle','vo2','hrRest','hrMax'],HR_BODY=['ffm','fat','waist','hip','thigh','barki','klatka','ramie','lydka'];
 function healthReact(key,value,prev,o){o=o||{};const k=String(key||'').replace(/^meas\.[^.]+\./,'');
   if(k==='pain')return o.discreet?null:'rest';
   if(k==='cyc')return o.discreet||!value?null:'note';
@@ -448,7 +448,7 @@ function healthReact(key,value,prev,o){o=o||{};const k=String(key||'').replace(/
   return null}
 // Pomiar zalecany przed zapisem: obwody bez wpisu w 13 poprzednich dniach (co 2 tygodnie), skład ciała w 27 (co 4 tygodnie); dziś się nie liczy.
 // Rytm jak w nagłówkach pomiarów (measHtml) i w podsumowaniu zmian ciała: obwody co 2 tygodnie, skład ciała co 4 tygodnie.
-function bodyDue(key){const k=String(key||'').replace(/^meas\.[^.]+\./,''),obw=['waist','hip','thigh'],tan=['ffm','fat'],g=obw.includes(k)?obw:tan.includes(k)?tan:null;if(!g)return false;
+function bodyDue(key){const k=String(key||'').replace(/^meas\.[^.]+\./,''),obw=['waist','hip','thigh','barki','klatka','ramie','lydka'],tan=['ffm','fat'],g=obw.includes(k)?obw:tan.includes(k)?tan:null;if(!g)return false;
   const t=todayKey(),from=nAgo(g===obw?13:27);return !Object.keys(S.meas||{}).some(d=>d<t&&d>=from&&g.some(f=>num((S.meas[d]||{})[f])>0))}
 function petHealth(key,value,prev,o){const r=healthReact(key,value,prev,Object.assign({discreet:!!S.discreet,due:bodyDue(key)},o||{}));if(r)PET.react(r);return r}
 function measDue(){const m=(S.meas||{})[todayKey()]||{},has=x=>String(m[x]||'').trim()!=='';return !(has('w')&&has('sleep'))}
@@ -518,14 +518,14 @@ function zasHtml(id){const z=ZAS[id];if(!z||S.lite||pastOn())return '';
     +tipBox('zas_'+id,`<p class="small">Zasada z <i>Huangdi Neijing</i> (${z[2]}). Tekst klasyczny sprzed ok. 2000 lat, nie badanie; przekład roboczy.</p><p class="small">Źródło: ${srcA(z[3])}</p>`)}
 function measHtml(part){
   const k=todayKey(),m=S.meas[k]||(S.meas[k]={});
-  let h='<h2>Pomiary dnia</h2><p class="small muted">Waga rano, przed jedzeniem. Kroki i sen z zegarka.</p>'+wpCardHtml()+zasHtml('sen')+zasHtml('kroki')+'<p><button class="btn ghost small" data-imppaste="1">Wklej ze Skrótu</button></p>';const top=h;h=cycHtml(k)+'<details class="fold" data-fold="obwody"'+(OPEN_F.has('obwody')?' open':'')+'><summary>Obwody, co 2 tygodnie</summary><div class="panel">'+rwHtml('ms',['waist','hip','thigh','wrist','ankle'])+RW_TIP+'<p class="small muted" style="padding:0 var(--mb)">Nadgarstek i kostka: mierz najwęższe miejsce, wystarczy raz. Potrzebne do oceny potencjału mięśniowego.</p></div>'+trendSpark('waist','Talia','cm','ms_tw')+'</details><details class="fold" data-fold="bia"'+(OPEN_F.has('bia')?' open':'')+'><summary>Skład ciała (BIA), raz na 4 tygodnie</summary><div class="panel">'+rwHtml('ms',['fat','ffm','ecw','bmr'])+RW_TIP+'</div>'+trendSpark('ffm','FFM','kg','ms_tf')+'<p class="small muted" style="padding:0 var(--mb)">Pomiar BIA najlepiej rano, na czczo, po toalecie, bez treningu dzień wcześniej (wiedza ogólna). BMR z pomiaru BIA zastępuje wzór przez 90 dni, waga z pomiarów zastępuje wagę z ustawień.</p></details><details class="fold" data-fold="sprawnosc"'+(OPEN_F.has('sprawnosc')?' open':'')+'><summary>Sprawność, z zegarka</summary><div class="panel">'+rwHtml('ms',['vo2','hrRest','hrMax'])+RW_TIP+'</div><p class="small muted" style="padding:0 var(--mb)">VO2max wpisz z zegarka. Bez niego Miara oszacuje go z tętna spoczynkowego.</p></details>';
+  let h='<h2>Pomiary dnia</h2><p class="small muted">Waga rano, przed jedzeniem. Kroki i sen z zegarka.</p>'+wpCardHtml()+zasHtml('sen')+zasHtml('kroki')+'<p><button class="btn ghost small" data-imppaste="1">Wklej ze Skrótu</button></p>';const top=h;h=cycHtml(k)+'<details class="fold" data-fold="obwody"'+(OPEN_F.has('obwody')?' open':'')+'><summary>Obwody, co 2 tygodnie</summary><div class="panel">'+rwHtml('ms',['waist','hip','thigh','wrist','ankle'])+RW_TIP+'<p class="small muted" style="padding:0 var(--mb)">Nadgarstek i kostka: mierz najwęższe miejsce, wystarczy raz. Potrzebne do oceny potencjału mięśniowego.</p><h3 class="obwh">Do planu siłowni, co 4 tygodnie</h3>'+rwHtml('ms',['barki','klatka','ramie','lydka'])+`<p class="small muted" style="padding:0 var(--mb)">Gdzie mierzyć: barki ${PART_GDZIE.barki}, klatka ${PART_GDZIE.klatka}, ramię ${PART_GDZIE.ramiona}, udo ${PART_GDZIE.uda}, łydka ${PART_GDZIE.lydki}.</p></div>`+trendSpark('waist','Talia','cm','ms_tw')+'</details><details class="fold" data-fold="bia"'+(OPEN_F.has('bia')?' open':'')+'><summary>Skład ciała (BIA), raz na 4 tygodnie</summary><div class="panel">'+rwHtml('ms',['fat','ffm','ecw','bmr'])+RW_TIP+'</div>'+trendSpark('ffm','FFM','kg','ms_tf')+'<p class="small muted" style="padding:0 var(--mb)">Pomiar BIA najlepiej rano, na czczo, po toalecie, bez treningu dzień wcześniej (wiedza ogólna). BMR z pomiaru BIA zastępuje wzór przez 90 dni, waga z pomiarów zastępuje wagę z ustawień.</p></details><details class="fold" data-fold="sprawnosc"'+(OPEN_F.has('sprawnosc')?' open':'')+'><summary>Sprawność, z zegarka</summary><div class="panel">'+rwHtml('ms',['vo2','hrRest','hrMax'])+RW_TIP+'</div><p class="small muted" style="padding:0 var(--mb)">VO2max wpisz z zegarka. Bez niego Miara oszacuje go z tętna spoczynkowego.</p></details>';
   // Trendy z pomiarów: wartości skopiowane „Jak wczoraj” (meas.cp) się nie liczą (także waga, choć karta jej nie kopiuje)
   const ks=lastKeys(28).reverse(),val=(x,key)=>{const m=S.meas[x]||{};if(measCp(m,key))return null;const v=num(m[key]);return v>0?v:null};
   const avg=a=>{const v=a.filter(x=>x!=null);return v.length?v.reduce((s,x)=>s+x,0)/v.length:null};
   const ws=ks.map(x=>val(x,'w')),w1=avg(ws.slice(-7)),w0=avg(ws.slice(-14,-7)),st=avg(ks.slice(-7).map(x=>val(x,'steps'))),sl=avg(ks.slice(-7).map(x=>val(x,'sleep')));
   const t=[];
   if(w1!=null)t.push(`Średnia wagi z 7 dni: ${fmt1(w1)} kg${w0!=null?`, tydzień wcześniej ${fmt1(w0)} kg, zmiana ${w1-w0>0?'+':''}${fmt1(w1-w0)} kg`:''}.`);
-  [['waist','Talia','cm'],['hip','Biodra','cm'],['thigh','Udo','cm']].forEach(([key,lab,u])=>{const s=ks.map(x=>val(x,key)).filter(v=>v!=null);if(s.length>=2)t.push(`${lab}: z ${fmt1(s[0])} na ${fmt1(s[s.length-1])} ${u} w ostatnich 28 dniach.`)});
+  [['waist','Talia','cm'],['hip','Biodra','cm'],['thigh','Udo','cm'],['barki','Barki','cm'],['klatka','Klatka','cm'],['ramie','Ramię','cm'],['lydka','Łydka','cm']].forEach(([key,lab,u])=>{const s=ks.map(x=>val(x,key)).filter(v=>v!=null);if(s.length>=2)t.push(`${lab}: z ${fmt1(s[0])} na ${fmt1(s[s.length-1])} ${u} w ostatnich 28 dniach.`)});
   const k90=lastKeys(90).reverse();[['fat','Tłuszcz','%'],['ffm','FFM','kg'],['ecw','ECW/TBW','%']].forEach(([key,lab,u])=>{const s=k90.map(x=>val(x,key)).filter(v=>v!=null);if(s.length===1)t.push(`${lab}: ${fmt1(s[0])} ${u} (jeden pomiar).`);else if(s.length>=2)t.push(`${lab}: z ${fmt1(s[0])} na ${fmt1(s[s.length-1])} ${u} w ostatnich 90 dniach.`)});
   if(st!=null)t.push(`Kroki, średnia z 7 dni: ${fmt(st)}.`);
   if(sl!=null)t.push(`Sen, średnia z 7 dni: ${fmtSleep(sl)}.`);
@@ -1264,7 +1264,7 @@ function stepsRowHtml(m,k){const ts=String(m.steps==null?'':m.steps).trim(),l=wp
 // Zapis od razu (save:'immediate') do tej samej ścieżki danych co dawne pole: format stpFmt, wpis przez checkNum i zakresy LIM, reakcje Zdrowia jak po polu.
 // Trening: wiersze to wartości formularza (S.tr), nie pomiary; trening dodaje dopiero przycisk, więc wiersz nie potrzebuje osobnego zatwierdzenia.
 // Start: dzisiejsza (zapisana) wartość, inaczej ostatnia wyszarzona z datą, inaczej typowa wyszarzona; wyszarzona trafia do danych dopiero po zmianie albo potwierdzeniu.
-const RW_DEF={hip:[100,100],thigh:[55,55],wrist:[15.5,17.5],ankle:[21,23],fat:[30,20],ffm:[46,62],ecw:[39,39],vo2:[33,40],hrRest:[65,65]};
+const RW_DEF={hip:[100,100],thigh:[55,55],barki:[102,118],klatka:[95,106],ramie:[29.5,36],lydka:[36.5,39.5],wrist:[15.5,17.5],ankle:[21,23],fat:[30,20],ffm:[46,62],ecw:[39,39],vo2:[33,40],hrRest:[65,65]};
 function rwNum(st){return v=>numStep(v,st,true)}
 function rwSpec(o){const st=o.step,nf=rwNum(st),u=o.unit,raw=stpVal(o.path),stT=nf(st);
   const today=o.today!==undefined?o.today:raw!=null&&String(raw).trim()!==''&&num(raw)>0?num(raw):null,last=o.last||null;
@@ -1296,7 +1296,7 @@ function msRows(){const k=todayKey(),m=(S.meas||{})[k]||{},sx=S.sex==='M'?1:0,F=
   const ms=(key,label,unit,step,o)=>{const l=lastMeasK(key,k),lv=l&&num(l[1])>0?{v:num(l[1]),date:fmtDate(l[0]),y:l[0]===nAgo(1)}:null,path='meas.'+k+'.'+key;
     return rwSpec(Object.assign({key,id:'m_'+key,label,unit,step,path,today:val(m[key]),last:lv,def:(RW_DEF[key]||[])[sx],after:rwHealth(path)},o||{}))};
   const fr=(key,label)=>rwSpec({key,id:'f_frame.'+key,label,unit:'cm',step:.5,path:'frame.'+key,today:val(F[key]),last:null,def:RW_DEF[key][sx],after:rwHealth('frame.'+key)});
-  return [ms('waist','Talia','cm',.5,{def:typWaist()}),ms('hip','Biodra','cm',.5),ms('thigh','Udo','cm',.5),fr('wrist','Nadgarstek'),fr('ankle','Kostka'),
+  return [ms('waist','Talia','cm',.5,{def:typWaist()}),ms('hip','Biodra','cm',.5),ms('thigh','Udo','cm',.5),ms('barki','Barki','cm',.5),ms('klatka','Klatka','cm',.5),ms('ramie','Ramię','cm',.5),ms('lydka','Łydka','cm',.5),fr('wrist','Nadgarstek'),fr('ankle','Kostka'),
     ms('fat','Tłuszcz (BIA)','%',.1),ms('ffm','FFM (BIA)','kg',.1),ms('ecw','ECW/TBW (BIA)','%',.1),ms('bmr','BMR (BIA, kJ ÷ 4,184)','kcal',10,{def:Math.round(rmr()/10)*10}),
     ms('vo2','VO2max (zegarek)','ml/kg/min',1),ms('hrRest','Tętno spoczynkowe','ud./min',1),ms('hrMax','Tętno maksymalne (jeśli zmierzone)','ud./min',1,{def:isStart('age')?180:Math.round(208-0.7*num(S.age))})]}
 // Profil: ustawienia, nie pomiar dnia. Wartość startowa (isStart) wyszarzona z podpisem „wartość startowa”; zmiana albo wpis bez zmiany ustawia S.touched
@@ -1781,8 +1781,9 @@ function mobTyg(){let n=0;for(let w=0;w<26;w++)for(let i=0;i<7;i++)if(((S.days||
 
 // Model 3D (ok. 330 KB po kompresji) dociąga dopiero ten ekran. Zwraca false bez sieci; nieudaną próbę można powtórzyć.
 const CIALO_F=[['cialo-siatka.js','SIATKA'],['cialo.js','CIALO'],['cialo-rys.js','Bryla'],['cialo-scena.js','Scena']];
-let CIALO_P=null;
-function cialoLoad(){if(!CIALO_P)CIALO_P=CIALO_F.reduce((p,[f,g])=>p.then(ok=>ok&&(!!globalThis[g]||new Promise(res=>{const s=document.createElement('script');s.src=f;s.onload=()=>res(!!globalThis[g]);s.onerror=()=>{s.remove();res(false)};document.head.appendChild(s)}))),Promise.resolve(true)).then(ok=>{if(!ok)CIALO_P=null;return ok});return CIALO_P}
+const PARTIE_F=[...CIALO_F.slice(0,3),['cialo-partie.js','ScenaPartii']];
+const CIALO_P=new Map();
+function cialoLoad(F=CIALO_F){if(!CIALO_P.has(F))CIALO_P.set(F,F.reduce((p,[f,g])=>p.then(ok=>ok&&(!!globalThis[g]||new Promise(res=>{const s=document.createElement('script');s.src=f;s.onload=()=>res(!!globalThis[g]);s.onerror=()=>{s.remove();res(false)};document.head.appendChild(s)}))),Promise.resolve(true)).then(ok=>{if(!ok)CIALO_P.delete(F);return ok}));return CIALO_P.get(F)}
 // Wybory na ekranie tylko w pamięci: e etap ('' = propozycja), sy i po szczegóły etapu, tryb kolor/kontur, bok, bliz.
 // stan modelu: '' nie wczytany, 'wczytuje', 'jest', 'siec', 'brak' (bez WebGL), 'utrata' (telefon zamknął rysunek), 'zakres' (obwody poza modelem)
 const CEL_0=()=>({e:'',sy:'',po:'pl',tryb:'k',bok:false,bliz:true,u:1,stan:'',sc:null,el:null,wynik:null});
@@ -1791,11 +1792,11 @@ const CEL_OB={klatka:'Klatka',ramie:'Ramię',talia:'Talia',biodra:'Biodra',udo:'
 function celNow(){const o=celDane(),pr=CEL.etap(o),e=CEL_UI.e&&!(CEL.stop(o)&&CEL_UI.e==='sy')?CEL_UI.e:pr,sy=CEL.smaki(o).includes(CEL_UI.sy)?CEL_UI.sy:CEL.smak(o),p=CEL.plan(o,e,{sy,po:CEL_UI.po});return {o,pr,e,sy,p,rys:!p.bez&&o.w>0&&o.cm>0}}
 function celRowHtml(){const o=celDane(),p=CEL.plan(o,CEL.etap(o),{});return `<div class="panel"><button class="opt" id="celrow" data-celopen="1"><span class="lab"><b>Cel sylwetki</b><span class="small muted">${CEL.ET[CEL.etap(o)]}: ${p.c}</span></span><span class="chev" aria-hidden="true">›</span></button></div>`}
 const celZnak=v=>Math.abs(v)<.05?'bez zmian':(v>0?'+':'−')+CEL.pl(Math.abs(v))+' cm';
-// Obwody od razu z obliczeń; po wczytaniu modelu dochodzą klatka i ramię, których Miara nie mierzy.
+// Obwody od razu z obliczeń; po wczytaniu modelu dochodzą klatka i ramię, na tym ekranie zawsze z modelu.
 // Pełny pasek to pomiar, pusty w środku to szacunek; długość względem największej zmiany.
 function celTab(N){const R=CEL.obwody(N.o,N.p);if(!R.length)return '';const w=CEL_UI.wynik,z=v=>Math.round(v*10)/10,all=(w&&w.obwody.length?w.obwody.map(x=>R.find(y=>y.n===x.n)||Object.assign({szac:true},x)):R).map(x=>({...x,zm:z(z(x.do)-z(x.od))})),mx=Math.max(.1,...all.map(x=>Math.abs(x.zm)));
   const ul=(L,c)=>L.length?`<ul class="celo${c}">${L.map(x=>`<li><span class="n">${CEL_OB[x.n]}</span><span class="z"><span aria-hidden="true">${CEL.pl(x.od)} → ${CEL.pl(x.do)} cm</span><span class="sr">z ${CEL.pl(x.od)} na ${CEL.pl(x.do)} cm</span></span><b>${celZnak(x.zm)}</b><span class="p" aria-hidden="true"><i style="width:${Math.round(Math.abs(x.zm)/mx*1000)/10}%"></i></span></li>`).join('')}</ul>`:'',sz=all.filter(x=>x.szac);
-  return `<h3>Obwody</h3><p class="small muted">Im dłuższy pasek, tym większa zmiana.</p>${ul(all.filter(x=>!x.szac),'')}${sz.length?`<p class="small muted celgr">Szacunek z modelu</p>${ul(sz,' sz')}`:''}<p class="small muted">Szacunek pochodzi z modelu, dopóki nie wpiszesz pomiaru. Zmienia się całe ciało, także twarz i szyja, ale u każdej osoby inaczej.</p>`}
+  return `<h3>Obwody</h3><p class="small muted">Im dłuższy pasek, tym większa zmiana.</p>${ul(all.filter(x=>!x.szac),'')}${sz.length?`<p class="small muted celgr">Szacunek z modelu</p>${ul(sz,' sz')}`:''}<p class="small muted">Klatka i ramię to tutaj zawsze szacunek. Pozostałe obwody szacujemy, dopóki nie wpiszesz pomiaru. Zmienia się całe ciało, także twarz i szyja, ale u każdej osoby inaczej.</p>`}
 function celLeg(N){const w=CEL_UI.wynik,i=(c,s)=>`<i class="${c}" aria-hidden="true">${s}</i>`;if(CEL_UI.stan!=='jest'||!w)return '';
   if(N.p.st)return `<span>${i('cl-kol','')}dokąd patrzy kolano</span><span>${i('cl-sto','')}dokąd patrzy stopa</span>`;
   if(!w.obwody.length)return N.e==='po'?'<span>Kontur w tle: teraz</span>':'';if(CEL_UI.tryb==='o')return '<span>Kontur w tle: teraz</span>';
@@ -1970,7 +1971,7 @@ function renderImpact(){
   const duo=(title,dec,eff)=>`<h2>${title}</h2><div class="duo"><div><h4>Twoje decyzje, 28 dni</h4>${dec.map(x=>`<p class="small">${x}</p>`).join('')}</div><div><h4>Zmierzony efekt</h4>${eff.map(x=>`<p class="small">${x}</p>`).join('')}</div></div>`;
   const wa=avgAgo(0,7),wb=avgAgo21();
   h+=duo('Cel',[`${D.full} dni z pełnym zapisem, w tym ${D.planDays} w celu kalorii`,`${D.planned} posiłków z planu`,`${fmt(D.extra)} kcal spoza planu`,`Ochoty: ${D.urAll}${triedTxt(D.urTried)}`],[wa!=null&&wb!=null?`Waga, średnia 7 dni: z ${fmt1(wb)} na ${fmt1(wa)} kg (${wa-wb>0?'+':''}${fmt1(wa-wb)} kg)`:'Za mało ważeń: potrzebne w pierwszym i ostatnim tygodniu okresu',`Tryb: ${maint?'utrzymanie':'redukcja'}`]);
-  const body=[];[['waist','Talia'],['hip','Biodra'],['thigh','Udo']].forEach(([k2,l])=>{const s=ser(k2,28);if(s.length>=2)body.push(`${l}: ${s[0]-s.at(-1)>=0?'-':'+'}${fmt1(Math.abs(s.at(-1)-s[0]))} cm`)});
+  const body=[];[['waist','Talia'],['hip','Biodra'],['thigh','Udo'],['barki','Barki'],['klatka','Klatka'],['ramie','Ramię'],['lydka','Łydka']].forEach(([k2,l])=>{const s=ser(k2,28);if(s.length>=2)body.push(`${l}: ${s[0]-s.at(-1)>=0?'-':'+'}${fmt1(Math.abs(s.at(-1)-s[0]))} cm`)});
   const f=ffmTrend();if(f)body.push(`FFM: ${f.b-f.a>=0?'+':'-'}${fmt1(Math.abs(f.b-f.a))} kg (${fmtDate(f.from)} do ${fmtDate(f.to)})`);
   if(S.sex==='K'&&S.lip){const L=S.legs||{},lk=Object.keys(L).filter(k2=>L[k2].b!=null&&Date.now()-Date.parse(k2)<29*864e5).sort();if(lk.length>=2)body.push(`Ból nóg: z ${L[lk[0]].b} na ${L[lk.at(-1)].b}/10`)}
   const ks=(S.knee.sessions||[]).filter(x=>Date.now()-Date.parse(x.d)<29*864e5),half=Math.floor(ks.length/2);if(ks.length>=4){const av=a=>a.reduce((s,x)=>s+x.pain,0)/a.length;body.push(`Ból kolana w sesjach: z ${fmt1(av(ks.slice(0,half)))} na ${fmt1(av(ks.slice(half)))}/10`)}
@@ -2068,7 +2069,7 @@ document.addEventListener('change',e=>{const t=e.target;if(!t||t.id!=='bk_file'|
 
 // ---------- Stan ----------
 const LS='talerz-trening-v1';
-const DEF={fotoKopia:false,gym:{min:45,next:'A',log:{},run:null,seen:false},trPlan:true,trHide:[],petNames:1,focus:false,still:false,frame:{wrist:'',ankle:''},kg:'70',cm:'165',age:'35',sex:'K',goal:'66,5',touched:{},wizyta:{hp:'brak'},sygSeen:{},wizList:[],suppTake:[],goalWay:'proc',goalRule:null,waistGoal:'',ciaza:false,sez:true,loc:'all',muscle:false,muscleAuto:true,muscleAutoLast:null,bmiCut:'auto',korekta:true,tab:'meals',
+const DEF={fotoKopia:false,gym:{min:45,dni:3,prio:null,next:'A',log:{},run:null,seen:false},trPlan:true,trHide:[],petNames:1,focus:false,still:false,frame:{wrist:'',ankle:''},kg:'70',cm:'165',age:'35',sex:'K',goal:'66,5',touched:{},wizyta:{hp:'brak'},sygSeen:{},wizList:[],suppTake:[],goalWay:'proc',goalRule:null,waistGoal:'',ciaza:false,sez:true,loc:'all',muscle:false,muscleAuto:true,muscleAutoLast:null,bmiCut:'auto',korekta:true,tab:'meals',
   f:{type:'obiad',chips:{},tags:{},minP:0,maxK:1000,maxC:130,carb:'auto',portion:1,sort:'p',noeq:[]},
   tr:{wmin:'',wk:'',cat:'silownia',opt:{silownia:'nogi',plywanie:'kraul1',inne:'nordic'},bMode:'marsz',speed:'5',grade:'3',sMode:'w',watts:'100',sClass:'spin',min:'45'},
   days:{},swaps:{},cel:null,modeKeep:'',mob:{done:{}},plan:{items:[],done:{}},insole:{days:{},pain:{}},gut:{},tmpPlan:{n:'',dose:'',days:[1,2,3,4,5,6,0]},hab:{},urges:{},meas:{},labs:[],labSel:'tsh',onb:false,introStep:0,reviews:{},pet:null,lite:false,unlock:[],unlockAt:'',unlockSnooze:'',body:false,once:false,toastLen:'std',pmLeft:false,vibr:true,ord:{dish:'sushi',sushi:12,kurczak:5,tofu:'1',alt:false,add:{}},prof:{cond:{},pill:''},tips:{},pain:{},cardsOk:{},discreet:false,consent:null,kopia:null,visit:null,petSeen:[],petCeleb:null,krok:null,guide:{hidden:false,dataOk:false,seenPet:false},legs:{},lip:false,mode:'redukcja',maintRef:0,maintSince:'',knee:{start:'',sessions:[],morning:{},days:[2,4,6],tmpPain:null,tmpCramp:null},wi:{snack:0,steps:0,train:0},chMode:'wspolpraca',bkNoHealth:false,lastBackup:'',prices:{twarog:{p:'',g:'250'},jajka:{p:'',g:'600'},skyr:{p:'',g:'150'},kurczak:{p:'',g:'1000'},soczewica:{p:'',g:'400'},tunczyk:{p:'',g:'120'},tofu:{p:'',g:'180'},wpc:{p:'',g:'700'}},shopDay:null,stores:[],promos:[],sosStep:'trig',sosTrig:'',ifthen:'Jeśli w pracy czuję stres i ochotę na przekąskę, to najpierw piję herbatę i wychodzę na 5 minut, a potem, jeśli dalej chcę, jem przygotowaną przekąskę białkową.'};
@@ -2300,7 +2301,7 @@ function lastMeas(f,k){const ks=Object.keys(S.meas||{}).filter(x=>x<k&&String((S
 // Liczba z krokiem: zapis (82,5 albo 82; całkowite bez odstępów) i wyświetlanie (82,0; 1 530 z odstępem tysięcy)
 function numStep(v,st,disp){const r=Math.round(v*10)/10;return st<1?(disp?r.toFixed(1):String(r)).replace('.',','):disp?WF.k(v):String(Math.round(v))}
 function stpFmt(v,st){return numStep(v,st,false)}
-const LIM={kg:[35,250],goal:[35,250],waistGoal:[30,200],w:[35,250],cm:[120,220],age:[16,90],steps:[0,60000],sleep:[0,16],waist:[30,200],hip:[30,200],thigh:[20,120],fat:[3,60],ffm:[25,120],ecw:[30,50],bmr:[900,3000],min:[1,600],wmin:[1,600],wk:[10,3000],speed:[1,20],grade:[0,25],watts:[20,500],wrist:[10,40],ankle:[10,40],vo2:[10,90],hrRest:[30,120],hrMax:[120,230]};
+const LIM={kg:[35,250],goal:[35,250],waistGoal:[30,200],w:[35,250],cm:[120,220],age:[16,90],steps:[0,60000],sleep:[0,16],waist:[30,200],hip:[30,200],thigh:[20,120],barki:[60,180],klatka:[50,200],ramie:[15,70],lydka:[20,80],fat:[3,60],ffm:[25,120],ecw:[30,50],bmr:[900,3000],min:[1,600],wmin:[1,600],wk:[10,3000],speed:[1,20],grade:[0,25],watts:[20,500],wrist:[10,40],ankle:[10,40],vo2:[10,90],hrRest:[30,120],hrMax:[120,230]};
 const INT_K=new Set(['steps','bmr','age','min','wmin','wk']);
 // Pola ca\u0142kowite: separator tysi\u0119cy spacj\u0105, kropk\u0105 albo przecinkiem (10 500, 10.500, 10,500), bez u\u0142amk\u00f3w;
 // czas treningu tak\u017ce jak w zegarku: 1:15 albo 1:15:30 (godziny:minuty[:sekundy]) zamieniany na minuty
@@ -2885,6 +2886,18 @@ const SRC={
   refalo23:['https://pubmed.ncbi.nlm.nih.gov/36334240/','Refalo i in. 2023: seria do upadku a przyrost mięśni (metaanaliza)'],
   singer24:['https://pubmed.ncbi.nlm.nih.gov/39205815/','Singer i in. 2024: długość przerwy między seriami (metaanaliza)'],
   zhang25:['https://pubmed.ncbi.nlm.nih.gov/39903375/','Zhang i in. 2025: superserie (metaanaliza)'],
+  ansur:['https://www.openlab.psu.edu/datasets/ansur2/','ANSUR II: pomiary ciała personelu wojskowego USA'],
+  pelland26:['https://pubmed.ncbi.nlm.nih.gov/41343037/','Pelland i in. 2026: tygodniowa liczba serii a mięśnie i siła (metaregresja)'],
+  bickel11:['https://pubmed.ncbi.nlm.nih.gov/21131862/','Bickel i in. 2011: ile treningu utrzymuje efekty u młodszych i starszych'],
+  nunes21:['https://pubmed.ncbi.nlm.nih.gov/32077380/','Nunes i in. 2021: kolejność ćwiczeń (metaanaliza)'],
+  plotkin23:['https://pubmed.ncbi.nlm.nih.gov/37877099/','Plotkin i in. 2023: unoszenie bioder i przysiad a pośladki'],
+  maeo23:['https://pubmed.ncbi.nlm.nih.gov/35819335/','Maeo i in. 2023: prostowanie ramion nad głową a triceps'],
+  maeo21:['https://pubmed.ncbi.nlm.nih.gov/33009197/','Maeo i in. 2021: uginanie nóg siedząc a tył uda'],
+  kinoshita23:['https://pubmed.ncbi.nlm.nih.gov/38156065/','Kinoshita i in. 2023: wspięcia stojąc i siedząc a łydki'],
+  larsen25:['https://pubmed.ncbi.nlm.nih.gov/40692697/','Larsen i in. 2025: unoszenie bokiem z hantlami i na wyciągu'],
+  gentil20:['https://pubmed.ncbi.nlm.nih.gov/33426361/','Gentil i in. 2020: obwód ramienia jako miara efektów treningu'],
+  hubal05:['https://pubmed.ncbi.nlm.nih.gov/15947721/','Hubal i in. 2005: różnice między ludźmi po tym samym treningu'],
+  brobakken23:['https://pubmed.ncbi.nlm.nih.gov/38010201/','Brobakken i in. 2023: ćwiczenia brzucha a tłuszcz na brzuchu'],
   spiering21:['https://pubmed.ncbi.nlm.nih.gov/33629972/','Spiering i in. 2021: utrzymanie siły i mięśni (przegląd)'],
   schoenfeld17:['https://pubmed.ncbi.nlm.nih.gov/27433992/','Schoenfeld i in. 2017: objętość treningu a przyrost mięśni (metaanaliza)'],
   milanovic15:['https://pubmed.ncbi.nlm.nih.gov/26243014/','Milanović i in. 2015: interwały a kondycja (metaanaliza)'],
@@ -3249,34 +3262,48 @@ const GYM_GOAL={redukcja:'redukcja',utrzymanie:'utrzymanie',masa:'przyrost masy'
 // Skupienie włącza też widok prosty (lite), a siłownia jest wtedy główną sekcją Treningu; sam widok prosty ją ukrywa
 const gymOn=()=>typeof GYM!=='undefined'&&(!S.lite||S.focus)&&selKey()===todayKey();
 const gymSes=()=>(S.gym.run||{}).ses||S.gym.next;
-// Liczba serii zapisana przy starcie sesji: zmiana celu w trakcie nie przesuwa serii
-const gymPlan=()=>{const r=S.gym.run,p=GYM.plan(r?r.ses:S.gym.next,r?r.min:S.gym.min,trMode());if(r&&r.sets)p.sets=r.sets;return p};
+// Dane do porównania obwodów: tylko własne. W ciąży obwody się zmieniają z innego powodu, więc bez wieku nie ma porównania
+// Obwód i talia muszą być z podobnego czasu (do 6 tygodni, reguła Miary): stary obwód przy dzisiejszej talii dałby fałszywy wynik.
+const PART_POLE={barki:'barki',klatka:'klatka',ramiona:'ramie',posladki:'hip',uda:'thigh',lydki:'lydka'},PART_DNI=42;
+function partDane(){const own=k=>!isStart(k)&&num(S[k])>0?num(S[k]):null,kiedy=k=>Object.keys(S.meas||{}).filter(x=>num(S.meas[x][k])>0).sort().pop()||'',tw=kiedy('waist'),t=d=>Date.parse(d+'T12:00:00');
+  const o={sex:S.sex==='M'?'m':'k',a:ciaza()?null:own('age'),cm:own('cm'),w:lastM('waist')||null,lip:S.sex==='K'&&!!((S.prof||{}).cond||{}).lip,ob:{},data:{},stare:[],talia:false};
+  for(const [p,k] of Object.entries(PART_POLE)){const d=kiedy(k),dni=d&&tw?(t(tw)-t(d))/864e5:0;o.data[p]=d;if(Math.abs(dni)>PART_DNI+.5){o.stare.push(p);if(dni<0)o.talia=true;o.ob[p]=null}else o.ob[p]=lastM(k)||null}
+  return o}
+const gymPrio=()=>S.gym.prio||PARTIE.propozycja(partDane());
+// Początek sesji utrwala propozycję: kolejny pomiar talii zmienia podpowiedź, a nie ćwiczenia. Bez porównania zostaje null
+const gymUtrwal=()=>{if(S.gym.prio==null){const o=partDane();if(PARTIE.porownaj(o).some(x=>x.z!=null))S.gym.prio=PARTIE.propozycja(o)}};
+const gymUklad=min=>({prio:gymPrio(),dni:S.gym.dni,min:min||S.gym.min,tryb:trMode(),a:isStart('age')?null:num(S.age)});
+const gymTydz=min=>PARTIE.tydzien(gymUklad(min));
+const gymDzien=(min,ses)=>gymTydz(min).dni[GYM.LIT.indexOf(ses||S.gym.next)]||[];
+// Sesja w toku trzyma własną listę ćwiczeń: zmiana partii, dni albo celu działa od następnej. Bez listy: sesja rozpoczęta w dawnym układzie
+const gymPlan=()=>{const r=S.gym.run;return !r?GYM.plan(gymDzien(),S.gym.next,S.gym.min):r.L?GYM.plan(r.L.map(([id,s])=>({id,s})),r.ses,r.min):GYM.stary(r.ses,r.min,trMode(),r.sets)};
 const gymKg=w=>fmt1(w)+' kg';
 const gymSug=(id,sets)=>GYM.suggest(S.gym.log[id],sets,GYM.EX[id].legs&&gymKneeHold(),id);
 const gymDoneDay=()=>(S.days[selKey()]||[]).some(e=>e&&e.gym);
-function gymRowHtml(id,sets){const x=GYM.EX[id],L=S.gym.log[id],last=L&&L.at(-1),g=gymSug(id,sets);
+function gymRowHtml(id,sets,wiecej){const x=GYM.EX[id],L=S.gym.log[id],last=L&&L.at(-1),g=gymSug(id,sets);
   const meta=`${sets} × 8-12 · `+(last?`ostatnio ${gymKg(Math.max(...last.s.map(v=>v[0])))} × ${last.s.map(v=>v[1]).join(', ')}`:'pierwszy raz');
   const w=g.w==null?'<span class="small muted">dobierz ciężar</span>':g.hold?`<b>${gymKg(g.w)}</b><br><span class="small">Kolano: ciężar zostaje</span>`:`<b>${gymKg(g.w)}${g.up?' ↑':''}</b>${g.up?'<span class="sr">, więcej niż ostatnio</span>':''}`;
-  return `<div class="trrow gymrow" data-gymex="${id}"><span class="trrn"><b>${esc(x.n)}</b> <span class="small muted">${meta}</span></span><span class="gymw">${w}</span></div>`}
-function gymListHtml(){const P=gymPlan(),r=S.gym.run,O=GYM.order(P);
+  return `<div class="trrow gymrow" data-gymex="${id}"><span class="trrn"><b>${esc(x.n)}</b>${wiecej?' <span class="gymwi">więcej</span>':''} <span class="small muted">${meta}</span></span><span class="gymw">${w}</span></div>`}
+const gymIle=n=>n+' '+(n>1&&n<5?'ćwiczenia':'ćwiczeń');
+function gymListHtml(){const P=gymPlan(),r=S.gym.run,O=GYM.order(P),wi=r?[]:gymDzien().filter(x=>x.prio).map(x=>x.id);
   let h=`<div class="chips gymmins" role="group" aria-label="Czas na siłowni">`+GYM.MINS.map(m=>`<button class="chip${P.min===m?' inc':''}" data-gymmin="${m}" aria-pressed="${P.min===m}"${r?' disabled':''}>${m} min</button>`).join('')+'</div>';
-  h+=`<p class="small muted gymp">Cel: ${GYM_GOAL[trMode()]}. Ok. ${P.min} min: ${P.blocks.length} bloki po ${P.sets} serie, przerwa 90 s po każdej parze.</p>`;
-  P.blocks.forEach((b,i)=>{if(b.length>1)h+=`<p class="small gympair">Superseria ${i}: bez przerwy między ćwiczeniami</p>`;h+=b.map(id=>gymRowHtml(id,P.sets)).join('')});
+  h+=`<p class="small muted gymp">Cel: ${GYM_GOAL[trMode()]}. Do ${P.min} min: ${gymIle(P.blocks.flat().length)}, przerwa 90 s po ${P.blocks.some(b=>b.length>1)?'każdej parze':'każdej serii'}.</p>`+gymUwagi();
+  P.blocks.forEach((b,i)=>{if(b.length>1)h+=`<p class="small gympair">Superseria ${i}: bez przerwy między ćwiczeniami</p>`;h+=b.map(id=>gymRowHtml(id,P.sets[id],wi.includes(id))).join('')});
   h+=`<p class="gymgo"><button class="btn" data-gymgo="1">${r?`Wróć do sesji, seria ${Math.min(r.i,O.length-1)+1} z ${O.length}`:'Zaczynam'}</button></p>`;
   return h}
 // Wartości w polach serii: ostatnia seria ćwiczenia w tej sesji, inaczej podpowiedź (ciężar na dziś, cel powtórzeń)
 function gymVals(){const r=S.gym.run,P=gymPlan(),O=GYM.order(P),st=O[r.i];if(!st)return null;
   if(GYM_UI.key!==r.i){GYM_UI.key=r.i;GYM_UI.w=null;GYM_UI.r=null}
-  const prev=(r.s[st.ex]||[]).at(-1),g=gymSug(st.ex,P.sets),dw=prev?prev[0]:g.w,dr=prev?prev[1]:g.aim[st.set-1];
+  const prev=(r.s[st.ex]||[]).at(-1),g=gymSug(st.ex,P.sets[st.ex]),dw=prev?prev[0]:g.w,dr=prev?prev[1]:g.aim[st.set-1];
   return {P,O,st,g,w:GYM_UI.w!=null?GYM_UI.w:dw==null?'':fmt1(dw),r:GYM_UI.r!=null?GYM_UI.r:dr}}
 const gymWok=w=>/^\s*\d{1,3}([.,]\d{1,2})?\s*$/.test(String(w))&&num(w)>0&&num(w)<=500;
 const gymDoneTxt=()=>{const v=gymVals();return v&&gymWok(v.w)?`Zrobione: ${gymKg(Math.round(num(v.w)*10)/10)} × ${v.r}`:'Zrobione'};
 function gymRunHtml(){const r=S.gym.run,v=gymVals(),P=v?v.P:gymPlan(),O=GYM.order(P),EX=GYM.EX;
-  const blk=v?v.st.blk:P.blocks.length-1,top=`<p class="gymtop"><button class="btn ghost small" data-gymlist="1">‹ Lista ćwiczeń</button><span class="small muted">Sesja ${r.ses} · blok ${blk+1} z ${P.blocks.length}</span></p>`;
+  const blk=v?v.st.blk:P.blocks.length-1,top=`<p class="gymtop"><button class="btn ghost small" data-gymlist="1">‹ Lista ćwiczeń</button><span class="small muted">Sesja ${r.ses} · ${r.L?'ćwiczenie':'blok'} ${blk+1} z ${P.blocks.length}</span></p>`;
   const end=(c)=>`<p><button class="btn${c}" data-gymend="1">Zakończ sesję</button></p>`;
   if(!v)return top+`<h2 class="gymh" id="gym_ex" tabindex="-1">Wszystkie serie zrobione</h2><p class="small muted">Zakończenie zapisze trening w dniu i serie w historii ćwiczeń.</p>`+end('');
   const st=v.st,x=EX[st.ex],mate=P.blocks[st.blk].find(e=>e!==st.ex),nx=O[r.i+1],hist=(S.gym.log[st.ex]||[]).at(-1),ls=hist&&hist.s[st.set-1],aim=v.g.aim[st.set-1];
-  let h=top+`<h2 class="gymh" id="gym_ex" tabindex="-1">${esc(x.n)}</h2><p class="small muted gymp">${mate?`Superseria z: ${esc(EX[mate].n)} · `:''}seria ${st.set} z ${P.sets} · zakres 8-12</p>`;
+  let h=top+`<h2 class="gymh" id="gym_ex" tabindex="-1">${esc(x.n)}</h2><p class="small muted gymp">${mate?`Superseria z: ${esc(EX[mate].n)} · `:''}seria ${st.set} z ${P.sets[st.ex]} · zakres 8-12</p>`;
   h+=`<section class="panel gymset"><div class="gymin"><span class="gyml" id="gym_wl">Ciężar, kg${x.eq==='d'||x.eq==='d2'?' (ciężar jednej hantli)':''}</span><span class="trstep"><button class="btn ghost trpm" data-gymw="-1" aria-label="Ciężar: mniej">−</button><input id="gym_w" class="gymv" inputmode="decimal" autocomplete="off" aria-labelledby="gym_wl" value="${esc(v.w)}"><button class="btn ghost trpm" data-gymw="1" aria-label="Ciężar: więcej">+</button></span></div>`
     +`<div class="gymin"><span class="gyml" id="gym_rl">Powtórzenia</span><span class="trstep"><button class="btn ghost trpm" data-gymr="-1" aria-label="Powtórzenia: mniej">−</button><span class="trval gymv" aria-live="polite" aria-labelledby="gym_rl"><b>${v.r}</b></span><button class="btn ghost trpm" data-gymr="1" aria-label="Powtórzenia: więcej">+</button></span></div>`
     +`<p class="small gymp">${ls?`Ostatnio w serii ${st.set}: ${gymKg(ls[0])} × ${ls[1]}. Dziś celuj w ${aim}.${v.g.hold?' Kolano: ciężar zostaje.':''}`:'Na start: ciężar, z którym zrobisz 8 powtórzeń i zostaną 1-2 w zapasie.'}</p></section>`;
@@ -3295,11 +3322,83 @@ function gymGuideHtml(){const m=trMode(),[t,p]=GYM_TIP[m],li=a=>'<ul class="gymo
     +`<h3>${t}</h3><p>${p}</p><h3>Gdy masz mało czasu</h3>`+li(['Minimum 3 ćwiczenia: nogi, ciągnięcie i pchanie.','Superseria par przeciwnych mięśni skraca sesję mniej więcej o połowę przy tej samej liczbie serii.','Przerwa 60-90 s; dłuższa niewiele dodaje.','Rozgrzewka: 1-2 lżejsze serie pierwszego ćwiczenia.','Co najmniej 4 serie na grupę mięśni w tygodniu.'])
     +fold('gyminne','Inne cele',Object.keys(GYM_TIP).filter(k=>k!==m).map(k=>`<p><b>${GYM_TIP[k][0]}:</b> ${GYM_TIP[k][1]}</p>`).join(''))
     +srcHtml(['acsm09','refalo23','iversen21','zhang25','singer24','spiering21','schoenfeld17','helms'])}
+// ---------- Plan pod sylwetkę (24.12.2026): „Co rozbudować” i „Twój tydzień”; porównanie i układ w partie.js ----------
+const PART_GDZIE={barki:'w najszerszym miejscu ramion',klatka:'na wysokości sutków',ramiona:'napięte, łokieć zgięty',posladki:'w najszerszym miejscu bioder',uda:'tuż pod pośladkiem',lydki:'w najszerszym miejscu'};
+// Stan w pamięci: info po próbie wyboru trzeciej partii; stan rysunku '' | 'jest' | 'siec' | 'brak' | 'utrata' (telefon zamknął rysunek)
+const PART_0=()=>({info:'',stan:'',sc:null,el:null,czeka:false});
+let PART_UI=PART_0();
+const partL=L=>L.map(p=>PARTIE.N[p].toLowerCase()).join(' i ');
+const partDzieci=()=>!isStart('age')&&num(S.age)>0&&num(S.age)<18;
+const partSerie=v=>CEL.pl(v)+(v===1?' seria':Number.isInteger(v)&&v%10>1&&v%10<5&&(v<10||v>20)?' serie':' serii');
+// Czego nie zmieści wybrany czas: opis i wyjście z sytuacji, widoczne bez rozwijania
+function gymUwagi(){if(S.gym.run)return '';const U=gymUklad(),wy=PARTIE.wystarczy(U),dl=S.gym.min<60&&PARTIE.wystarczy({...U,min:60})>S.gym.min,co=[S.gym.dni<4?'dodaj dzień':'',dl?'wydłuż sesję':''].filter(Boolean).join(' albo '),rada=co?' '+co[0].toUpperCase()+co.slice(1)+'.':'',pr=gymPrio(),T=gymTydz(),uw=[],mm=L=>L.map(m=>PARTIE.MN[m].toLowerCase()).join(', '),pom=pr.filter(p=>!T.prio.includes(p));
+  if(pom.length)uw.push(`Przy tym czasie zmieści się więcej serii tylko dla jednej partii. Bez dodatkowych serii: ${partL(pom)}.${rada}`);
+  if(T.brakP.length)uw.push(`Na mocniejszy wzrost serii jest mało (${mm(T.brakP)}).${rada}`);
+  if(T.brak.length)uw.push(`Bez minimum zostają: ${mm(T.brak)}.${rada}`);
+  return uw.length?`<div class="note warn" id="gymuw">${uw.map(x=>`<p>${x}</p>`).join('')}</div>`:wy<S.gym.min?`<p class="small gymp">Przy ${S.gym.dni} dniach wystarczy ${wy} min. Tygodniowy cel serii jest już spełniony, więc dłuższa sesja nie dodaje ćwiczeń.</p>`:''}
+const partStop=()=>S.gym.run?'<p class="small gymp">Trwa sesja. Partie, dni i czas zmienisz po jej zakończeniu.</p>':'';
+const partSlowo=x=>x.z<-.674?'mniej niż zwykle':x.z>.674?'więcej niż zwykle':'typowo';
+function partPorow(o,P){const R=P.filter(x=>x.z!=null);if(!R.length)return '';const c=CEL.pl,dz=new Set(R.map(x=>o.data[x.p])),raz=dz.size===1;
+  return `<h3>Twoje obwody</h3><p class="small muted">Szary pasek: połowa osób o Twoim wzroście i talii.${raz?` Obwody: pomiar z ${fmtDate(o.data[R[0].p])}.`:''}</p>`+R.map(x=>{const sd=(x.do-x.od)/1.348,a=(x.od+x.do)/2-3*sd,f=v=>Math.round(Math.max(3,Math.min(97,(v-a)/(6*sd)*100))*10)/10;
+      return `<div class="parob"><div><b>${PARTIE.N[x.p]}</b><span>${c(x.v)} cm, ${partSlowo(x)}</span></div><div class="parpa" aria-hidden="true"><i style="left:${f(x.od)}%;width:${Math.round((f(x.do)-f(x.od))*10)/10}%"></i><u style="left:${f(x.v)}%"></u></div><span class="small muted">zwykle ${c(x.od)}–${c(x.do)} cm, mierzone ${PART_GDZIE[x.p]}${raz?'':`, pomiar z ${fmtDate(o.data[x.p])}`}</span></div>`}).join('')
+    +fold('partjak','Jak czytać to porównanie',`<p>Porównanie opisuje obwód, a nie zdrowie ani atrakcyjność. ${o.w/o.cm>=.5?'Przy tej talii w każdym obwodzie jest też więcej tłuszczu, więc wynik jest mniej pewny. ':''}Obwód to mięśnie i tłuszcz razem. ${o.sex==='k'?'Klatki u kobiet nie porównujemy, bo o obwodzie decydują też piersi. ':''}Pleców nie da się osobno zmierzyć taśmą.</p><p>Dane: 4082 mężczyzn i 1986 kobiet z armii USA, 17–58 lat, nie cała populacja. Talia była tam mierzona na wysokości pępka.</p>`+srcHtml('ansur'))}
+function partPowod(o,P,pr){const mam=P.some(x=>x.z!=null),wyb=(S.gym.prio||[]).length?`<b>Twój wybór: ${partL(S.gym.prio)}.</b>`:'<b>Całe ciało.</b>',st=o.stare.filter(p=>p!=='klatka'||o.sex==='m'),stT=st.length?` Bez porównania, bo termin pomiaru jest inny niż talii: ${st.map(p=>PARTIE.N[p].toLowerCase()).join(', ')}.`:'',lip=o.lip?' Przy lipodemii bioder, ud i łydek nie porównujemy, bo o ich obwodzie decyduje choroba.':'';
+  if(partDzieci())return wyb+' Masz mniej niż 18 lat, więc Miara nie porównuje obwodów. Ciało jeszcze rośnie. Partię możesz wybrać samodzielnie.';
+  if(ciaza())return wyb+' W ciąży Miara nie porównuje obwodów i nie planuje deficytu. Plan ustal z lekarzem lub fizjoterapeutą.';
+  if(!isStart('age')&&num(S.age)>58)return wyb+' Dane do porównania obwodów kończą się na 58 latach. Partię możesz wybrać samodzielnie.';
+  if(!(o.a&&o.cm&&o.w))return '<b>Do propozycji brakuje danych.</b> Potrzebne są Twój wiek, wzrost i talia. Partię możesz też wybrać od razu.';
+  if(!PARTIE.zakres(o))return '<b>Dane do porównania nie obejmują Twojego wzrostu lub talii.</b> Wybierz partię, na której Ci zależy.';
+  if(!mam&&st.length)return (o.talia?'<b>Talia jest starsza niż obwody.</b> Zmierz ją ponownie':'<b>Obwody są starsze niż talia.</b> Zmierz je ponownie')+', a Miara je porówna. Możesz też od razu wybrać partię.'+lip;
+  if(!Object.values(o.ob).some(Boolean))return '<b>Brakuje obwodów.</b> Wpisz je, a Miara coś zaproponuje. Możesz też od razu wybrać partię.'+lip;
+  if(pr.length)return `<b>Propozycja: ${partL(pr)}.</b> ${pr.length>1?'Mają':'Ta partia ma'} mniejszy obwód niż u trzech na cztery osoby o Twoim wzroście i talii.${stT}${lip}`;
+  return mam?`<b>Obwody są typowe.</b> Żadna zmierzona partia nie odstaje w dół, więc wybierz tę, na której Ci zależy.${stT}${lip}`:`<b>Tych obwodów nie da się porównać.</b> Wybierz partię, na której Ci zależy.${lip}`}
+// Brakujące dane: jeden przycisk do pierwszego pola, którego nie ma
+function partBrak(o){if(partDzieci()||ciaza()||(!isStart('age')&&num(S.age)>58)||(o.a&&o.cm&&o.w&&!PARTIE.zakres(o)))return '';
+  const p=['barki','ramiona','lydki',...o.stare].find(x=>!o.ob[x]&&!(o.lip&&['posladki','uda','lydki'].includes(x))&&!(x==='klatka'&&o.sex==='k')),k=!o.a?'set#f_age':!o.cm?'set#f_cm':!o.w||o.talia?'day#m_waist#obwody':p?`day#m_${PART_POLE[p]}#obwody`:'';
+  return k?`<p><button class="btn ghost small" data-nav="${k}">${o.a&&o.cm?'Wpisz obwody':'Uzupełnij dane'}</button></p>`:''}
+function partScHtml(){if(partDzieci()||PART_UI.stan==='brak')return '';
+  if(PART_UI.stan==='siec')return '<div class="note"><b>Rysunek wymaga internetu przy pierwszym otwarciu.</b> Partie wybierzesz przyciskami.<p><button class="btn small" data-partsiec="1">Spróbuj ponownie</button></p></div>';
+  if(PART_UI.stan==='utrata')return '<div class="note"><b>Rysunek 3D został zamknięty przez telefon.</b> Partie wybierzesz przyciskami.<p><button class="btn small" data-partsiec="1">Spróbuj ponownie</button></p></div>';
+  const o=partDane();return `<div class="partsc" id="partsc">${PART_UI.el?'':'<p class="small celw" role="status">Wczytuję sylwetkę…</p>'}</div><p class="small muted gymp">Dotknij części ciała. Kolor pokazuje, co trenujesz częściej. To nie jest prognoza wyglądu.${o.cm&&o.w?'':' Rysunek jest przykładowy, bo brakuje wzrostu albo talii.'}</p>`}
+function partHtml(){const o=partDane(),P=PARTIE.porownaj(o),pr=PARTIE.propozycja(o),v=gymPrio(),r=S.gym.run,takie=pr.length===v.length&&pr.every(x=>v.includes(x));
+  return fold('gympart',`Co rozbudować: ${v.length?partL(v):'całe ciało'}`,`<p>${partPowod(o,P,pr)}</p>${takie?'':`<p><button class="btn ghost small" data-partwroc="1"${r?' disabled':''}>${pr.length?'Użyj propozycji':'Całe ciało po równo'}</button></p>`}${partBrak(o)}${partStop()}${partScHtml()}
+<div class="chips" role="group" aria-label="Partie do rozbudowania, najwyżej dwie">${Object.entries(PARTIE.N).map(([k,n])=>`<button class="chip${v.includes(k)?' inc':''}" data-part="${k}" aria-pressed="${v.includes(k)}"${r?' disabled':''}>${n}</button>`).join('')}</div><p class="small" id="part_info">${PART_UI.info}</p>${partPorow(o,P)}`)}
+const TYDZ_CEL={redukcja:'Cel z profilu: redukcja. Zadaniem jest utrzymać mięśnie i siłę. Wyraźny przyrost jest trudniejszy niż przy masie.',masa:'Cel z profilu: masa. Więcej serii dla wybranych partii, reszta spokojniej.',utrzymanie:'Cel z profilu: utrzymanie. Wybrane partie dostają więcej serii, a reszta tyle, by utrzymać mięśnie.'};
+function tydzHtml(){const T=gymTydz(),v=gymPrio(),r=S.gym.run,m=trMode(),mx=Math.max(12,...Object.values(T.W)),kol=Object.keys(PARTIE.MN).sort((a,b)=>T.P.includes(b)-T.P.includes(a));
+  return fold('gymtydz',`Twój tydzień: ${S.gym.dni} dni`,`<p>${ciaza()&&S.mode==='redukcja'?'W ciąży cel to utrzymanie, bez deficytu.':TYDZ_CEL[m]}</p><h3 id="tydz_d">Dni na siłowni</h3><div class="chips" role="group" aria-labelledby="tydz_d">${PARTIE.DNI.map(x=>`<button class="chip${x===S.gym.dni?' inc':''}" data-gymdni="${x}" aria-pressed="${x===S.gym.dni}"${r?' disabled':''}>${x} dni</button>`).join('')}</div>${partStop()}
+${T.dni.map((L,i)=>`<h3>Sesja ${GYM.LIT[i]}${!r&&GYM.LIT[i]===S.gym.next?' (następna)':''}</h3><ol class="gymol">${L.map(x=>`<li>${GYM.EX[x.id].n} <span class="small muted">${x.s} × 8–12</span>${x.prio?' <span class="gymwi">więcej</span>':''}</li>`).join('')}</ol>`).join('')}
+<p class="small muted">${v.length?'„Więcej” to ćwiczenia na wybrane partie. Robisz je na początku, z największą siłą. ':'Każda duża partia dostaje podobną liczbę serii. '}Między tymi samymi partiami zostaw dzień przerwy.${S.trPlan!==false&&S.gym.dni>2?' Wykres „Tydzień” ma siłownię w poniedziałek i czwartek, więc kolejne sesje dołóż w inne dni.':''}</p>
+<h3>Serie w tygodniu</h3><ul class="tydzs">${kol.map(k=>`<li${T.P.includes(k)?' class="pr"':''}><span>${PARTIE.MN[k]}</span><i aria-hidden="true"><i style="width:${Math.round(T.W[k]/mx*1000)/10}%"></i></i><span>${partSerie(T.W[k])}</span></li>`).join('')}</ul><p class="small muted">Ćwiczenie, które pracuje na daną partię tylko pomocniczo, liczy się za pół serii.</p>
+<h3>Kiedy zmienić plan</h3><ul class="gymol"><li><b>Co sesję:</b> 12 powtórzeń w każdej serii oznacza większy ciężar następnym razem.</li><li><b>Co 4 tygodnie:</b> zmierz obwody. Częściej nie warto, bo zmiana ginie w błędzie pomiaru.</li><li><b>Po 12 tygodniach:</b> ciężary rosną, więc zostaw plan. Gdy stoją, a śpisz i jesz dobrze, dodaj jedno ćwiczenie na wybraną partię.</li>${m==='redukcja'?'<li><b>W redukcji</b> patrz głównie na ciężary. Obwód może maleć, bo ubywa tłuszczu.</li>':''}</ul><p>W badaniach 67 młodych mężczyzn obwód ramienia wzrósł średnio o 4,9% w 10–12 tygodni. Inni mogą zyskać więcej, mniej albo wcale.</p>
+<div class="note warn"><b>Przerwij i skonsultuj z lekarzem:</b> ból w klatce piersiowej, omdlenie, nagły ból stawu albo drętwienie.${S.sex==='M'?'':' W ciąży i po porodzie plan ustal z lekarzem lub fizjoterapeutą.'}</div>
+<p class="small muted">Liczby serii w planie (9–12 dla wybranych, co najmniej 3 dla dużych partii${!isStart('age')&&num(S.age)>58?'':', w utrzymaniu 2'}) to reguła Miary. Brzucha nie ma na liście, bo badania o spalaniu tłuszczu w jednym miejscu są sprzeczne.</p>${srcHtml(['pelland26','schoenfeld17','spiering21','bickel11','nunes21','plotkin23','maeo23','maeo21','kinoshita23','larsen25','gentil20','hubal05','defmie','vispute','brobakken23'])}`)}
+// Rysunek: dwa widoki (przód i tył) w cialo-partie.js, pobierane dopiero po otwarciu „Co rozbudować”.
+// Bez WebGL albo poza zakresem modelu zostają same przyciski.
+function partMount(){if(S.tab!=='train'||typeof document==='undefined'||!document.createElement)return;const U=PART_UI,m=document.getElementById('partsc'),f=document.getElementById('fold_gympart');if(!m||!m.replaceChildren||!f||!f.open)return;
+  const rys=()=>{const o=partDane(),v=gymPrio(),wl=o.cm&&o.w;U.sc.pokaz({sex:o.sex,cm:wl?o.cm:o.sex==='m'?178:165,w:wl?o.w:o.sex==='m'?88:78},v,v.length?'Zaznaczone: '+partL(v):'Bez zaznaczonych partii')};
+  if(U.el){m.replaceChildren(U.el);try{rys()}catch(_){partKoniec('brak')}return}
+  if(U.czeka||U.stan)return;U.czeka=true;
+  cialoLoad(PARTIE_F).then(ok=>new Promise(r=>setTimeout(()=>r(ok),30))).then(ok=>{if(PART_UI!==U)return;U.czeka=false;if(!ok){partKoniec('siec');return}
+    const mm=document.getElementById('partsc');if(!mm)return;try{const el=document.createElement('div');el.className='partin';mm.replaceChildren(el);
+      U.sc=new ScenaPartii(el,{ciemny:()=>matchMedia('(prefers-color-scheme:dark)').matches,wybor:k=>{if(PART_UI===U)partWybierz(k)},utrata:()=>{if(PART_UI===U)partKoniec('utrata')}});if(U.sc.martwa)throw new Error('webgl');U.el=el;U.stan='jest';rys()}catch(_){partKoniec('brak')}})}
+function partZwolnij(){if(PART_UI.sc){try{PART_UI.sc.zwolnij()}catch(_){}}}
+function partKoniec(stan){partZwolnij();PART_UI=Object.assign(PART_0(),{info:PART_UI.info,stan});renderKeep(document.activeElement)}
+function partClose(){if(PART_UI.stan||PART_UI.info||PART_UI.czeka){partZwolnij();PART_UI=PART_0()}}
+function partWybierz(k,b){if(S.gym.run||!Object.hasOwn(PARTIE.N,k))return;const v=gymPrio();PART_UI.info='';
+  if(v.includes(k))S.gym.prio=v.filter(x=>x!==k);else if(v.length<2)S.gym.prio=[...v,k];else PART_UI.info='Najwyżej dwie partie naraz. Przy większej liczbie żadna nie dostanie wyraźnie więcej serii.';
+  save();renderKeep(b||document.activeElement);if(b)dopFocus(`[data-part="${k}"]`);const sr=document.getElementById('sr');if(sr)sr.textContent=PART_UI.info}
+function partClick(d,b){if(d.part){partWybierz(d.part,b);return true}
+  if(d.partwroc){if(!S.gym.run){S.gym.prio=PARTIE.propozycja(partDane()).length?null:[];PART_UI.info='';save();renderKeep(b);dopFocus('#fold_gympart summary')}return true}
+  if(d.partsiec){PART_UI=PART_0();renderKeep(b);dopFocus('#fold_gympart summary');return true}
+  if(d.gymdni){if(!S.gym.run){S.gym.dni=+d.gymdni;if(GYM.LIT.indexOf(S.gym.next)>=S.gym.dni)S.gym.next='A';save();renderKeep(b);dopFocus(`[data-gymdni="${d.gymdni}"]`)}return true}
+  return false}
+if(typeof document!=='undefined'&&document.addEventListener)document.addEventListener('toggle',e=>{const t=e.target;if(t&&t.open&&t.dataset&&t.dataset.fold==='gympart')partMount()},true);
+if(typeof window!=='undefined'&&window.matchMedia){const q=window.matchMedia('(prefers-color-scheme:dark)');if(q&&q.addEventListener)q.addEventListener('change',partMount)}
 function gymHtml(){if(!gymOn())return '';const nw=S.gym.seen?'':' '+NOWE_H;
   let h=`<section class="panel gym" aria-labelledby="gym_h"><h2 class="trh" id="gym_h" tabindex="-1">Siłownia dziś: sesja ${gymSes()}${nw}</h2>`;
   if(gymKneeDay()&&!S.gym.run)h+=`<p class="small gymp">Dziś w planie sesja kolana; zastępuje siłownię.</p><p><button class="btn ghost" data-tab="knee">Program kolana</button></p>`+fold('gymknee','Mimo to siłownia',gymListHtml());
   else h+=gymListHtml();
-  return h+fold('gymguide','Jak rośnie ciężar',gymGuideHtml())+'</section>'}
+  return h+partHtml()+tydzHtml()+fold('gymguide','Jak rośnie ciężar',gymGuideHtml())+'</section>'}
 // „Ile masz dziś czasu?”: opcje w wierszu mają podobny wysiłek (MET × minuty, różnica do 12%) i mieszczą się w wybranym czasie.
 // MET: Compendium 2024 (kody przy pozycjach). Siłownia osobno, bo MET nie mierzy bodźca dla mięśni. Wybór tylko w pamięci (TR_UI.t).
 const TR_CK={marsz:{n:'Szybki marsz',l:'Marsz szybki, ok. 6 km/h',met:4.8}/* 17200 */,rower:{n:'Rower, spokojnie',l:'Rower stacjonarny, spokojnie',met:5.0}/* 01216 */,schody:{n:'Schody, spokojnie',l:'Schody, spokojnie',met:4.5}/* 17133 */,
@@ -3309,13 +3408,13 @@ const TR_CZAS={10:[['marsz',10],['rower',10],['schody',10],['obwod',10]],20:[['m
 const trCzas=()=>selKey()===todayKey()&&TR_UI.td===todayKey()&&TR_CZAS[TR_UI.t]?TR_UI.t:0;
 // Po bólu kolana (ta sama reguła co ciężary nóg na siłowni) bez schodów i obwodu z przysiadami
 const trCzOpts=t=>{const L=TR_CZAS[t]||[];return gymKneeHold()?L.filter(o=>o[0]!=='schody'&&o[0]!=='obwod'):L};
-// Dni siłowe w tym tygodniu: siłownia albo program kolana; dwa dni w tygodniu zaleca WHO
+// Dni siłowe w tym tygodniu: siłownia albo program kolana; cel to liczba dni z „Twój tydzień”
 const trSilaD=es=>es.some(e=>isMove(e)&&(e.gym||e.knee||/^Siłownia/.test(e.label||'')));
 const trSila=()=>{const b=Date.parse(mondayOf(new Date())+'T12:00:00');return Array.from({length:7},(_,i)=>S.days[keyOf(new Date(b+i*864e5))]||[]).filter(trSilaD).length};
 function trCzasHtml(){if(selKey()!==todayKey())return '';const t=trCzas();
   return `<p class="trczl" id="trcz_l">Ile masz dziś czasu?${(S.seenNew||{}).czas?'':' '+NOWE_H}</p><div class="trcz" role="group" aria-labelledby="trcz_l">`+Object.keys(TR_CZAS).map(m=>`<button class="chip${+m===t?' inc':''}" data-trczas="${m}" aria-pressed="${+m===t}" aria-label="${m} minut">${m}</button>`).join('')+'</div><p class="small muted trczp">Czas w minutach. Możesz go podzielić na krótsze części.</p>'}
-function trCzasList(t){const n=trSila(),D=day(),sil=t>=50&&n<2&&gymOn()&&!S.gym.run&&!trSilaD(D)&&!gymKneeDay(),O=trCzOpts(t);
-  return (sil?`<div class="trrow trrec trczs"><span class="trrn"><b>Siłownia, 45 min</b> <span class="small muted">W tym tygodniu ${n} z 2</span></span><button class="btn small" data-gymgo="1" data-gymmn="45" aria-label="Zaczynam siłownię, 45 min">Zaczynam</button></div>`:'')
+function trCzasList(t){const n=trSila(),D=day(),sil=t>=50&&n<S.gym.dni&&gymOn()&&!S.gym.run&&!trSilaD(D)&&!gymKneeDay(),O=trCzOpts(t);
+  return (sil?`<div class="trrow trrec trczs"><span class="trrn"><b>Siłownia, 45 min</b> <span class="small muted">W tym tygodniu ${n} z ${S.gym.dni}</span></span><button class="btn small" data-gymgo="1" data-gymmn="45" aria-label="Zaczynam siłownię, 45 min">Zaczynam</button></div>`:'')
     +O.map(([k,m],i)=>{const x=TR_CK[k],ok=D.some(e=>e.kind==='t'&&e.label===x.l&&num(e.min)===m);
       return `<div class="trrow trrec"><span class="trrn"><b>${x.n}</b> <span class="small muted">${m} min${x.x?', '+x.x:''}</span></span>${ok?'<span class="trok" role="img" aria-label="zapisane">✓</span>':`<button class="btn small" data-trcz="${i}" aria-label="Zapisz: ${x.n}, ${m} min">Zapisz</button>`}</div>`}).join('')
     +(O.length<TR_CZAS[t].length?'<p class="small trczj">Bez schodów i obwodu: w dzienniku jest ból kolana.</p>':'')
@@ -3749,7 +3848,7 @@ function splashOut(){const sp=document.getElementById('splash');if(!sp||!sp.clas
       if(body){const ch=typeof document.querySelectorAll==='function'?[...document.querySelectorAll('#main > :not(.hres)')]:[];ch.forEach((c,i)=>{if(c.style)c.style.transitionDelay=Math.min(i,6)*60+'ms'});
         if(!ENTRY_ON)return;body.classList.add('entered');body.classList.remove('entering');setTimeout(entryEnd,800)}},rm?0:500)},200)}
 function updToast(){if(!S.onb||S.lite||S.nowe===false||S.updToast||DEMO)return;const u=tourUnseen();if(!u.length)return;S.updToast=true;save();toast(nFun(u.length),{act:'tourstart',arg:'new',label:'Pokaż',ms:12000})}
-const NOWE_L=['Liczba kcal w pasku przełącza: zostaje albo zjedzone z celu.','Makra w pasku otwierają rachunek dnia.','Makra w karcie dania otwierają „Dopasuj danie”.','Dania mają warianty: jedna karta, kilka wersji.','„Mam tylko”: dania na sprzęt, który masz, i szybkie dania bez gotowania.','Ustawienia: wartości typowe w Polsce i „Plan na teraz”.','Powitanie w 3 planszach.','Ustawienia: „Cel sylwetki” pokazuje kierunek i docelowe obwody.','Ustawienia: „Zdjęcie na stojąco” porównuje Twoje zdjęcia.'];
+const NOWE_L=['Liczba kcal w pasku przełącza: zostaje albo zjedzone z celu.','Makra w pasku otwierają rachunek dnia.','Makra w karcie dania otwierają „Dopasuj danie”.','Dania mają warianty: jedna karta, kilka wersji.','„Mam tylko”: dania na sprzęt, który masz, i szybkie dania bez gotowania.','Ustawienia: wartości typowe w Polsce i „Plan na teraz”.','Powitanie w 3 planszach.','Ustawienia: „Cel sylwetki” pokazuje kierunek i docelowe obwody.','Ustawienia: „Zdjęcie na stojąco” porównuje Twoje zdjęcia.','Trening: siłownia układa tydzień pod wybrane partie.'];
 function firstHtml(){return `<details class="fold" data-fold="pierwsze"${OPEN_F.has('pierwsze')?' open':''}><summary>Pierwsze kroki i co nowego</summary><div class="panel" style="padding:4px var(--mb) 12px"><p><button class="btn ghost" data-intro="1">Pokaż powitanie</button></p><p><button class="btn ghost" data-tourstart="all">Przejdź samouczek</button></p><p><button class="btn ghost" data-tipsreset="1">Pokaż wskazówki ponownie</button></p><div class="field"><label for="nowe">Oznaczaj nowe funkcje znakiem NOWE</label><input type="checkbox" class="switch" id="nowe" data-k="nowe" ${S.nowe!==false?'checked':''}></div><h3>Co nowego</h3><ul>${NOWE_L.map(x=>'<li>'+x+'</li>').join('')}</ul></div></details>`}
 // Bez ruchu: przełącznik w Miarze, Skupienie albo ustawienie systemu
 function silRm(){return typeof window!=='undefined'&&!!window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches}
@@ -3873,7 +3972,7 @@ function tileFit(root){if(!root||typeof root.querySelectorAll!=='function'||type
 // Po załadowaniu czcionek szerokość słów jest inna: kolumny kafelków liczone ponownie
 if(typeof document!=='undefined'&&document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>tileFit(document.getElementById('main'))).catch(()=>{});
 if(typeof window!=='undefined'&&window.addEventListener){window.addEventListener('resize',()=>{tileFit(document.getElementById('main'));if(TOUR)tourPlace()});document.addEventListener('toggle',()=>tileFit(document.getElementById('main')),true)}
-function render(){gymStale();toastPad();if(typeof document!=='undefined'&&document.body&&document.body.classList){/* przerysowanie w trakcie wejścia kończy wejście: nowa treść bez przenikania */if(ENTRY_ON)entryEnd();document.body.classList.toggle('hrestop',(['day','meals','train'].includes(S.tab)&&!S.lite&&S.onb)||S.tab==='intro');}if(S.tab!=='day'){LITE_UI.focus='';LITE_UI.say=''}if(S.tab!=='labs')LAB_KEEP=null;if(S.tab!=='nogi')NOGI_UI='';if(S.tab!=='cel')celClose();if(S.tab!=='foto')fotoClose();if(typeof document!=='undefined'&&document.documentElement&&document.documentElement.dataset){document.documentElement.dataset.pm=S.pmLeft?'l':'r';document.documentElement.dataset.tab=S.tab||'';document.documentElement.dataset.still=(S.still||S.focus)?'1':'';document.documentElement.dataset.nowe=S.nowe===false?'0':''}if(S.focus&&typeof PET!=='undefined'&&PET.drop)PET.drop();startSync();renderTabs();{if(S.tab!=='meals')FSH=null;const sh=document.getElementById('sheet');if(sh)sh.innerHTML=SHEET?sheetHtml():DOP?dopHtml():TODAY?todayHtml():FSH?fshHtml():CAL?calHtml():MEDIT?editHtml():'';navH()}({help:renderHelp,meals:renderMeals,train:renderTrain,day:renderDay,set:renderSet,sos:renderSos,health:renderHealth,labs:renderLabs,visit:renderVisit,intro:renderIntro,review:renderReview,krok:renderKrok,import:renderImport,recipe:renderRecipe,knee:renderKnee,mob:renderMob,nogi:renderNogi,cel:renderCel,foto:renderFoto,impact:renderImpact,challenge:renderChallenge,pet:renderPet}[S.tab]||renderDay)();{const t=tipHtml(S.tab),el=document.getElementById('main');if(t){const H=el.innerHTML,e=H.indexOf('<section class="hres"')===0?H.indexOf('</section>')+10:0;el.innerHTML=H.slice(0,e)+t+H.slice(e)}if(S.tab==='health'||S.tab==='set')el.innerHTML=jaSw()+el.innerHTML;if(pastOn()&&['meals','train'].includes(S.tab)&&!S.lite){const H=el.innerHTML,e=H.indexOf('<section class="hres"')===0?H.indexOf('</section>')+10:0;el.innerHTML=H.slice(0,e)+pastHtml()+H.slice(e)}}if(DEMO)document.getElementById('main').insertAdjacentHTML('afterbegin','<div class="note demo">'+(DEMO_N?`<details class="demochk" data-fold="demochk"${OPEN_F.has('demochk')?' open':''}><summary><b>Scenariusz: ${SCEN[DEMO_N].t}</b></summary><p class="small">Sprawdź: ${SCEN[DEMO_N].chk} Nic się nie zapisuje.</p></details>`:'<span><b>Tryb pokazowy</b>, nic się nie zapisuje</span>')+'<button class="btn ghost small" data-demoexit="1">Wyjdź</button></div>');if(S.focus){const mt=skupMain(S.tab);if(mt)SKUP.fold(document.getElementById('main'),mt,'skupmore-'+S.tab,OPEN_F.has('skupmore-'+S.tab),'Więcej na tym ekranie')}if(typeof WPISY!=='undefined')WPISY.mount(document.getElementById('main'),{done:id=>{save();renderKeep((id&&document.getElementById(id))||document.activeElement);liteAfter()},say:t=>{const sr=document.getElementById('sr');if(sr)sr.textContent=t}});tileLabels(document.getElementById('main'));tileLabels(document.getElementById('sheet'));{const mn=document.getElementById('main');if(mn&&typeof mn.insertAdjacentHTML==='function'){const g=skrotyHtml(mn.textContent);if(g)mn.insertAdjacentHTML('beforeend',g)}}{const tw=document.getElementById('tour');if(tw){tw.innerHTML=TOUR?tourHtml():'';if(tw.classList&&tw.classList.toggle)tw.classList.toggle('on',!!TOUR);if(TOUR)tourPlace()}}celMount();fotoMount();if(FSH&&FSH_FOC&&typeof document!=='undefined'&&document.querySelector){const b=document.querySelector('#sheet '+FSH_FOC);FSH_FOC='';if(b&&b.focus)b.focus()}PET.flush();navSync()}
+function render(){gymStale();toastPad();if(typeof document!=='undefined'&&document.body&&document.body.classList){/* przerysowanie w trakcie wejścia kończy wejście: nowa treść bez przenikania */if(ENTRY_ON)entryEnd();document.body.classList.toggle('hrestop',(['day','meals','train'].includes(S.tab)&&!S.lite&&S.onb)||S.tab==='intro');}if(S.tab!=='day'){LITE_UI.focus='';LITE_UI.say=''}if(S.tab!=='labs')LAB_KEEP=null;if(S.tab!=='nogi')NOGI_UI='';if(S.tab!=='cel')celClose();if(S.tab!=='foto')fotoClose();if(S.tab!=='train')partClose();if(typeof document!=='undefined'&&document.documentElement&&document.documentElement.dataset){document.documentElement.dataset.pm=S.pmLeft?'l':'r';document.documentElement.dataset.tab=S.tab||'';document.documentElement.dataset.still=(S.still||S.focus)?'1':'';document.documentElement.dataset.nowe=S.nowe===false?'0':''}if(S.focus&&typeof PET!=='undefined'&&PET.drop)PET.drop();startSync();renderTabs();{if(S.tab!=='meals')FSH=null;const sh=document.getElementById('sheet');if(sh)sh.innerHTML=SHEET?sheetHtml():DOP?dopHtml():TODAY?todayHtml():FSH?fshHtml():CAL?calHtml():MEDIT?editHtml():'';navH()}({help:renderHelp,meals:renderMeals,train:renderTrain,day:renderDay,set:renderSet,sos:renderSos,health:renderHealth,labs:renderLabs,visit:renderVisit,intro:renderIntro,review:renderReview,krok:renderKrok,import:renderImport,recipe:renderRecipe,knee:renderKnee,mob:renderMob,nogi:renderNogi,cel:renderCel,foto:renderFoto,impact:renderImpact,challenge:renderChallenge,pet:renderPet}[S.tab]||renderDay)();{const t=tipHtml(S.tab),el=document.getElementById('main');if(t){const H=el.innerHTML,e=H.indexOf('<section class="hres"')===0?H.indexOf('</section>')+10:0;el.innerHTML=H.slice(0,e)+t+H.slice(e)}if(S.tab==='health'||S.tab==='set')el.innerHTML=jaSw()+el.innerHTML;if(pastOn()&&['meals','train'].includes(S.tab)&&!S.lite){const H=el.innerHTML,e=H.indexOf('<section class="hres"')===0?H.indexOf('</section>')+10:0;el.innerHTML=H.slice(0,e)+pastHtml()+H.slice(e)}}if(DEMO)document.getElementById('main').insertAdjacentHTML('afterbegin','<div class="note demo">'+(DEMO_N?`<details class="demochk" data-fold="demochk"${OPEN_F.has('demochk')?' open':''}><summary><b>Scenariusz: ${SCEN[DEMO_N].t}</b></summary><p class="small">Sprawdź: ${SCEN[DEMO_N].chk} Nic się nie zapisuje.</p></details>`:'<span><b>Tryb pokazowy</b>, nic się nie zapisuje</span>')+'<button class="btn ghost small" data-demoexit="1">Wyjdź</button></div>');if(S.focus){const mt=skupMain(S.tab);if(mt)SKUP.fold(document.getElementById('main'),mt,'skupmore-'+S.tab,OPEN_F.has('skupmore-'+S.tab),'Więcej na tym ekranie')}if(typeof WPISY!=='undefined')WPISY.mount(document.getElementById('main'),{done:id=>{save();renderKeep((id&&document.getElementById(id))||document.activeElement);liteAfter()},say:t=>{const sr=document.getElementById('sr');if(sr)sr.textContent=t}});tileLabels(document.getElementById('main'));tileLabels(document.getElementById('sheet'));{const mn=document.getElementById('main');if(mn&&typeof mn.insertAdjacentHTML==='function'){const g=skrotyHtml(mn.textContent);if(g)mn.insertAdjacentHTML('beforeend',g)}}{const tw=document.getElementById('tour');if(tw){tw.innerHTML=TOUR?tourHtml():'';if(tw.classList&&tw.classList.toggle)tw.classList.toggle('on',!!TOUR);if(TOUR)tourPlace()}}celMount();fotoMount();partMount();if(FSH&&FSH_FOC&&typeof document!=='undefined'&&document.querySelector){const b=document.querySelector('#sheet '+FSH_FOC);FSH_FOC='';if(b&&b.focus)b.focus()}PET.flush();navSync()}
 // Komunikat: czas z długości tekstu, 3-12 s, wydłużany albo wyłączany w Ustawieniach (WCAG 2.2.1); zawsze z zamknięciem.
 // Drugi argument: liczba (najkrótszy czas w ms) albo {act,arg,label} (przycisk przejścia), {focus} (pole do pokazania)
 function toastMs(t){const m={std:1,long:2,stay:0}[S.toastLen];return (m==null?1:m)*Math.min(12000,Math.max(3000,1500+String(t).length*60))}
@@ -4152,7 +4251,7 @@ document.addEventListener('click',e=>{
   else if(d.dayplan){const lg=new Set(day().filter(e=>e.kind==='m').map(e=>e.id)),es=planIds().filter(id=>!lg.has(id)&&lg.add(id)).map(id=>{const m=MEALS.find(x=>x.id===id),x=macros(m,carbMult(),num(S.f.portion)||1);return {kind:'m',id,label:m.n,k:x.k,p:x.p,f:x.f,c:x.c,...FIBE(x),plan:true}});es.forEach(e=>day().push(e));const n=es.length;
     if(!n){toast('Plan na dziś jest już zapisany');return}PET.react('meal');actDay('plan',selKey(),es,at);actGuide(`Dodano ${n} ${n===1?'posiłek':'posiłki'} z planu, wartości szacunkowe`);return}
   else if(d.dayother){OPEN_F.add('szybki')}
-  else if(d.gymgo){if(!S.gym.run){const gm=+d.gymmn||S.gym.min;gymUiReset();S.gym.run={d:todayKey(),ses:S.gym.next,min:gm,sets:GYM.plan(S.gym.next,gm,trMode()).sets,t0:Date.now(),i:0,s:{}}}S.gym.seen=true;GYM_UI.list=false;save();render();dopFocus('#gym_ex');return}
+  else if(d.gymgo){if(!S.gym.run){const gm=+d.gymmn||S.gym.min;gymUiReset();S.gym.run={d:todayKey(),ses:S.gym.next,min:gm,L:gymDzien(gm).map(x=>[x.id,x.s]),sets:null,t0:Date.now(),i:0,s:{}};gymUtrwal()}S.gym.seen=true;GYM_UI.list=false;save();render();dopFocus('#gym_ex');return}
   else if(d.nogia||d.nogib){NOGI_UI=d.nogia&&Object.prototype.hasOwnProperty.call(NOGI.P,d.nogia)?d.nogia:'';render();window.scrollTo(0,0);dopFocus('#nogi_h');return}
   else if(d.gymlist){GYM_UI.list=true;render();dopFocus('[data-gymgo]');return}
   else if(d.gymw||d.gymr){const v=S.gym.run&&gymVals();if(!v)return;if(d.gymw){const st=GYM.step(v.st.ex),w=gymWok(v.w)?num(v.w):0;GYM_UI.w=fmt1(Math.max(0,Math.min(500,Math.round((w+(+d.gymw)*st)*10)/10)))}else GYM_UI.r=Math.max(0,Math.min(100,v.r+(+d.gymr)));render();dopFocus(d.gymw?`[data-gymw="${d.gymw}"]`:`[data-gymr="${d.gymr}"]`);return}
@@ -4186,7 +4285,7 @@ document.addEventListener('click',e=>{
   else if(d.unlocklater){const t=new Date();t.setDate(t.getDate()+7);S.unlockAt=todayKey();S.unlockSnooze=keyOf(t)}
   else if(d.welnext||d.welskip){S.wel=d.welskip?WEL.length-1:Math.min(WEL.length-1,(S.wel|0)+1);save();render();dopFocus('#wh');return}
   else if(d.weldane){S.wel=null;save();render();dopFocus('#main h2');return}
-  else if(celClick(d,b)||fotoClick(d,b))return;
+  else if(celClick(d,b)||fotoClick(d,b)||partClick(d,b))return;
   else if(d.tourstart){tourStart(d.tourstart==='new'?tourUnseen():TOUR_ALL);return}
   else if(d.tournext){if(TOUR){TOUR.i=Math.min(TOUR.k.length-1,TOUR.i+1);render();dopFocus('#tbh')}return}
   else if(d.tourend){tourEnd();return}

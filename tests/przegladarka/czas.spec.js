@@ -9,7 +9,7 @@ async function open(page) {
   await page.goto('/index.html');
   await page.waitForFunction(() => typeof render === 'function' && typeof S === 'object');
   await page.evaluate(() => { SHEET = false; S.onb = true; S.lite = false; S.focus = false; S.tab = 'train'; S.mode = 'redukcja'; S.days = { [todayKey()]: [] };
-    S.knee = { start: '', sessions: [], morning: {}, days: [], tmpPain: null, tmpCramp: null }; S.gym = { min: 60, next: 'A', log: {}, run: null, seen: true }; save(); render(); });
+    S.knee = { start: '', sessions: [], morning: {}, days: [], tmpPain: null, tmpCramp: null }; S.gym = { min: 60, dni: 3, prio: null, next: 'A', log: {}, run: null, seen: true }; save(); render(); });
   return errors;
 }
 async function layout(page) {
@@ -60,7 +60,7 @@ test('Zapisz dodaje trening z minutami opcji i pokazuje ✓; usunięcie w Dniu p
 test('50 minut: siłownia pierwsza, „Zaczynam” otwiera sesję 45 min bez zmiany ustawionego czasu', async ({ page }) => {
   const errors = await open(page), log = page.locator('#main .trrep');
   await log.locator('[data-trczas="50"]').click();
-  await expect(log.locator('.trczs')).toContainText('W tym tygodniu 0 z 2');
+  await expect(log.locator('.trczs')).toContainText('W tym tygodniu 0 z 3');
   await log.locator('.trczs button').click();
   await expect(page.locator('#gym_ex')).toBeFocused();
   expect(await page.evaluate(() => [S.gym.run.min, S.gym.min])).toEqual([45, 60]);

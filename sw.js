@@ -3,7 +3,7 @@
 // app.js albo strony głównej (inny ETag), okna dostają wiadomość „nowa-wersja” (komunikat z przyciskiem Odśwież).
 // Wcześniej „najpierw sieć” bez limitu czasu: przy słabym zasięgu start czekał na serwer (czarny ekran).
 // Zmiana CACHE czyści stare kopie z pamięci podręcznej; zmieniaj ją przy większych wydaniach (patrz README).
-const CACHE = 'miara-v28';
+const CACHE = 'miara-v29';
 const ASSETS = [
   './',
   './index.html',
@@ -19,6 +19,7 @@ const ASSETS = [
   './nogi.js',
   './cel.js',
   './foto.js',
+  './partie.js',
   './sw-register.js',
   './manifest.webmanifest',
   './brand/miara-favicon.svg?v=2',

@@ -1131,3 +1131,13 @@ input.gymv{width:5.5em;min-height:44px;text-align:center;font-size:20px;font-wei
 .fotol{display:grid;grid-template-columns:1fr 1fr;gap:8px}.fotol span{padding:8px 0;border-top:1px solid var(--line)}.fotol b{display:block;font-size:20px}.fotom p{margin:4px 0 0}
 .celz{border-bottom:1px solid var(--line);padding:0}.celz>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;padding:10px 0;font-weight:600;list-style:none;cursor:pointer}.celz>summary::-webkit-details-marker{display:none}
 .celz small{display:block;margin:2px 0 0;font-size:15px;line-height:1.4;font-weight:400;color:var(--muted)}.celz svg{flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.celz[open]>summary svg{transform:rotate(180deg)}
+/* Plan pod sylwetkę: „Co rozbudować” i „Twój tydzień” w Treningu */
+.gymwi{font-size:13px;font-weight:600;border:1px solid var(--green);border-radius:var(--pill);padding:0 8px;color:var(--green);white-space:nowrap}
+.gym .fold h3,.obwh{font-size:17px;font-weight:600;margin:20px 0 4px}.obwh{padding:0 var(--mb)}
+.gym .fold .btn,.gym .fold .chip{min-height:44px}.gym .chip:disabled{opacity:1;color:var(--muted)}.gym .chip.inc:disabled{color:var(--on-sel)}
+.partsc{position:relative;height:320px;margin:12px 0 0;overflow:hidden}
+.gymol li>.small{white-space:nowrap}
+.partin{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 28px}.partin canvas{display:block;width:100%;height:100%;min-width:0;min-height:0;cursor:pointer;touch-action:pan-y}.partin span{text-align:center;font-size:13px}
+.parob{padding:10px 0;border-bottom:1px solid var(--line)}.parob>div:first-child{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 8px}.parob>span{display:block}
+.parpa{position:relative;height:20px;margin:4px 0}.parpa::before{content:"";position:absolute;inset:8px 0;background:var(--surface2);border-radius:var(--pill)}.parpa i{position:absolute;top:6px;height:8px;border-radius:var(--pill);background:var(--edge)}.parpa u{position:absolute;top:2px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:var(--green);border:2px solid var(--surface)}
+.tydzs{list-style:none;margin:0;padding:0}.tydzs li{display:grid;grid-template-columns:84px 1fr 72px;gap:12px;align-items:center;padding:4px 0}.tydzs li>i{height:12px;border-radius:var(--pill);background:var(--surface2)}.tydzs i i{display:block;height:12px;border-radius:var(--pill);background:var(--edge)}.tydzs .pr{font-weight:600}.tydzs .pr i i{background:var(--green)}.tydzs span:last-child{text-align:right}

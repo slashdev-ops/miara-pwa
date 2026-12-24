@@ -32,7 +32,7 @@ const noHScroll = (page) => page.evaluate(() => document.documentElement.scrollW
 const GROUPS = [
   ['trening', async (page) => page.evaluate(() => { S.tab = 'train'; SHEET = false; OPEN_F.add('zegarek'); render(); }), ['Czas treningu', 'Kalorie z zegarka']], // Trening B: jeden czas, zegarek w zwiniętej sekcji
   ['pomiary', async (page) => page.evaluate(() => { S.tab = 'day'; S.lite = false; SHEET = false; OPEN_F.add('obwody'); OPEN_F.add('bia'); OPEN_F.add('sprawnosc'); render(); }),
-    ['Talia', 'Biodra', 'Udo', 'Nadgarstek', 'Kostka', /^Tłuszcz \(/, /^FFM \(/, /^ECW\/TBW \(/, /^BMR \(/, 'VO2max (zegarek)', 'Tętno spoczynkowe', 'Tętno maksymalne (jeśli zmierzone)']], // skład ciała: nazwa urządzenia tylko w wersji prywatnej
+    ['Talia', 'Biodra', 'Udo', 'Nadgarstek', 'Kostka', 'Barki', 'Klatka', 'Ramię', 'Łydka', /^Tłuszcz \(/, /^FFM \(/, /^ECW\/TBW \(/, /^BMR \(/, 'VO2max (zegarek)', 'Tętno spoczynkowe', 'Tętno maksymalne (jeśli zmierzone)']], // skład ciała: nazwa urządzenia tylko w wersji prywatnej
   ['ustawienia', async (page) => page.evaluate(() => { S.tab = 'set'; SHEET = false; render(); }), ['Waga', 'Talia', 'Waga docelowa']],
   ['start', async (page) => page.evaluate(() => { S.onb = false; S.tab = 'intro'; S.introStep = 0; S.touched = {}; SHEET = false; render(); }), ['Waga', 'Wzrost', 'Wiek', 'Waga docelowa']],
 ];
