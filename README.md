@@ -163,6 +163,9 @@ Dla osób, które nie chcą wpisywać danych kilka razy dziennie:
 | `partie.js` | plan siłowy pod sylwetkę: porównanie obwodów (ANSUR II) i układ tygodnia na siłowni; czyste funkcje bez DOM, testowane w `tests/smoke.js` |
 | `cialo.js`, `cialo-siatka.js` | kształt sylwetki 3D dopasowany do obwodów i jego siatka (MakeHuman, licencja CC0), testowane w `tests/cialo.js` |
 | `cialo-rys.js`, `cialo-scena.js` | rysowanie sylwetki w WebGL i przejście „teraz” → „cel”; ładowane dopiero po otwarciu ekranu |
+| `bol.js` | „Gdzie boli?” dla kolana: stały opis miejsc, pilne objawy i tekst notatki dla lekarza; czyste dane bez DOM, nic nie jest zapisywane, testowane w `tests/smoke.js` |
+| `cialo-bol.js` | sylwetka ze zbliżeniem na kolano do ekranu „Gdzie boli?”; ładowana dopiero po jego otwarciu |
+| `cialo-kosci.js` | kości nogi, ładowane dopiero po „Pokaż kości”. Model: [BodyParts3D](https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html), © The Database Center for Life Science, licencja [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), uproszczony i dopasowany do sylwetki |
 | `cialo-partie.js` | sylwetka z przodu i z tyłu z wyborem partii mięśni; ładowana dopiero po otwarciu „Co rozbudować” |
 | `sw.js`, `sw-register.js` | działanie offline; rejestracja tylko na HTTPS lub localhost |
 | `manifest.webmanifest`, `icons/` | instalacja na ekranie początkowym |

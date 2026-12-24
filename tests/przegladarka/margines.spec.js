@@ -1,8 +1,8 @@
 // Jeden boczny margines w całej aplikacji: zmienna --mb (12 px). Tytuł i treść zaczynają się na tej samej krawędzi,
 // a żaden tekst nie podchodzi bliżej brzegu ekranu. Paski przewijane w bok mogą sięgać brzegu.
-const { test, expect, celGotowy } = require('./pomocnicze');
+const { test, expect, bolPelny, celGotowy } = require('./pomocnicze');
 
-const EKRANY = ['day', 'meals', 'train', 'health', 'set', 'help', 'cel', 'nogi', 'foto', 'sos', 'labs', 'visit', 'review', 'krok', 'import', 'recipe', 'knee', 'mob', 'impact', 'challenge', 'pet', 'intro'];
+const EKRANY = ['day', 'meals', 'train', 'health', 'set', 'help', 'cel', 'nogi', 'bol', 'bol-nerwy', 'foto', 'sos', 'labs', 'visit', 'review', 'krok', 'import', 'recipe', 'knee', 'mob', 'impact', 'challenge', 'pet', 'intro'];
 const krawedzie = (page) => page.evaluate(() => {
   const m = document.getElementById('main'), W = document.documentElement.clientWidth, w = document.createTreeWalker(m, NodeFilter.SHOW_TEXT), lewe = [], blisko = [];
   const przewijany = (e) => { for (; e && e !== m; e = e.parentElement) if (/auto|scroll/.test(getComputedStyle(e).overflowX)) return true; return false; };
@@ -25,11 +25,12 @@ const krawedzie = (page) => page.evaluate(() => {
 
 for (const szer of [320, 390]) {
   test(`${szer} px: tytuł i treść na krawędzi 12 px na każdym ekranie`, async ({ miara, page }) => {
-    test.slow(); // 22 ekrany w jednym teście, jeden z modelem 3D
+    test.slow(); // 24 ekrany w jednym teście, trzy z modelem 3D
     await miara.otworz({ tab: 'day', szer, stan: { still: true } });
     const zle = [];
     for (const tab of EKRANY) {
-      await page.evaluate((t) => { S.tab = t; render(); window.scrollTo(0, 0); }, tab);
+      if (tab.startsWith('bol')) await bolPelny(page, tab.slice(4));
+      else await page.evaluate((t) => { S.tab = t; render(); window.scrollTo(0, 0); }, tab);
       if (tab === 'cel') await celGotowy(page);
       const k = await krawedzie(page);
       if ((k.tytul !== null && k.tytul !== 12 && tab !== 'intro') || k.tresc !== 12 || k.blisko.length || k.wciete.length || k.ciasne.length || k.bok > 0) zle.push({ tab, ...k });

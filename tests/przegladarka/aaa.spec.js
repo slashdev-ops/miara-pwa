@@ -3,11 +3,11 @@
 // (wyjątek: link w zdaniu); 2.5.3 nazwa dla czytnika zawiera widoczny podpis; 1.4.8 interlinia akapitu co najmniej 1,5;
 // 3.1.4 każdy skrót z ekranu ma objaśnienie w „Skróty na tym ekranie”.
 const { test, expect } = require('@playwright/test');
-const { celGotowy } = require('./pomocnicze');
+const { bolPelny, celGotowy } = require('./pomocnicze');
 
 test.beforeEach(({}, info) => { test.skip(!/-jasny$/.test(info.project.name), 'szerokość i schemat ustawia sam test'); });
 
-const VIEWS = ['day', 'meals', 'train', 'health', 'set', 'pet', 'intro', 'review', 'sos', 'mob', 'knee', 'nogi', 'cel'];
+const VIEWS = ['day', 'meals', 'train', 'health', 'set', 'pet', 'intro', 'review', 'sos', 'mob', 'knee', 'nogi', 'bol', 'bol-nerwy', 'cel'];
 
 async function open(page, scheme) {
   const errors = [];
@@ -21,7 +21,7 @@ async function open(page, scheme) {
   return errors;
 }
 
-const show = async (page, v) => { await page.evaluate((t) => { S.tab = t; render(); window.scrollTo(0, 0); document.querySelectorAll('#main details').forEach((d) => { d.open = true; }); }, v); await celGotowy(page); };
+const show = async (page, v) => { if (v.startsWith('bol')) return bolPelny(page, v.slice(4)); await page.evaluate((t) => { S.tab = t; render(); window.scrollTo(0, 0); document.querySelectorAll('#main details').forEach((d) => { d.open = true; }); }, v); await celGotowy(page); };
 
 // Pomiar w przeglądarce: zwraca listę naruszeń per kryterium
 const audit = (page) => page.evaluate(() => {
