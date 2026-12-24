@@ -33,6 +33,8 @@ const partiePath = path.join(root, 'partie.js');
 if (fs.existsSync(partiePath)) vm.runInContext(fs.readFileSync(partiePath, 'utf8'), sandbox);
 const nogiPath = path.join(root, 'nogi.js');
 if (fs.existsSync(nogiPath)) vm.runInContext(fs.readFileSync(nogiPath, 'utf8'), sandbox);
+const bolPath = path.join(root, 'bol.js');
+if (fs.existsSync(bolPath)) vm.runInContext(fs.readFileSync(bolPath, 'utf8'), sandbox);
 const celPath = path.join(root, 'cel.js');
 if (fs.existsSync(celPath)) vm.runInContext(fs.readFileSync(celPath, 'utf8'), sandbox);
 const fotoPath = path.join(root, 'foto.js');
@@ -192,12 +194,13 @@ tryc('odznaka świętowana raz (petSeen)', () => {
 });
 tryc('wprowadzenie: 1 ekran danych, Zaczynam, bez kropek postępu i bez wyboru zwierzaka', () => { const a = view('intro', { introStep: 0, wel: null }); return a.includes('Twoje dane') && !a.includes('data-intronext') && a.includes('>Zaczynam<') && !a.includes('Krok 1 z') && !a.includes('data-petkind'); });
 const swSrc = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
-check('sw.js: pet.js, silownia.js i krój pisma w pamięci podręcznej, CACHE miara-v29 (plan pod sylwetkę)', swSrc.includes("'./pet.js'") && swSrc.includes("'./silownia.js'") && swSrc.includes("'./nogi.js'") && swSrc.includes("'./cel.js'") && swSrc.includes("'./foto.js'") && swSrc.includes("'./partie.js'") && swSrc.includes("'miara-v29'") && swSrc.includes("'./fonts/fraunces-latin-ext-600-normal.woff2'"));
+check('sw.js: pet.js, silownia.js i krój pisma w pamięci podręcznej, CACHE miara-v30 (gdzie boli)', swSrc.includes("'./pet.js'") && swSrc.includes("'./silownia.js'") && swSrc.includes("'./nogi.js'") && swSrc.includes("'./cel.js'") && swSrc.includes("'./foto.js'") && swSrc.includes("'./partie.js'") && swSrc.includes("'./bol.js'") && swSrc.includes("'miara-v30'") && swSrc.includes("'./fonts/fraunces-latin-ext-600-normal.woff2'"));
 check('sw.js: model 3D nie jest pobierany z góry', !/cialo/.test(swSrc));
 check('sw.js: bez sieci strona główna zastępuje tylko stronę, nie skrypt', /req\.mode === 'navigate'/.test(swSrc));
 check('index.html: cel.js przed app.js, model 3D tylko na żądanie', /"cel\.js[\s\S]*src="app\.js/.test(html) && !/cialo/.test(html));
 check('index.html: partie.js przed app.js', /"partie\.js[\s\S]*src="app\.js/.test(html));
 check('index.html: foto.js przed app.js', /"foto\.js[\s\S]*src="app\.js/.test(html));
+check('index.html: bol.js przed app.js', /"bol\.js[\s\S]*src="app\.js/.test(html));
 check('index.html: nogi.js przed app.js', /nogi\.js[\s\S]*src="app\.js/.test(html));
 check('index.html: pet.js i silownia.js przed app.js', /pet\.js[\s\S]*app\.js/.test(html) && /silownia\.js[\s\S]*app\.js/.test(html));
 
@@ -1490,7 +1493,7 @@ tryc('strażnik: usuwanie danych w obsłudze kliknięć zawsze z „Cofnij”', 
   };
   const bad = code.split('\n').filter((l) => /^\s*(else )?if\(d\.\w+/.test(l))
     .map((l) => [l.match(/if\(d\.(\w+)/)[1], l])
-    .filter(([id, l]) => !ALLOW[id] && /\.splice\(|delete S\.|=\[\]|S\.labs=S\.labs\.filter|clone\(DEF\)/.test(l) && !l.includes('undoable('))
+    .filter(([id, l]) => !ALLOW[id] && /\.splice\(|delete S\.|=\[\]|S\.labs=S\.labs\.filter|clone\(DEF\)/.test(l) && !l.includes('undoable(') && !l.includes("label:'Cofnij'"))
     .map(([id]) => id);
   if (bad.length) throw new Error(bad.join(', '));
   return true;
@@ -4975,6 +4978,53 @@ tryc('nogi: Wróć z tematu do spisu, ze spisu do Treningu; wyjście z ekranu za
 tryc('nogi: nieznany temat nie psuje ekranu', () => { ngOpen(); click({ nogia: 'constructor' }); return mainHtml().includes('Wybierz temat'); });
 tryc('nogi: wejście z Treningu i tytuł ekranu', () => { const h = view('train', BASE()); view('nogi', {}); return h.includes('data-tab="nogi">Nogi: ćwiczenia i buty<') && (els.title || {}).textContent === 'Nogi'; });
 tryc('nogi: teksty bez straszenia, rozpoznań, obietnic i zwrotów doboru', () => { const x = JSON.stringify([NG().P, NG().RED]) + ngOpen(); return !/krzyw|wada|wady|skrzywie|nieprawidłow|wyprostuj|wylecz|diagnoz|zapaleni|dla ciebie|twój plan|zalecamy/i.test(x); });
+// Gdzie boli (24.12.2026): stały opis miejsc wokół kolana i notatka, która tylko powtarza zaznaczenia
+const BL = () => sandbox.BOL, BLK = ['nad', 'rzepka', 'pod', 'wew', 'niz', 'zew', 'tyl'], BLD = ['biodro', 'plecy', 'nerwy', 'krazenie'];
+const blSrc = (L) => L.length > 0 && L.every((k) => new RegExp('\\n  ' + k + ":\\['https://").test(code));
+tryc('gdzie boli: 7 miejsc i 4 inne źródła bólu, każde z opisem i źródłem z listy SRC', () => {
+  const B = BL();
+  return js(B.M.map((x) => x.id)) === js(BLK) && B.M.every((x) => x.n && x.co.endsWith('.') && x.w.length >= 1 && blSrc(x.src))
+    && js(B.D.map((x) => x.id)) === js(BLD) && B.D.every((x) => x.n && x.t.endsWith('.') && x.p.endsWith('.') && blSrc(x.src));
+});
+tryc('gdzie boli: pilne objawy, 112 i lekarz dziś, ze źródłami', () => {
+  const P = BL().PILNE, a = P[112].join(), b = P.dzis.join();
+  return P[112].length === 3 && a.includes('brakuje tchu') && a.includes('zimna, blada') && a.includes('krocze') && P.dzis.length === 5 && b.includes('puchnie') && b.includes('gorączkę') && b.includes('blokuje się') && blSrc(P.src);
+});
+tryc('gdzie boli: notatka powtarza zaznaczenia, prawa noga przed lewą, miejsca w stałej kolejności', () => {
+  const t = BL().tekst;
+  return t([{ id: 'tyl', s: 'l' }, { id: 'nad', s: 'l' }, { id: 'nad', s: 'r' }], [[0], [3, 0], [1], []]) === 'Boli prawe kolano: nad rzepką.\nBoli lewe kolano: nad rzepką, z tyłu.\nKiedy boli: przy chodzeniu.\nJak boli: kłucie, drętwienie lub mrowienie.\nOd kiedy: kilka tygodni.'
+    && t([], [[], [], [], []]) === '' && t([], []) === '';
+});
+tryc('gdzie boli: teksty bez rozpoznań, obietnic, doboru i prawdopodobieństwa', () => !/diagnoz|zapaleni|wylecz|dla ciebie|zalecamy|prawdopodob|%/i.test(js([BL().M, BL().D, BL().PILNE, BL().TERAZ, BL().NOT])));
+const blOpen = (o) => { ngOpen(o); click({ nogia: 'bol' }); return mainHtml(); }, blKlik = (...L) => { L.forEach(click); return mainHtml(); };
+tryc('gdzie boli: wejście nad tematami, a każdy temat zostaje w spisie', () => { const h = ngOpen(); return h.includes('data-nogia="bol"') && h.indexOf('data-nogia="bol"') < h.indexOf('data-nogia="kola"') && h.indexOf('data-nogia="bol"') < h.indexOf('id="nogi_h"'); });
+tryc('gdzie boli: na starcie pilne objawy i 112, bez opisów i notatki', () => {
+  const h = blOpen(), P = BL().PILNE;
+  return h.includes('Najpierw sprawdź, czy to pilne') && [...P[112], ...P.dzis].every((x) => h.includes(x)) && h.includes('href="tel:112"') && h.includes('data-bolnoga="r"') && !h.includes('data-bolm=') && !h.includes('data-bolnotka') && h.includes('data-nogib');
+});
+tryc('gdzie boli: po wyborze kolana pilna lista zwija się, jest 7 miejsc, reszta dopiero po wskazaniu miejsca', () => {
+  blOpen(); const a = blKlik({ bolnoga: 'r' }), b = blKlik({ bolm: 'tyl' });
+  return /<details[^>]*id="bolpil"/.test(a) && a.includes(BL().PILNE[112][1]) && BLK.every((k) => a.includes(`data-bolm="${k}"`)) && !a.includes('data-bold=') && b.includes(BL().M[6].co) && BLD.every((k) => b.includes(`data-bold="${k}"`)) && b.includes(BL().TERAZ.l[2]) && b.includes('data-nogia="kola"');
+});
+tryc('gdzie boli: notatka jest zwinięta, a pod kopiowaniem jest zdanie o schowku', () => {
+  blOpen(); const a = blKlik({ bolnoga: 'l' }, { bolm: 'rzepka' }), b = blKlik({ bolnotka: '1' }), c = blKlik({ bolodp: '1_0' }, { bolodp: '2_0' }, { bolodp: '2_1' });
+  return a.includes('Przygotuj notatkę dla lekarza') && !a.includes('data-bolodp') && b.includes('data-bolodp="0_0"') && b.includes('Tekst trafi do schowka telefonu') && c.includes('Boli lewe kolano: rzepka i wokół niej.\nJak boli: kłucie.\nOd kiedy: kilka tygodni.');
+});
+tryc('gdzie boli: opisy nie zależą od notatki ani od osoby', () => {
+  const op = (o, odp) => { blOpen(o); const h = blKlik({ bolnoga: 'r' }, ...BLK.map((k) => ({ bolm: k })), { bold: 'nerwy' }, { bolnotka: '1' }, ...odp.map((x) => ({ bolodp: x }))); return h.slice(0, h.indexOf('id="bolnot"')); };
+  const a = op({ age: '35', sex: 'K', prof: { cond: {}, pill: '' }, pain: {} }, []);
+  return BL().M.every((m) => a.includes(m.co)) && a.includes(BL().D[2].t) && a.length > 2000 && ['0_4', '1_0', '1_3', '2_2', '3_2'].every((x) => op({ age: '35', sex: 'K', prof: { cond: {}, pill: '' }, pain: {} }, [x]) === a)
+    && [{ age: '70', sex: 'M', prof: { cond: { cuk: true, acl: true }, pill: '' }, pain: { [dk(0)]: 8 } }, { age: '25', sex: 'K', mode: 'masa', prof: { cond: { lip: true, preg: true }, pill: '' }, pain: {} }].every((o) => op(o, ['1_0']) === a);
+});
+tryc('gdzie boli: nic nie zapisuje; Wróć do spisu zostawia zaznaczenia, wyjście z Nóg je kasuje', () => {
+  blOpen(); const a = js(T.S()); blKlik({ bolnoga: 'r' }, { bolm: 'tyl' }, { bolnotka: '1' }, { bolodp: '1_0' }); const b = js(T.S()) === a && !('bol' in T.DEF());
+  const c = blKlik({ nogib: '1' }).includes('Wybierz temat'), d = blKlik({ nogia: 'bol' }).includes(BL().M[6].co); view('train', {}); const e = blOpen();
+  return b && c && d && !e.includes(BL().M[6].co) && e.includes('Najpierw sprawdź, czy to pilne');
+});
+tryc('gdzie boli: Wyczyść wraca do początku; nieznane wartości nie psują ekranu', () => {
+  blOpen(); const a = blKlik({ bolnoga: 'x' }, { bolm: 'constructor' }, { bold: 'toString' }, { bolodp: '9_9' }), b = blKlik({ bolnoga: 'r' }, { bolm: 'nad' }, { bolodp: '9_9' }, { bolm: 'constructor' }), c = blKlik({ bolczysc: '1' }), cof = els.toast.innerHTML.includes('Cofnij'), d = blKlik({ bolcofnij: '1' });
+  return cof && d.includes(BL().M[0].co) && !a.includes('data-bolm=') && b.includes(BL().M[0].co) && !c.includes('data-bolm=') && !c.includes(BL().M[0].co);
+});
 // ---------- Cel sylwetki (23.12.2026): etap, cel i obwody z profilu i własnych pomiarów ----------
 const CL = () => sandbox.CEL;
 const OS = (o) => ({ sex: 'k', cm: 168, kg: 78, a: 40, w: 86, b: 104, u: null, g: 70, tryb: 'redukcja', sposob: 'proc', wg: null, cz: false, lip: false, tyg: 0, ...o });

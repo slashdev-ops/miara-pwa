@@ -1098,6 +1098,17 @@ input.gymv{width:5.5em;min-height:44px;text-align:center;font-size:20px;font-wei
 .opt.nogio{padding:8px 0;border-top:1px solid var(--line)}
 .nogilek{border-left:4px solid var(--warn-ink);padding-left:12px;margin:12px 0}.nogilek h3,.nogilek b{color:var(--warn-ink)}.nogilek .btn{min-height:44px}
 .nogicw{border-top:1px solid var(--line);padding:12px 0}.nogicw p{margin:4px 0 0}.nogi h3{font-size:17px;line-height:24px;margin:0}.nogi .nogitop{margin:0;color:var(--accent);font-weight:600}
+/* Gdzie boli: pilne objawy, sylwetka z numerami miejsc, notatka dla lekarza */
+.nogibol{margin-top:8px}.nogibol .lab span{display:block}
+.bolpil h3{margin:0 0 8px}.bolpil p{margin:8px 0}.bolpil .btn{min-height:44px}.bolpil summary{display:flex;align-items:center;min-height:44px;font-weight:600;cursor:pointer}details.bolpil{padding-top:0;padding-bottom:0}.bolpil summary::-webkit-details-marker{display:none}.bolpil summary::after{content:"";width:8px;height:8px;margin:0 6px 0 auto;border:solid;border-width:0 2px 2px 0;transform:rotate(45deg)}.bolpil[open] summary::after{transform:rotate(225deg)}
+.nogi .bol2{grid-template-columns:repeat(2,minmax(0,1fr))}.bol2>:last-child:nth-child(odd){grid-column:1/-1}.nogi .bolh{font:600 20px/1.25 var(--serif);margin:32px 0 8px}
+.bolsc{position:relative;height:min(400px,56svh);margin:12px 0;overflow:hidden;border-radius:var(--r-s);background:var(--surface2)}
+.bolin{position:absolute;inset:0}.bolin canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:pan-y}
+.bolkr{position:absolute;inset:0;pointer-events:none;overflow:hidden}.bolkr i{position:absolute;left:0;top:0;box-sizing:border-box;width:26px;height:26px;border:2px solid var(--accent);border-radius:50%;background:var(--surface);color:var(--ink);font-size:13px;line-height:22px;font-weight:600;font-style:normal;text-align:center}.bolkr i.on{background:var(--sel);border-color:var(--sel);color:var(--on-sel)}
+.bolca{position:absolute;left:12px;top:12px}.bolob{position:absolute;left:12px;right:12px;bottom:12px;display:flex;justify-content:center;gap:8px}.bolin button{min-width:64px;min-height:44px;padding:8px 12px;border:1px solid var(--edge);border-radius:var(--r-s);background:var(--surface);color:var(--ink);font-size:15px;line-height:1.2}
+.bolin>[hidden]{display:none}
+.bolg{margin:12px 0 4px;font-weight:600}.bolch{display:flex;flex-wrap:wrap;gap:8px}.bolch .chip{min-height:44px}
+.bolt{white-space:pre-line;margin:16px 0;padding:12px;border-radius:var(--r-s);background:var(--surface2);-webkit-user-select:text;user-select:text}
 /* Cel sylwetki: wybór, cel, scena 3D, suwak zmiany, obwody jako paski */
 .cel .seg{margin:8px 0}.cel .seg button{padding:8px 4px}.cel h3{font:600 20px/1.25 var(--serif);margin:32px 0 8px}
 .celpo{display:grid;grid-template-columns:1fr 1fr}

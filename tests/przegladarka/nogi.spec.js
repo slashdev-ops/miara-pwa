@@ -43,7 +43,7 @@ test('Spis: wszystkie tematy w pierwszym widoku; punkt na rysunku otwiera ten sa
   await page.setViewportSize({ width: 390, height: 664 });
   const errors = await open(page);
   await page.locator('#main [data-tab="nogi"]').click();
-  for (const k of Object.keys(TEMATY)) await expect(page.locator(`#main [data-nogia="${k}"]`)).toBeInViewport({ ratio: 1 });
+  for (const k of ['bol', ...Object.keys(TEMATY)]) await expect(page.locator(`#main [data-nogia="${k}"]`)).toBeInViewport({ ratio: 1 });
   for (const [k, t] of Object.entries(TEMATY)) {
     await page.locator(`#main [data-nogip="${k}"] .dot`).click();
     await expect(page.locator('#nogi_h')).toHaveText(t);
