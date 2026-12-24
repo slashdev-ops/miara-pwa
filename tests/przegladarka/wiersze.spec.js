@@ -178,3 +178,23 @@ for (const w of [320, 390]) test(`Ustawienia ${w}px: wiek i wzrost w jednym rzę
   expect(await noHScroll(page)).toBe(true);
   expect(errors).toEqual([]);
 });
+
+// Cyfry mają różną szerokość (39,0 jest węższe niż 40,0), więc wiersz tuż przy granicy łamał się po zmianie liczby i pole uciekało spod palca.
+// Układ wiersza zależy od etykiety i ekranu, nie od wpisanej liczby.
+for (const w of [320, 360, 375, 390, 393, 402, 414, 430]) {
+  test(`wiersze ${w}px: inna liczba z tą samą liczbą cyfr nie zmienia wysokości wiersza`, async ({ page }) => {
+    const errors = await open(page, w, 'light');
+    await page.evaluate(() => document.fonts.ready);
+    for (const [name, go] of GROUPS) {
+      await go(page);
+      const zle = await page.evaluate(() => [...document.querySelectorAll('#main .wp-f .wp-r')].filter((r) => r.checkVisibility() && r.querySelector('button.wp-val')).map((r) => {
+        const v = r.querySelector('.wp-val'), bylo = v.innerHTML, H = () => Math.round(r.getBoundingClientRect().height);
+        const h = [H(), ...['0', '1', '4', '8'].map((c) => { v.innerHTML = bylo.replace(/\d/g, c); return H(); })];
+        v.innerHTML = bylo;
+        return { lab: r.querySelector('.wp-lab').textContent, h };
+      }).filter((x) => Math.max(...x.h) - Math.min(...x.h) > 2).map((x) => x.lab + ': ' + x.h.join('/')));
+      expect(zle, name).toEqual([]);
+    }
+    expect(errors).toEqual([]);
+  });
+}
