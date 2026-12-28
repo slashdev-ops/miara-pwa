@@ -1763,12 +1763,76 @@ let NOGI_UI='';
 const NOGI_SVG='<svg class="nogil" viewBox="0 0 150 330" aria-hidden="true" focusable="false"><path d="M44 4C40 50 46 74 44 98C42 120 36 140 38 172C40 206 54 226 55 254C55 268 46 276 44 290C42 306 50 312 62 312L128 312C142 312 142 298 130 292C112 284 98 274 94 254C92 226 100 200 100 170C100 142 108 122 106 98C104 70 112 44 108 4Z"/>'
   +[['kola',103,98],['achi',52,226],['kost',82,264],['piet',54,304],['palu',130,302]].map(([a,x,y])=>`<g data-nogip="${a}"><circle class="hit" cx="${x}" cy="${y}" r="20"/><circle class="dot" cx="${x}" cy="${y}" r="8"/></g>`).join('')+'</svg>';
 const nogiH=t=>`<h2 class="gymh nogih" id="nogi_h" tabindex="-1">${t}</h2>`;
-const nogiSpis=()=>nogiH('Wybierz temat')+`<div class="nogig">${NOGI_SVG}<div>`+Object.keys(NOGI.P).map(k=>`<button class="opt nogio" data-nogia="${k}"><span class="lab">${NOGI.P[k].n}</span><span class="chev" aria-hidden="true">›</span></button>`).join('')+'</div></div>'
+const nogiSpis=()=>'<button class="opt nogio nogibol" data-nogia="bol"><span class="lab"><b>Gdzie boli?</b><span class="small muted">Wskaż miejsce na kolanie</span></span><span class="chev" aria-hidden="true">›</span></button>'+nogiH('Wybierz temat')+`<div class="nogig">${NOGI_SVG}<div>`+Object.keys(NOGI.P).map(k=>`<button class="opt nogio" data-nogia="${k}"><span class="lab">${NOGI.P[k].n}</span><span class="chev" aria-hidden="true">›</span></button>`).join('')+'</div></div>'
   +'<div class="nogilek"><h3>Najpierw lekarz, jeszcze dziś</h3><ul class="gymol">'+NOGI.RED.map(t=>`<li>${t}</li>`).join('')+'</ul><p>Jeśli dochodzi duszność albo ból w klatce piersiowej: <a class="btn small" href="tel:112">Zadzwoń 112</a></p></div>'
   +'<p class="small muted">Ogólne informacje dla dorosłych. Miara nie ocenia objawów i nie dobiera leczenia.</p>'+srcHtml(['nhsknee','nhssprain','nhsdvt','nhsheel']);
 const nogiTemat=x=>nogiH(x.t)+`<p>${x.o}</p><p class="nogilek"><b>Do specjalisty:</b> ${x.stop}</p>`
   +x.acts.map((y,i)=>`<div class="nogicw">${i?'':'<p class="small nogitop">Najlepiej zbadane</p>'}<h3>${y.n}</h3><p>${y.how}</p>${y.dose?`<p class="muted">${y.by||'W badaniach'}: ${y.dose}</p>`:''}</div>`).join('')+`<p class="small muted">${x.note}</p>`+srcHtml(x.src);
-function renderNogi(){document.getElementById('main').innerHTML='<div class="nogi"><p class="nogib">'+(NOGI_UI?'<button class="btn ghost small" data-nogib="1">‹ Wróć</button>':'<button class="btn ghost small" data-tab="train">‹ Trening</button>')+'</p>'+(NOGI_UI?nogiTemat(NOGI.P[NOGI_UI]):nogiSpis())+'</div>'}
+// ---------- Gdzie boli (24.12.2026): kolano na sylwetce 3D; treść w bol.js, rysunek w cialo-bol.js ----------
+// Zaznaczenia i notatka są tylko w pamięci: wyjście z Nóg je kasuje, przejście do tematu lub spisu zostawia.
+// noga '' | 'r' | 'l', on zaznaczone miejsca „noga_miejsce”, dalej inne źródło bólu, odp odpowiedzi do notatki;
+// stan rysunku: '' (jeszcze nie ma) | 'jest' | 'siec' | 'brak' (bez WebGL) | 'utrata'; pr: trwające wczytywanie; kstan '' | 'wczytuje' | 'siec' dotyczy kości; obrot: miejsce do pokazania raz
+const BOL_0=()=>({noga:'',on:new Set(),dalej:'',odp:[],notka:false,kosci:false,kstan:'',obrot:'',stan:'',pr:null,sc:null,el:null});
+let BOL_UI=BOL_0(),BOL_COF=null; // BOL_COF: zaznaczenia sprzed „Wyczyść”
+const bolMa=k=>BOL_UI.on.has(BOL_UI.noga+'_'+k),bolWybor=()=>[...BOL_UI.on].map(x=>({s:x[0],id:x.slice(2)})),bolOdp=k=>BOL_UI.odp[k]||(BOL_UI.odp[k]=new Set()),bolTekst=()=>BOL.tekst(bolWybor(),BOL.NOT.map((g,k)=>[...bolOdp(k)]));
+const bolLi=L=>`<ul class="gymol">${L.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+const bolPil=()=>`<p><b>Zadzwoń 112, gdy:</b></p>${bolLi(BOL.PILNE[112])}<p><a class="btn small" href="tel:112">Zadzwoń 112</a></p><p><b>Lekarz jeszcze dziś, gdy:</b></p>${bolLi(BOL.PILNE.dzis)}${srcHtml(BOL.PILNE.src)}`;
+function bolRys(){const st=BOL_UI.stan,s=t=>`<div class="note">${t}</div>`;
+  if(st==='siec'||st==='utrata')return s(`<b>${st==='siec'?'Rysunek wymaga internetu przy pierwszym otwarciu.':'Rysunek 3D został zamknięty przez telefon.'}</b> Miejsca wybierzesz przyciskami.<p><button class="btn small" data-bolsiec="1">Spróbuj ponownie</button></p>`);
+  if(st==='brak')return s('<b>Ta przeglądarka nie pokaże modelu 3D.</b> Miejsca wybierzesz przyciskami.');
+  return '<div class="bolsc" id="bolsc" tabindex="-1"><p class="small celw" role="status">Wczytuję sylwetkę…</p></div>'}
+function bolOpisy(){const L=['r','l'].flatMap(s=>BOL.M.filter(m=>BOL_UI.on.has(s+'_'+m.id)).map(m=>[s,m])),dwa=new Set(L.map(x=>x[0])).size>1;
+  return L.map(([s,m])=>`<div class="nogicw"><h3>${m.n}${dwa?', '+BOL.NOGA[s]:''}</h3><p>${m.co}</p><p><b>Co może tu boleć:</b></p>${bolLi(m.w)}${srcHtml(m.src)}</div>`).join('')}
+function bolDalej(){const q=BOL.D.find(x=>x.id===BOL_UI.dalej);return `<h3 class="bolh">Ból może iść z innego miejsca</h3><p>Lekarz sprawdza też biodro, plecy, nerwy i krążenie. Dotknij, żeby zobaczyć dlaczego.</p><div class="seg bol2" role="group" aria-label="Inne miejsca">${BOL.D.map(x=>celB('bold',x.id,x.id===BOL_UI.dalej,x.n)).join('')}</div>`
+  +(q?`<p>${q.t}</p><p>${q.p}</p>${BOL_UI.stan==='jest'?'<p><button class="btn ghost small" data-bolpokaz="1">Pokaż na sylwetce</button></p>':''}${srcHtml(q.src)}`:'')}
+function bolNotka(){const U=BOL_UI;return '<div id="bolnot">'+(U.notka?`<h3 class="bolh" id="bolnot_h" tabindex="-1">Notatka dla lekarza</h3><p>Zaznacz, co pasuje. Miara nic z tego nie wnioskuje i nie zapisuje.</p>`
+    +BOL.NOT.map((g,k)=>`<div role="group" aria-label="${g.n}"><p class="bolg">${g.n}</p><div class="bolch">${g.o.map((o,i)=>`<button class="chip${bolOdp(k).has(i)?' inc':''}" data-bolodp="${k}_${i}" aria-pressed="${bolOdp(k).has(i)}">${o}</button>`).join('')}</div></div>`).join('')
+    +`<p class="bolt" id="bolt">${esc(bolTekst())}</p><p><button class="btn" data-bolkopia="1">Kopiuj notatkę</button></p><p class="small muted">Tekst trafi do schowka telefonu.</p>`
+    :'<p class="bolnp"><button class="btn" data-bolnotka="1">Przygotuj notatkę dla lekarza</button></p>')+'<p><button class="btn ghost small" data-bolczysc="1">Wyczyść zaznaczenia</button></p></div>'}
+function bolHtml(){const U=BOL_UI,s=U.noga,jest=U.on.size>0;
+  return nogiH('Gdzie boli?')+(s?`<details class="note warn bolpil" id="bolpil" data-fold="bolpil"${OPEN_F.has('bolpil')?' open':''}><summary>Kiedy to pilne</summary>${bolPil()}</details>`:`<div class="note warn bolpil"><h3>Najpierw sprawdź, czy to pilne</h3>${bolPil()}</div><p>Nic z tej listy? Dotknij kolana, które boli.</p>`)
+    +`<div class="seg bol2" role="group" aria-label="Kolano">${celB('bolnoga','r',s==='r','Prawe kolano')}${celB('bolnoga','l',s==='l','Lewe kolano')}</div>`+bolRys()
+    +(s?`<div class="seg bol2" role="group" aria-label="Miejsce bólu">${BOL.M.map((m,i)=>celB('bolm',m.id,bolMa(m.id),`${i+1}. ${m.n}`)).join('')}</div>`
+      +(U.stan==='jest'&&!U.dalej?`<p><button class="btn ghost small" data-bolkosci="1">${U.kstan==='wczytuje'?'Wczytuję kości…':U.kosci?'Ukryj kości':'Pokaż kości'}</button></p>`+(U.kstan==='siec'?'<p class="small" role="status">Kości wymagają internetu przy pierwszym otwarciu.</p>':'')+(U.kosci?'<p class="small muted">Położenie kości jest przybliżone. Model: <a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html" target="_blank" rel="noopener">BodyParts3D</a>, © The Database Center for Life Science, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, uproszczony i dopasowany.</p>':''):'')
+      +(jest?bolOpisy()+bolDalej()+`<h3 class="bolh">Co teraz</h3>${bolLi(BOL.TERAZ.l.concat('Ćwiczenia na kolano zacznij, gdy nic z pilnej listy nie pasuje.'))}<p><button class="btn ghost small" data-nogia="kola">Ćwiczenia na kolano</button></p>${srcHtml(BOL.TERAZ.src)}`+bolNotka():'<p>Dotknij miejsca, które boli. Możesz zaznaczyć kilka.</p>'):'')
+    +'<p class="small muted">Ogólne informacje dla dorosłych, takie same dla każdej osoby. Miara nie ocenia objawów i nie dobiera leczenia.</p>'}
+function bolZwolnij(){const U=BOL_UI;if(U.sc){try{U.sc.zwolnij()}catch(_){}}U.sc=U.el=U.pr=null;U.stan=''}
+function bolKoniec(stan){bolZwolnij();BOL_UI.stan=stan;renderKeep(document.activeElement)}
+// Jak w celMount: ten sam element wraca po każdym przerysowaniu, więc telefon nie tworzy nowego rysunku WebGL
+function bolMount(){if(S.tab!=='nogi'||NOGI_UI!=='bol'||typeof document==='undefined'||!document.createElement)return;const U=BOL_UI,m=document.getElementById('bolsc');if(!m||!m.replaceChildren)return;
+  const rys=()=>{U.sc.pokaz({sex:celDane().sex,noga:U.noga,on:[...U.on],dalej:U.dalej,kosci:U.kosci&&!U.kstan,obrot:U.obrot});U.obrot=''};
+  if(U.el){m.replaceChildren(U.el);try{rys()}catch(_){bolKoniec('brak')}return}
+  if(U.pr||U.stan)return;const pr=U.pr={};
+  cialoLoad(BOL_F).then(ok=>new Promise(r=>setTimeout(()=>r(ok),30))).then(ok=>{if(BOL_UI!==U||U.pr!==pr)return;U.pr=null;if(!ok){bolKoniec('siec');return}
+    try{const el=document.createElement('div');el.className='bolin';document.getElementById('bolsc').replaceChildren(el);
+      U.sc=new ScenaBolu(el,{ruch:()=>!silStill(),ciemny:()=>matchMedia('(prefers-color-scheme:dark)').matches,wybor:k=>{const on=bolZaznacz(k),sr=document.getElementById('sr');bolRe();if(sr)sr.textContent=(on?'Zaznaczono: ':'Odznaczono: ')+BOL.M.find(m=>m.id===k).n},noga:s=>{U.noga=s;U.dalej='';bolRe()},utrata:()=>{if(BOL_UI===U)bolKoniec('utrata')}});
+      if(U.sc.martwa)throw new Error('webgl');U.el=el;U.stan='jest';renderKeep(document.activeElement)}catch(_){bolKoniec('brak')}})}
+function bolKosci(){const U=BOL_UI;U.kosci=!U.kosci;U.kstan='';if(!U.kosci||globalThis.KOSCI)return;U.kstan='wczytuje';
+  cialoLoad(KOSCI_F).then(ok=>{if(BOL_UI!==U||U.kstan!=='wczytuje')return;U.kstan=ok?'':'siec';if(!ok)U.kosci=false;if(S.tab==='nogi'&&NOGI_UI==='bol')renderKeep(document.activeElement)})}
+function bolClose(){if(BOL_UI.sc||BOL_UI.stan||BOL_UI.pr||BOL_UI.noga||BOL_UI.on.size){bolZwolnij();BOL_UI=BOL_0();OPEN_F.delete('bolpil')}if(BOL_COF){BOL_COF=null;const t=document.getElementById('toast');if(t&&/data-bolcofnij/.test(t.innerHTML))toastHide()}}
+if(typeof window!=='undefined'&&window.matchMedia){const q=window.matchMedia('(prefers-color-scheme:dark)');if(q&&q.addEventListener)q.addEventListener('change',bolMount)}
+function bolZaznacz(k){const U=BOL_UI;if(!U.noga||!BOL.M.some(m=>m.id===k))return false;const x=U.noga+'_'+k;U.on.has(x)?U.on.delete(x):U.on.add(x);U.dalej='';return U.on.has(x)}
+function bolKopia(){const t=bolTekst(),e=document.getElementById('bolt'),recznie=()=>{if(e&&document.createRange){const r=document.createRange();r.selectNodeContents(e);const s=getSelection();s.removeAllRanges();s.addRange(r)}toast('Nie udało się skopiować. Tekst jest zaznaczony, skopiuj go ręcznie.')};
+  if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>toast('Skopiowano notatkę'),recznie);else recznie()}
+// Dotknięty przycisk (albo rysunek) zostaje w tym samym miejscu ekranu, choć treść nad nim się zwija; sel: fokus na nowym elemencie
+function bolRe(b,sel){const k='#main '+(sel||(b&&btnSel(b))||'#bolsc'),e=b||document.getElementById('bolsc'),y=!sel&&e&&e.getBoundingClientRect?e.getBoundingClientRect().top:null;renderKeep(document.activeElement);
+  const n=y!==null&&typeof document.querySelector==='function'&&document.querySelector(k);if(n&&n.getBoundingClientRect&&window.scrollBy)window.scrollBy(0,n.getBoundingClientRect().top-y);if(b||sel)dopFocus(k);return true}
+function bolClick(d,b){const U=BOL_UI,re=sel=>bolRe(b,sel);
+  if(d.bolcofnij){if(BOL_COF){Object.assign(U,BOL_COF);BOL_COF=null;render();dopFocus('#nogi_h');toast('Przywrócono')}else toastHide();return true}
+  if(S.tab!=='nogi'||NOGI_UI!=='bol')return false;
+  if(d.bolnoga){if(d.bolnoga==='r'||d.bolnoga==='l'){U.noga=d.bolnoga;U.dalej=''}return re()}
+  if(d.bolm){if(bolZaznacz(d.bolm))U.obrot=d.bolm;return re()}
+  if(d.bolwidok){if(U.sc)U.sc.obroc(d.bolwidok);return true}
+  if(d.bolkosci){bolKosci();return re()}
+  if(d.bolsiec){U.stan='';return re('#bolsc')}
+  if(d.bold){if(BOL.D.some(x=>x.id===d.bold))U.dalej=U.dalej===d.bold?'':d.bold;return re()}
+  if(d.bolpokaz){const e=document.getElementById('bolsc');if(e&&e.scrollIntoView)e.scrollIntoView({block:'center',behavior:silStill()?'auto':'smooth'});return true}
+  if(d.bolnotka){U.notka=true;return re('#bolnot_h')}
+  if(d.bolodp){const [k,i]=d.bolodp.split('_').map(Number),g=BOL.NOT[k];if(g&&g.o[i]){const o=bolOdp(k),byl=o.has(i);if(g.j)o.clear();byl?o.delete(i):o.add(i)}return re()}
+  if(d.bolkopia){bolKopia();return true}
+  if(d.bolczysc){BOL_COF={noga:U.noga,on:U.on,odp:U.odp,notka:U.notka};Object.assign(U,{noga:'',on:new Set(),odp:[],notka:false,dalej:''});render();window.scrollTo(0,0);dopFocus('#nogi_h');toast('Wyczyszczono zaznaczenia',{act:'bolcofnij',arg:'1',label:'Cofnij',ms:8000});return true}
+  return false}
+function renderNogi(){document.getElementById('main').innerHTML='<div class="nogi"><p class="nogib">'+(NOGI_UI?'<button class="btn ghost small" data-nogib="1">‹ Wróć</button>':'<button class="btn ghost small" data-tab="train">‹ Trening</button>')+'</p>'+(NOGI_UI==='bol'?bolHtml():NOGI_UI?nogiTemat(NOGI.P[NOGI_UI]):nogiSpis())+'</div>'}
 // Punkt na rysunku robi to samo co wiersz obok; rysunek jest ukryty dla czytnika ekranu
 document.addEventListener('click',e=>{const g=e.target&&e.target.closest&&e.target.closest('[data-nogip]'),k=g&&g.dataset&&g.dataset.nogip;if(k){const b=document.querySelector(`#main button[data-nogia="${k}"]`);if(b)b.click()}});
 
@@ -1781,6 +1845,7 @@ function mobTyg(){let n=0;for(let w=0;w<26;w++)for(let i=0;i<7;i++)if(((S.days||
 
 // Model 3D (ok. 330 KB po kompresji) dociąga dopiero ten ekran. Zwraca false bez sieci; nieudaną próbę można powtórzyć.
 const CIALO_F=[['cialo-siatka.js','SIATKA'],['cialo.js','CIALO'],['cialo-rys.js','Bryla'],['cialo-scena.js','Scena']];
+const BOL_F=[...CIALO_F.slice(0,3),['cialo-bol.js','ScenaBolu']],KOSCI_F=[['cialo-kosci.js','KOSCI']];
 const PARTIE_F=[...CIALO_F.slice(0,3),['cialo-partie.js','ScenaPartii']];
 const CIALO_P=new Map();
 function cialoLoad(F=CIALO_F){if(!CIALO_P.has(F))CIALO_P.set(F,F.reduce((p,[f,g])=>p.then(ok=>ok&&(!!globalThis[g]||new Promise(res=>{const s=document.createElement('script');s.src=f;s.onload=()=>res(!!globalThis[g]);s.onerror=()=>{s.remove();res(false)};document.head.appendChild(s)}))),Promise.resolve(true)).then(ok=>{if(!ok)CIALO_P.delete(F);return ok}));return CIALO_P.get(F)}
@@ -2813,6 +2878,25 @@ const SRC={
   nhsheel:['https://www.nhs.uk/symptoms/foot-pain/heel-pain/','NHS: ból pięty'],
   nhsdvt:['https://www.nhs.uk/conditions/deep-vein-thrombosis-dvt/','NHS: zakrzepica żył głębokich'],
   nhsbunion:['https://www.nhs.uk/conditions/bunions/','NHS: haluksy'],
+  medprzod:['https://medlineplus.gov/ency/article/000452.htm','MedlinePlus: ból z przodu kolana'],
+  medkolano:['https://medlineplus.gov/ency/article/003187.htm','MedlinePlus: ból kolana'],
+  medpasmo:['https://medlineplus.gov/ency/patientinstructions/000683.htm','MedlinePlus: pasmo biodrowo-piszczelowe'],
+  medzator:['https://medlineplus.gov/ency/article/001102.htm','MedlinePlus: zator tętnicy'],
+  medstrzalk:['https://medlineplus.gov/ency/article/000791.htm','MedlinePlus: nerw strzałkowy'],
+  aaoskaletka:['https://www.orthoinfo.org/bodypart/kneelower-leg/prepatellar-kneecap-bursitis/','AAOS: kaletka rzepki'],
+  aaosgesia:['https://www.orthoinfo.org/bodypart/kneelower-leg/pes-anserine-knee-tendon-bursitis/','AAOS: kaletka gęsiej stopki'],
+  aaoslakotka:['https://www.orthoinfo.org/bodypart/kneelower-leg/meniscus-tears/','AAOS: łąkotka'],
+  aaoskolano:['https://www.orthoinfo.org/bodypart/kneelower-leg/arthritis-of-the-knee/','AAOS: zwyrodnienie kolana'],
+  aaosbaker:['https://www.orthoinfo.org/bodypart/kneelower-leg/bakers-cyst-popliteal-cyst/','AAOS: torbiel Bakera'],
+  aaosbiodro:['https://www.orthoinfo.org/bodypart/hip-thigh/osteoarthritis-of-the-hip/','AAOS: zwyrodnienie biodra'],
+  aaoskanal:['https://www.orthoinfo.org/bodypart/back/lumbar-spinal-stenosis/','AAOS: zwężenie kanału kręgosłupa'],
+  nhsbaker:['https://www.nhs.uk/conditions/bakers-cyst/','NHS: torbiel Bakera'],
+  nhsrwa:['https://www.nhs.uk/conditions/sciatica/','NHS: rwa kulszowa'],
+  nhsnerwy:['https://www.nhs.uk/conditions/peripheral-neuropathy/','NHS: uszkodzenie nerwów'],
+  nhsmrow:['https://www.nhs.uk/symptoms/pins-and-needles/','NHS: mrowienie'],
+  nhstetnice:['https://www.nhs.uk/conditions/peripheral-arterial-disease-pad/','NHS: zwężone tętnice nóg'],
+  jensen08:['https://pubmed.ncbi.nlm.nih.gov/18496302/','Badanie 91 osób z bólem rzepki, 2008'],
+  dolpodkol:['https://pubmed.ncbi.nlm.nih.gov/31048654/','Badanie z 2019 r.: naczynia i nerw z tyłu kolana'],
   nhsflat:['https://www.nhs.uk/conditions/flat-feet/','NHS: płaskostopie'],
   medtesto:['https://medlineplus.gov/lab-tests/testosterone-levels-test/','MedlinePlus: badanie testosteronu'],
   nhsbloat:['https://www.nhs.uk/conditions/bloating/','NHS: wzdęcia'],
@@ -3972,7 +4056,7 @@ function tileFit(root){if(!root||typeof root.querySelectorAll!=='function'||type
 // Po załadowaniu czcionek szerokość słów jest inna: kolumny kafelków liczone ponownie
 if(typeof document!=='undefined'&&document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>tileFit(document.getElementById('main'))).catch(()=>{});
 if(typeof window!=='undefined'&&window.addEventListener){window.addEventListener('resize',()=>{tileFit(document.getElementById('main'));if(TOUR)tourPlace()});document.addEventListener('toggle',()=>tileFit(document.getElementById('main')),true)}
-function render(){gymStale();toastPad();if(typeof document!=='undefined'&&document.body&&document.body.classList){/* przerysowanie w trakcie wejścia kończy wejście: nowa treść bez przenikania */if(ENTRY_ON)entryEnd();document.body.classList.toggle('hrestop',(['day','meals','train'].includes(S.tab)&&!S.lite&&S.onb)||S.tab==='intro');}if(S.tab!=='day'){LITE_UI.focus='';LITE_UI.say=''}if(S.tab!=='labs')LAB_KEEP=null;if(S.tab!=='nogi')NOGI_UI='';if(S.tab!=='cel')celClose();if(S.tab!=='foto')fotoClose();if(S.tab!=='train')partClose();if(typeof document!=='undefined'&&document.documentElement&&document.documentElement.dataset){document.documentElement.dataset.pm=S.pmLeft?'l':'r';document.documentElement.dataset.tab=S.tab||'';document.documentElement.dataset.still=(S.still||S.focus)?'1':'';document.documentElement.dataset.nowe=S.nowe===false?'0':''}if(S.focus&&typeof PET!=='undefined'&&PET.drop)PET.drop();startSync();renderTabs();{if(S.tab!=='meals')FSH=null;const sh=document.getElementById('sheet');if(sh)sh.innerHTML=SHEET?sheetHtml():DOP?dopHtml():TODAY?todayHtml():FSH?fshHtml():CAL?calHtml():MEDIT?editHtml():'';navH()}({help:renderHelp,meals:renderMeals,train:renderTrain,day:renderDay,set:renderSet,sos:renderSos,health:renderHealth,labs:renderLabs,visit:renderVisit,intro:renderIntro,review:renderReview,krok:renderKrok,import:renderImport,recipe:renderRecipe,knee:renderKnee,mob:renderMob,nogi:renderNogi,cel:renderCel,foto:renderFoto,impact:renderImpact,challenge:renderChallenge,pet:renderPet}[S.tab]||renderDay)();{const t=tipHtml(S.tab),el=document.getElementById('main');if(t){const H=el.innerHTML,e=H.indexOf('<section class="hres"')===0?H.indexOf('</section>')+10:0;el.innerHTML=H.slice(0,e)+t+H.slice(e)}if(S.tab==='health'||S.tab==='set')el.innerHTML=jaSw()+el.innerHTML;if(pastOn()&&['meals','train'].includes(S.tab)&&!S.lite){const H=el.innerHTML,e=H.indexOf('<section class="hres"')===0?H.indexOf('</section>')+10:0;el.innerHTML=H.slice(0,e)+pastHtml()+H.slice(e)}}if(DEMO)document.getElementById('main').insertAdjacentHTML('afterbegin','<div class="note demo">'+(DEMO_N?`<details class="demochk" data-fold="demochk"${OPEN_F.has('demochk')?' open':''}><summary><b>Scenariusz: ${SCEN[DEMO_N].t}</b></summary><p class="small">Sprawdź: ${SCEN[DEMO_N].chk} Nic się nie zapisuje.</p></details>`:'<span><b>Tryb pokazowy</b>, nic się nie zapisuje</span>')+'<button class="btn ghost small" data-demoexit="1">Wyjdź</button></div>');if(S.focus){const mt=skupMain(S.tab);if(mt)SKUP.fold(document.getElementById('main'),mt,'skupmore-'+S.tab,OPEN_F.has('skupmore-'+S.tab),'Więcej na tym ekranie')}if(typeof WPISY!=='undefined')WPISY.mount(document.getElementById('main'),{done:id=>{save();renderKeep((id&&document.getElementById(id))||document.activeElement);liteAfter()},say:t=>{const sr=document.getElementById('sr');if(sr)sr.textContent=t}});tileLabels(document.getElementById('main'));tileLabels(document.getElementById('sheet'));{const mn=document.getElementById('main');if(mn&&typeof mn.insertAdjacentHTML==='function'){const g=skrotyHtml(mn.textContent);if(g)mn.insertAdjacentHTML('beforeend',g)}}{const tw=document.getElementById('tour');if(tw){tw.innerHTML=TOUR?tourHtml():'';if(tw.classList&&tw.classList.toggle)tw.classList.toggle('on',!!TOUR);if(TOUR)tourPlace()}}celMount();fotoMount();partMount();if(FSH&&FSH_FOC&&typeof document!=='undefined'&&document.querySelector){const b=document.querySelector('#sheet '+FSH_FOC);FSH_FOC='';if(b&&b.focus)b.focus()}PET.flush();navSync()}
+function render(){gymStale();toastPad();if(typeof document!=='undefined'&&document.body&&document.body.classList){/* przerysowanie w trakcie wejścia kończy wejście: nowa treść bez przenikania */if(ENTRY_ON)entryEnd();document.body.classList.toggle('hrestop',(['day','meals','train'].includes(S.tab)&&!S.lite&&S.onb)||S.tab==='intro');}if(S.tab!=='day'){LITE_UI.focus='';LITE_UI.say=''}if(S.tab!=='labs')LAB_KEEP=null;if(S.tab!=='nogi'){NOGI_UI='';bolClose()}else if(NOGI_UI!=='bol'){bolZwolnij();BOL_UI.dalej=''}if(S.tab!=='cel')celClose();if(S.tab!=='foto')fotoClose();if(S.tab!=='train')partClose();if(typeof document!=='undefined'&&document.documentElement&&document.documentElement.dataset){document.documentElement.dataset.pm=S.pmLeft?'l':'r';document.documentElement.dataset.tab=S.tab||'';document.documentElement.dataset.still=(S.still||S.focus)?'1':'';document.documentElement.dataset.nowe=S.nowe===false?'0':''}if(S.focus&&typeof PET!=='undefined'&&PET.drop)PET.drop();startSync();renderTabs();{if(S.tab!=='meals')FSH=null;const sh=document.getElementById('sheet');if(sh)sh.innerHTML=SHEET?sheetHtml():DOP?dopHtml():TODAY?todayHtml():FSH?fshHtml():CAL?calHtml():MEDIT?editHtml():'';navH()}({help:renderHelp,meals:renderMeals,train:renderTrain,day:renderDay,set:renderSet,sos:renderSos,health:renderHealth,labs:renderLabs,visit:renderVisit,intro:renderIntro,review:renderReview,krok:renderKrok,import:renderImport,recipe:renderRecipe,knee:renderKnee,mob:renderMob,nogi:renderNogi,cel:renderCel,foto:renderFoto,impact:renderImpact,challenge:renderChallenge,pet:renderPet}[S.tab]||renderDay)();{const t=tipHtml(S.tab),el=document.getElementById('main');if(t){const H=el.innerHTML,e=H.indexOf('<section class="hres"')===0?H.indexOf('</section>')+10:0;el.innerHTML=H.slice(0,e)+t+H.slice(e)}if(S.tab==='health'||S.tab==='set')el.innerHTML=jaSw()+el.innerHTML;if(pastOn()&&['meals','train'].includes(S.tab)&&!S.lite){const H=el.innerHTML,e=H.indexOf('<section class="hres"')===0?H.indexOf('</section>')+10:0;el.innerHTML=H.slice(0,e)+pastHtml()+H.slice(e)}}if(DEMO)document.getElementById('main').insertAdjacentHTML('afterbegin','<div class="note demo">'+(DEMO_N?`<details class="demochk" data-fold="demochk"${OPEN_F.has('demochk')?' open':''}><summary><b>Scenariusz: ${SCEN[DEMO_N].t}</b></summary><p class="small">Sprawdź: ${SCEN[DEMO_N].chk} Nic się nie zapisuje.</p></details>`:'<span><b>Tryb pokazowy</b>, nic się nie zapisuje</span>')+'<button class="btn ghost small" data-demoexit="1">Wyjdź</button></div>');if(S.focus){const mt=skupMain(S.tab);if(mt)SKUP.fold(document.getElementById('main'),mt,'skupmore-'+S.tab,OPEN_F.has('skupmore-'+S.tab),'Więcej na tym ekranie')}if(typeof WPISY!=='undefined')WPISY.mount(document.getElementById('main'),{done:id=>{save();renderKeep((id&&document.getElementById(id))||document.activeElement);liteAfter()},say:t=>{const sr=document.getElementById('sr');if(sr)sr.textContent=t}});tileLabels(document.getElementById('main'));tileLabels(document.getElementById('sheet'));{const mn=document.getElementById('main');if(mn&&typeof mn.insertAdjacentHTML==='function'){const g=skrotyHtml(mn.textContent);if(g)mn.insertAdjacentHTML('beforeend',g)}}{const tw=document.getElementById('tour');if(tw){tw.innerHTML=TOUR?tourHtml():'';if(tw.classList&&tw.classList.toggle)tw.classList.toggle('on',!!TOUR);if(TOUR)tourPlace()}}celMount();fotoMount();partMount();bolMount();if(FSH&&FSH_FOC&&typeof document!=='undefined'&&document.querySelector){const b=document.querySelector('#sheet '+FSH_FOC);FSH_FOC='';if(b&&b.focus)b.focus()}PET.flush();navSync()}
 // Komunikat: czas z długości tekstu, 3-12 s, wydłużany albo wyłączany w Ustawieniach (WCAG 2.2.1); zawsze z zamknięciem.
 // Drugi argument: liczba (najkrótszy czas w ms) albo {act,arg,label} (przycisk przejścia), {focus} (pole do pokazania)
 function toastMs(t){const m={std:1,long:2,stay:0}[S.toastLen];return (m==null?1:m)*Math.min(12000,Math.max(3000,1500+String(t).length*60))}
@@ -4252,7 +4336,7 @@ document.addEventListener('click',e=>{
     if(!n){toast('Plan na dziś jest już zapisany');return}PET.react('meal');actDay('plan',selKey(),es,at);actGuide(`Dodano ${n} ${n===1?'posiłek':'posiłki'} z planu, wartości szacunkowe`);return}
   else if(d.dayother){OPEN_F.add('szybki')}
   else if(d.gymgo){if(!S.gym.run){const gm=+d.gymmn||S.gym.min;gymUiReset();S.gym.run={d:todayKey(),ses:S.gym.next,min:gm,L:gymDzien(gm).map(x=>[x.id,x.s]),sets:null,t0:Date.now(),i:0,s:{}};gymUtrwal()}S.gym.seen=true;GYM_UI.list=false;save();render();dopFocus('#gym_ex');return}
-  else if(d.nogia||d.nogib){NOGI_UI=d.nogia&&Object.prototype.hasOwnProperty.call(NOGI.P,d.nogia)?d.nogia:'';render();window.scrollTo(0,0);dopFocus('#nogi_h');return}
+  else if(d.nogia||d.nogib){NOGI_UI=d.nogia&&(d.nogia==='bol'||Object.prototype.hasOwnProperty.call(NOGI.P,d.nogia))?d.nogia:'';render();window.scrollTo(0,0);dopFocus('#nogi_h');return}
   else if(d.gymlist){GYM_UI.list=true;render();dopFocus('[data-gymgo]');return}
   else if(d.gymw||d.gymr){const v=S.gym.run&&gymVals();if(!v)return;if(d.gymw){const st=GYM.step(v.st.ex),w=gymWok(v.w)?num(v.w):0;GYM_UI.w=fmt1(Math.max(0,Math.min(500,Math.round((w+(+d.gymw)*st)*10)/10)))}else GYM_UI.r=Math.max(0,Math.min(100,v.r+(+d.gymr)));render();dopFocus(d.gymw?`[data-gymw="${d.gymw}"]`:`[data-gymr="${d.gymr}"]`);return}
   else if(d.gymdone){const v=S.gym.run&&gymVals();if(!v)return;if(!gymWok(v.w)){toast('Wpisz ciężar w kg, od 0,5 do 500',{focus:'gym_w'});return}const r=S.gym.run;(r.s[v.st.ex]=r.s[v.st.ex]||[]).push([Math.round(num(v.w)*10)/10,v.r]);r.i++;GYM_UI.key=null;save();render();const sr=document.getElementById('sr');if(sr)sr.textContent='Seria zapisana';dopFocus('#gym_ex');return}
@@ -4285,7 +4369,7 @@ document.addEventListener('click',e=>{
   else if(d.unlocklater){const t=new Date();t.setDate(t.getDate()+7);S.unlockAt=todayKey();S.unlockSnooze=keyOf(t)}
   else if(d.welnext||d.welskip){S.wel=d.welskip?WEL.length-1:Math.min(WEL.length-1,(S.wel|0)+1);save();render();dopFocus('#wh');return}
   else if(d.weldane){S.wel=null;save();render();dopFocus('#main h2');return}
-  else if(celClick(d,b)||fotoClick(d,b)||partClick(d,b))return;
+  else if(celClick(d,b)||fotoClick(d,b)||partClick(d,b)||bolClick(d,b))return;
   else if(d.tourstart){tourStart(d.tourstart==='new'?tourUnseen():TOUR_ALL);return}
   else if(d.tournext){if(TOUR){TOUR.i=Math.min(TOUR.k.length-1,TOUR.i+1);render();dopFocus('#tbh')}return}
   else if(d.tourend){tourEnd();return}

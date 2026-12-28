@@ -35,6 +35,36 @@ function testy(check) {
     const p = [6.5, 5.5].map(przerwa);
     check(`sylwetka 3D (${sex}): przerwa między kolanami 6,5 i 5,5 cm do 0,1 cm`, Math.abs(p[0] - 6.5) <= 0.1 && Math.abs(p[1] - 5.5) <= 0.1, p.map((x) => x.toFixed(2)).join(', '));
   }
+  // Gdzie boli: punkty na kolanie i kości dopasowane do nogi, dla obu płci i nóg
+  const bol = ['bol.js', 'cialo-bol.js', 'cialo-kosci.js'].filter((f) => !fs.existsSync(path.join(root, f)));
+  check('gdzie boli 3D: są pliki sceny i kości', !bol.length, bol.join(', '));
+  if (bol.length) return;
+  ['bol.js', 'cialo-bol.js', 'cialo-kosci.js'].forEach((f) => vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), box, { filename: f }));
+  const bolNowe = Object.keys(box).filter((k) => !przed.has(k) && !nowe.split(',').includes(k)).sort().join();
+  check('gdzie boli 3D: nowe nazwy globalne to BOL, KOSCI, ScenaBolu, dopasujKosci i punktyBolu', bolNowe === 'BOL,KOSCI,ScenaBolu,dopasujKosci,punktyBolu', bolNowe);
+  check('gdzie boli 3D: plik kości podaje autora, licencję i zmiany', /BodyParts3D.*Database Center for Life Science[\s\S]*CC BY 4\.0[\s\S]*uproszczon/.test(fs.readFileSync(path.join(root, 'cialo-kosci.js'), 'utf8').slice(0, 600)));
+  const V = C.V3, BM = vm.runInContext('BOL.M', box), BD = vm.runInContext('BOL.D', box);
+  for (const sex of ['k', 'm']) {
+    const m = box.ScenaBolu.sylwetka(sex);
+    for (const s of ['l', 'r']) {
+      const z = s === 'l' ? 1 : -1, p = Object.fromEntries(box.punktyBolu(m, s, BM).map((x) => [x.id, x.p])), kol = m.j[s + '-knee'];
+      check(`gdzie boli 3D (${sex}, ${s}): 7 punktów na skórze przy kolanie`, BM.every((x) => p[x.id] && p[x.id][0] * z > 0 && V.len(V.sub(p[x.id], kol)) < 1.6), BM.map((x) => p[x.id] && V.len(V.sub(p[x.id], kol)).toFixed(2)).join(' '));
+      if (!BM.every((x) => p[x.id])) continue;
+      check(`gdzie boli 3D (${sex}, ${s}): strony i kolejność punktów`, p.wew[0] * z < p.zew[0] * z && p.niz[0] * z < p.zew[0] * z && p.niz[1] < p.wew[1] && p.tyl[2] < p.rzepka[2] && p.nad[1] > p.rzepka[1] && p.rzepka[1] > p.pod[1]);
+      check(`gdzie boli 3D (${sex}, ${s}): biodro, plecy, nerwy i krążenie mają punkt na skórze`, box.punktyBolu(m, s, BD).every((x) => x.p && x.p.every(Number.isFinite)) && BD.length === 4);
+      const b = box.dopasujKosci(box.KOSCI, m.j, s), y0 = kol[1]; let poza = 0, n = 0;
+      for (let i = 0; i < b.P.length; i += 9) {
+        const [x, y, q] = [b.P[i], b.P[i + 1], b.P[i + 2]]; if (y > y0 + 1.6 || y < y0 - 2) continue;
+        const lo = [9, 9], hi = [-9, -9]; n++;
+        for (let k = 0; k < m.P.length; k += 3) if (m.P[k] * z > 0.05 && Math.abs(m.P[k + 1] - y) < 0.3) { lo[0] = Math.min(lo[0], m.P[k]); hi[0] = Math.max(hi[0], m.P[k]); lo[1] = Math.min(lo[1], m.P[k + 2]); hi[1] = Math.max(hi[1], m.P[k + 2]); }
+        poza = Math.max(poza, lo[0] - x, x - hi[0], lo[1] - q, q - hi[1]);
+      }
+      check(`gdzie boli 3D (${sex}, ${s}): kości przy kolanie mieszczą się w nodze`, n > 200 && poza <= 0.05, `${n} punktów, najwięcej poza skórą ${poza.toFixed(2)}`);
+      // Trójkąty lustrzanej nogi nadal patrzą na zewnątrz: objętość ma ten sam znak
+      let obj = 0; for (let i = 0; i < b.I.length; i += 3) { const [A, B, D] = [0, 1, 2].map((k) => [0, 1, 2].map((e) => b.P[b.I[i + k] * 3 + e])); obj += V.dot(A, V.cross(B, D)) / 6; }
+      check(`gdzie boli 3D (${sex}, ${s}): ściany kości są zwrócone na zewnątrz`, obj > 0, obj.toFixed(2));
+    }
+  }
 }
 module.exports = testy;
 if (require.main === module) {

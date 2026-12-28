@@ -62,4 +62,11 @@ const test = base.extend({
 // Ekran „Cel sylwetki” dociąga model 3D; widok jest kompletny dopiero po jego wczytaniu (albo gdy brakuje pomiarów)
 const celGotowy = (page) => page.waitForFunction(() => S.tab !== 'cel' || !celNow().rys || !['', 'wczytuje'].includes(CEL_UI.stan), null, { timeout: 15000 });
 
-module.exports = { celGotowy, test, expect, OSOBA_WRACAJACA, OSOBA_NOWA };
+// „Gdzie boli?” z każdą częścią naraz: pilna lista rozwinięta, wszystkie miejsca, kości i notatka albo inne źródło bólu (dalej)
+const bolPelny = async (page, dalej = '') => {
+  await page.evaluate(() => { S.tab = 'nogi'; NOGI_UI = 'bol'; Object.assign(BOL_UI, { noga: 'r', on: new Set(BOL.M.map((m) => 'r_' + m.id)), notka: true, kosci: true }); render(); window.scrollTo(0, 0); });
+  await page.waitForFunction(() => BOL_UI.stan, null, { timeout: 20000 });
+  await page.evaluate((d) => { BOL_UI.dalej = d; render(); document.querySelectorAll('#main details').forEach((d) => { d.open = true; }); }, dalej);
+};
+
+module.exports = { bolPelny, celGotowy, test, expect, OSOBA_WRACAJACA, OSOBA_NOWA };
