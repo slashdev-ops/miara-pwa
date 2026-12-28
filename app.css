@@ -548,14 +548,16 @@ a.plink{display:inline-flex;align-items:center;text-decoration:none;color:var(--
 .wp-qbox{margin:4px 0}
 .wp-big{cursor:default;text-decoration:none}
 .wp-ends{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-top:-4px}
-/* Wiersze wartości w ramce .panel w miejscu dawnych pól (zadanie 5): krótka etykieta, wartość i − + w jednej linii; długa etykieta
-   zawija się do własnej linii, wartość i − + zostają razem po prawej; pod spodem jedna linia podpisu („ostatnio: data”), pusta znika */
+/* Wiersze wartości w ramce .panel w miejscu dawnych pól (zadanie 5): krótka etykieta, wartość i − + w jednej linii; etykieta, która
+   się nie mieści, łamie się obok wartości, a długa (.wp-long) stoi na telefonie zawsze we własnej linii, więc wpisana liczba nie zmienia wysokości wiersza; pod spodem jedna linia podpisu („ostatnio: data”), pusta znika */
 .wp-f{margin:0;padding:2px var(--mb)}
 .wp-f + .wp-f,.chips + .wp-f{border-top:1px solid var(--line)}
 .wp-f .wp-r{display:flex;flex-wrap:wrap;align-items:center;column-gap:8px;row-gap:0}
 .wp-f .wp-r::before{content:"";order:2;flex-basis:100%;height:0}
 .wp-f .wp-lab,.wp-f .wp-ctl{order:1}
-.wp-f .wp-lab{flex:1 0 auto;max-width:100%;overflow-wrap:anywhere}
+.wp-f .wp-lab{flex:1 1 0;min-width:min-content;max-width:100%;overflow-wrap:break-word}
+.wp-f .wp-long{flex:1 0 auto}
+@media (max-width:599px){html:not([data-pm="l"]) .wp-f .wp-long{flex-basis:100%}}
 .wp-f .wp-ctl{display:flex;align-items:center;gap:8px;flex:none;margin-left:auto}
 .wp-f .wp-hint,.wp-f .wp-sub{order:3;margin:-4px 0 4px}
 /* Ustawienie „Przyciski − i + po lewej” (S.pmLeft, atrybut data-pm na html): grupa − + przed etykietą w kartach i ramkach */
