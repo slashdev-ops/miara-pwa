@@ -4888,6 +4888,18 @@ tryc('co rozbudować: wybór, najwyżej dwie partie, powrót do propozycji', () 
   view('train', PB({ gym: GYM0({ prio: ['klatka'] }) })); click({ part: 'plecy' }); const a = js(T.S().gym.prio); click({ part: 'lydki' }); const b = js(T.S().gym.prio), h = mainHtml(); click({ part: 'klatka' }); const c = js(T.S().gym.prio), h2 = mainHtml(); click({ partwroc: '1' }); const d = T.S().gym.prio; kon();
   return a === js(['klatka', 'plecy']) && b === a && h.includes('Najwyżej dwie partie naraz.') && c === js(['plecy']) && !h2.includes('Najwyżej dwie partie naraz.') && h2.includes('data-partwroc') && d === null;
 });
+// Mięśnie w ćwiczeniu: opis zawsze jest tekstem, rysunek 3D to dodatek (tests/przegladarka/miesnie.spec.js)
+tryc('mięśnie w ćwiczeniu: każde ćwiczenie siłowni, także z dawnej sesji, ma co najmniej jeden mięsień główny', () =>
+  Object.keys(sandbox.GYM.EX).every((id) => sandbox.PARTIE.miesnie(id).g.length > 0) && js(sandbox.PARTIE.miesnie('rdl')) === js({ g: ['tyl'], p: ['posladki'] }) && js(sandbox.PARTIE.miesnie('nie-ma')) === js({ g: [], p: [] }));
+tryc('mięśnie w ćwiczeniu: w serii widać główne i pomocnicze, bez pomocniczych zdanie jest krótsze', () => {
+  const h = gymStart({ gym: GYM0({ prio: ['barki'] }) }), id = T.S().gym.run.L[0][0]; T.S().gym.run.L = [['dbohp', 3]]; const a = view('train'); T.S().gym.run.L = [['calf', 3]]; const b = view('train'); T.S().gym.run = null;
+  return !!id && h.includes('Głównie: ') && a.includes('Głównie: barki. Pomaga: triceps.') && b.includes('Głównie: łydki.') && !b.includes('Pomaga');
+});
+tryc('mięśnie w sesji: lista ma opis całej sesji i przycisk każdego ćwiczenia; wybór pokazuje jedno, ponowny wraca do sesji', () => {
+  const h = view('train', PB({ gym: GYM0({ prio: ['barki'] }) })), n = (h.match(/data-mies="/g) || []).length, ile = (h.match(/class="trrow gymrow"/g) || []).length;
+  click({ mies: 'dbohp' }); const a = mainHtml(); click({ mies: 'dbohp' }); const b = mainHtml(); kon();
+  return ile > 0 && n === ile && h.includes('Mięśnie w tej sesji') && h.includes('Dziś bez: ') && a.includes('Głównie: barki. Pomaga: triceps.') && !b.includes('Głównie: barki. Pomaga: triceps.') && b.includes('Dziś bez: ');
+});
 tryc('co rozbudować: bez własnych danych nie porównuje wartości startowych i prowadzi do brakującego pola', () => {
   const a = pan({ touched: { kg: true } }), b = pan({ meas: {} }), c = pan({ meas: { [dk(3)]: { waist: '82' } } }); kon();
   return [a, b, c].every((h) => !h.includes('Twoje obwody') && h.includes('całe ciało')) && a.includes('data-nav="set#f_age"') && b.includes('data-nav="day#m_waist#obwody"') && c.includes('Brakuje obwodów') && c.includes('data-nav="day#m_barki#obwody"');

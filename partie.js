@@ -17,10 +17,23 @@
     dbbench: { klatka: 1, triceps: 0.5 }, dbrow: { plecy: 1, biceps: 0.5 }, lat: { plecy: 1, biceps: 0.5 }, cablerow: { plecy: 1, biceps: 0.5 }, dbohp: { barki: 1, triceps: 0.5 },
     fly: { klatka: 1 }, legcurl: { tyl: 1 }, abd: { posladki: 1 }, latraise: { barki: 1 }, curl: { biceps: 1 }, ohext: { triceps: 1 }, calf: { lydki: 1 },
   };
+  // Ćwiczenie z dawnych sesji: opisywane, ale nie trafia do nowego planu
+  const DAWNE = { pushdown: { triceps: 1 } };
   // Kolejność w sesji: duże ćwiczenia wcześniej
   const KOL = { legpress: 1, goblet: 1, rdl: 2, hipthrust: 2, dbbench: 3, dbohp: 3, dbrow: 4, lat: 4, cablerow: 4, fly: 5, legcurl: 5, abd: 5, latraise: 6, curl: 6, ohext: 6, calf: 6 };
   const ILE = { 30: 3, 45: 5, 60: 7 }, DNI = [2, 3, 4], DUZE = ['klatka', 'plecy', 'czworo', 'tyl', 'posladki'], CEL = { redukcja: 9, masa: 12, utrzymanie: 9 };
   const glowne = (id) => Object.keys(EX[id]).filter((m) => EX[id][m] === 1);
+
+  // Wagi mięśni w ćwiczeniach (najwyższa z podanych) oraz podział na główne (g) i pomocnicze (p)
+  function wagi(ids) {
+    const W = {};
+    for (const id of ids) for (const [m, w] of Object.entries(EX[id] || DAWNE[id] || {})) W[m] = Math.max(W[m] || 0, w);
+    return W;
+  }
+  function miesnie(...ids) {
+    const W = wagi(ids), L = Object.keys(W);
+    return { g: L.filter((m) => W[m] === 1), p: L.filter((m) => W[m] < 1) };
+  }
 
   // Obwody na tle osób o tym samym wzroście i talii; z = null, gdy nie porównujemy
   function zakres(o) {
@@ -80,5 +93,5 @@
     const cel = JSON.stringify(tydzien(o).dni), krocej = Object.keys(ILE).map(Number).filter((m) => m < o.min).sort((a, b) => a - b);
     return krocej.find((min) => JSON.stringify(tydzien({ ...o, min }).dni) === cel) || o.min;
   }
-  globalThis.PARTIE = { N, M, MN, EX, DNI, zakres, porownaj, propozycja, tydzien, wystarczy };
+  globalThis.PARTIE = { N, M, MN, EX, DNI, wagi, miesnie, zakres, porownaj, propozycja, tydzien, wystarczy };
 })();
