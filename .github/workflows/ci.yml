@@ -124,6 +124,11 @@ jobs:
             while sudo fuser /var/lib/dpkg/lock-frontend /var/lib/dpkg/lock > /dev/null 2>&1; do sleep 5; done
           done
           exit 1
+      # Bez bibliotek przegladarka nie wstaje i kazdy test konczy sie tym samym bledem.
+      # Probny start pokazuje to w kilka sekund, z nazwa brakujacego pliku.
+      - name: Probny start przegladarki
+        timeout-minutes: 2
+        run: node start.js "$SILNIK"
       # Bez ponowien: test, ktory przechodzi dopiero za drugim razem, ukrywa blad.
       - name: Testy
         run: npx playwright test --project="$PROJEKT" --workers="$PROCESY" --retries=0
@@ -168,6 +173,9 @@ jobs:
       - name: Biblioteki systemowe
         timeout-minutes: 8
         run: npx playwright install-deps chromium
+      - name: Probny start przegladarki
+        timeout-minutes: 2
+        run: node start.js chromium
       - name: Testy dlugosci ekranow
         run: >-
           npx playwright test miara.spec.js ochoty.spec.js pomoc-start.spec.js powitanie.spec.js przestronny.spec.js zdrowie-ustawienia.spec.js

@@ -156,7 +156,7 @@
   function rowHtml(scope, R, s, mode) {
     const v = rowView(R, s, mode), I = ids(scope, R), G = R.range;
     // wp-ctl: wartość i − + razem (w karcie display:contents, w ramce .wp-f jedna nierozdzielna grupa po prawej)
-    return '<div class="wp-g" data-g="' + R.key + '"><div class="wp-r' + (v.show ? ' saved' : '') + '" data-row="' + R.key + '"><span class="wp-lab" id="' + I.l + '">' + R.label + '</span><span class="wp-ctl">'
+    return '<div class="wp-g" data-g="' + R.key + '"><div class="wp-r' + (v.show ? ' saved' : '') + '" data-row="' + R.key + '"><span class="wp-lab' + (R.label.length > 20 ? ' wp-long' : '') + '" id="' + I.l + '">' + R.label + '</span><span class="wp-ctl">'
       + (R.edit !== false ? '<button class="wp-val' + (v.grey ? ' wp-y' : '') + '" id="' + I.v + '" data-wp="edit:' + R.key + '" aria-label="' + v.aria + '" aria-describedby="' + I.h + ' ' + I.d + ' ' + I.e + '">' + v.txt + '</button>'
         : '<span class="wp-val wp-big' + (v.grey ? ' wp-y' : '') + '" id="' + I.v + '" aria-hidden="true">' + v.txt + '</span>')
       + '<span class="wp-pm"><button class="wp-sq" data-wp="pm:' + R.key + ':-1" aria-label="' + R.pm[0] + '">' + MINUS + '</button><button class="wp-sq" data-wp="pm:' + R.key + ':1" aria-label="' + R.pm[1] + '">+</button>'
