@@ -97,9 +97,10 @@ test('„Zapisz kopię” i „Gotuję to dziś” nie gubią fokusu: kopia zost
   await page.locator('[data-bkexp]').click();
   await dl;
   await expect(page.locator('[data-bkexp]')).toBeFocused();
-  await page.evaluate(() => { S.recipe = 'o1'; S.recipeBack = 'meals'; S.tab = 'recipe'; render(); });
+  // Danie spoza planu na dziś: danie z planu nie ma przycisku „Gotuję to dziś”, a plan zależy od dnia tygodnia.
+  const id = await page.evaluate(() => { const m = MEALS.find((x) => x.id.startsWith('o') && !planIds().includes(x.id)); S.recipe = m.id; S.recipeBack = 'meals'; S.tab = 'recipe'; render(); return m.id; });
   await page.locator('[data-cook]').click();
-  await expect(page.locator('#main [data-addmeal="o1"]')).toBeFocused();
+  await expect(page.locator(`#main [data-addmeal="${id}"]`)).toBeFocused();
   expect(errors).toEqual([]);
 });
 
