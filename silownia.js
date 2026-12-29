@@ -23,6 +23,13 @@
     latraise: { n: 'Unoszenie hantli bokiem', eq: 'd2', legs: false },
     ohext: { n: 'Prostowanie ramion nad głową na wyciągu', eq: 'c', legs: false },
   };
+  // Przeszkody z planem „jeśli, to”: n nazwa, j początek zdania, o dwie odpowiedzi, k numer odpowiedzi, która oznacza krótszą sesję
+  const PRZ = {
+    zmecz: { n: 'Zmęczenie', j: 'Jeśli znów będę mieć mało sił', o: ['zrobię krótszą sesję', 'odpocznę i wrócę następnego dnia'], k: 0 },
+    czas: { n: 'Brak czasu', j: 'Jeśli znów zabraknie czasu', o: ['zrobię po jednej serii każdego ćwiczenia', 'przełożę sesję na następny dzień'], k: 0 },
+    stres: { n: 'Stres', j: 'Jeśli dzień znów będzie napięty', o: ['przejdę się 10 minut i wtedy zdecyduję', 'zrobię tylko pierwsze ćwiczenie'] },
+    chec: { n: 'Brak chęci', j: 'Jeśli znów nie będzie mi się chciało', o: ['zrobię pierwsze ćwiczenie i wtedy zdecyduję', 'umówię się z kimś na trening'] },
+  };
   const REPS = [8, 12], REST = 90, KEEP = 12, MINS = [30, 45, 60], LIT = ['A', 'B', 'C', 'D'], PARTIE = ['barki', 'klatka', 'plecy', 'ramiona', 'posladki', 'uda', 'lydki'];
   // Dawne sesje z superseriami: tylko do dokończenia sesji rozpoczętej przed planem tygodnia
   const BLK = {
@@ -47,10 +54,14 @@
   }
   // Podwójna progresja: górna granica we wszystkich seriach (co najmniej tyle, ile w planie) → +krok, inaczej ten sam ciężar
   // i celuj o 1 powtórzenie więcej w każdej serii. hold (hamulec kolana) zatrzymuje wzrost.
+  // Krótsza sesja (jedna seria) nie podnosi ciężaru, a przy tym samym ciężarze cel bierzemy z pełnej sesji przed nią (reguła Miary).
   function suggest(hist, sets, hold, id) {
-    const last = Array.isArray(hist) && hist.length ? hist[hist.length - 1] : null, n = sets || 3;
+    const H = Array.isArray(hist) ? hist : [], top = (e) => Math.max(...e.s.map((x) => x[0])), n = sets || 3, jedna = (e) => !!(e && e.s && e.s.length === 1);
+    let last = H.length ? H[H.length - 1] : null;
+    const prev = H[H.length - 2];
+    if (jedna(last) && prev && prev.s && prev.s.length > 1 && top(prev) === top(last)) last = prev;
     if (!last || !last.s || !last.s.length) return { w: null, up: false, hold: false, aim: Array(n).fill(REPS[0]) };
-    const w = Math.max(...last.s.map((x) => x[0])), full = last.s.length >= n && last.s.every((x) => x[1] >= REPS[1]);
+    const w = top(last), full = last.s.length >= Math.max(n, 2) && last.s.every((x) => x[1] >= REPS[1]);
     if (full && !hold) return { w: r1(w + step(id)), up: true, hold: false, aim: Array(n).fill(REPS[0]) };
     return { w, up: false, hold: !!(full && hold), aim: Array.from({ length: n }, (_, i) => (last.s[i] ? Math.min(REPS[1], last.s[i][1] + 1) : REPS[0])) };
   }
@@ -68,14 +79,16 @@
     });
     let run = null;
     const r = o.run;
-    const L = r && Array.isArray(r.L) ? r.L.filter((x, i, a) => Array.isArray(x) && Object.hasOwn(EX, x[0]) && a.findIndex((y) => y && y[0] === x[0]) === i).slice(0, 7).map((x) => [x[0], x[1] === 2 ? 2 : 3]) : [];
+    const L = r && Array.isArray(r.L) ? r.L.filter((x, i, a) => Array.isArray(x) && Object.hasOwn(EX, x[0]) && a.findIndex((y) => y && y[0] === x[0]) === i).slice(0, 7).map((x) => [x[0], x[1] === 1 || x[1] === 2 ? x[1] : 3]) : [];
     if (r && typeof r === 'object' && okDay(r.d) && (L.length ? LIT.includes(r.ses) : Object.hasOwn(BLK, r.ses))) {
       const s = {};
       Object.keys(r.s && typeof r.s === 'object' ? r.s : {}).forEach((id) => { if (EX[id]) { const L = sets(r.s[id]); if (L.length) s[id] = L; } });
       run = { d: r.d, ses: r.ses, min: MINS.includes(r.min) ? r.min : 45, L: L.length ? L : null, sets: r.sets === 2 || r.sets === 3 ? r.sets : null, t0: typeof r.t0 === 'number' ? r.t0 : 0, i: Number.isInteger(r.i) && r.i >= 0 ? r.i : 0, s };
     }
+    // plany: odpowiedź „jeśli, to” dla przeszkody (numer z PRZ); nic więcej o przeszkodach nie jest zapisywane
+    const plany = Object.fromEntries(Object.keys(PRZ).filter((k) => o.plany && Object.hasOwn(o.plany, k) && (o.plany[k] === 0 || o.plany[k] === 1)).map((k) => [k, o.plany[k]]));
     const dni = [2, 3, 4].includes(o.dni) ? o.dni : 3, prio = Array.isArray(o.prio) ? [...new Set(o.prio)].filter((p) => PARTIE.includes(p)).slice(0, 2) : null;
-    return { min: MINS.includes(o.min) ? o.min : 45, dni, prio, next: LIT.indexOf(o.next) < dni && LIT.includes(o.next) ? o.next : 'A', log, run, seen: o.seen === true };
+    return { min: MINS.includes(o.min) ? o.min : 45, dni, prio, next: LIT.indexOf(o.next) < dni && LIT.includes(o.next) ? o.next : 'A', log, run, seen: o.seen === true, plany };
   }
   // Zakończenie sesji: serie do historii z datą sesji; przy co najmniej jednej serii następna litera tygodnia, po ostatniej znów A
   function commit(g) {
@@ -92,5 +105,11 @@
     if (n) g.next = LIT[(LIT.indexOf(r.ses) + 1) % (g.dni || 3)];
     return n;
   }
-  globalThis.GYM = { EX, REPS, REST, MINS, LIT, step, plan, stary, order, suggest, fix, commit };
+  // Dni od ostatniej sesji w historii, null bez historii. Od WROC dni Miara wita po przerwie (reguła Miary)
+  const WROC = 10;
+  function przerwa(log, dzis) {
+    const d = Object.values(log || {}).flat().map((e) => e.d).sort().pop();
+    return d ? Math.round((Date.parse(dzis) - Date.parse(d)) / 864e5) : null;
+  }
+  globalThis.GYM = { PRZ, WROC, przerwa, EX, REPS, REST, MINS, LIT, step, plan, stary, order, suggest, fix, commit };
 })();
