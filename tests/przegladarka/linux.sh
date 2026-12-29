@@ -1,5 +1,5 @@
 #!/bin/sh
-# Testy w przeglądarce w obrazie Playwright dla Linuksa (Ubuntu, fonty DejaVu) - tak jak w CI na ubuntu-latest.
+# Testy w przeglądarce w obrazie Playwright dla Linuksa (Ubuntu z fontami obrazu) - ten sam obraz co w CI.
 # Długość ekranów i zawijanie tekstu zależą od fontów systemu, więc zmiany układu sprawdzaj też tutaj.
 # Wymaga Docker Desktop (Windows, macOS) albo Dockera (Linux) i zależności po `npm ci` w tym katalogu.
 #
