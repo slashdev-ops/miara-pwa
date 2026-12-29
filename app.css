@@ -818,9 +818,9 @@ p>label:has(>input[type="checkbox"]){display:flex;align-items:center;gap:8px;min
 .seg.jasw{margin:0 0 12px}
 /* Wzór zaznaczenia: wypełnienie --sel, napis --on-sel, pogrubienie i znacznik ✓ (nie sam kolor, WCAG 1.4.1);
    zieleń zostaje dla działań. Czytnik zna stan z aria-pressed, więc ✓ ma pusty tekst alternatywny. ✓ w prawym górnym rogu, żeby wybór nie zmieniał rozmiaru
-   kafelka ani położenia napisu; warianty dania rezerwują miejsce na ✓ przed nazwą. */
+   kafelka ani położenia napisu; warianty dania rezerwują miejsce na ✓ przed nazwą. right:2px: ✓ ma w niektórych krojach pełne 12 px szerokości i przy 3 px wchodził na napis. */
 :is(.chip,.seg button,.warm-mode button,.eqf button){position:relative}
-:is(.chip.inc,.seg button.on,.warm-mode button[aria-pressed="true"],.eqf button[aria-pressed="true"])::after{content:"✓" / "";position:absolute;top:2px;right:3px;font-size:12px;line-height:1.2;font-weight:700}
+:is(.chip.inc,.seg button.on,.warm-mode button[aria-pressed="true"],.eqf button[aria-pressed="true"])::after{content:"✓" / "";position:absolute;top:2px;right:2px;font-size:12px;line-height:1.2;font-weight:700}
 .vsel button::before{content:"✓" / "";margin-right:4px;visibility:hidden}.vsel button[aria-pressed="true"]::before{visibility:visible}
 /* Pasek filtrów: „Filtry” i „Sortuj” przypięte, szybkie filtry przewijane z zanikaniem przy prawej krawędzi
    (podpowiedź, że jest ich więcej), aktywny we wzorze zaznaczenia z ✓ przed wartością; dolny arkusz z opcjami w wierszach 48 px i stopką „Wyczyść” / „Pokaż N dań” */

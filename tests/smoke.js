@@ -5088,6 +5088,12 @@ tryc('zdjęcie: brak własnego wzrostu albo wieku i wiek poniżej 18 lat bez wyb
 tryc('zdjęcie: głowa za barkiem ma inny znak niż przed barkiem, także w odbiciu', () => { const m = (x, od) => FO().miary('bok', { ...bokP, ucho: [200 - 50 * od, 100], kark: [200 + 50 * od, 200], bark: [200 + x * od, 220] }, 168)[0].v; const p = m(0, 1), t2 = m(-90, 1); return p > 0 && t2 < 0 && m(0, -1) === p && m(-90, -1) === t2 && FO().jed(t2, 'cm').endsWith(' cm za barkiem') && FO().zdanie('bok', 0, p, t2).startsWith('Głowa jest mniej wysunięta do przodu.'); });
 tryc('zdjęcie: bez rozpoznań i nazw wad w tekstach', () => { const t = JSON.stringify([FO().PKT, FO().JAK]) + fs.readFileSync(fotoPath, 'utf8') + fw(); return !/szpotaw|koślaw|kifoz|lordoz|skolioz|garb|wdowi/i.test(t); });
 tryc('zdjęcie: zdjęcia tylko do pliku kopii i tylko po zaznaczeniu, domyślnie nie', () => T.DEF().fotoKopia === false && !/zdjecia/.test(code.slice(code.indexOf('async function kopiaSend'), code.indexOf('function kopiaAuto'))));
+// CI: testy w przeglądarce idą w gotowym obrazie Playwright. Przy innej wersji obrazu niż pakietu przeglądarka się nie znajdzie
+const ciYml = fs.readFileSync(path.join(root, '.github/workflows/ci.yml'), 'utf8'), pwDir = path.join(root, 'tests/przegladarka');
+const pwWer = JSON.parse(fs.readFileSync(path.join(pwDir, 'package.json'), 'utf8')).devDependencies['@playwright/test'];
+tryc('CI: obraz Playwright w każdym zadaniu z przeglądarką, w wersji pakietu i ze skrótem, jeden w całym pliku', () => { const o = [...ciYml.matchAll(/^ +image: (\S+)/gm)].map((x) => x[1]); return o.length === (ciYml.match(/npx playwright test/g) || []).length && new Set(o).size === 1 && /^mcr\.microsoft\.com\/playwright:v[\d.]+-noble@sha256:[0-9a-f]{64}$/.test(o[0]) && o[0].includes(`:v${pwWer}-noble@`); });
+tryc('CI: wersja pakietu Playwright dokładna i ta sama w package-lock.json', () => /^\d+\.\d+\.\d+$/.test(pwWer) && JSON.parse(fs.readFileSync(path.join(pwDir, 'package-lock.json'), 'utf8')).packages['node_modules/@playwright/test'].version === pwWer);
+tryc('CI: bez pobierania przeglądarek i pakietów systemowych w czasie testów', () => !/playwright install|apt-get|install-deps/.test(ciYml));
 require('./cialo.js')(check);
 chain.then(() => {
   console.log(`WYNIK: ${ok} OK, ${bad} BLAD`);
