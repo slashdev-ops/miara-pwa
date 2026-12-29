@@ -1377,7 +1377,7 @@ tryc('pasek: po przekroczeniu celu K2 sam, z „więcej niż cel”; kcal otwier
 tryc('pasek: po treningu cel wyższy: „+N” i opis „cel wyższy o N po treningu”', () => { barDay({ days: { [T.todayKey()]: [{ kind: 't', label: 'Rower', min: 40, net: 300, k: 360 }] } }); const n = Math.round(sandbox.trainPlus()), h = barH(); T.S().days = {}; return n > 0 && h.includes('+' + n.toLocaleString('pl-PL')) && h.includes('cel wyższy o ' + n.toLocaleString('pl-PL') + ' po treningu'); });
 tryc('pasek: cele makr: białko z celu białka, błonnik 25 g, tłuszcz i węglowodany względem planu dnia', () => { barDay(); const G = sandbox.dayGoals(), ids = T.planIds(), pf = ids.reduce((a, id) => a + T.macros(T.MEALS.find((m) => m.id === id), sandbox.carbMult(), T.num(T.S().f.portion) || 1).f, 0); return Math.abs(G.p - sandbox.protTarget()) < 0.01 && G.b === 25 && Math.abs(G.f - pf) < 0.01 && /Białko 0 z \d+ g/.test(barH()); });
 tryc('pasek: makra otwierają arkusz „Dziś” z rachunkiem dnia; Escape zamyka', () => { barDay(); click({ today: '1' }); const h = sheetH(); (lis.keydown || []).forEach((f) => f({ key: 'Escape', preventDefault() {} })); return /role="dialog"/.test(h) && h.includes('Dziś') && h.includes('Cel dziś') && h.includes('Zjedzone') && h.includes('Zostaje') && !/Cel dziś/.test(sheetH()); });
-tryc('pasek: znaczniki NOWE do pierwszego dotknięcia kcal i makr', () => { barDay(); const a = (barH().match(/>NOWE</g) || []).length === 2; click({ k2: '1' }); click({ today: '1' }); click({ todayclose: '1' }); return a && !barH().includes('>NOWE<'); });
+tryc('pasek: wynik dnia bez znaczków NOWE', () => { barDay(); return !barH().includes('NOWE'); });
 // Gesty systemu (27.11.2026): wpis w historii tylko na czas otwartego arkusza (Wstecz systemu zamyka arkusz, zamknięcie przyciskiem zdejmuje wpis)
 tryc('gesty systemu: arkusz dodaje wpis historii, zamknięcie i wybór z arkusza go zdejmują', () => {
   const H = []; sandbox.history = { state: null, pushState(st) { H.push(st); this.state = st; }, back() { H.pop(); this.state = H.length ? H[H.length - 1] : null; } };
@@ -4170,7 +4170,7 @@ tryc('poprawki: zachęta „Dalej” najwyżej raz dziennie', () => {
   const a = N(), g = T.S().guide.tDay; const b = N({ tDay: dk(0) }), c = N({ tDay: dk(1) }); return a.includes('Dalej:') && g === dk(0) && b === '' && c.includes('Dalej:'); });
 tryc('poprawki: udany zapis chowa stary komunikat o błędzie', () => { const L = els.toast.classList, r = L.remove; let n = 0; L.remove = function (...x) { if (x.includes('show')) n++; return r.apply(this, x); }; try { view('train', BASE({ days: {} })); els.toast.innerHTML = 'Wpisz wynik liczbowo'; n = 0; vm.runInContext("actSave('train',()=>{},()=>true,{})", sandbox); return n > 0; } finally { L.remove = r; } });
 tryc('poprawki: kto wpisał swoje dane, zaczyna od całej Miary i bez oznaczeń NOWE; bez danych zostaje prosty widok', () => {
-  view('intro', BASE({ onb: false, lite: true, wel: null, days: {}, meas: {}, seenNew: {}, updToast: false, touched: { kg: true, cm: true, age: true, goal: true } })); click({ introdone: 'ok' }); const s = T.S(), a = !s.lite && s.updToast === true && s.seenNew.kcal && s.seenNew.mac && s.seenNew.czas && !mainHtml().includes('NOWE</span>');
+  view('intro', BASE({ onb: false, lite: true, wel: null, days: {}, meas: {}, seenNew: {}, updToast: false, touched: { kg: true, cm: true, age: true, goal: true } })); click({ introdone: 'ok' }); const s = T.S(), a = !s.lite && s.updToast === true && s.seenNew.dop && s.seenNew.czas && !mainHtml().includes('NOWE</span>');
   view('intro', BASE({ onb: false, lite: true, wel: null, days: {}, meas: {}, seenNew: {}, updToast: false, touched: {} })); click({ introdone: '1' }); const b = T.S().lite === true;
   view('intro', BASE({ onb: false, lite: true, wel: null, days: { [dk(1)]: [{ kind: 'm', label: 'x', k: 1 }] }, meas: {}, seenNew: {}, updToast: false, touched: { kg: true, cm: true, age: true, goal: true } })); click({ introdone: 'ok' }); const c = !T.S().seenNew.kcal; Object.assign(T.S(), { lite: false, onb: true, seenNew: {}, updToast: false, touched: {} }); return a && b && c; });
 tryc('poprawki: typowa talia jest ta sama w Moim dniu i w Ustawieniach', () => ['K', 'M'].every((x) => { T.S().sex = x; T.S().meas = {}; const t = vm.runInContext('typWaist()', sandbox), r = vm.runInContext("msRows().find(x=>x.key==='waist').start.v", sandbox); return t === r; }));
@@ -4598,16 +4598,12 @@ tryc('Usuń wpis w arkuszu usuwa posiłek z wybranego dnia i daje „Cofnij”',
   const ok = S.days[dk(3)].length === 1 && S.days[dk(3)][0].label === 'Zupa' && !!T.undo() && !sandbox.MEDIT;
   W4R(); return ok;
 });
-tryc('znaczek „NOWE” w karcie wyniku tylko dziś, w trybie innego dnia ukryty', () => {
-  const a = W4V('day', { seenNew: {} }); sandbox.DSEL = dk(3); const b = view('day', {}), c = view('meals', {});
-  W4R(); return a.includes('dbnew') && !b.includes('dbnew') && !c.includes('dbnew');
-});
 tryc('przycisk daty, dni w arkuszu i wiersz wpisu mają co najmniej 44 px', () => /\.hdzb\{[^}]*min-height:44px/.test(CSS9) && /\.wk button\{[^}]*min-height:48px/.test(CSS9) && /\.mon button\{[^}]*min-height:44px/.test(CSS9) && /\.entry\.ment\{[^}]*min-height:52px/.test(CSS9));
 // Styl D „Kompozycja” w Treningu:
 // te same reguły co w Moim dniu i Posiłkach, karty Treningu (rozgrzewka, joga, stoper, Jak ostatnio, wynik treningu) jako sekcje z linią, bez tła
-tryc('styl D: reguły Kompozycji obejmują Trening, Zdrowie, Ustawienia i Pomoc (jedno tło, nagłówki wersalikami, poświata wyniku)', () => {
+tryc('styl D: reguły Kompozycji obejmują Trening, Zdrowie, Ustawienia i Pomoc (jedno tło, nagłówki 20 px zwykłymi literami, poświata wyniku)', () => {
   const sel = ':root:is([data-tab="day"],[data-tab="meals"],[data-tab="train"],[data-tab="health"],[data-tab="set"],[data-tab="help"])';
-  return CSS9.split(sel + ' #main h2{').length === 2 && CSS9.includes(sel + ' #main .hres::before{') && !CSS9.includes(':root:is([data-tab="day"],[data-tab="meals"],[data-tab="train"],[data-tab="health"],[data-tab="set"]) #main')
+  return CSS9.split(sel + ' #main h2{').length === 2 && /font-size:20px[^}]*text-transform:none/.test(CSS9.split(sel + ' #main h2{')[1].split('}')[0]) && CSS9.includes(sel + ' #main .hres::before{') && !CSS9.includes(':root:is([data-tab="day"],[data-tab="meals"],[data-tab="train"],[data-tab="health"],[data-tab="set"]) #main')
     && /:root:is\(\[data-tab="meals"\],\[data-tab="health"\]\) #main article\.meal\{border:0;border-top:1px solid var\(--line\);border-radius:0\}/.test(CSS9);
 });
 tryc('styl D w Treningu: karty rozgrzewki, jogi, stopera i Jak ostatnio bez tła, z linią u góry; wynik treningu bez bloku koloru, przycisk zwykły', () =>
@@ -4724,7 +4720,15 @@ tryc('siłownia: przegląd tylko dziś (nie przy dniu wstecz i nie w widoku pros
 tryc('siłownia: wiersz ćwiczenia z ostatnim wynikiem i ciężarem na dziś ze strzałką; pierwszy raz bez ciężaru', () => {
   const g = gsec(view('train', GYB({ gym: GYM0({ log: { legpress: GFULL(80), dbohp: [{ d: dk(3), s: [[14, 12], [14, 11], [14, 10]] }] } }) })));
   return g.includes('3 × 8-12 · ostatnio 80 kg × 12, 12, 12') && /82,5 kg ↑/.test(g) && g.includes('ostatnio 14 kg × 12, 11, 10') && /data-gymex="dbohp"[^]*?14 kg</.test(g)
-    && /data-gymex="dbrow"[^]*?pierwszy raz/.test(g) && g.includes('Cel: redukcja.');
+    && /data-gymex="dbrow"[^]*?pierwszy raz/.test(g) && /data-gymex="dbrow"[^]*?dobierz ciężar/.test(g) && !g.includes('Za pierwszym razem');
+});
+tryc('siłownia: sam pierwszy raz: jedno zdanie o doborze ciężaru zamiast uwagi przy każdym ćwiczeniu; „Zaczynam” nad listą', () => {
+  const g = gsec(view('train', GYB()));
+  return (g.match(/dobierz ciężar/g) || []).length === 1 && g.includes('Za pierwszym razem dobierz ciężar na 8 powtórzeń.') && !g.includes('pierwszy raz') && g.indexOf('data-gymgo=') > 0 && g.indexOf('data-gymgo=') < g.indexOf('data-gymex=');
+});
+tryc('siłownia: ćwiczenie na wybraną partię ma „do rozbudowy” przy serii, bez znaczka', () => {
+  const g = gsec(view('train', GYB({ gym: GYM0({ prio: ['barki'] }) })));
+  return /\d × 8-12 · do rozbudowy/.test(g) && !g.includes('gymwi');
 });
 tryc('siłownia: hamulec kolana: przy nogach „Kolano: ciężar zostaje” bez strzałki, ręce bez zmian', () => {
   const g = gsec(view('train', GYB({ knee: KNEE0({ start: dk(20), sessions: [{ d: dk(2), pain: 5 }], days: [] }), gym: GYM0({ log: { legpress: GFULL(80), dbohp: GFULL(14) } }) })));

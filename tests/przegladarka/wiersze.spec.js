@@ -52,8 +52,8 @@ for (const [name, go, labels] of GROUPS) for (const w of [320, 390]) for (const 
       expect(x.pR, x.lab + ': + na ekranie').toBeLessThanOrEqual(w);
       for (const [k, v] of [['vH', x.vH], ['vW', x.vW], ['mW', x.mW], ['mH', x.mH], ['pW', x.pW], ['pH', x.pH]]) expect(v, x.lab + ' ' + k).toBeGreaterThanOrEqual(44);
       if (x.rgH != null) expect(x.rgH, x.lab + ': suwak').toBeGreaterThanOrEqual(44);
-      // Zwarty wiersz: krótka etykieta w linii z wartością, wysokość bez suwaka najwyżej 72 px (z podpisem „ostatnio: data”)
-      if (x.oneLine) expect(x.rowH, x.lab + ': wysokość wiersza').toBeLessThanOrEqual(72);
+      // Krótka etykieta w linii z wartością; wysokość bez suwaka najwyżej 90 px: 12 px odstępu z góry i z dołu oraz podpis „ostatnio: data”
+      if (x.oneLine) expect(x.rowH, x.lab + ': wysokość wiersza').toBeLessThanOrEqual(90);
     }
     expect(await noHScroll(page)).toBe(true);
     expect(errors).toEqual([]);
