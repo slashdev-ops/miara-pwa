@@ -4683,7 +4683,7 @@ const GYM0 = (o) => ({ min: 45, dni: 3, prio: null, next: 'A', log: {}, run: nul
 const KNEE0 = (o) => ({ start: '', sessions: [], morning: {}, days: [2, 4, 6], tmpPain: null, tmpCramp: null, ...o });
 tryc('siłownia: domyślny stan i kopia bez danych zdrowotnych bez historii siłowni', () => {
   const g = sandbox.localStorage.getItem; let f; try { sandbox.localStorage.getItem = () => null; f = T.load(); } finally { sandbox.localStorage.getItem = g; }
-  return js(f.gym) === js({ min: 45, dni: 3, prio: null, next: 'A', log: {}, run: null, seen: false }) && !T.nhKeep().includes('gym');
+  return js(f.gym) === js({ min: 45, dni: 3, prio: null, next: 'A', log: {}, run: null, seen: false, plany: {} }) && !T.nhKeep().includes('gym');
 });
 tryc('siłownia: sesja z wczoraj zamknięta przy otwarciu: trening wczoraj z gym:1, dziś pusto, historia z datą wczoraj, następna B', () => {
   view('train', BASE({ gym: GYM0({ run: { d: dk(1), ses: 'A', min: 30, t0: 1, i: 1, s: { legpress: [[80, 10]] } } }), days: {} }));
@@ -5088,6 +5088,43 @@ tryc('zdjęcie: brak własnego wzrostu albo wieku i wiek poniżej 18 lat bez wyb
 tryc('zdjęcie: głowa za barkiem ma inny znak niż przed barkiem, także w odbiciu', () => { const m = (x, od) => FO().miary('bok', { ...bokP, ucho: [200 - 50 * od, 100], kark: [200 + 50 * od, 200], bark: [200 + x * od, 220] }, 168)[0].v; const p = m(0, 1), t2 = m(-90, 1); return p > 0 && t2 < 0 && m(0, -1) === p && m(-90, -1) === t2 && FO().jed(t2, 'cm').endsWith(' cm za barkiem') && FO().zdanie('bok', 0, p, t2).startsWith('Głowa jest mniej wysunięta do przodu.'); });
 tryc('zdjęcie: bez rozpoznań i nazw wad w tekstach', () => { const t = JSON.stringify([FO().PKT, FO().JAK]) + fs.readFileSync(fotoPath, 'utf8') + fw(); return !/szpotaw|koślaw|kifoz|lordoz|skolioz|garb|wdowi/i.test(t); });
 tryc('zdjęcie: zdjęcia tylko do pliku kopii i tylko po zaznaczeniu, domyślnie nie', () => T.DEF().fotoKopia === false && !/zdjecia/.test(code.slice(code.indexOf('async function kopiaSend'), code.indexOf('function kopiaAuto'))));
+// Trener mentalny (30.12.2026): „Jak dziś z siłami?”, krótsza sesja, plan na przeszkodę, powrót po przerwie, telefony wsparcia
+const TREN = (o, k) => { vm.runInContext('TREN_UI=TREN_0()', sandbox); view('train', GYB(o)); (k || []).forEach((x) => click(x)); return gsec(mainHtml()); };
+const trenK = (r) => { T.S().gym = GYM0(); T.S().knee = KNEE0(); vm.runInContext('TREN_UI=TREN_0()', sandbox); return r; };
+const DNI = (n) => ({ legpress: [{ d: dk(n), s: [[80, 10], [80, 10], [80, 9]] }] });
+tryc('trener: naprawa zostawia tylko znane przeszkody i odpowiedzi 0 albo 1', () => js(G().fix({ plany: { czas: 1, stres: 0, zmecz: 2, chec: '1', bol: 0, x: 1 } }).plany) === js({ czas: 1, stres: 0 }) && js(G().fix({ plany: [1] }).plany) === '{}' && js(G().fix({}).plany) === '{}');
+tryc('trener: sesja po jednej serii przetrwa zapis i wczytanie', () => js(G().fix({ run: { d: '2026-12-01', ses: 'A', L: [['legpress', 1], ['lat', 2], ['curl', 3], ['calf', 7]], s: {} } }).run.L) === js([['legpress', 1], ['lat', 2], ['curl', 3], ['calf', 3]]));
+tryc('trener: jedna seria nie podnosi ciężaru i nie cofa celu powtórzeń z pełnej sesji', () => {
+  const E = (...x) => ({ d: '2026-12-01', s: x }), a = G().suggest([E([80, 12])], 1, false, 'legpress'), b = G().suggest([E([80, 10], [80, 10], [80, 9]), E([80, 11])], 3, false, 'legpress'), c = G().suggest([E([80, 12], [80, 12], [80, 12]), E([82.5, 8])], 3, false, 'legpress');
+  return a.w === 80 && !a.up && b.w === 80 && js(b.aim) === js([11, 11, 10]) && c.w === 82.5 && !c.up;
+});
+tryc('trener: dni od ostatniej sesji z całej historii, bez historii null', () => G().przerwa({ lat: [{ d: '2026-12-01', s: [[40, 8]] }], curl: [{ d: '2026-12-10', s: [[8, 8]] }] }, '2026-12-22') === 12 && G().przerwa({}, '2026-12-22') === null);
+tryc('trener: pytanie o siły z trzema odpowiedziami przed „Zaczynam”, bez niego w trakcie sesji', () => {
+  const h = TREN(), n = (h.match(/data-sily="/g) || []).length, ok = n === 3 && ['>Dobrze<', '>Słabiej<', '>Nie dziś<'].every((x) => h.includes(x)) && h.indexOf('data-sily=') < h.indexOf('data-gymgo=') && !h.includes('Krótsza sesja');
+  click({ gymgo: '1' }); click({ gymlist: '1' }); const w = gsec(mainHtml()); sandbox.GYM_UI.list = false; return trenK(ok && w.includes('Wróć do sesji') && !w.includes('data-sily='));
+});
+tryc('trener: „Słabiej” daje po jednej serii i taką sesję zaczyna', () => {
+  const h = TREN({}, [{ sily: 'mniej' }]), ile = (h.match(/data-gymex=/g) || []).length; click({ gymgo: '1', gymkr: '1' }); const L = T.S().gym.run.L, v = view('train');
+  return trenK(h.includes(`Krótsza sesja: ${ile} serie zamiast ${ile * 3}.`) && h.includes('data-gymgo="1" data-gymkr="1">Zaczynam krótszą<') && (h.match(/1 × 8-12/g) || []).length === ile && L.length === ile && L.every((x) => x[1] === 1) && v.includes('seria 1 z 1'));
+});
+tryc('trener: sesja po „Dobrze” ma pełną liczbę serii', () => { TREN({}, [{ sily: 'mniej' }, { sily: 'dobrze' }]); click({ gymgo: '1' }); return trenK(T.S().gym.run.L.every((x) => x[1] === 3)); });
+tryc('trener: „Nie dziś” bez listy i „Zaczynam”, z pytaniem o przeszkodę', () => { const h = TREN({}, [{ sily: 'nie' }]); return trenK(h.includes('Sesja A poczeka, nic nie przepada.') && !h.includes('data-gymgo=') && !h.includes('data-gymex=') && (h.match(/data-przesz="/g) || []).length === 5); });
+tryc('trener: wybrany plan jest zapisany i następnym razem widać go od razu po „Nie dziś”', () => {
+  const a = TREN({}, [{ sily: 'nie' }, { przesz: 'stres' }]), b = (click({ planw: '0' }), gsec(mainHtml())), z = js(T.S().gym.plany), g = JSON.parse(js(T.S().gym)), c = TREN({ gym: g }, [{ sily: 'nie' }]);
+  return trenK(a.includes('Jeśli dzień znów będzie napięty, to…') && b.includes('Jeśli dzień znów będzie napięty, to przejdę się 10 minut i wtedy zdecyduję.') && z === js({ stres: 0 }) && c.includes('Jeśli dzień znów będzie napięty, to przejdę się 10 minut i wtedy zdecyduję.') && c.indexOf('Twój plan') < c.indexOf('data-przesz='));
+});
+tryc('trener: sama przeszkoda ani odpowiedź o siły nie trafiają do zapisu', () => { TREN(); const a = js({ ...T.S(), seenNew: 0 }); [{ sily: 'nie' }, { przesz: 'zmecz' }, { przesz: 'bol' }, { sily: 'mniej' }].forEach((x) => click(x)); return trenK(js({ ...T.S(), seenNew: 0 }) === a); });
+tryc('trener: zmiana planu pokazuje wybór, a usunięcie da się cofnąć', () => {
+  TREN({ gym: GYM0({ plany: { czas: 0 } }) }, [{ sily: 'nie' }, { przesz: 'czas' }, { planz: '1' }]); const a = gsec(mainHtml()); click({ planw: '1' }); const b = js(T.S().gym.plany); els.toast.innerHTML = ''; click({ planz: '1' }); click({ planx: '1' }); const c = js(T.S().gym.plany), t = els.toast.innerHTML; click({ undo: '1' });
+  return trenK(/data-planw="0"[^>]*aria-pressed="true"/.test(a) && b === js({ czas: 1 }) && c === '{}' && t.includes('Cofnij') && js(T.S().gym.plany) === js({ czas: 1 }));
+});
+tryc('trener: plan z krótszą sesją prowadzi do niej jednym dotknięciem', () => { const h = TREN({ gym: GYM0({ plany: { zmecz: 0 } }) }, [{ sily: 'nie' }]), i = h.includes('data-sily="mniej"') && h.includes('Pokaż krótszą sesję'); const o = TREN({ gym: GYM0({ plany: { stres: 0 } }) }, [{ sily: 'nie' }]); return trenK(i && !o.includes('Pokaż krótszą sesję')); });
+tryc('trener: ból bez planu treningu, z lekarzem i 112', () => { const h = TREN({}, [{ sily: 'nie' }, { przesz: 'bol' }]); click({ planw: '0' }); return trenK(h.includes('Z bólem nie ćwicz na siłę.') && h.includes('lekarzowi lub fizjoterapeucie') && h.includes('href="tel:112"') && !h.includes('data-planw=') && js(T.S().gym.plany || {}) === '{}'); });
+tryc('trener: telefony wsparcia przy każdej odpowiedzi i w dniu kolana', () => { const ok = (h) => ['tel:800702222', 'tel:116111', 'tel:112'].every((x) => h.includes(x)) && h.includes('Gdy jest naprawdę ciężko'); const K = KNEE0({ start: dk(3), days: [new Date().getDay()] }); return trenK(ok(TREN()) && ok(TREN({}, [{ sily: 'nie' }])) && ok(TREN({}, [{ sily: 'mniej' }])) && ok(TREN({ knee: K }))); });
+tryc('trener: powitanie od 10 dni przerwy, nie po 9 dniach ani za pierwszym razem', () => { const z = 'Dobrze Cię widzieć. Zaczynasz od sesji B, bez nadrabiania.', h = (n) => TREN({ gym: GYM0({ next: 'B', log: DNI(n) }) }).includes(z); return trenK(h(10) && !h(9) && !TREN({ gym: GYM0({ next: 'B' }) }).includes('Dobrze Cię widzieć')); });
+tryc('trener: odpowiedź z wczoraj nie działa dziś', () => { TREN({}, [{ sily: 'nie' }]); vm.runInContext('TREN_UI.td="2020-01-01"', sandbox); const h = gsec(view('train')); return trenK(h.includes('data-gymgo=') && !/data-sily="[^"]*"[^>]*aria-pressed="true"/.test(h)); });
+tryc('trener: teksty bez oceniania i nakazów', () => { const h = [[], ['mniej'], ['nie'], ['nie', 'czas'], ['nie', 'zmecz'], ['nie', 'stres'], ['nie', 'chec'], ['nie', 'bol']].map(([a, b]) => TREN({}, [a && { sily: a }, b && { przesz: b }].filter(Boolean))).join(''); return trenK(!/\bleni|wymów|porażk|zawal|opuszcz|zaległ|musisz|powinieneś|powinnaś|wstyd|słaba sesja/i.test(h.replace(/data-[a-z]+="[^"]*"/g, ''))); });
+tryc('siłownia: seria bez odpowiednika w poprzedniej sesji pokazuje cel, nie „Na start”', () => { gymStart({ gym: GYM0({ log: { legpress: [{ d: dk(3), s: [[80, 10]] }] } }) }); click({ gymdone: '1' }); const h = view('train'); return trenK(h.includes('seria 2 z 3') && h.includes('Dziś celuj w 8.') && !h.includes('Na start:')); });
 // CI: testy w przeglądarce idą w gotowym obrazie Playwright. Przy innej wersji obrazu niż pakietu przeglądarka się nie znajdzie
 const ciYml = fs.readFileSync(path.join(root, '.github/workflows/ci.yml'), 'utf8'), pwDir = path.join(root, 'tests/przegladarka');
 const pwWer = JSON.parse(fs.readFileSync(path.join(pwDir, 'package.json'), 'utf8')).devDependencies['@playwright/test'];
