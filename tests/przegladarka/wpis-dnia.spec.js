@@ -38,7 +38,7 @@ test('Reagujące przyciski (Zjem) nie dziedziczą wyglądu karty .act: czytelny 
   await page.evaluate(() => { S.once = false; S.tab = 'meals'; render(); });
   const btns = page.locator('#main button[data-ab]');
   expect(await btns.count()).toBeGreaterThan(0);
-  const all = await btns.evaluateAll((L) => L.map((e) => { const s = getComputedStyle(e); return { t: e.textContent, bg: s.backgroundColor, fg: s.color, mt: s.marginTop }; }));
+  const all = await btns.evaluateAll((L) => L.map((e) => { const tlo = (e) => { while (e && getComputedStyle(e).backgroundColor === 'rgba(0, 0, 0, 0)') e = e.parentElement; return getComputedStyle(e || document.body).backgroundColor; }; const s = getComputedStyle(e); return { t: e.textContent, bg: tlo(e), fg: s.color, mt: s.marginTop }; }));
   for (const s of all) {
     expect(ratio(s.fg, s.bg), s.t + ': kontrast ' + s.fg + ' na ' + s.bg).toBeGreaterThanOrEqual(4.5);
     expect(s.mt, s.t + ': bez marginesu karty').toBe('0px');

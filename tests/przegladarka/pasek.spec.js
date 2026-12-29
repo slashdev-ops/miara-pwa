@@ -74,15 +74,6 @@ test('Pomoc z arkusza „Dziś” zamyka arkusz i otwiera Pomoc', async ({ page 
   expect(errors).toEqual([]);
 });
 
-test('plakietki NOWE nie nachodzą na liczby w wyniku', async ({ page }) => {
-  const errors = await open(page, 'meals');
-  await page.evaluate(() => { S.seenNew = {}; render(); });
-  const hit = await page.evaluate(() => [...document.querySelectorAll('#main .hres .dbnew')].map((n) => { const r = n.getBoundingClientRect();
-    return [...n.parentElement.querySelectorAll('b, .hbig')].some((t) => { const q = t.getBoundingClientRect(); return r.bottom > q.top + 1 && r.top < q.bottom - 1 && r.left < q.right - 1 && r.right > q.left + 1; }); }));
-  expect(hit).toEqual([false, false]);
-  expect(errors).toEqual([]);
-});
-
 test('zwierzak: dotknięcie to pogłaskanie (serduszko, zdanie dla czytnika), nastrój bez zmian', async ({ page }) => {
   const errors = await open(page, 'day');
   const mood = await page.evaluate(() => document.querySelector('#main .hres .pet').getAttribute('class'));

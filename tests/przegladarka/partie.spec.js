@@ -32,7 +32,7 @@ for (const szer of [320, 390]) {
     expect(new Set(pobrane.map((u) => u.split('/').pop())).size).toBe(4); await uklad(page);
     for (const k of await page.evaluate(() => gymPrio())) await partia(page, k).click();
     await partia(page, 'klatka').click(); await expect(partia(page, 'klatka')).toBeFocused(); await expect(partia(page, 'klatka')).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.locator('#main .gymrow').first()).toContainText('więcej'); await expect(page.locator('#fold_gympart > summary')).toHaveText('Co rozbudować: klatka');
+    await expect(page.locator('#main .gymrow').first()).toContainText('do rozbudowy'); await expect(page.locator('#fold_gympart > summary')).toHaveText('Co rozbudować: klatka');
     await partia(page, 'plecy').click(); await partia(page, 'uda').click();
     await expect(page.locator('#part_info')).toContainText('Najwyżej dwie partie naraz.'); await expect(page.locator('#sr')).toContainText('Najwyżej dwie partie naraz.'); await expect(partia(page, 'uda')).toHaveAttribute('aria-pressed', 'false'); await uklad(page);
     await page.getByRole('button', { name: 'Użyj propozycji' }).click(); expect(await page.evaluate(() => S.gym.prio)).toBe(null);

@@ -1,5 +1,5 @@
 // Układ „Kompozycja” w Moim dniu: jedno tło, bez kart i pasów sekcji,
-// nagłówki sekcji małymi wersalikami (prawdziwe h2), wynik dnia bez karty z poświatą, „Stan dziś” bez zielonego pasa,
+// nagłówki sekcji 20 px zwykłymi literami (prawdziwe h2), wynik dnia bez karty z poświatą, „Stan dziś” bez zielonego pasa,
 // ostrzeżenia z kreską zamiast bloku tła, „Boli mnie głowa” jako wiersz listy. Ten sam układ w Treningu, Zdrowiu, Ustawieniach i Pomocy.
 const { test, expect } = require('@playwright/test');
 
@@ -25,24 +25,24 @@ const surfaces = (page) => page.evaluate(() => {
 });
 
 for (const scheme of ['dark', 'light']) {
-  test(`Posiłki D (${scheme}): jedno tło, karty dań jako wiersze bez tła, nagłówki wersalikami, bez przewijania w poziomie`, async ({ page }) => {
+  test(`Posiłki D (${scheme}): jedno tło, karty dań jako wiersze bez tła, nagłówki 20 px, bez przewijania w poziomie`, async ({ page }) => {
     const errors = await open(page, 'meals', scheme);
     expect(await surfaces(page)).toEqual([]);
     const h = await page.evaluate(() => [...document.querySelectorAll('#main h2')].filter((x) => x.getBoundingClientRect().height).map((x) => [getComputedStyle(x).fontSize, getComputedStyle(x).textTransform]));
     expect(h.length).toBeGreaterThan(0);
-    h.forEach(([fs, tt]) => { expect(fs).toBe('12px'); expect(tt).toBe('uppercase'); });
+    h.forEach(([fs, tt]) => { expect(fs).toBe('20px'); expect(tt).toBe('none'); });
     const m = await page.locator('#main article.meal').first().evaluate((e) => { const s = getComputedStyle(e); return [s.borderTopLeftRadius, s.borderTopWidth]; });
     expect(m[0]).toBe('0px'); expect(m[1]).toBe('1px');
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
     expect(errors).toEqual([]);
   });
-  test(`Mój dzień D (${scheme}): jedno tło bez kart sekcji, nagłówki wersalikami, Boli mnie głowa jako wiersz, bez przewijania w poziomie`, async ({ page }) => {
+  test(`Mój dzień D (${scheme}): jedno tło bez kart sekcji, nagłówki 20 px, Boli mnie głowa jako wiersz, bez przewijania w poziomie`, async ({ page }) => {
     const errors = await open(page, 'day', scheme);
     await page.evaluate(() => document.querySelectorAll('#main details.fold').forEach((d) => { d.open = true; }));
     expect(await surfaces(page)).toEqual([]);
     const h = await page.evaluate(() => [...document.querySelectorAll('#main h2')].filter((x) => x.getBoundingClientRect().height).map((x) => { const s = getComputedStyle(x); return [s.fontSize, s.textTransform]; }));
     expect(h.length).toBeGreaterThan(0);
-    h.forEach(([fs, tt]) => { expect(fs).toBe('12px'); expect(tt).toBe('uppercase'); });
+    h.forEach(([fs, tt]) => { expect(fs).toBe('20px'); expect(tt).toBe('none'); });
     const p = await page.locator('#main .painrow [data-pain="today"]').boundingBox(), mw = (await page.locator('#main').boundingBox()).width;
     expect(p.height).toBeGreaterThanOrEqual(44);
     expect(p.width).toBeGreaterThanOrEqual(mw - 48);
@@ -51,12 +51,12 @@ for (const scheme of ['dark', 'light']) {
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
     expect(errors).toEqual([]);
   });
-  test(`Trening D (${scheme}): jedno tło, rozgrzewka, joga, stoper i wynik treningu bez kart, nagłówki wersalikami, bez przewijania w poziomie`, async ({ page }) => {
+  test(`Trening D (${scheme}): jedno tło, rozgrzewka, joga, stoper i wynik treningu bez kart, nagłówki 20 px, bez przewijania w poziomie`, async ({ page }) => {
     const errors = await open(page, 'train', scheme);
     expect(await surfaces(page)).toEqual([]);
     const h = await page.evaluate(() => [...document.querySelectorAll('#main h2')].filter((x) => x.getBoundingClientRect().height).map((x) => { const s = getComputedStyle(x); return [s.fontSize, s.textTransform]; }));
     expect(h.length).toBeGreaterThan(0);
-    h.forEach(([fs, tt]) => { expect(fs).toBe('12px'); expect(tt).toBe('uppercase'); });
+    h.forEach(([fs, tt]) => { expect(fs).toBe('20px'); expect(tt).toBe('none'); });
     for (const sel of ['#main .hres', '#main .readout', '#main .trsw', '#main .yoga', '#main .warm']) {
       const el = page.locator(sel).first();
       if (await el.count()) expect(await el.evaluate((e) => getComputedStyle(e).backgroundColor)).toBe('rgba(0, 0, 0, 0)');
@@ -71,39 +71,39 @@ for (const scheme of ['dark', 'light']) {
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
     expect(errors).toEqual([]);
   });
-  test(`Zdrowie D (${scheme}): jedno tło bez kart sekcji, nagłówki wersalikami przy jednej krawędzi, bez przewijania w poziomie`, async ({ page }) => {
+  test(`Zdrowie D (${scheme}): jedno tło bez kart sekcji, nagłówki 20 px przy jednej krawędzi, bez przewijania w poziomie`, async ({ page }) => {
     const errors = await open(page, 'health', scheme);
     await page.evaluate(() => document.querySelectorAll('#main details.fold').forEach((d) => { d.open = true; }));
     expect(await surfaces(page)).toEqual([]);
     const h = await page.evaluate(() => [...document.querySelectorAll('#main h2')].filter((x) => x.getBoundingClientRect().height).map((x) => { const s = getComputedStyle(x); return [s.fontSize, s.textTransform, Math.round(x.getBoundingClientRect().left)]; }));
     expect(h.length).toBeGreaterThan(0);
-    h.forEach(([fs, tt]) => { expect(fs).toBe('12px'); expect(tt).toBe('uppercase'); });
+    h.forEach(([fs, tt]) => { expect(fs).toBe('20px'); expect(tt).toBe('none'); });
     const lefts = h.map((x) => x[2]);
     expect(Math.max(...lefts) - Math.min(...lefts)).toBeLessThanOrEqual(1);
     expect(Math.min(...lefts)).toBeGreaterThanOrEqual(12);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
     expect(errors).toEqual([]);
   });
-  test(`Ustawienia D (${scheme}): jedno tło bez kart sekcji, nagłówki wersalikami przy jednej krawędzi, bez przewijania w poziomie`, async ({ page }) => {
+  test(`Ustawienia D (${scheme}): jedno tło bez kart sekcji, nagłówki 20 px przy jednej krawędzi, bez przewijania w poziomie`, async ({ page }) => {
     const errors = await open(page, 'set', scheme);
     await page.evaluate(() => document.querySelectorAll('#main details.fold').forEach((d) => { d.open = true; }));
     expect(await surfaces(page)).toEqual([]);
     const h = await page.evaluate(() => [...document.querySelectorAll('#main h2')].filter((x) => x.getBoundingClientRect().height).map((x) => { const s = getComputedStyle(x); return [s.fontSize, s.textTransform, Math.round(x.getBoundingClientRect().left)]; }));
     expect(h.length).toBeGreaterThan(0);
-    h.forEach(([fs, tt]) => { expect(fs).toBe('12px'); expect(tt).toBe('uppercase'); });
+    h.forEach(([fs, tt]) => { expect(fs).toBe('20px'); expect(tt).toBe('none'); });
     const lefts = h.map((x) => x[2]);
     expect(Math.max(...lefts) - Math.min(...lefts)).toBeLessThanOrEqual(1);
     expect(Math.min(...lefts)).toBeGreaterThanOrEqual(12);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
     expect(errors).toEqual([]);
   });
-  test(`Pomoc D (${scheme}): jedno tło bez kart sekcji, nagłówki wersalikami przy jednej krawędzi, bez przewijania w poziomie`, async ({ page }) => {
+  test(`Pomoc D (${scheme}): jedno tło bez kart sekcji, nagłówki 20 px przy jednej krawędzi, bez przewijania w poziomie`, async ({ page }) => {
     const errors = await open(page, 'help', scheme);
     await page.evaluate(() => document.querySelectorAll('#main details').forEach((d) => { d.open = true; }));
     expect(await surfaces(page)).toEqual([]);
     const h = await page.evaluate(() => [...document.querySelectorAll('#main h2')].filter((x) => x.getBoundingClientRect().height).map((x) => { const s = getComputedStyle(x); return [s.fontSize, s.textTransform, Math.round(x.getBoundingClientRect().left)]; }));
     expect(h.length).toBeGreaterThan(0);
-    h.forEach(([fs, tt]) => { expect(fs).toBe('12px'); expect(tt).toBe('uppercase'); });
+    h.forEach(([fs, tt]) => { expect(fs).toBe('20px'); expect(tt).toBe('none'); });
     const lefts = h.map((x) => x[2]);
     expect(Math.max(...lefts) - Math.min(...lefts)).toBeLessThanOrEqual(1);
     expect(Math.min(...lefts)).toBeGreaterThanOrEqual(12);

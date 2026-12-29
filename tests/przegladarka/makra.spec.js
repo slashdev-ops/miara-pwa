@@ -56,7 +56,8 @@ test('makra: tekst co najmniej 7:1 na tle każdego makra (motyw z projektu)', as
     const rgb = (c) => { cv.clearRect(0, 0, 1, 1); cv.fillStyle = '#000'; cv.fillStyle = c; cv.fillRect(0, 0, 1, 1); return [...cv.getImageData(0, 0, 1, 1).data].slice(0, 3); };
     const lum = (c) => { const v = rgb(c).map((u) => { u /= 255; return u <= 0.03928 ? u / 12.92 : ((u + 0.055) / 1.055) ** 2.4; }); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
     const cr = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
-    return [...document.querySelectorAll('#mlist .mml')].slice(0, 3).flatMap((l) => [...l.querySelectorAll('.mc')].map((c) => { const s = getComputedStyle(c); return cr(s.color, s.backgroundColor); }));
+    const tlo = (e) => { while (e && getComputedStyle(e).backgroundColor === 'rgba(0, 0, 0, 0)') e = e.parentElement; return getComputedStyle(e || document.body).backgroundColor; }; // makra bez własnego tła: liczy się tło pod nimi
+    return [...document.querySelectorAll('#mlist .mml')].slice(0, 3).flatMap((l) => [...l.querySelectorAll('.mc')].map((c) => { const s = getComputedStyle(c); return cr(s.color, tlo(c)); }));
   });
   expect(ratios.length).toBe(12);
   for (const x of ratios) expect(x).toBeGreaterThanOrEqual(7);

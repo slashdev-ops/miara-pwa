@@ -719,10 +719,11 @@ function planHtml(){
   // Zjem pokazuje skutek przed zapisem (skutek przed akcją): ile zostanie do celu, a po przekroczeniu neutralnie „razem X z Y” (neutralny ton)
   const eaten=ms.reduce((a,e)=>a+e.k,0),goal=targetKcal();
   const rows=ids.map((id,i)=>{const m=MEALS.find(x=>x.id===id),dj=dopOf(id),x=macros(m,cm,por,dj),dz=dj?((((S.adj||{})[todayKey()]||{})[id])?', zmienione dziś':', Twoja wersja'):'',done=logged.has(id),lk=goal-eaten-x.k,sub=lk>=0?`zostanie ${fmt(lk)} kcal`:`razem ${fmt(eaten+x.k)} z ${fmt(goal)} kcal`;
+    // Wypełniony „Zjem” tylko przy polecanym teraz (.pol); po zapisie (.zj) dłuższy napis przechodzi do osobnego wiersza pod daniem.
     // Wiersz planu: pora, nazwa, kcal i Zjem; makra, „Zmień”, „Dopasuj” i „zostanie N kcal” w przepisie (dotknięcie nazwy).
     // W Skupieniu jedno danie na wierzchu zostaje pełną kartą: makra, Zmień i Zjem ze skutkiem (skutek przed akcją).
     const lab=`${SLOT_T[m.t]}${m.t==='kolacja'&&postTrain()?', po treningu':''}${id!==base[i]?', Twój wybór':ioP[i]!==orig[i]&&base[i]===ioP[i]?', dopasowane do IO':''}${rec&&rec.id===id?', polecane teraz':''}${dz}`;
-    if(!S.focus)return `<div class="entry prow slim${ATE_FLASH===id?' ate':''}"><div class="pmain"><span class="small muted">${lab}</span><button class="linkbtn pname" data-recipe="${id}">${m.n}</button><span class="pk"><b>${fmt(x.k)}</b> kcal</span></div>${eatBtn(id,'Zjem','','')}${eatLine(id)}</div>`;
+    if(!S.focus){const btn=eatBtn(id,'Zjem','','');return `<div class="entry prow slim${rec&&rec.id===id?' pol':''}${actOf('meal:'+id).st!=='idle'?' zj':''}${ATE_FLASH===id?' ate':''}"><div class="pmain"><span class="small muted">${lab}</span><button class="linkbtn pname" data-recipe="${id}">${m.n}</button><span class="pk"><b>${fmt(x.k)}</b> kcal</span></div>${btn}${eatLine(id)}</div>`}
     return `<div class="entry prow${ATE_FLASH===id?' ate':''}"><div class="ptop"><span class="small muted">${lab}</span></div><div class="prow2"><button class="linkbtn pname" data-recipe="${id}">${m.n}</button><span class="pk"><b>${fmt(x.k)}</b> kcal</span>${sezLine(m)}</div><button class="dopbtn" data-dop="${esc(id)}"><span class="sr">Dopasuj makro dania: ${esc(m.n)}. </span>${macChips(x)}${(S.seenNew||{}).dop?'':'<span class="nowe" aria-hidden="true">NOWE</span>'}</button><div class="pbot">${done?'<span class="pz" aria-hidden="true"></span>':`<button class="btn ghost pz" data-swap="${i}">Zmień</button>`}${eatBtn(id,'Zjem','',done?'':sub)}</div>${eatLine(id)}</div>`});
   const tot=`<p class="small muted" style="padding:0 var(--mb) 12px">Plan dnia: ${fmt(tk)} kcal, ${fmt(tp)} g białka i ${tfNA?'co najmniej ':''}${fmt(tf)} g błonnika (EFSA: 25 g dziennie) przy celu ${fmt(targetKcal())} kcal${tgtApx()?' ('+tgtApx()+')':''}.${room>=50?` Zostaje ok. ${fmt(room)} kcal na dodatek albo większą porcję.`:''}</p>`;
   if(!S.focus)return h+rows.join('')+'</div>'+fold('plandzien','Plan dnia: liczby',note+(sezOn()?`<p class="small muted">Plan na ${['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'][new Date().getMonth()]}: dania z produktów w sezonie i z każdego marketu. Poza sezonem owoce mrożone i pomidory z puszki.</p>${sezPlan(ids)}`+srcHtml('kowr'):'')+zasHtml('posilki')+tot)+sos;
@@ -2485,7 +2486,7 @@ function glNeed(m){const n=m.n.toLowerCase();return mainIng(m).some(x=>!n.includ
 // nm: widoczna nazwa; składnik już w niej wymieniony nie powtarza się w kolorowych etykietach (czytnik dostaje pełną listę)
 function glHtml(m,nm){const L=mainIng(m),q=(nm||'').toLowerCase();return `<span class="gl" aria-hidden="true">${L.filter(x=>!q||!q.includes(x.s.toLowerCase().slice(0,4))).map(x=>`<span style="--c:var(--${GL_C[x.g]})">${x.s}</span>`).join('')}</span><span class="sr">Główne składniki: ${L.map(x=>`${x.s} (${GL_N[x.g]})`).join(', ')}.</span>`}
 // Klucze oznaczeń NOWE: dla osoby, która dopiero zaczyna, nic nie jest nowością (oznaczane jako poznane na koniec wprowadzenia)
-const NOWE_K=['kcal','mac','dop','plan','eq','quick','var','wg','wyj','sosend','meth','czas'];
+const NOWE_K=['dop','plan','eq','quick','var','wg','wyj','sosend','meth','czas'];
 const NOWE_H='<span class="nowe" aria-hidden="true">NOWE</span>';
 function eqHtml(){const no=S.f.noeq||[],hid=eqHidden(),sn=S.seenNew||{};
   return `<h2 class="eqh">Mam tylko${sn.eq?'':NOWE_H}</h2><div class="eqf" role="group" aria-label="Sprzęt, który mam">`+EQF.map(([k,l])=>`<button data-eqf="${k}" aria-pressed="${!no.includes(k)}">${l}</button>`).join('')+`</div><p class="small muted eqn">${hid?`Ukryte: ${hid} (inny sprzęt)`:''}</p>`}
@@ -3258,7 +3259,6 @@ const trMinOf=(r)=>TR_UI.min[r.l]||r.min;
 // ---------- Siłownia z progresją (22.12.2026): przegląd sesji, zapis serii krok po kroku; logika w silownia.js ----------
 // var: stan widoku (lista albo seria, wartości w polach) widoczny dla testów; nie trafia do zapisu
 var GYM_UI={list:false,w:null,r:null,ex:''};
-const GYM_GOAL={redukcja:'redukcja',utrzymanie:'utrzymanie',masa:'przyrost masy'};
 // Skupienie włącza też widok prosty (lite), a siłownia jest wtedy główną sekcją Treningu; sam widok prosty ją ukrywa
 const gymOn=()=>typeof GYM!=='undefined'&&(!S.lite||S.focus)&&selKey()===todayKey();
 const gymSes=()=>(S.gym.run||{}).ses||S.gym.next;
@@ -3280,16 +3280,17 @@ const gymPlan=()=>{const r=S.gym.run;return !r?GYM.plan(gymDzien(),S.gym.next,S.
 const gymKg=w=>fmt1(w)+' kg';
 const gymSug=(id,sets)=>GYM.suggest(S.gym.log[id],sets,GYM.EX[id].legs&&gymKneeHold(),id);
 const gymDoneDay=()=>(S.days[selKey()]||[]).some(e=>e&&e.gym);
-function gymRowHtml(id,sets,wiecej){const x=GYM.EX[id],L=S.gym.log[id],last=L&&L.at(-1),g=gymSug(id,sets);
-  const meta=`${sets} × 8-12 · `+(last?`ostatnio ${gymKg(Math.max(...last.s.map(v=>v[0])))} × ${last.s.map(v=>v[1]).join(', ')}`:'pierwszy raz');
+function gymRowHtml(id,sets,wiecej,start){const x=GYM.EX[id],L=S.gym.log[id],last=L&&L.at(-1),g=gymSug(id,sets);
+  const meta=[`${sets} × 8-12`,wiecej?'do rozbudowy':'',last?`ostatnio ${gymKg(Math.max(...last.s.map(v=>v[0])))} × ${last.s.map(v=>v[1]).join(', ')}`:start?'':'pierwszy raz'].filter(Boolean).join(' · ');
   const w=g.w==null?'<span class="small muted">dobierz ciężar</span>':g.hold?`<b>${gymKg(g.w)}</b><br><span class="small">Kolano: ciężar zostaje</span>`:`<b>${gymKg(g.w)}${g.up?' ↑':''}</b>${g.up?'<span class="sr">, więcej niż ostatnio</span>':''}`;
-  return `<div class="trrow gymrow" data-gymex="${id}"><span class="trrn"><b>${esc(x.n)}</b>${wiecej?' <span class="gymwi">więcej</span>':''} <span class="small muted">${meta}</span></span><span class="gymw">${w}</span></div>`}
+  return `<div class="trrow gymrow" data-gymex="${id}"><span class="trrn"><b>${esc(x.n)}</b> <span class="small muted">${meta}</span></span>${start?'':`<span class="gymw">${w}</span>`}</div>`}
 const gymIle=n=>n+' '+(n>1&&n<5?'ćwiczenia':'ćwiczeń');
-function gymListHtml(){const P=gymPlan(),r=S.gym.run,O=GYM.order(P),wi=r?[]:gymDzien().filter(x=>x.prio).map(x=>x.id);
+function gymListHtml(){const P=gymPlan(),r=S.gym.run,O=GYM.order(P),wi=r?[]:gymDzien().filter(x=>x.prio).map(x=>x.id),
+    start=P.blocks.flat().every(id=>gymSug(id,P.sets[id]).w==null); // sam pierwszy raz: jedno zdanie zamiast uwagi przy każdym ćwiczeniu
   let h=`<div class="chips gymmins" role="group" aria-label="Czas na siłowni">`+GYM.MINS.map(m=>`<button class="chip${P.min===m?' inc':''}" data-gymmin="${m}" aria-pressed="${P.min===m}"${r?' disabled':''}>${m} min</button>`).join('')+'</div>';
-  h+=`<p class="small muted gymp">Cel: ${GYM_GOAL[trMode()]}. Do ${P.min} min: ${gymIle(P.blocks.flat().length)}, przerwa 90 s po ${P.blocks.some(b=>b.length>1)?'każdej parze':'każdej serii'}.</p>`+gymUwagi();
-  P.blocks.forEach((b,i)=>{if(b.length>1)h+=`<p class="small gympair">Superseria ${i}: bez przerwy między ćwiczeniami</p>`;h+=b.map(id=>gymRowHtml(id,P.sets[id],wi.includes(id))).join('')});
-  h+=`<p class="gymgo"><button class="btn" data-gymgo="1">${r?`Wróć do sesji, seria ${Math.min(r.i,O.length-1)+1} z ${O.length}`:'Zaczynam'}</button></p>`;
+  h+=`<p class="small muted gymp">${gymIle(P.blocks.flat().length)}, przerwa 90 s po ${P.blocks.some(b=>b.length>1)?'każdej parze':'każdej serii'}.${start?' Za pierwszym razem dobierz ciężar na 8 powtórzeń.':''}</p>`+gymUwagi()
+    +`<p class="gymgo"><button class="btn" data-gymgo="1">${r?`Wróć do sesji, seria ${Math.min(r.i,O.length-1)+1} z ${O.length}`:'Zaczynam'}</button></p>`;
+  P.blocks.forEach((b,i)=>{if(b.length>1)h+=`<p class="small gympair">Superseria ${i}: bez przerwy między ćwiczeniami</p>`;h+=b.map(id=>gymRowHtml(id,P.sets[id],wi.includes(id),start)).join('')});
   return h}
 // Wartości w polach serii: ostatnia seria ćwiczenia w tej sesji, inaczej podpowiedź (ciężar na dziś, cel powtórzeń)
 function gymVals(){const r=S.gym.run,P=gymPlan(),O=GYM.order(P),st=O[r.i];if(!st)return null;
@@ -3368,7 +3369,7 @@ function partHtml(){const o=partDane(),P=PARTIE.porownaj(o),pr=PARTIE.propozycja
 const TYDZ_CEL={redukcja:'Cel z profilu: redukcja. Zadaniem jest utrzymać mięśnie i siłę. Wyraźny przyrost jest trudniejszy niż przy masie.',masa:'Cel z profilu: masa. Więcej serii dla wybranych partii, reszta spokojniej.',utrzymanie:'Cel z profilu: utrzymanie. Wybrane partie dostają więcej serii, a reszta tyle, by utrzymać mięśnie.'};
 function tydzHtml(){const T=gymTydz(),v=gymPrio(),r=S.gym.run,m=trMode(),mx=Math.max(12,...Object.values(T.W)),kol=Object.keys(PARTIE.MN).sort((a,b)=>T.P.includes(b)-T.P.includes(a));
   return fold('gymtydz',`Twój tydzień: ${S.gym.dni} dni`,`<p>${ciaza()&&S.mode==='redukcja'?'W ciąży cel to utrzymanie, bez deficytu.':TYDZ_CEL[m]}</p><h3 id="tydz_d">Dni na siłowni</h3><div class="chips" role="group" aria-labelledby="tydz_d">${PARTIE.DNI.map(x=>`<button class="chip${x===S.gym.dni?' inc':''}" data-gymdni="${x}" aria-pressed="${x===S.gym.dni}"${r?' disabled':''}>${x} dni</button>`).join('')}</div>${partStop()}
-${T.dni.map((L,i)=>`<h3>Sesja ${GYM.LIT[i]}${!r&&GYM.LIT[i]===S.gym.next?' (następna)':''}</h3><ol class="gymol">${L.map(x=>`<li>${GYM.EX[x.id].n} <span class="small muted">${x.s} × 8–12</span>${x.prio?' <span class="gymwi">więcej</span>':''}</li>`).join('')}</ol>`).join('')}
+${T.dni.map((L,i)=>`<h3>Sesja ${GYM.LIT[i]}${!r&&GYM.LIT[i]===S.gym.next?' (następna)':''}</h3><ol class="gymol">${L.map(x=>`<li>${GYM.EX[x.id].n} <span class="small muted">${x.s} × 8–12${x.prio?' · do rozbudowy':''}</span></li>`).join('')}</ol>`).join('')}
 <p class="small muted">${v.length?'„Więcej” to ćwiczenia na wybrane partie. Robisz je na początku, z największą siłą. ':'Każda duża partia dostaje podobną liczbę serii. '}Między tymi samymi partiami zostaw dzień przerwy.${S.trPlan!==false&&S.gym.dni>2?' Wykres „Tydzień” ma siłownię w poniedziałek i czwartek, więc kolejne sesje dołóż w inne dni.':''}</p>
 <h3>Serie w tygodniu</h3><ul class="tydzs">${kol.map(k=>`<li${T.P.includes(k)?' class="pr"':''}><span>${PARTIE.MN[k]}</span><i aria-hidden="true"><i style="width:${Math.round(T.W[k]/mx*1000)/10}%"></i></i><span>${partSerie(T.W[k])}</span></li>`).join('')}</ul><p class="small muted">Ćwiczenie, które pracuje na daną partię tylko pomocniczo, liczy się za pół serii.</p>
 <h3>Kiedy zmienić plan</h3><ul class="gymol"><li><b>Co sesję:</b> 12 powtórzeń w każdej serii oznacza większy ciężar następnym razem.</li><li><b>Co 4 tygodnie:</b> zmierz obwody. Częściej nie warto, bo zmiana ginie w błędzie pomiaru.</li><li><b>Po 12 tygodniach:</b> ciężary rosną, więc zostaw plan. Gdy stoją, a śpisz i jesz dobrze, dodaj jedno ćwiczenie na wybraną partię.</li>${m==='redukcja'?'<li><b>W redukcji</b> patrz głównie na ciężary. Obwód może maleć, bo ubywa tłuszczu.</li>':''}</ul><p>W badaniach 67 młodych mężczyzn obwód ramienia wzrósł średnio o 4,9% w 10–12 tygodni. Inni mogą zyskać więcej, mniej albo wcale.</p>
@@ -4112,10 +4113,10 @@ function hico(i){const [n,,c]=HMAC[i];return `<svg class="hico" viewBox="0 0 24 
 function resPetHtml(){if(!S.pet)return `<button class="hpet" data-petpick="1" aria-label="Wybierz towarzysza">${PET.svg('gaska','egg','ok',null,false,eggCrack()).replace('role="img"','aria-hidden="true"')}</button>`;
   const st=petState(),nm=PET.nameOf(S.pet);return `<button class="hpet" data-petpat="1" aria-label="Pogłaszcz: ${esc(nm)}">${PET.svg(S.pet.kind,st.stage,st.mood,st.acc).replace('role="img"','aria-hidden="true"')}</button>`}
 function resHtml(){if(S.tab==='train')return S.lite?'':resTrainHtml();if(!['day','meals'].includes(S.tab)||S.lite)return '';
-  const G=dayGoals(),E=dayEat(),g=Math.round(G.k),e=Math.round(E.k),over=e>g,left=g-e,k2=over||BAR_K2,plus=Math.round(G.plus),sn=pastOn()?{kcal:1,mac:1}:S.seenNew||{},NW='<span class="nowe dbnew" aria-hidden="true">NOWE</span>';
+  const G=dayGoals(),E=dayEat(),g=Math.round(G.k),e=Math.round(E.k),over=e>g,left=g-e,k2=over||BAR_K2,plus=Math.round(G.plus);
   const pl=plus?`, cel wyższy o ${fmt(plus)} po treningu`:'',l1=`Zostaje ${fmt(left)} z ${fmt(g)} kcal${pl}`,l2=`Zjedzone ${fmt(e)} z ${fmt(g)} kcal${over?`, cel dnia osiągnięty, ${fmt(e-g)} kcal więcej niż cel`:''}${pl}`;
   const sub=over?'kcal zjedzone, cel dnia osiągnięty':k2?`z ${fmt(g)} kcal zjedzone`:'kcal zostało',tr=plus?`<span class="hpl">${DUMB}+${fmt(plus)}</span>`:'';
-  const kin=`<span class="hbig">${fmt(k2?e:left)}</span> <span class="hsub">${sub}</span>${tr}${sn.kcal?'':NW}`;
+  const kin=`<span class="hbig">${fmt(k2?e:left)}</span> <span class="hsub">${sub}</span>${tr}`;
   const pk=pastOn(),kc=pk?`<button class="hkc" data-today="1" aria-label="${esc(dLong(selKey()))}: zjedzone ${fmt(e)} kcal. Pokaż szczegóły dnia"><span class="hbig">${fmt(e)}</span> <span class="hsub">kcal zjedzone</span></button>`
     :over?`<button class="hkc" data-today="1" aria-label="${l2}. Pokaż szczegóły dnia">${kin}</button>`
     :`<button class="hkc" data-k2="1" aria-pressed="${k2}" aria-label="${k2?l2+'. Pokaż, ile zostaje':l1+'. Pokaż zjedzone z celu'}">${kin}</button>`;
@@ -4123,8 +4124,8 @@ function resHtml(){if(S.tab==='train')return S.lite?'':resTrainHtml();if(!['day'
   const mc=HMAC.map(([n,k,c],i)=>`<span class="hm">${names?`<span class="hnm">${n}</span>`:''}<span class="hv">${names?'':hico(i)+' '}<b>${fmt(E[k])}</b>${i===3?'\u202fg':''}</span><span class="hbar"><i style="width:${pct(E[k],G[k]).toFixed(0)}%;background:var(--${c})"></i></span></span>`).join('');
   const ml=HMAC.map(([n,k],i)=>`${i?n.toLowerCase():n} ${fmt(E[k])} z ${fmt(G[k])} g`).join(', ');
   return `<section class="hres" id="hres">${dzHtml()}<div class="htop">${resPetHtml()}${kc}</div><button class="hinfo" data-today="1" aria-label="Szczegóły wyniku dnia"><span aria-hidden="true">i</span></button>`
-    +`<button class="hmac${names?' hn':''}" data-today="1" aria-label="${ml}. Pokaż rachunek dnia">${mc}${sn.mac?'':NW}</button></section>`}
-// Przycisk z datą nad wynikiem; „▾” mówi, że otwiera wybór dnia. W innym dniu bez znaczków „NOWE” (nie rozpraszają przy uzupełnianiu)
+    +`<button class="hmac${names?' hn':''}" data-today="1" aria-label="${ml}. Pokaż rachunek dnia">${mc}</button></section>`}
+// Przycisk z datą nad wynikiem; „▾” mówi, że otwiera wybór dnia.
 function dzHtml(){const k=selKey();return `<p class="hdz"><button class="hdzb" data-cal="1" aria-haspopup="dialog">${pastOn()?esc(dShort(k)):'Dziś, '+esc(dShort(k))} <span aria-hidden="true">▾</span></button></p>`}
 function pastHtml(){return `<div class="dpast"><span>Uzupełniasz: ${esc(dShort(selKey()))}</span><button class="btn ghost small" data-dsel="${todayKey()}">Wróć do dziś</button></div>`}
 const plMeal=n=>n===1?'posiłek':n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?'posiłki':'posiłków';
@@ -4217,10 +4218,10 @@ document.addEventListener('click',e=>{
   if(d.dop&&!DOP){dopOpen(d.dop);return}
   if(d.vsel){const [f,id]=String(d.vsel).split(':');S.vsel=Object.assign({},S.vsel,{[f]:id});S.seenNew=Object.assign({},S.seenNew,{var:true});save();render();dopFocus(`[data-vsel="${d.vsel}"]`);return}
   if(d.eqf){const no=new Set(S.f.noeq||[]);if(no.has(d.eqf))no.delete(d.eqf);else no.add(d.eqf);S.f.noeq=[...no];S.seenNew=Object.assign({},S.seenNew,{eq:true});save();render();dopFocus(`[data-eqf="${d.eqf}"]`);return}
-  if(d.k2){BAR_K2=!BAR_K2;S.seenNew=Object.assign({},S.seenNew,{kcal:true});save();render();dopFocus('#main .hres [data-k2]');return}
+  if(d.k2){BAR_K2=!BAR_K2;;save();render();dopFocus('#main .hres [data-k2]');return}
   if(d.petpat){PET.react('pat');PET.flush();/* z nagłówka prosto do ekranu zwierzaka */if(S.pet)toast(PET.nameOf(S.pet)+' się cieszy.',{act:'tab',arg:'pet',label:'Zobacz ›',ms:5000});return}
   if(d.trinfo){OPEN_F.add('trinfo');render();const q=document.querySelector('#main [data-fold="trinfo"] summary');if(q){if(q.scrollIntoView)q.scrollIntoView({block:'center'});q.focus()}return}
-  if(d.today&&!TODAY){TODAY_F=b.classList&&b.classList.contains('hkc')?'.hkc':b.classList&&b.classList.contains('hmac')?'.hmac':'.hinfo';S.seenNew=Object.assign({},S.seenNew,{mac:true});save();TODAY=true;render();dopFocus('#td_t');return}
+  if(d.today&&!TODAY){TODAY_F=b.classList&&b.classList.contains('hkc')?'.hkc':b.classList&&b.classList.contains('hmac')?'.hmac':'.hinfo';save();TODAY=true;render();dopFocus('#td_t');return}
   if(TODAY&&d.todayclose){todayClose();return}
   if(d.cal&&!CAL){CAL={mk:mondayOf(kDate(selKey()))};render();dopFocus('#cal_t');return}
   if(CAL&&d.calclose){calClose();return}

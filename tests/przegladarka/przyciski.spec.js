@@ -24,6 +24,11 @@ async function expectSameBox(loc, box0, at) {
   await settled(loc); let b = null;
   await expect.poll(async () => near((b = await loc.boundingBox()), box0), { message: 'przycisk w tym samym miejscu i rozmiarze (±1 px)' }).toBe(true).catch(() => { throw new Error((at || '') + ': ' + JSON.stringify(b) + ' zamiast ' + JSON.stringify(box0)); });
 }
+// Wiersz planu: po zapisie przycisk ma całą szerokość wiersza, ale zostaje pod palcem (ta sama wysokość na ekranie, dawny środek nadal w przycisku)
+async function expectUnderFinger(loc, box0, at) {
+  await settled(loc);
+  await expect.poll(async () => { const b = await loc.boundingBox(), x = box0.x + box0.width / 2; return !!b && Math.abs(b.y - box0.y) <= 1 && b.x <= x && b.x + b.width >= x; }, { message: at + ': przycisk pod palcem' }).toBe(true);
+}
 const label = (btn) => btn.locator('.act-l');
 const badge = (page) => page.evaluate(() => { const b = document.querySelector('nav.tabs [data-tab="day"] .badge'); return b ? +b.textContent : 0; });
 async function noHScroll(page) { const o = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth })); expect(o.sw).toBeLessThanOrEqual(o.cw); }
@@ -39,7 +44,7 @@ async function cycle(page, btn, L, o) {
   await expect(page.locator('#sr')).toHaveText(new RegExp('^' + L[1].replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
   expect(await o.count()).toBe(n0 + 1);
   if (o.badge) expect(await badge(page)).toBe(b0 - 1); // licznik na zakładce od razu
-  await expectSameBox(btn, box0, 'zapis');
+  await (o.wiersz ? expectUnderFinger : expectSameBox)(btn, box0, 'zapis');
   await btn.click(); // drugie dotknięcie zaraz po zapisie: nic nie cofa
   await expect(label(btn)).toHaveText(L[1]);
   expect(await o.count()).toBe(n0 + 1);
@@ -59,7 +64,7 @@ async function cycle(page, btn, L, o) {
   await expect(label(btn)).toHaveText(L[2]);
   await expect(btn).toBeFocused();
   expect(await o.count()).toBe(n0 + 1);
-  await expectSameBox(btn, box0, 'po oknie');
+  await (o.wiersz ? expectUnderFinger : expectSameBox)(btn, box0, 'po oknie');
   await noHScroll(page);
 }
 
@@ -68,7 +73,7 @@ test('przyciski: Posiłki „Zjem” → „✓ Zjedzone · Cofnij” → „Zje
   const id = await page.locator('.prow [data-addmeal]').first().getAttribute('data-addmeal');
   const btn = page.locator(`.prow [data-addmeal="${id}"]`);
   const count = { count: () => page.evaluate((i) => (S.days[todayKey()] || []).filter((e) => e.id === i).length, id) };
-  await cycle(page, btn, ['Zjem', '✓ Zjedzone · Cofnij', 'Zjem jeszcze raz'], { ...count, badge: true });
+  await cycle(page, btn, ['Zjem', '✓ Zjedzone · Cofnij', 'Zjem jeszcze raz'], { ...count, badge: true, wiersz: true });
   expect(await page.evaluate(() => S.days[todayKey()].slice(0, 2).map((e) => e.label))).toEqual(['inne 1', 'inne 2']);
   expect((await btn.boundingBox()).height).toBeGreaterThanOrEqual(44);
   await expect(page.locator('#toast')).not.toContainText('Dodano do dnia');

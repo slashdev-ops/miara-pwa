@@ -291,7 +291,8 @@ test('tło z charakterem: plamy w body::before (najwyżej 0,08), body z jednolit
   expect(errors).toEqual([]);
 });
 
-// 23.11.2026 (mniej ramek): WCAG 1.4.11 wymaga granicy 3:1 tylko od elementów do obsługi; bloki treści (.panel, .note) oddziela tło
+// 23.11.2026 (mniej ramek): WCAG 1.4.11 wymaga granicy 3:1 tylko od elementów do obsługi; bloki treści (.panel, .note) oddziela tło.
+// Sekcję zwiniętą (.fold) rozpoznaje się po nazwie i znaku „+” (oba w kolorze tekstu), więc jej linia jest ozdobna i jasna; sprawdzany jest kontrast nazwy i znaku.
 test('kafelki i przyciski-kafelki mają obramowanie co najmniej 3:1 do tła pod nimi', async ({ page }) => {
   const errors = await open(page);
   const bad = [];
@@ -300,7 +301,12 @@ test('kafelki i przyciski-kafelki mają obramowanie co najmniej 3:1 do tła pod 
     const found = await page.evaluate((src) => {
       const { rgba, ratio, bgOf, visible } = eval(src)();
       const out = [];
-      for (const el of document.querySelectorAll('.fold,.chip,.seg button,.petcard')) {
+      for (const el of document.querySelectorAll('#main .fold>summary')) {
+        if (!visible(el)) continue;
+        const bg = bgOf(el); if (!bg) continue;
+        for (const [n, c] of [['nazwa', getComputedStyle(el).color], ['znak', getComputedStyle(el, '::after').color]]) if (ratio(rgba(c), bg) < 7) out.push(`fold ${n} ${ratio(rgba(c), bg).toFixed(2)}`);
+      }
+      for (const el of document.querySelectorAll('.chip,.seg button,.petcard')) {
         if (!visible(el)) continue;
         // panel w rozwijanej sekcji albo w innym panelu: obramowanie ma kontener
         const tile = el.matches('.chip,.seg button');
@@ -512,6 +518,7 @@ test('mniej ramek: sąsiadujące sekcje zwinięte to jedna lista na każdym ekra
     const bad = await page.evaluate(() => {
       const out = [];
       for (const b of document.querySelectorAll('#main details.fold + details.fold')) {
+        if ([b, b.previousElementSibling].some((x) => /^why_/.test(x.dataset.fold || ''))) continue; // „Dlaczego?” to odnośnik, nie wiersz listy
         const a = b.previousElementSibling, ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect(), sa = getComputedStyle(a), sb = getComputedStyle(b);
         if (Math.abs(rb.top - ra.bottom) > 1 || parseFloat(sb.borderTopLeftRadius) > 0 || parseFloat(sa.borderBottomLeftRadius) > 0 || sb.boxShadow !== 'none')
           out.push(b.querySelector('summary').textContent.trim().slice(0, 30));
