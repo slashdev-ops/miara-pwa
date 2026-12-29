@@ -18,7 +18,7 @@ const pw = require('@playwright/test');
     console.log(`${silnik} ${b.version()}: przegladarka dziala`);
   } catch (e) {
     console.error(e.message);
-    console.log(`::error::Przegladarka ${silnik} nie startuje. Najczesciej brakuje bibliotek systemowych: sprawdz krok "Biblioteki systemowe" i uruchom zadanie ponownie.`);
+    console.log(`::error::Przegladarka ${silnik} nie startuje. Sprawdz, czy wersja obrazu w ci.yml jest rowna wersji @playwright/test.`);
     process.exitCode = 1;
   } finally {
     if (b) await b.close();

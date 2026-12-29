@@ -73,6 +73,15 @@ jobs:
     if: ${{ !github.event.repository.private || github.event_name == 'workflow_dispatch' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    # Gotowy obraz Playwright: przegladarki, biblioteki systemowe, fonty i Node sa w srodku, nic nie jest
+    # doinstalowywane w czasie przebiegu. Ten sam obraz uruchamia lokalnie tests/przegladarka/linux.sh.
+    # Wersja musi byc rowna wersji @playwright/test (pilnuje tego test dymny). Przy aktualizacji pakietu zmien
+    # tu wersje i skrot w obu zadaniach; skrot podaje: docker buildx imagetools inspect <obraz>:v<wersja>-noble
+    # --user 1001: uzytkownik runnera, a nie root; --ipc=host: Chromium bez niego moze zabraknac pamieci;
+    # --init: poprawne zamykanie procesow.
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.1-noble@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579
+      options: --user 1001 --ipc=host --init
     strategy:
       # Blad w jednej przegladarce nie przerywa pozostalych: widac pelny obraz.
       fail-fast: false
@@ -96,36 +105,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: tests/przegladarka/package-lock.json
       - name: Zaleznosci testow
         run: npm ci --no-audit --no-fund
-      - name: Pamiec podreczna przegladarki
-        id: pw-cache
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-${{ matrix.silnik }}-${{ runner.os }}-${{ hashFiles('tests/przegladarka/package-lock.json') }}
-      - name: Przegladarka
-        if: steps.pw-cache.outputs.cache-hit != 'true'
-        run: npx playwright install "$SILNIK"
-      # Serwery pakietow bywaja niedostepne, a obraz zwykle ma juz potrzebne biblioteki,
-      # dlatego blad tego kroku nie konczy zadania: o wyniku decyduja testy.
-      - name: Biblioteki systemowe
-        continue-on-error: true
-        timeout-minutes: 10
-        run: |
-          for proba in 1 2; do
-            timeout 240 npx playwright install-deps "$SILNIK" && exit 0
-            echo "Proba $proba nieudana, czekam na zwolnienie blokady dpkg"
-            while sudo fuser /var/lib/dpkg/lock-frontend /var/lib/dpkg/lock > /dev/null 2>&1; do sleep 5; done
-          done
-          exit 1
-      # Bez bibliotek przegladarka nie wstaje i kazdy test konczy sie tym samym bledem.
-      # Probny start pokazuje to w kilka sekund, z nazwa brakujacego pliku.
+      # Gdy przegladarka nie wstaje, kazdy test konczy sie tym samym bledem. Probny start pokazuje to w kilka sekund.
       - name: Probny start przegladarki
         timeout-minutes: 2
         run: node start.js "$SILNIK"
@@ -147,6 +129,10 @@ jobs:
     if: ${{ github.event.repository.private && github.event_name != 'workflow_dispatch' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    # Ten sam obraz i te same opcje co w zadaniu "przegladarka".
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.1-noble@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579
+      options: --user 1001 --ipc=host --init
     defaults:
       run:
         working-directory: tests/przegladarka
@@ -154,25 +140,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: tests/przegladarka/package-lock.json
       - name: Zaleznosci testow
         run: npm ci --no-audit --no-fund
-      - name: Pamiec podreczna przegladarki
-        id: pw-cache
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-chromium-${{ runner.os }}-${{ hashFiles('tests/przegladarka/package-lock.json') }}
-      - name: Przegladarka
-        if: steps.pw-cache.outputs.cache-hit != 'true'
-        run: npx playwright install chromium
-      - name: Biblioteki systemowe
-        timeout-minutes: 8
-        run: npx playwright install-deps chromium
       - name: Probny start przegladarki
         timeout-minutes: 2
         run: node start.js chromium
