@@ -3303,13 +3303,13 @@ function gymRunHtml(){const r=S.gym.run,v=gymVals(),P=v?v.P:gymPlan(),O=GYM.orde
   const end=(c)=>`<p><button class="btn${c}" data-gymend="1">Zakończ sesję</button></p>`;
   if(!v)return top+`<h2 class="gymh" id="gym_ex" tabindex="-1">Wszystkie serie zrobione</h2><p class="small muted">Zakończenie zapisze trening w dniu i serie w historii ćwiczeń.</p>`+end('');
   const st=v.st,x=EX[st.ex],mate=P.blocks[st.blk].find(e=>e!==st.ex),nx=O[r.i+1],hist=(S.gym.log[st.ex]||[]).at(-1),ls=hist&&hist.s[st.set-1],aim=v.g.aim[st.set-1];
-  let h=top+`<h2 class="gymh" id="gym_ex" tabindex="-1">${esc(x.n)}</h2><p class="small muted gymp">${mate?`Superseria z: ${esc(EX[mate].n)} · `:''}seria ${st.set} z ${P.sets[st.ex]} · zakres 8-12</p>`;
+  let h=top+`<h2 class="gymh" id="gym_ex" tabindex="-1">${esc(x.n)}</h2><p class="small muted gymp">${mate?`Superseria z: ${esc(EX[mate].n)} · `:''}seria ${st.set} z ${P.sets[st.ex]} · zakres 8-12</p><p id="mies_o">${miesOpis([st.ex])}</p>`;
   h+=`<section class="panel gymset"><div class="gymin"><span class="gyml" id="gym_wl">Ciężar, kg${x.eq==='d'||x.eq==='d2'?' (ciężar jednej hantli)':''}</span><span class="trstep"><button class="btn ghost trpm" data-gymw="-1" aria-label="Ciężar: mniej">−</button><input id="gym_w" class="gymv" inputmode="decimal" autocomplete="off" aria-labelledby="gym_wl" value="${esc(v.w)}"><button class="btn ghost trpm" data-gymw="1" aria-label="Ciężar: więcej">+</button></span></div>`
     +`<div class="gymin"><span class="gyml" id="gym_rl">Powtórzenia</span><span class="trstep"><button class="btn ghost trpm" data-gymr="-1" aria-label="Powtórzenia: mniej">−</button><span class="trval gymv" aria-live="polite" aria-labelledby="gym_rl"><b>${v.r}</b></span><button class="btn ghost trpm" data-gymr="1" aria-label="Powtórzenia: więcej">+</button></span></div>`
     +`<p class="small gymp">${ls?`Ostatnio w serii ${st.set}: ${gymKg(ls[0])} × ${ls[1]}. Dziś celuj w ${aim}.${v.g.hold?' Kolano: ciężar zostaje.':''}`:'Na start: ciężar, z którym zrobisz 8 powtórzeń i zostaną 1-2 w zapasie.'}</p></section>`;
   h+=`<p><button class="btn gymdone" id="gym_done" data-gymdone="1">${gymDoneTxt()}</button></p>`;
   h+=`<p class="small muted gymp">${st.rest?(nx?`Przerwa 90 s, potem: ${esc(EX[nx.ex].n)}.`:'Ostatnia seria.'):`Dalej bez przerwy: ${esc(EX[nx.ex].n)}.`}</p>`;
-  h+=`<p class="small gymp">Postęp sesji: ${r.i} z ${O.length} serii</p><p class="small muted gymp">Seria do 1-2 powtórzeń w zapasie: do upadku nie trzeba.</p>`+end(' ghost');
+  h+=(miesScHtml()?fold('gymmies','Pokaż mięśnie na sylwetce',miesScHtml()):'')+`<p class="small gymp">Postęp sesji: ${r.i} z ${O.length} serii</p><p class="small muted gymp">Seria do 1-2 powtórzeń w zapasie: do upadku nie trzeba.</p>`+end(' ghost');
   return h}
 function gymEnd(){const r=S.gym.run;if(!r)return;const min=Math.max(5,Math.min(120,Math.round((Date.now()-r.t0)/300000)*5)),n=gymClose(min);GYM_UI.list=false;GYM_UI.key=null;
   if(n){PET.react('train');toast(`Zapisano siłownię, ${min} min. Następnym razem sesja ${S.gym.next}.`)}else toast('Sesja zamknięta bez zapisu')}
@@ -3326,7 +3326,7 @@ function gymGuideHtml(){const m=trMode(),[t,p]=GYM_TIP[m],li=a=>'<ul class="gymo
 const PART_GDZIE={barki:'w najszerszym miejscu ramion',klatka:'na wysokości sutków',ramiona:'napięte, łokieć zgięty',posladki:'w najszerszym miejscu bioder',uda:'tuż pod pośladkiem',lydki:'w najszerszym miejscu'};
 // Stan w pamięci: info po próbie wyboru trzeciej partii; stan rysunku '' | 'jest' | 'siec' | 'brak' | 'utrata' (telefon zamknął rysunek)
 const PART_0=()=>({info:'',stan:'',sc:null,el:null,czeka:false});
-let PART_UI=PART_0();
+let PART_UI=PART_0(),MIES_UI={...PART_0(),id:''};
 const partL=L=>L.map(p=>PARTIE.N[p].toLowerCase()).join(' i ');
 const partDzieci=()=>!isStart('age')&&num(S.age)>0&&num(S.age)<18;
 const partSerie=v=>CEL.pl(v)+(v===1?' seria':Number.isInteger(v)&&v%10>1&&v%10<5&&(v<10||v>20)?' serie':' serii');
@@ -3356,10 +3356,12 @@ function partPowod(o,P,pr){const mam=P.some(x=>x.z!=null),wyb=(S.gym.prio||[]).l
 function partBrak(o){if(partDzieci()||ciaza()||(!isStart('age')&&num(S.age)>58)||(o.a&&o.cm&&o.w&&!PARTIE.zakres(o)))return '';
   const p=['barki','ramiona','lydki',...o.stare].find(x=>!o.ob[x]&&!(o.lip&&['posladki','uda','lydki'].includes(x))&&!(x==='klatka'&&o.sex==='k')),k=!o.a?'set#f_age':!o.cm?'set#f_cm':!o.w||o.talia?'day#m_waist#obwody':p?`day#m_${PART_POLE[p]}#obwody`:'';
   return k?`<p><button class="btn ghost small" data-nav="${k}">${o.a&&o.cm?'Wpisz obwody':'Uzupełnij dane'}</button></p>`:''}
+// Komunikat zamiast rysunku; ktory: przycisk ponownej próby, reszta: co działa bez rysunku
+function rysBrak(U,ktory,reszta){return `<div class="note"><b>${U.stan==='siec'?'Rysunek wymaga internetu przy pierwszym otwarciu.':'Rysunek 3D został zamknięty przez telefon.'}</b> ${reszta}<p><button class="btn small" data-partsiec="${ktory}">Spróbuj ponownie</button></p></div>`}
+const RYS_W='<p class="small celw" role="status">Wczytuję sylwetkę…</p>';
 function partScHtml(){if(partDzieci()||PART_UI.stan==='brak')return '';
-  if(PART_UI.stan==='siec')return '<div class="note"><b>Rysunek wymaga internetu przy pierwszym otwarciu.</b> Partie wybierzesz przyciskami.<p><button class="btn small" data-partsiec="1">Spróbuj ponownie</button></p></div>';
-  if(PART_UI.stan==='utrata')return '<div class="note"><b>Rysunek 3D został zamknięty przez telefon.</b> Partie wybierzesz przyciskami.<p><button class="btn small" data-partsiec="1">Spróbuj ponownie</button></p></div>';
-  const o=partDane();return `<div class="partsc" id="partsc">${PART_UI.el?'':'<p class="small celw" role="status">Wczytuję sylwetkę…</p>'}</div><p class="small muted gymp">Dotknij części ciała. Kolor pokazuje, co trenujesz częściej. To nie jest prognoza wyglądu.${o.cm&&o.w?'':' Rysunek jest przykładowy, bo brakuje wzrostu albo talii.'}</p>`}
+  if(PART_UI.stan==='siec'||PART_UI.stan==='utrata')return rysBrak(PART_UI,'part','Partie wybierzesz przyciskami.');
+  const o=partDane();return `<div class="partsc" id="partsc">${PART_UI.el?'':RYS_W}</div><p class="small muted gymp">Dotknij części ciała. Kolor pokazuje, co trenujesz częściej. To nie jest prognoza wyglądu.${o.cm&&o.w?'':' Rysunek jest przykładowy, bo brakuje wzrostu albo talii.'}</p>`}
 function partHtml(){const o=partDane(),P=PARTIE.porownaj(o),pr=PARTIE.propozycja(o),v=gymPrio(),r=S.gym.run,takie=pr.length===v.length&&pr.every(x=>v.includes(x));
   return fold('gympart',`Co rozbudować: ${v.length?partL(v):'całe ciało'}`,`<p>${partPowod(o,P,pr)}</p>${takie?'':`<p><button class="btn ghost small" data-partwroc="1"${r?' disabled':''}>${pr.length?'Użyj propozycji':'Całe ciało po równo'}</button></p>`}${partBrak(o)}${partStop()}${partScHtml()}
 <div class="chips" role="group" aria-label="Partie do rozbudowania, najwyżej dwie">${Object.entries(PARTIE.N).map(([k,n])=>`<button class="chip${v.includes(k)?' inc':''}" data-part="${k}" aria-pressed="${v.includes(k)}"${r?' disabled':''}>${n}</button>`).join('')}</div><p class="small" id="part_info">${PART_UI.info}</p>${partPorow(o,P)}`)}
@@ -3372,33 +3374,50 @@ ${T.dni.map((L,i)=>`<h3>Sesja ${GYM.LIT[i]}${!r&&GYM.LIT[i]===S.gym.next?' (nast
 <h3>Kiedy zmienić plan</h3><ul class="gymol"><li><b>Co sesję:</b> 12 powtórzeń w każdej serii oznacza większy ciężar następnym razem.</li><li><b>Co 4 tygodnie:</b> zmierz obwody. Częściej nie warto, bo zmiana ginie w błędzie pomiaru.</li><li><b>Po 12 tygodniach:</b> ciężary rosną, więc zostaw plan. Gdy stoją, a śpisz i jesz dobrze, dodaj jedno ćwiczenie na wybraną partię.</li>${m==='redukcja'?'<li><b>W redukcji</b> patrz głównie na ciężary. Obwód może maleć, bo ubywa tłuszczu.</li>':''}</ul><p>W badaniach 67 młodych mężczyzn obwód ramienia wzrósł średnio o 4,9% w 10–12 tygodni. Inni mogą zyskać więcej, mniej albo wcale.</p>
 <div class="note warn"><b>Przerwij i skonsultuj z lekarzem:</b> ból w klatce piersiowej, omdlenie, nagły ból stawu albo drętwienie.${S.sex==='M'?'':' W ciąży i po porodzie plan ustal z lekarzem lub fizjoterapeutą.'}</div>
 <p class="small muted">Liczby serii w planie (9–12 dla wybranych, co najmniej 3 dla dużych partii${!isStart('age')&&num(S.age)>58?'':', w utrzymaniu 2'}) to reguła Miary. Brzucha nie ma na liście, bo badania o spalaniu tłuszczu w jednym miejscu są sprzeczne.</p>${srcHtml(['pelland26','schoenfeld17','spiering21','bickel11','nunes21','plotkin23','maeo23','maeo21','kinoshita23','larsen25','gentil20','hubal05','defmie','vispute','brobakken23'])}`)}
-// Rysunek: dwa widoki (przód i tył) w cialo-partie.js, pobierane dopiero po otwarciu „Co rozbudować”.
-// Bez WebGL albo poza zakresem modelu zostają same przyciski.
-function partMount(){if(S.tab!=='train'||typeof document==='undefined'||!document.createElement)return;const U=PART_UI,m=document.getElementById('partsc'),f=document.getElementById('fold_gympart');if(!m||!m.replaceChildren||!f||!f.open)return;
-  const rys=()=>{const o=partDane(),v=gymPrio(),wl=o.cm&&o.w;U.sc.pokaz({sex:o.sex,cm:wl?o.cm:o.sex==='m'?178:165,w:wl?o.w:o.sex==='m'?88:78},v,v.length?'Zaznaczone: '+partL(v):'Bez zaznaczonych partii')};
-  if(U.el){m.replaceChildren(U.el);try{rys()}catch(_){partKoniec('brak')}return}
+// Rysunek: dwa widoki (przód i tył) w cialo-partie.js, pobierane dopiero po otwarciu „Co rozbudować” albo „Mięśnie…”.
+// Bez WebGL albo poza zakresem modelu zostają same przyciski i opis.
+const rysOs=()=>{const o=partDane(),wl=o.cm&&o.w;return {sex:o.sex,cm:wl?o.cm:o.sex==='m'?178:165,w:wl?o.w:o.sex==='m'?88:78}};
+const RYS={part:{f:'gympart',m:'partsc',ui:()=>PART_UI,set:u=>{PART_UI=u},zostaje:u=>({info:u.info}),wybor:k=>partWybierz(k),rys:sc=>{const v=gymPrio();sc.pokaz(rysOs(),v,v.length?'Zaznaczone: '+partL(v):'Bez zaznaczonych partii')}},
+  mies:{f:'gymmies',m:'miessc',ui:()=>MIES_UI,set:u=>{MIES_UI=u},zostaje:u=>({id:u.id}),rys:sc=>{const L=miesTeraz();sc.pokaz(rysOs(),PARTIE.wagi(L),(L.length===1?GYM.EX[L[0]].n+'. ':'')+miesOpis(L))}}};
+function rysMount(R){if(S.tab!=='train'||typeof document==='undefined'||!document.createElement)return;const U=R.ui(),m=document.getElementById(R.m),f=document.getElementById('fold_'+R.f);if(!m||!m.replaceChildren||!f||!f.open)return;
+  if(U.el){m.replaceChildren(U.el);try{R.rys(U.sc)}catch(_){rysKoniec(R,'brak')}return}
   if(U.czeka||U.stan)return;U.czeka=true;
-  cialoLoad(PARTIE_F).then(ok=>new Promise(r=>setTimeout(()=>r(ok),30))).then(ok=>{if(PART_UI!==U)return;U.czeka=false;if(!ok){partKoniec('siec');return}
-    const mm=document.getElementById('partsc');if(!mm)return;try{const el=document.createElement('div');el.className='partin';mm.replaceChildren(el);
-      U.sc=new ScenaPartii(el,{ciemny:()=>matchMedia('(prefers-color-scheme:dark)').matches,wybor:k=>{if(PART_UI===U)partWybierz(k)},utrata:()=>{if(PART_UI===U)partKoniec('utrata')}});if(U.sc.martwa)throw new Error('webgl');U.el=el;U.stan='jest';rys()}catch(_){partKoniec('brak')}})}
-function partZwolnij(){if(PART_UI.sc){try{PART_UI.sc.zwolnij()}catch(_){}}}
-function partKoniec(stan){partZwolnij();PART_UI=Object.assign(PART_0(),{info:PART_UI.info,stan});renderKeep(document.activeElement)}
-function partClose(){if(PART_UI.stan||PART_UI.info||PART_UI.czeka){partZwolnij();PART_UI=PART_0()}}
+  cialoLoad(PARTIE_F).then(ok=>new Promise(r=>setTimeout(()=>r(ok),30))).then(ok=>{if(R.ui()!==U)return;U.czeka=false;if(!ok){rysKoniec(R,'siec');return}
+    const mm=document.getElementById(R.m);if(!mm)return;try{const el=document.createElement('div');el.className='partin';mm.replaceChildren(el);
+      U.sc=new ScenaPartii(el,{ciemny:()=>matchMedia('(prefers-color-scheme:dark)').matches,wybor:R.wybor&&(k=>{if(R.ui()===U)R.wybor(k)}),utrata:()=>{if(R.ui()===U)rysKoniec(R,'utrata')}});if(U.sc.martwa)throw new Error('webgl');U.el=el;U.stan='jest';R.rys(U.sc)}catch(_){rysKoniec(R,'brak')}})}
+function rysZwolnij(U){if(U.sc){try{U.sc.zwolnij()}catch(_){}}}
+function rysKoniec(R,stan){const U=R.ui();rysZwolnij(U);R.set({...PART_0(),...R.zostaje(U),stan});renderKeep(document.activeElement)}
+function partMount(){rysMount(RYS.part);rysMount(RYS.mies)}
+function partClose(){for(const R of [RYS.part,RYS.mies]){const U=R.ui();if(U.stan||U.info||U.czeka||U.id){rysZwolnij(U);R.set(PART_0())}}}
+// ---------- Mięśnie w ćwiczeniu (28.12.2026): opis i kolor na sylwetce; wagi w partie.js ----------
+const miesL=L=>L.map(m=>PARTIE.MN[m].toLowerCase()).join(', ');
+// Jedno ćwiczenie: główne i pomocnicze. Cała sesja: także mięśnie, które dziś nie pracują
+function miesOpis(L){const {g,p}=PARTIE.miesnie(...L),nie=L.length>1?Object.keys(PARTIE.MN).filter(m=>!g.includes(m)&&!p.includes(m)):[];
+  return g.length?`Głównie: ${miesL(g)}.${p.length?` Pomaga: ${miesL(p)}.`:''}${nie.length?` Dziś bez: ${miesL(nie)}.`:''}`:''}
+// Co pokazuje rysunek: ćwiczenie z trwającej serii, wybrane na liście albo cała sesja
+function miesTeraz(){const r=S.gym.run,v=r&&!GYM_UI.list&&gymVals();if(v)return [v.st.ex];const L=gymPlan().blocks.flat();return L.includes(MIES_UI.id)?[MIES_UI.id]:L}
+function miesScHtml(){if(partDzieci()||MIES_UI.stan==='brak')return '';
+  if(MIES_UI.stan==='siec'||MIES_UI.stan==='utrata')return rysBrak(MIES_UI,'mies','Opis mięśni zostaje.');
+  return `<div class="partsc" id="miessc">${MIES_UI.el?'':RYS_W}</div><p class="small muted gymp">Mocny kolor: mięśnie główne. Jasny: pomocnicze.</p>`}
+function miesHtml(){const L=gymPlan().blocks.flat(),t=miesTeraz(),jedno=t.length===1?t[0]:'';if(!L.length)return '';
+  return fold('gymmies','Mięśnie w tej sesji',`<p id="mies_o">${miesOpis(t)}</p>${miesScHtml()}<div class="chips" role="group" aria-label="Pokaż mięśnie jednego ćwiczenia">${L.map(id=>`<button class="chip${id===jedno?' inc':''}" data-mies="${id}" aria-pressed="${id===jedno}">${esc(GYM.EX[id].n)}</button>`).join('')}</div>`)}
+function miesWybierz(id,b){MIES_UI.id=MIES_UI.id===id?'':id;renderKeep(b);dopFocus(`[data-mies="${id}"]`);const sr=document.getElementById('sr');if(sr)sr.textContent=miesOpis(miesTeraz())}
 function partWybierz(k,b){if(S.gym.run||!Object.hasOwn(PARTIE.N,k))return;const v=gymPrio();PART_UI.info='';
   if(v.includes(k))S.gym.prio=v.filter(x=>x!==k);else if(v.length<2)S.gym.prio=[...v,k];else PART_UI.info='Najwyżej dwie partie naraz. Przy większej liczbie żadna nie dostanie wyraźnie więcej serii.';
   save();renderKeep(b||document.activeElement);if(b)dopFocus(`[data-part="${k}"]`);const sr=document.getElementById('sr');if(sr)sr.textContent=PART_UI.info}
 function partClick(d,b){if(d.part){partWybierz(d.part,b);return true}
   if(d.partwroc){if(!S.gym.run){S.gym.prio=PARTIE.propozycja(partDane()).length?null:[];PART_UI.info='';save();renderKeep(b);dopFocus('#fold_gympart summary')}return true}
-  if(d.partsiec){PART_UI=PART_0();renderKeep(b);dopFocus('#fold_gympart summary');return true}
+  if(d.mies){miesWybierz(d.mies,b);return true}
+  if(d.partsiec){const R=RYS[d.partsiec]||RYS.part;R.set({...PART_0(),...R.zostaje(R.ui())});renderKeep(b);dopFocus(`#fold_${R.f} summary`);return true}
   if(d.gymdni){if(!S.gym.run){S.gym.dni=+d.gymdni;if(GYM.LIT.indexOf(S.gym.next)>=S.gym.dni)S.gym.next='A';save();renderKeep(b);dopFocus(`[data-gymdni="${d.gymdni}"]`)}return true}
   return false}
-if(typeof document!=='undefined'&&document.addEventListener)document.addEventListener('toggle',e=>{const t=e.target;if(t&&t.open&&t.dataset&&t.dataset.fold==='gympart')partMount()},true);
+if(typeof document!=='undefined'&&document.addEventListener)document.addEventListener('toggle',e=>{const t=e.target;if(t&&t.open&&t.dataset&&(t.dataset.fold==='gympart'||t.dataset.fold==='gymmies'))partMount()},true);
 if(typeof window!=='undefined'&&window.matchMedia){const q=window.matchMedia('(prefers-color-scheme:dark)');if(q&&q.addEventListener)q.addEventListener('change',partMount)}
 function gymHtml(){if(!gymOn())return '';const nw=S.gym.seen?'':' '+NOWE_H;
   let h=`<section class="panel gym" aria-labelledby="gym_h"><h2 class="trh" id="gym_h" tabindex="-1">Siłownia dziś: sesja ${gymSes()}${nw}</h2>`;
   if(gymKneeDay()&&!S.gym.run)h+=`<p class="small gymp">Dziś w planie sesja kolana; zastępuje siłownię.</p><p><button class="btn ghost" data-tab="knee">Program kolana</button></p>`+fold('gymknee','Mimo to siłownia',gymListHtml());
   else h+=gymListHtml();
-  return h+partHtml()+tydzHtml()+fold('gymguide','Jak rośnie ciężar',gymGuideHtml())+'</section>'}
+  return h+miesHtml()+partHtml()+tydzHtml()+fold('gymguide','Jak rośnie ciężar',gymGuideHtml())+'</section>'}
 // „Ile masz dziś czasu?”: opcje w wierszu mają podobny wysiłek (MET × minuty, różnica do 12%) i mieszczą się w wybranym czasie.
 // MET: Compendium 2024 (kody przy pozycjach). Siłownia osobno, bo MET nie mierzy bodźca dla mięśni. Wybór tylko w pamięci (TR_UI.t).
 const TR_CK={marsz:{n:'Szybki marsz',l:'Marsz szybki, ok. 6 km/h',met:4.8}/* 17200 */,rower:{n:'Rower, spokojnie',l:'Rower stacjonarny, spokojnie',met:5.0}/* 01216 */,schody:{n:'Schody, spokojnie',l:'Schody, spokojnie',met:4.5}/* 17133 */,

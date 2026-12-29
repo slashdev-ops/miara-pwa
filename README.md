@@ -160,10 +160,10 @@ Dla osób, które nie chcą wpisywać danych kilka razy dziennie:
 | `pet.js` | zwierzak: stan, rysunek SVG, reakcje, ekran postępu, tryb pokazowy |
 | `cel.js` | „Cel sylwetki”: etap, powód, próg talii, plan i docelowe obwody z profilu i pomiarów; czyste funkcje bez DOM, testowane w `tests/smoke.js` |
 | `foto.js` | „Zdjęcie na stojąco”: miary z punktów na zdjęciu, rysowanie i osobna baza zdjęć w telefonie (IndexedDB); zdjęcia nie trafiają na serwer |
-| `partie.js` | plan siłowy pod sylwetkę: porównanie obwodów (ANSUR II) i układ tygodnia na siłowni; czyste funkcje bez DOM, testowane w `tests/smoke.js` |
+| `partie.js` | plan siłowy pod sylwetkę: porównanie obwodów (ANSUR II), układ tygodnia na siłowni i mięśnie w ćwiczeniach; czyste funkcje bez DOM, testowane w `tests/smoke.js` |
 | `cialo.js`, `cialo-siatka.js` | kształt sylwetki 3D dopasowany do obwodów i jego siatka (MakeHuman, licencja CC0), testowane w `tests/cialo.js` |
 | `cialo-rys.js`, `cialo-scena.js` | rysowanie sylwetki w WebGL i przejście „teraz” → „cel”; ładowane dopiero po otwarciu ekranu |
-| `cialo-partie.js` | sylwetka z przodu i z tyłu z wyborem partii mięśni; ładowana dopiero po otwarciu „Co rozbudować” |
+| `cialo-partie.js` | sylwetka z przodu i z tyłu: wybór partii i mięśnie w ćwiczeniu; ładowana dopiero po otwarciu „Co rozbudować” albo „Mięśnie w tej sesji” |
 | `sw.js`, `sw-register.js` | działanie offline; rejestracja tylko na HTTPS lub localhost |
 | `manifest.webmanifest`, `icons/` | instalacja na ekranie początkowym |
 | `brand/` | logo w SVG: logotyp jasny i ciemny, znak, ikona, favicon |

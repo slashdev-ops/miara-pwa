@@ -1,4 +1,4 @@
-// Sylwetka do wyboru partii mięśni (24.12.2026): widok z przodu i z tyłu, kolor na wybranych partiach, dotknięcie wybiera partię.
+// Sylwetka z mięśniami (24.12.2026): widok z przodu i z tyłu, kolor na wybranych partiach albo mięśniach ćwiczenia, dotknięcie wybiera partię.
 // Wymaga cialo.js, cialo-siatka.js i cialo-rys.js; na zewnątrz wychodzi tylko ScenaPartii.
 (function () {
   const { V3, smooth01, ksztalt } = CIALO, PARTIE = ['barki', 'klatka', 'plecy', 'ramiona', 'posladki', 'uda', 'lydki'];
@@ -19,11 +19,13 @@
       M.uda[i] = ax < 2.6 ? okno(y, kn + 0.45, kn + 0.8, hip - 1, hip - 0.5) : 0;
       M.lydki[i] = okno(y, an + 1.3, an + 1.8, kn - 0.7, kn - 0.3) * smooth01(-0.6, 0.1, -nz);
     }
+    // Przód i tył ramienia oraz uda: z kierunku skóry
+    for (const [k, z, s] of [['czworo', 'uda', 1], ['tyl', 'uda', -1], ['biceps', 'ramiona', 1], ['triceps', 'ramiona', -1]]) M[k] = M[z].map((v, i) => v * smooth01(-0.1, 0.35, s * m.N[i * 3 + 2]));
     return M;
   }
 
   class ScenaPartii {
-    // opt: ciemny() czy ciemny motyw, wybor(partia) po dotknięciu, utrata() gdy przeglądarka zabierze WebGL
+    // opt: ciemny() czy ciemny motyw, wybor(partia) po dotknięciu (bez niego rysunek tylko pokazuje), utrata() gdy przeglądarka zabierze WebGL
     constructor(el, opt) {
       this.opt = opt;
       el.innerHTML = '<canvas role="img"></canvas><canvas role="img"></canvas><span aria-hidden="true">Przód</span><span aria-hidden="true">Tył</span>';
@@ -32,14 +34,14 @@
     get martwa() { return this.B.some((b) => b.dead); }
     zwolnij() { this.B.forEach((b) => b.zwolnij()); }
     dotkniecie(h) {
-      if (!h) return;
+      if (!h || !this.opt.wybor) return;
       const P = this.K.P;
       let b = 0, d = 1e9;
       for (let i = 0; i < P.length; i += 3) { const q = (P[i] - h.p[0]) ** 2 + (P[i + 1] - h.p[1]) ** 2 + (P[i + 2] - h.p[2]) ** 2; if (q < d) { d = q; b = i / 3; } }
       const k = PARTIE.reduce((x, y) => (this.M[y][b] > this.M[x][b] ? y : x));
       if (this.M[k][b] > 0.25) this.opt.wybor(k);
     }
-    // o: {sex, cm, w}; prio: wybrane partie; opis dla czytnika ekranu
+    // o: {sex, cm, w}; prio: lista partii albo wagi {mięsień: 0-1}, mniejsza waga to jaśniejszy kolor; opis dla czytnika ekranu
     pokaz(o, prio, opis) {
       const klucz = JSON.stringify(o);
       if (this.klucz !== klucz) {
@@ -48,7 +50,7 @@
         this.klucz = klucz; this.K = K; this.M = maski(K);
       }
       const { P, N, I, j } = this.K, D = new Float32Array(P.length / 3), sh = j['l-shoulder'], el = j['l-elbow'], c = this.opt.ciemny();
-      for (const k of prio) for (let i = 0; i < D.length; i++) D[i] = Math.max(D[i], this.M[k][i]);
+      for (const [k, w] of Array.isArray(prio) ? prio.map((x) => [x, 1]) : Object.entries(prio)) for (let i = 0; i < D.length; i++) D[i] = Math.max(D[i], w * this.M[k][i]);
       let lo = 1e9, hi = -1e9;
       for (let i = 1; i < P.length; i += 3) { lo = Math.min(lo, P[i]); hi = Math.max(hi, P[i]); }
       this.B.forEach((b, i) => {
