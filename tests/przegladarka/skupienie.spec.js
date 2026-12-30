@@ -129,6 +129,7 @@ test('skupienie: Posiłki: jedno danie na wierzchu, „Zjem” zostawia je z „
   expect(await vis()).toEqual(first);
   await expect(page.locator(`[data-addmeal="${first[0]}"]`)).toContainText('Cofnij');
   await rest.locator(':scope > summary').click();
+  await expect.poll(() => page.evaluate(() => OPEN_F.has('skupplan'))).toBe(true); // „toggle” przychodzi chwilę po dotknięciu
   await page.evaluate(() => render());
   await expect(page.locator('details[data-fold="skupplan"]')).toHaveAttribute('open', '');
   expect((await vis()).length).toBe(n);
