@@ -137,7 +137,8 @@ test('Każde ćwiczenie ma model bez błędów w obu fazach ruchu i trzy punkty 
 });
 
 test('Wyjście z Treningu w trakcie przygotowania modelu przerywa je, a powrót kończy', async ({ miara, page }) => {
-  await otworz(page); await page.waitForFunction(() => SES_M.stan === 'czeka' && globalThis.RUCH); await page.evaluate(() => { S.tab = 'day'; render(); });
+  // wyjście w tej samej chwili, w której trwa przygotowanie: między dwoma poleceniami testu model zdążyłby się przygotować
+  await otworz(page); await page.waitForFunction(() => { if (SES_M.stan !== 'czeka' || !globalThis.RUCH) return false; S.tab = 'day'; render(); return true; }, null, { polling: 4 });
   await expect.poll(() => page.evaluate(() => [SES_M.stan, document.querySelectorAll('canvas.sukr').length])).toEqual(['', 0]);
   await page.evaluate(() => { S.tab = 'train'; render(); }); await page.waitForFunction(() => [...document.querySelectorAll('canvas[data-mini]')].every((c) => c.dataset.jest), null, { timeout: 30000 });
 });

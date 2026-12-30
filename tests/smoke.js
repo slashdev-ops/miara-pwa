@@ -3431,7 +3431,7 @@ tryc('drobne A1: po oknie Cofnij posiłek zjedzony wcześniej ma „Zjedzone dzi
   ACLR(); const id = T.planIds()[0], other = { kind: 'm', id: 'x9', label: 'inne', k: 50, p: 0, f: 0, c: 0 }, a = EATD(id, 2);
   const h0 = view('meals', BASE({ days: { [dk(0)]: [a[0], other, a[1]] }, meas: {} }));
   if (!h0.includes('Zjedzone dziś: 2×') || !h0.includes(`data-eatrm="${id}"`) || ABL(h0, 'meal:' + id) !== 'Zjem jeszcze raz') throw new Error('linia ' + h0.includes('Zjedzone dziś'));
-  if (/data-eatn="[^"]*"[^>]*hidden/.test(h0)) throw new Error('ukryta po oknie');
+  if (/class="eatr czeka"/.test(h0)) throw new Error('Usuń ukryte po oknie');
   els.toast.innerHTML = ''; click({ eatrm: id }); const d = T.S().days[dk(0)];
   if (d.length !== 2 || d[0] !== a[0] || d[1] !== other) throw new Error('usunięto nie ten wpis ' + JSON.stringify(d.map((e) => e.label)));
   if (!/data-undo="1"/.test(toastHtml()) || !/Cofnij/.test(toastHtml())) throw new Error('bez Cofnij');
@@ -3440,7 +3440,8 @@ tryc('drobne A1: po oknie Cofnij posiłek zjedzony wcześniej ma „Zjedzone dzi
   const h1 = view('meals', BASE({ days: {}, meas: {} })); ACLR();
   const h2 = view('meals', BASE({ days: { [dk(0)]: [] }, meas: {} })); if (h1.includes('Zjedzone dziś') || h2.includes('Zjedzone dziś')) throw new Error('linia bez wpisów');
   click({ addmeal: id, ab: 'meal:' + id }); const g = mainHtml();
-  return /data-eatn="[^"]*"[^>]*hidden/.test(g) && ABL(g, 'meal:' + id) === '✓ Zjedzone · Cofnij';
+  // w oknie „Cofnij” wiersz już jest, a „Usuń” tylko trzyma miejsce: koniec okna nie przesuwa ekranu
+  return g.includes('Zjedzone dziś: 1×') && /class="eatr czeka"/.test(g) && ABL(g, 'meal:' + id) === '✓ Zjedzone · Cofnij';
 });
 tryc('drobne A1: linia „Zjedzone dziś” także w przepisie; Usuń to osobny przycisk (nie data-ab), przez undoable', () => {
   ACLR(); const id = 'o1', e = EATD(id, 3), h = view('recipe', BASE({ recipe: id, days: { [dk(0)]: e } }));

@@ -128,8 +128,6 @@ test('skupienie: Posiłki: jedno danie na wierzchu, „Zjem” zostawia je z „
   await page.locator(`[data-addmeal="${first[0]}"]`).click();
   expect(await vis()).toEqual(first);
   await expect(page.locator(`[data-addmeal="${first[0]}"]`)).toContainText('Cofnij');
-  // Po kilku sekundach „Cofnij” zmienia się w „Zjem jeszcze raz” i dochodzi wiersz „Zjedzone dziś”: nagłówek zjeżdża, więc dotknięcie dopiero po tym
-  await expect(page.locator(`[data-addmeal="${first[0]}"]`)).toContainText('Zjem jeszcze raz', { timeout: 15000 });
   await rest.locator(':scope > summary').click();
   await page.evaluate(() => render());
   await expect(page.locator('details[data-fold="skupplan"]')).toHaveAttribute('open', '');
