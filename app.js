@@ -1616,9 +1616,9 @@ const KNEE_EX={
 function gymKneeHold(){const K=S.knee||{},L=(K.sessions||[]).filter(x=>x&&x.d).slice().sort((a,b)=>a.d.localeCompare(b.d)),last=L.at(-1);if(!last||Date.parse(todayKey())-Date.parse(last.d)>7*864e5)return false;const nd=keyOf(new Date(Date.parse(last.d+'T12:00:00')+864e5));return last.pain>3||(K.morning||{})[nd]==='gorzej'}
 function gymKneeDay(){const K=S.knee||{};if(!K.start)return false;const dd=Date.parse(todayKey())-Date.parse(K.start);return dd>=0&&dd<84*864e5&&(K.days||[]).includes(new Date().getDay())}
 // Zakończenie sesji siłowni: trening do dnia sesji (gdy była choć jedna seria), serie do historii, zmiana A/B. Zwraca liczbę serii.
-function gymClose(min){const r=S.gym.run;if(!r)return 0;const n=Object.values(r.s||{}).reduce((a,x)=>a+x.length,0);if(n){const it=TR_K.sil,k=kcal({met:it.met},min);(S.days[r.d]=S.days[r.d]||[]).push({kind:'t',label:it.l,min,gross:k.gross,net:k.net,gym:1})}return GYM.commit(S.gym)}
+function gymClose(min){const r=S.gym.run;if(!r)return 0;const n=GYM.serii(r);if(n){const it=TR_K.sil,k=kcal({met:it.met},min);(S.days[r.d]=S.days[r.d]||[]).push({kind:'t',label:it.l,min,gross:k.gross,net:k.net,gym:1})}return GYM.commit(S.gym)}
 // Sesja z poprzedniego dnia (zamknięta aplikacja): zamknięcie z czasem z planu; sesja trwająca przez północ (start do 4 h temu) zostaje
-const gymUiReset=()=>{GYM_UI.key=null;GYM_UI.w=null;GYM_UI.r=null;GYM_UI.list=false};
+const gymUiReset=()=>{Object.assign(GYM_UI,{ex:null,zm:'',list:false})};
 // Sesja z ostatnich 4 h: po otwarciu aplikacji od razu widać bieżącą serię; starsza czeka w Treningu
 const gymLive=()=>!!(S.gym&&S.gym.run&&gymOn()&&Date.now()-S.gym.run.t0<4*36e5);
 function gymStale(){const r=S.gym&&S.gym.run;if(r&&r.d<todayKey()&&Date.now()-r.t0>4*36e5){gymClose(r.min);gymUiReset();save()}}
@@ -2043,7 +2043,7 @@ document.addEventListener('click',e=>{const s=e.target&&e.target.closest&&e.targ
 // ---------- Kopia danych: eksport i import pliku (np. przez iCloud Drive) ----------
 const BK_SKIP=['imp','tab','introStep','sosStep','sosTrig','recipe','recipeBack','labSel'];
 // Kopia bez danych o zdrowiu: lista tego, co zostaje; każde nowe pole stanu jest domyślnie pomijane
-const BK_NH_KEEP=['trPlan','trHide','toastLen','tips','discreet','pet','prices','ord','shopDay','stores','promos','lite','unlock','unlockAt','unlockSnooze','pmLeft','vibr','petNames','focus','still','sez'];
+const BK_NH_KEEP=['trPlan','trHide','toastLen','tips','discreet','pet','prices','ord','shopDay','stores','promos','lite','unlock','unlockAt','unlockSnooze','pmLeft','vibr','petNames','focus','still','sez','dzw'];
 let BK_PENDING=null;
 function bkBuild(noHealth){let d=JSON.parse(JSON.stringify(S));BK_SKIP.forEach(k=>delete d[k]);if(d.kopia)delete d.kopia.token;if(d.knee){d.knee.tmpPain=null;d.knee.tmpCramp=null}if(noHealth){const o={};BK_NH_KEEP.forEach(k=>{if(k in d)o[k]=d[k]});d=o}return JSON.stringify({app:'talerz-i-trening',v:1,created:new Date().toISOString(),noHealth:!!noHealth,data:d})}
 function bkParse(text){try{const o=JSON.parse(text);if(!o||o.app!=='talerz-i-trening'||o.v!==1||!o.data||typeof o.data!=='object'||Array.isArray(o.data))return null;return o}catch(e){return null}}
@@ -2070,10 +2070,10 @@ document.addEventListener('change',e=>{const t=e.target;if(!t||t.id!=='bk_file'|
 
 // ---------- Stan ----------
 const LS='talerz-trening-v1';
-const DEF={fotoKopia:false,gym:{min:45,dni:3,prio:null,next:'A',log:{},run:null,seen:false,plany:{}},trPlan:true,trHide:[],petNames:1,focus:false,still:false,frame:{wrist:'',ankle:''},kg:'70',cm:'165',age:'35',sex:'K',goal:'66,5',touched:{},wizyta:{hp:'brak'},sygSeen:{},wizList:[],suppTake:[],goalWay:'proc',goalRule:null,waistGoal:'',ciaza:false,sez:true,loc:'all',muscle:false,muscleAuto:true,muscleAutoLast:null,bmiCut:'auto',korekta:true,tab:'meals',
+const DEF={fotoKopia:false,gym:{min:45,dni:3,prio:null,next:'A',log:{},run:null,seen:false,plany:{},zam:{},nog:{},umie:{}},trPlan:true,trHide:[],petNames:1,focus:false,still:false,frame:{wrist:'',ankle:''},kg:'70',cm:'165',age:'35',sex:'K',goal:'66,5',touched:{},wizyta:{hp:'brak'},sygSeen:{},wizList:[],suppTake:[],goalWay:'proc',goalRule:null,waistGoal:'',ciaza:false,sez:true,loc:'all',muscle:false,muscleAuto:true,muscleAutoLast:null,bmiCut:'auto',korekta:true,tab:'meals',
   f:{type:'obiad',chips:{},tags:{},minP:0,maxK:1000,maxC:130,carb:'auto',portion:1,sort:'p',noeq:[]},
   tr:{wmin:'',wk:'',cat:'silownia',opt:{silownia:'nogi',plywanie:'kraul1',inne:'nordic'},bMode:'marsz',speed:'5',grade:'3',sMode:'w',watts:'100',sClass:'spin',min:'45'},
-  days:{},swaps:{},cel:null,modeKeep:'',mob:{done:{}},plan:{items:[],done:{}},insole:{days:{},pain:{}},gut:{},tmpPlan:{n:'',dose:'',days:[1,2,3,4,5,6,0]},hab:{},urges:{},meas:{},labs:[],labSel:'tsh',onb:false,introStep:0,reviews:{},pet:null,lite:false,unlock:[],unlockAt:'',unlockSnooze:'',body:false,once:false,toastLen:'std',pmLeft:false,vibr:true,ord:{dish:'sushi',sushi:12,kurczak:5,tofu:'1',alt:false,add:{}},prof:{cond:{},pill:''},tips:{},pain:{},cardsOk:{},discreet:false,consent:null,kopia:null,visit:null,petSeen:[],petCeleb:null,krok:null,guide:{hidden:false,dataOk:false,seenPet:false},legs:{},lip:false,mode:'redukcja',maintRef:0,maintSince:'',knee:{start:'',sessions:[],morning:{},days:[2,4,6],tmpPain:null,tmpCramp:null},wi:{snack:0,steps:0,train:0},chMode:'wspolpraca',bkNoHealth:false,lastBackup:'',prices:{twarog:{p:'',g:'250'},jajka:{p:'',g:'600'},skyr:{p:'',g:'150'},kurczak:{p:'',g:'1000'},soczewica:{p:'',g:'400'},tunczyk:{p:'',g:'120'},tofu:{p:'',g:'180'},wpc:{p:'',g:'700'}},shopDay:null,stores:[],promos:[],sosStep:'trig',sosTrig:'',ifthen:'Jeśli w pracy czuję stres i ochotę na przekąskę, to najpierw piję herbatę i wychodzę na 5 minut, a potem, jeśli dalej chcę, jem przygotowaną przekąskę białkową.'};
+  days:{},swaps:{},cel:null,modeKeep:'',mob:{done:{}},plan:{items:[],done:{}},insole:{days:{},pain:{}},gut:{},tmpPlan:{n:'',dose:'',days:[1,2,3,4,5,6,0]},hab:{},urges:{},meas:{},labs:[],labSel:'tsh',onb:false,introStep:0,reviews:{},pet:null,lite:false,unlock:[],unlockAt:'',unlockSnooze:'',body:false,once:false,toastLen:'std',pmLeft:false,vibr:true,dzw:false,ord:{dish:'sushi',sushi:12,kurczak:5,tofu:'1',alt:false,add:{}},prof:{cond:{},pill:''},tips:{},pain:{},cardsOk:{},discreet:false,consent:null,kopia:null,visit:null,petSeen:[],petCeleb:null,krok:null,guide:{hidden:false,dataOk:false,seenPet:false},legs:{},lip:false,mode:'redukcja',maintRef:0,maintSince:'',knee:{start:'',sessions:[],morning:{},days:[2,4,6],tmpPain:null,tmpCramp:null},wi:{snack:0,steps:0,train:0},chMode:'wspolpraca',bkNoHealth:false,lastBackup:'',prices:{twarog:{p:'',g:'250'},jajka:{p:'',g:'600'},skyr:{p:'',g:'150'},kurczak:{p:'',g:'1000'},soczewica:{p:'',g:'400'},tunczyk:{p:'',g:'120'},tofu:{p:'',g:'180'},wpc:{p:'',g:'700'}},shopDay:null,stores:[],promos:[],sosStep:'trig',sosTrig:'',ifthen:'Jeśli w pracy czuję stres i ochotę na przekąskę, to najpierw piję herbatę i wychodzę na 5 minut, a potem, jeśli dalej chcę, jem przygotowaną przekąskę białkową.'};
 function clone(o){return JSON.parse(JSON.stringify(o))}
 function merge(a,b){for(const k in b){if(b[k]&&typeof b[k]==='object'&&!Array.isArray(b[k])&&a[k]&&typeof a[k]==='object'&&!Array.isArray(a[k]))merge(a[k],b[k]);else a[k]=b[k];}return a}
 // Wartości startowe: punkt startowy do ustawiania przyciskami, zależny od płci; to założenie
@@ -2720,6 +2720,14 @@ const SRC={
   jette:['https://pubmed.ncbi.nlm.nih.gov/2204507/','Jetté i in. 1990, Clin Cardiol'],
   kodama:['https://pubmed.ncbi.nlm.nih.gov/19454641/','Kodama i in. 2009, JAMA'],
   zmgl26:['https://pubmed.ncbi.nlm.nih.gov/42168782/','Zmęczenie głowy a trening siłowy, 11 badań, dowody słabe'],
+  lekko17:['https://pubmed.ncbi.nlm.nih.gov/28834797/','Lekkie a ciężkie serie do końca sił, 21 badań: mięśnie rosły podobnie, siła maksymalna bardziej przy ciężkich'],
+  noga21:['https://pubmed.ncbi.nlm.nih.gov/34941796/','Trening od słabszej nogi, 47 młodych piłkarzy: lepsze wyniki skoków na jednej nodze'],
+  nogi23:['https://pubmed.ncbi.nlm.nih.gov/36634311/','Każda noga osobno a obie naraz, 31 mężczyzn: podobny wzrost siły, bez wyraźnej zmiany różnicy między nogami'],
+  haugen23:['https://pubmed.ncbi.nlm.nih.gov/37582807/','Maszyny a wolne ciężary, 13 badań: mięśnie rosły podobnie'],
+  heidel22:['https://pubmed.ncbi.nlm.nih.gov/34609100/','Maszyny a wolne ciężary: siła rośnie w ćwiczonym ruchu'],
+  kassiano22:['https://pubmed.ncbi.nlm.nih.gov/35438660/','Zmiany ćwiczeń, 8 badań u młodych mężczyzn'],
+  zabaleta21:['https://pubmed.ncbi.nlm.nih.gov/34743671/','Prostowanie nóg a przysiad: które części uda rosną'],
+  zwrotna23:['https://pubmed.ncbi.nlm.nih.gov/37410360/','Informacja zwrotna w treningu siłowym, 20 badań'],
   mindaw24:['https://pubmed.ncbi.nlm.nih.gov/38509414/','Najmniejsza dawka treningu siłowego, przegląd 2024'],
   jeslito18:['https://pubmed.ncbi.nlm.nih.gov/30427874/','Plan „jeśli, to” a ruch, 13 badań: mały wzrost'],
   powroty21:['https://www.hks.harvard.edu/publications/megastudies-improve-impact-applied-behavioural-science','Powroty na siłownię, 54 programy: najlepiej działała drobna nagroda za powrót'],
@@ -3260,9 +3268,10 @@ function trRec(){const L=TR_REC[trMode()],P=trPlanDay(),hide=S.trHide||[],out=[]
   L.forEach(([k,m,why,src])=>{if(out.some(o=>o.k===k))return;const it=TR_K[k];if(hide.includes(it.l))return;const last=trLast(it);out.push({k,n:it.n,l:it.l,met:it.met,min:last||m,from:last?'jak ostatnio':'polecane',why,src,done:k==='sil'&&gymDoneDay()})});
   return out.slice(0,3)}
 const trMinOf=(r)=>TR_UI.min[r.l]||r.min;
-// ---------- Siłownia z progresją (22.12.2026): przegląd sesji, zapis serii krok po kroku; logika w silownia.js ----------
-// var: stan widoku (lista albo seria, wartości w polach) widoczny dla testów; nie trafia do zapisu
-var GYM_UI={list:false,w:null,r:null,ex:''};
+// ---------- Siłownia z progresją (22.12.2026): dane i podsumowania; reguły w silownia.js, ekran w sesja.js ----------
+// var: stan widoku widoczny dla testów; nie trafia do zapisu. list: przegląd w trakcie sesji, ex: bieżące ćwiczenie sesji,
+// zm: rozwinięta zamiana, pod: podsumowanie po zakończeniu
+var GYM_UI={list:false,ex:null,zm:'',pod:null};
 // Skupienie włącza też widok prosty (lite), a siłownia jest wtedy główną sekcją Treningu; sam widok prosty ją ukrywa
 const gymOn=()=>typeof GYM!=='undefined'&&(!S.lite||S.focus)&&selKey()===todayKey();
 const gymSes=()=>(S.gym.run||{}).ses||S.gym.next;
@@ -3277,30 +3286,61 @@ const gymPrio=()=>S.gym.prio||PARTIE.propozycja(partDane());
 // Początek sesji utrwala propozycję: kolejny pomiar talii zmienia podpowiedź, a nie ćwiczenia. Bez porównania zostaje null
 const gymUtrwal=()=>{if(S.gym.prio==null){const o=partDane();if(PARTIE.porownaj(o).some(x=>x.z!=null))S.gym.prio=PARTIE.propozycja(o)}};
 const gymUklad=min=>({prio:gymPrio(),dni:S.gym.dni,min:min||S.gym.min,tryb:trMode(),a:isStart('age')?null:num(S.age)});
-const gymTydz=min=>PARTIE.tydzien(gymUklad(min));
-const gymDzien=(min,ses)=>gymTydz(min).dni[GYM.LIT.indexOf(ses||S.gym.next)]||[];
-// Sesja w toku trzyma własną listę ćwiczeń: zmiana partii, dni albo celu działa od następnej. Bez listy: sesja rozpoczęta w dawnym układzie
-const gymPlan=()=>{const r=S.gym.run;return !r?GYM.plan(gymSerie(gymDzien()),S.gym.next,S.gym.min):r.L?GYM.plan(r.L.map(([id,s])=>({id,s})),r.ses,r.min):GYM.stary(r.ses,r.min,trMode(),r.sets)};
+const gymTydz=min=>PARTIE.tydzien({...gymUklad(min),zam:gymZm().st});
+// Zamiany ćwiczeń działające dziś (st na stałe, dz tylko dziś); przy bólu kolana bez prostowania nóg na maszynie
+const gymZm=()=>GYM.zamiany(S.gym.zam,todayKey(),gymKneeHold());
+const gymDzien=(min,ses)=>PARTIE.zamien(gymTydz(min).dni[GYM.LIT.indexOf(ses||S.gym.next)]||[],gymZm().dz);
+// Ćwiczenia sesji [{id,s,z}]: trwająca trzyma własną listę, więc zmiana partii, dni albo celu działa od następnej
+const gymLista=()=>{const r=S.gym.run;return r?r.L.map(([id,s])=>({id,s,z:r.z[id]})):gymSerie(gymDzis())};
+// Plan na dziś: czas i ból z odpowiedzi w zdaniu na górze, bez pominiętych, z dodanymi na końcu
+function gymDzis(){const s=ses(),[m,n]=GYM.naCzas(sesMin()),D=gymDzien(m).slice(0,n),L=[...D,...sesWiecej(D,n)].filter(x=>!sesOmin(x.id)&&!s.pom.includes(x.id));
+  return [...L,...s.dod.filter(id=>!sesOmin(id)&&!L.some(x=>x.id===id)).map(id=>({id,s:3}))]}
 // Po „Słabiej” każde ćwiczenie ma jedną serię
 const gymSerie=L=>trenSily()==='mniej'?L.map(x=>({...x,s:1})):L;
-const gymKg=w=>fmt1(w)+' kg';
-const gymSug=(id,sets)=>GYM.suggest(S.gym.log[id],sets,GYM.EX[id].legs&&gymKneeHold(),id);
+const gymKg=w=>fmt1(w)+' kg',gymPara=x=>`${fmt1(x[0])} × ${x[1]}`;
 const gymDoneDay=()=>(S.days[selKey()]||[]).some(e=>e&&e.gym);
-function gymRowHtml(id,sets,wiecej,start){const x=GYM.EX[id],L=S.gym.log[id],last=L&&L.at(-1),g=gymSug(id,sets);
-  const meta=[`${sets} × 8-12`,wiecej?'do rozbudowy':'',last?`ostatnio ${gymKg(Math.max(...last.s.map(v=>v[0])))} × ${last.s.map(v=>v[1]).join(', ')}`:start?'':'pierwszy raz'].filter(Boolean).join(' · ');
-  const w=g.w==null?'<span class="small muted">dobierz ciężar</span>':g.hold?`<b>${gymKg(g.w)}</b><br><span class="small">Kolano: ciężar zostaje</span>`:`<b>${gymKg(g.w)}${g.up?' ↑':''}</b>${g.up?'<span class="sr">, więcej niż ostatnio</span>':''}`;
-  return `<div class="trrow gymrow" data-gymex="${id}"><span class="trrn"><b>${esc(x.n)}</b> <span class="small muted">${meta}</span></span>${start?'':`<span class="gymw">${w}</span>`}</div>`}
+const gymOdm=(n,a,b,c)=>n===1?a:n%10>1&&n%10<5&&(n<10||n>20)?b:c;
+// Serie w jednej linii: „80 kg × 10, 10, 9”, a przy różnych ciężarach „80 × 10, 82,5 × 8”
+const gymSkrot=s=>`<span class="gymnw">${s.every(v=>v[0]===s[0][0])?`${gymKg(s[0][0])} × ${s.map(v=>v[1]).join(', ')}`:s.map(gymPara).join(', ')}</span>`;
+// ---------- Zamiana ćwiczenia (29.12.2026): ten sam mięsień główny, na dziś albo na stałe; kluczem jest ćwiczenie z planu ----------
+const gymOrg=x=>x.z||x.id;
+// Do wyboru: bez ćwiczeń z tej sesji i bez tych, które zostały w niej zamienione
+function gymZamien(x){const L=gymLista(),o=gymOrg(x),zaj=L.filter(y=>gymOrg(y)!==o).flatMap(y=>[y.id,gymOrg(y)]);
+  return [o,...PARTIE.zamienniki(o)].filter(id=>id!==x.id&&id!==gymPoprz(x)&&!zaj.includes(id)&&!(id==='legext'&&gymKneeHold())&&!sesOmin(id))}
+// Dokąd wraca „Wróć do poprzedniego”: do stałej zamiany, a gdy to ona, do ćwiczenia z planu
+const gymPoprz=x=>{if(!x.z)return '';const st=gymZm().st[x.z];return st&&st!==x.id?st:x.z};
+// Na liście bez ćwiczeń masą ciała, których osoba jeszcze nie zrobi: te są na karcie ćwiczenia z pytaniem o liczbę powtórzeń
+function gymZamHtml(x){const o=gymOrg(x),L=gymZamien(x).filter(id=>!GYM.EX[id].mc||sesUmie(id)>=5),st=x.z&&gymZm().st[o]===x.id,m=PARTIE.miesnie(x.id),kol=gymKneeHold()&&PARTIE.zamienniki(o).concat(o).includes('legext');
+  const opis=id=>{const h=sesOst(id,sesJed(id)?0:null),n=PARTIE.miesnie(id),bez=[...m.g,...m.p].filter(k=>!n.g.includes(k)&&!n.p.includes(k));
+    return `${{m:'Maszyna',c:'Wyciąg',d:'Hantla',d2:'Dwie hantle',b:'Masa ciała'}[GYM.EX[id].eq]}, ${h?'ostatnio '+gymSkrot(h.s):'pierwszy raz'}.${bez.length?` Bez pracy: ${miesL(bez)}.`:''}`};
+  return (x.z?`<div class="zmp" id="gymzp" tabindex="-1"><p>${st?'Zamienione na stałe. Zostań przy nim kilka tygodni, żeby zobaczyć postęp.':'Zamienione tylko na dziś.'}</p><p class="zmb">${st?'':`<button class="btn small" data-zst="${o}">Zamień na stałe</button>`}<button class="btn ghost small" data-zwr="${o}">Wróć do poprzedniego</button></p></div>`:'')
+    +(L.length?`<p class="small gymzt">${x.z?'Albo zamień na:':'Zamień dziś na:'}</p>${L.map(id=>`<button class="zmo" data-zna="${id}" data-zza="${o}"><b>${esc(GYM.EX[id].n)}</b><span class="small muted">${opis(id)}</span></button>`).join('')}`
+      :x.z?'':`<p class="small">${PARTIE.zamienniki(o).length?'Inne ćwiczenia na tę partię są już w tej sesji.':'Na tę partię Miara ma tylko to ćwiczenie.'}</p>`)
+    +(kol?'<p class="small">Kolano ostatnio bolało, więc pomijam prostowanie nóg na maszynie. Przysiad też obciąża kolano, dlatego zostań przy ruchu, który nie nasila bólu.</p>':'')}
+// Zmiana ćwiczenia o (z planu) na id; w trwającej sesji tylko przed pierwszą serią i tylko w tej sesji
+function gymZmien(o,id){const r=S.gym.run,Z=S.gym.zam;
+  if(r){const i=r.L.findIndex(([x])=>(r.z[x]||x)===o),x=i<0?'':r.L[i][0];if(!x||GYM.klucze(r,x).some(k=>(r.s[k]||[]).length))return false;const z={...r.z};delete z[x];if(id!==o)z[id]=o;r.L[i]=sesJed(id)?[id,r.L[i][1],1]:[id,r.L[i][1]];r.z=z;if(sesBoli(id))r.h=[...new Set([...(r.h||[]),id])];GYM_UI.ex=id;return true}
+  const b=Object.hasOwn(Z,o)?Z[o]:null,st=b?(b[1]?b[2]:b[0])||'':'',N={...Z};delete N[o];
+  if(id===(gymZm().st[o]||o)){if(st)N[o]=[st,'']}else N[o]=st?[id,todayKey(),st]:[id,todayKey()];
+  S.gym.zam=N;return true}
+function gymKlik(d,b){const sr=t=>{const e=document.getElementById('sr');if(e)e.textContent=t},po=(f,t)=>{save();renderKeep(b);dopFocus(f);if(t)sr(t);return true},r=S.gym.run,x=k=>gymLista().find(y=>gymOrg(y)===k);
+  if(d.gymzm){if(!x(d.gymzm))return true;GYM_UI.zm=GYM_UI.zm===d.gymzm?'':d.gymzm;renderKeep(b);dopFocus(`[data-gymzm="${d.gymzm}"]`);return true}
+  if(d.zna){const y=x(d.zza);if(!y||!gymZamien(y).includes(d.zna)||!gymZmien(d.zza,d.zna))return true;GYM_UI.zm=d.zza;if(SES.karta)SES.karta=d.zna;return po(SES.karta?'#ses_h':'#gymzp','Zamienione tylko na dziś: '+GYM.EX[d.zna].n)}
+  if(d.zst){const y=x(d.zst);if(!y||!y.z)return true;S.gym.zam={...S.gym.zam,[d.zst]:[y.id,'']};return po('#gymzp','Zamienione na stałe')}
+  if(d.zwr){const y=x(d.zwr);if(!y||!y.z)return true;const st=gymZm().st[d.zwr]===y.id,na=gymPoprz(y);
+    if(r&&GYM.klucze(r,y.id).some(k=>(r.s[k]||[]).length))return true;
+    if(st){const N={...S.gym.zam};delete N[d.zwr];S.gym.zam=N}
+    if(r||!st)gymZmien(d.zwr,na);return po(`[data-gymzm="${d.zwr}"]`,'Wraca: '+GYM.EX[na].n)}
+  if(d.przd&&r){if(r.p>Date.now()){r.p+=3e4;r.pd+=30}return po('[data-przd]')}
+  return false}
 // ---------- Trener mentalny (30.12.2026): „Jak dziś z siłami?”, plan „jeśli, to” na przeszkodę, telefony wsparcia; dane w silownia.js ----------
 // Odpowiedź i przeszkoda żyją tylko w pamięci i tylko tego dnia. Zapisany jest sam plan (S.gym.plany).
 const TREN_0=()=>({td:'',sily:'',co:'',zm:false});
 let TREN_UI=TREN_0();
-const TREN_S={dobrze:'Dobrze',mniej:'Słabiej',nie:'Nie dziś'};
+const TREN_S=['dobrze','mniej','nie'];
 const trenSily=()=>TREN_UI.td===todayKey()?TREN_UI.sily:'';
 const trenPl=()=>S.gym.plany||{},trenMa=k=>Object.hasOwn(trenPl(),k);
 const trenZdanie=k=>`${GYM.PRZ[k].j}, to ${GYM.PRZ[k].o[trenPl()[k]]}.`;
-function trenPyt(){const s=trenSily(),d=GYM.przerwa(S.gym.log,todayKey());
-  return (d!=null&&d>=GYM.WROC?`<p class="gymp">Dobrze Cię widzieć. Zaczynasz od sesji ${S.gym.next}, bez nadrabiania.</p>`:'')
-    +`<p class="trczl" id="tren_l">Jak dziś z siłami?${(S.seenNew||{}).sily?'':' '+NOWE_H}</p><div class="chips trens" role="group" aria-labelledby="tren_l">`+Object.keys(TREN_S).map(k=>`<button class="chip${s===k?' inc':''}" data-sily="${k}" aria-pressed="${s===k}">${TREN_S[k]}</button>`).join('')+'</div>'}
 const trenPlan=L=>`<div class="trenp" id="tren_p" tabindex="-1"><p class="small muted">${L.length>1?'Twoje plany':'Twój plan'}</p>${L.map(k=>`<p><b>${trenZdanie(k)}</b></p>`).join('')}</div>`
   +(L.some(k=>GYM.PRZ[k].k===trenPl()[k])?'<p><button class="btn small" data-sily="mniej">Pokaż krótszą sesję</button></p>':'');
 const trenSrc=()=>'<p class="small muted">Dopasowanie odpowiedzi do przeszkody to reguła Miary, nie wynik badań.</p>'+srcHtml(['jeslito18','powroty21']);
@@ -3310,57 +3350,33 @@ function trenNie(){const k=TREN_UI.co,x=GYM.PRZ[k],L=Object.keys(GYM.PRZ).filter
   if(k==='bol')h+='<p class="gymp">Z bólem nie ćwicz na siłę. Gdy ból jest nowy, mocny albo wraca, pokaż go lekarzowi lub fizjoterapeucie.</p><p class="gymp"><b>Ból w klatce piersiowej albo duszność:</b> dzwoń pod <a class="trent" href="tel:112">112</a></p>';
   else if(x&&trenMa(k)&&!TREN_UI.zm)h+=trenPlan([k])+'<p><button class="btn ghost small" data-planz="1">Zmień plan</button></p>'+trenSrc();
   else if(x)h+=`<p class="trczl" id="tren_j">${x.j}, to…</p><div class="chips" role="group" aria-labelledby="tren_j">${x.o.map((o,i)=>`<button class="chip opt${trenPl()[k]===i?' inc':''}" data-planw="${i}" aria-pressed="${trenPl()[k]===i}">${o}</button>`).join('')}</div>`
-    +(trenMa(k)?'<p><button class="btn ghost small" data-planx="1">Usuń plan</button></p>':'<p class="small muted gymp">Wybierz jedno. Zobaczysz to od razu, gdy znów wybierzesz „Nie dziś”.</p>')+trenSrc();
+    +(trenMa(k)?'<p><button class="btn ghost small" data-planx="1">Usuń plan</button></p>':'<p class="small muted gymp">Wybierz jedno. Zobaczysz to od razu, gdy znów wybierzesz „dziś nie dam rady”.</p>')+trenSrc();
   return h}
 // Zawsze w sekcji siłowni, przy każdej odpowiedzi. Numery sprawdzone 30.12.2026: centrumwsparcia.pl i 116111.pl
 const trenPomoc=()=>fold('trenpomoc','Gdy jest naprawdę ciężko','<p>Miara nie zastąpi rozmowy z człowiekiem. Te telefony są bezpłatne i działają całą dobę.</p>'
   +[['Dorośli w kryzysie psychicznym','800 70 2222'],['Dzieci i młodzież','116 111'],['Zagrożenie życia','112']].map(([n,t])=>`<p class="trentel"><span>${n}</span><a class="trent" href="tel:${t.replace(/ /g,'')}">${t}</a></p>`).join(''));
 // Kliknięcia trenera; true = obsłużone. Czytnik słyszy zmianę treści pod przyciskiem (WCAG 4.1.3)
 function trenKlik(d,b){const sr=t=>{const e=document.getElementById('sr');if(e)e.textContent=t},po=(f,t)=>{renderKeep(b);dopFocus(f);if(t)sr(t);return true};
-  if(d.sily){if(!Object.hasOwn(TREN_S,d.sily)||S.gym.run)return true;const s=trenSily()===d.sily?'':d.sily;TREN_UI={...TREN_0(),td:todayKey(),sily:s};
-    if(!(S.seenNew||{}).sily){S.seenNew=Object.assign({},S.seenNew,{sily:true});save()}
-    return po(`.trens [data-sily="${d.sily}"]`,s==='mniej'?'Krótsza sesja, po jednej serii':s==='nie'?'Sesja poczeka':'Pełna sesja')}
+  if(d.sily){if(!TREN_S.includes(d.sily)||S.gym.run)return true;const s=trenSily()===d.sily?'':d.sily;TREN_UI={...TREN_0(),td:todayKey(),sily:s};ses().wyb='';
+    return po('[data-swyb="sily"]',s==='mniej'?'Krótsza sesja, po jednej serii':s==='nie'?'Sesja poczeka':'Pełna sesja')}
   if(d.przesz){const k=d.przesz;if(k!=='bol'&&!Object.hasOwn(GYM.PRZ,k))return true;TREN_UI.co=TREN_UI.co===k?'':k;TREN_UI.zm=false;return po(`[data-przesz="${k}"]`)}
   const k=TREN_UI.co;if(!d.planw&&!d.planz&&!d.planx)return false;
   if(!Object.hasOwn(GYM.PRZ,k))return true;
   if(d.planw){if(d.planw!=='0'&&d.planw!=='1')return true;S.gym.plany={...trenPl(),[k]:+d.planw};TREN_UI.zm=false;save();return po('#tren_p')}
   if(d.planz){TREN_UI.zm=true;return po(`[data-planw="${trenPl()[k]}"]`)}
   undoable('Usunięto plan');{const p={...trenPl()};delete p[k];S.gym.plany=p}TREN_UI.zm=false;save();return po(`[data-przesz="${k}"]`)}
-const gymIle=n=>n+' '+(n>1&&n<5?'ćwiczenia':'ćwiczeń');
-function gymListHtml(){const r=S.gym.run,sl=r?'':trenSily(),pyt=r?'':trenPyt();if(sl==='nie')return pyt+trenNie();
-  const P=gymPlan(),O=GYM.order(P),wi=r?[]:gymDzien().filter(x=>x.prio).map(x=>x.id),
-    start=P.blocks.flat().every(id=>gymSug(id,P.sets[id]).w==null); // sam pierwszy raz: jedno zdanie zamiast uwagi przy każdym ćwiczeniu
-  const kr=sl==='mniej',ile=P.blocks.flat().length;
-  let h=pyt+`<div class="chips gymmins" role="group" aria-label="Czas na siłowni">`+GYM.MINS.map(m=>`<button class="chip${P.min===m?' inc':''}" data-gymmin="${m}" aria-pressed="${P.min===m}"${r?' disabled':''}>${m} min</button>`).join('')+'</div>';
-  if(kr)h+=`<p class="gymp"><b>Krótsza sesja: ${partSerie(ile)} zamiast ${gymDzien().reduce((a,x)=>a+x.s,0)}.</b></p>`;
-  h+=(kr?'':gymUwagi())
-    +`<p class="gymgo"><button class="btn" data-gymgo="1"${kr?' data-gymkr="1"':''}>${r?`Wróć do sesji, seria ${Math.min(r.i,O.length-1)+1} z ${O.length}`:kr?'Zaczynam krótszą':'Zaczynam'}</button></p>`
-    +`<p class="small muted gymp">${gymIle(ile)}, przerwa 90 s po ${P.blocks.some(b=>b.length>1)?'każdej parze':'każdej serii'}.${start?' Za pierwszym razem dobierz ciężar na 8 powtórzeń.':''}</p>`;
-  P.blocks.forEach((b,i)=>{if(b.length>1)h+=`<p class="small gympair">Superseria ${i}: bez przerwy między ćwiczeniami</p>`;h+=b.map(id=>gymRowHtml(id,P.sets[id],wi.includes(id),start)).join('')});
-  if(kr)h+='<p class="small muted gymp">Jedna seria z tym samym ciężarem: na początku treningów siła od tego rośnie, później się utrzymuje. Gdy głowa jest zmęczona, robi się zwykle mniej powtórzeń.</p>'+srcHtml(['zmgl26','mindaw24','spiering21']);
-  return h}
-// Wartości w polach serii: ostatnia seria ćwiczenia w tej sesji, inaczej podpowiedź (ciężar na dziś, cel powtórzeń)
-function gymVals(){const r=S.gym.run,P=gymPlan(),O=GYM.order(P),st=O[r.i];if(!st)return null;
-  if(GYM_UI.key!==r.i){GYM_UI.key=r.i;GYM_UI.w=null;GYM_UI.r=null}
-  const prev=(r.s[st.ex]||[]).at(-1),g=gymSug(st.ex,P.sets[st.ex]),dw=prev?prev[0]:g.w,dr=prev?prev[1]:g.aim[st.set-1];
-  return {P,O,st,g,w:GYM_UI.w!=null?GYM_UI.w:dw==null?'':fmt1(dw),r:GYM_UI.r!=null?GYM_UI.r:dr}}
-const gymWok=w=>/^\s*\d{1,3}([.,]\d{1,2})?\s*$/.test(String(w))&&num(w)>0&&num(w)<=500;
-const gymDoneTxt=()=>{const v=gymVals();return v&&gymWok(v.w)?`Zrobione: ${gymKg(Math.round(num(v.w)*10)/10)} × ${v.r}`:'Zrobione'};
-function gymRunHtml(){const r=S.gym.run,v=gymVals(),P=v?v.P:gymPlan(),O=GYM.order(P),EX=GYM.EX;
-  const blk=v?v.st.blk:P.blocks.length-1,top=`<p class="gymtop"><button class="btn ghost small" data-gymlist="1">‹ Lista ćwiczeń</button><span class="small muted">Sesja ${r.ses} · ${r.L?'ćwiczenie':'blok'} ${blk+1} z ${P.blocks.length}</span></p>`;
-  const end=(c)=>`<p><button class="btn${c}" data-gymend="1">Zakończ sesję</button></p>`;
-  if(!v)return top+`<h2 class="gymh" id="gym_ex" tabindex="-1">Wszystkie serie zrobione</h2><p class="small muted">Zakończenie zapisze trening w dniu i serie w historii ćwiczeń.</p>`+end('');
-  const st=v.st,x=EX[st.ex],mate=P.blocks[st.blk].find(e=>e!==st.ex),nx=O[r.i+1],hist=(S.gym.log[st.ex]||[]).at(-1),ls=hist&&hist.s[st.set-1],aim=v.g.aim[st.set-1];
-  let h=top+`<h2 class="gymh" id="gym_ex" tabindex="-1">${esc(x.n)}</h2><p class="small muted gymp">${mate?`Superseria z: ${esc(EX[mate].n)} · `:''}seria ${st.set} z ${P.sets[st.ex]} · zakres 8-12</p><p id="mies_o">${miesOpis([st.ex])}</p>`;
-  h+=`<section class="panel gymset"><div class="gymin"><span class="gyml" id="gym_wl">Ciężar, kg${x.eq==='d'||x.eq==='d2'?' (ciężar jednej hantli)':''}</span><span class="trstep"><button class="btn ghost trpm" data-gymw="-1" aria-label="Ciężar: mniej">−</button><input id="gym_w" class="gymv" inputmode="decimal" autocomplete="off" aria-labelledby="gym_wl" value="${esc(v.w)}"><button class="btn ghost trpm" data-gymw="1" aria-label="Ciężar: więcej">+</button></span></div>`
-    +`<div class="gymin"><span class="gyml" id="gym_rl">Powtórzenia</span><span class="trstep"><button class="btn ghost trpm" data-gymr="-1" aria-label="Powtórzenia: mniej">−</button><span class="trval gymv" aria-live="polite" aria-labelledby="gym_rl"><b>${v.r}</b></span><button class="btn ghost trpm" data-gymr="1" aria-label="Powtórzenia: więcej">+</button></span></div>`
-    +`<p class="small gymp">${ls?`Ostatnio w serii ${st.set}: ${gymKg(ls[0])} × ${ls[1]}. Dziś celuj w ${aim}.${v.g.hold?' Kolano: ciężar zostaje.':''}`:v.g.w!=null?`Dziś celuj w ${aim}.`:'Na start: ciężar, z którym zrobisz 8 powtórzeń i zostaną 1-2 w zapasie.'}</p></section>`;
-  h+=`<p><button class="btn gymdone" id="gym_done" data-gymdone="1">${gymDoneTxt()}</button></p>`;
-  h+=`<p class="small muted gymp">${st.rest?(nx?`Przerwa 90 s, potem: ${esc(EX[nx.ex].n)}.`:'Ostatnia seria.'):`Dalej bez przerwy: ${esc(EX[nx.ex].n)}.`}</p>`;
-  h+=(miesScHtml()?fold('gymmies','Pokaż mięśnie na sylwetce',miesScHtml()):'')+`<p class="small gymp">Postęp sesji: ${r.i} z ${O.length} serii</p><p class="small muted gymp">Seria do 1-2 powtórzeń w zapasie: do upadku nie trzeba.</p>`+end(' ghost');
-  return h}
-function gymEnd(){const r=S.gym.run;if(!r)return;const min=Math.max(5,Math.min(120,Math.round((Date.now()-r.t0)/300000)*5)),n=gymClose(min);GYM_UI.list=false;GYM_UI.key=null;
-  if(n){PET.react('train');toast(`Zapisano siłownię, ${min} min. Następnym razem sesja ${S.gym.next}.`)}else toast('Sesja zamknięta bez zapisu')}
+const gymIle=n=>n+' '+gymOdm(n,'ćwiczenie','ćwiczenia','ćwiczeń');
+// Dźwięk końca przerwy (domyślnie wyłączony). Przeglądarka pozwala na dźwięk dopiero po dotknięciu, więc odblokowuje go zapis serii
+let DZW=null;
+function dzwGotow(){if(!S.dzw)return null;try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;if(!DZW)DZW=new A();if(DZW.state!=='running'&&DZW.resume){const p=DZW.resume();if(p&&p.catch)p.catch(()=>{})}return DZW}catch(_){return null}}
+function dzwGraj(){const a=dzwGotow();if(!a)return;try{for(const [t,f] of [[0,660],[.22,880]]){const o=a.createOscillator(),g=a.createGain(),s=a.currentTime+.05+t;o.frequency.value=f;g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(.3,s+.02);g.gain.exponentialRampToValueAtTime(.0001,s+.18);o.connect(g);g.connect(a.destination);o.start(s);o.stop(s+.2)}}catch(_){}}
+// Podsumowanie względem poprzedniej sesji; same przyrosty, spadek bez komentarza
+function gymWiecej(){const r=S.gym.run;let c=0,p=0;for(const [id] of r.L)for(const k of GYM.klucze(r,id))(r.s[k]||[]).forEach((x,i)=>{const q=x&&GYM.roznica(S.gym.log[k],i,x);if(q&&q.kg)c++;else if(q)p+=q.p});
+  const t=[c?`większy ciężar w ${c} ${c===1?'serii':'seriach'}`:'',p?`+${p} ${gymOdm(p,'powtórzenie','powtórzenia','powtórzeń')}${c?' w pozostałych':''}`:''].filter(Boolean);return t.length?` <b>Więcej niż ostatnio:</b> ${t.join(', ')}.`:''}
+// Zakończenie z „Cofnij”: wraca trwająca sesja, a wpis w dniu i historia znikają
+function gymEnd(){const r=S.gym.run;if(!r)return;const przed=JSON.stringify(S),min=Math.max(5,Math.min(120,Math.round((Date.now()-r.t0)/300000)*5)),wi=gymWiecej(),n=gymClose(min);gymUiReset();Object.assign(ses(),{karta:'',w:{},zap:null,py:''});
+  GYM_UI.pod=n?{d:todayKey(),h:`<div class="gympod" id="gym_pod"><p><b>Sesja ${r.ses} zapisana:</b> ${min} min, ${partSerie(n)}.${wi}</p>${sesNastepnym(r)}</div>`}:null;
+  if(n)PET.react('train');undoable(n?`Zapisano siłownię, ${min} min. Następnym razem sesja ${S.gym.next}.`:'Sesja zamknięta bez zapisu',przed)}
 // Przewodnik „Jak rośnie ciężar” (mapa powiązań 122-126): wskazówka pod cel z Ustawień pierwsza, pozostałe cele zwinięte
 const GYM_TIP={redukcja:['Przy redukcji','Ciężar ważniejszy niż liczba serii: utrzymuj ciężary, nawet gdy siły jest trochę mniej. Tempo chudnięcia 0,5-1% masy ciała tygodniowo chroni mięśnie.'],
   masa:['Przy przyroście masy','Więcej serii daje więcej mięśni: gdy ciężary rosną, po kilku tygodniach dodaj serię w ćwiczeniu, które idzie najlepiej.'],
@@ -3368,13 +3384,14 @@ const GYM_TIP={redukcja:['Przy redukcji','Ciężar ważniejszy niż liczba serii
 function gymGuideHtml(){const m=trMode(),[t,p]=GYM_TIP[m],li=a=>'<ul class="gymol">'+a.map(x=>`<li>${x}</li>`).join('')+'</ul>';
   return '<ol class="gymol">'+['<b>Zakres 8-12 powtórzeń.</b> Na start ciężar, z którym zrobisz 8.','<b>Górna granica we wszystkich seriach:</b> Reguła Miary na podstawie stanowiska ACSM (wzrost o 2-10%): następnym razem +2,5 kg na maszynie i wyciągu albo +1 kg na hantlę i znów od 8.','<b>Kończ serię z 1-2 powtórzeniami w zapasie.</b> Seria do upadku nie daje więcej mięśni.','<b>Ból kolana albo „gorzej” rano po sesji kolana:</b> ciężar zostaje przez 7 dni, Miara nie podpowie ↑.'].map(x=>`<li>${x}</li>`).join('')+'</ol>'
     +`<h3>${t}</h3><p>${p}</p><h3>Gdy masz mało czasu</h3>`+li(['Minimum 3 ćwiczenia: nogi, ciągnięcie i pchanie.','Superseria par przeciwnych mięśni skraca sesję mniej więcej o połowę przy tej samej liczbie serii.','Przerwa 60-90 s; dłuższa niewiele dodaje.','Rozgrzewka: 1-2 lżejsze serie pierwszego ćwiczenia.','Co najmniej 4 serie na grupę mięśni w tygodniu.'])
+    +'<h3>Zamiana ćwiczeń</h3>'+li(['Maszyna czy wolny ciężar: w badaniach mięśnie rosły podobnie. Siła rośnie najbardziej w tym ruchu, który ćwiczysz.','Zostań przy jednym ćwiczeniu kilka tygodni. Zbyt częste i przypadkowe zmiany mogą hamować przyrost mięśni.','Prostowanie nóg i przysiad rozwijają inne części przodu uda, więc jedno nie zastępuje w pełni drugiego.','Poprzedni wynik obok serii ma pomagać: informacja zwrotna w trakcie sesji poprawiała wynik i motywację. Większość tych badań dotyczyła prędkości ruchu.'])+'<p class="small muted">Dobór zamienników i pomijanie prostowania nóg przy bólu kolana to reguły Miary.</p>'
     +fold('gyminne','Inne cele',Object.keys(GYM_TIP).filter(k=>k!==m).map(k=>`<p><b>${GYM_TIP[k][0]}:</b> ${GYM_TIP[k][1]}</p>`).join(''))
-    +srcHtml(['acsm09','refalo23','iversen21','zhang25','singer24','spiering21','schoenfeld17','helms'])}
+    +srcHtml(['acsm09','refalo23','iversen21','zhang25','singer24','spiering21','schoenfeld17','helms','haugen23','heidel22','kassiano22','zabaleta21','zwrotna23'])}
 // ---------- Plan pod sylwetkę (24.12.2026): „Co rozbudować” i „Twój tydzień”; porównanie i układ w partie.js ----------
 const PART_GDZIE={barki:'w najszerszym miejscu ramion',klatka:'na wysokości sutków',ramiona:'napięte, łokieć zgięty',posladki:'w najszerszym miejscu bioder',uda:'tuż pod pośladkiem',lydki:'w najszerszym miejscu'};
 // Stan w pamięci: info po próbie wyboru trzeciej partii; stan rysunku '' | 'jest' | 'siec' | 'brak' | 'utrata' (telefon zamknął rysunek)
 const PART_0=()=>({info:'',stan:'',sc:null,el:null,czeka:false});
-let PART_UI=PART_0(),MIES_UI={...PART_0(),id:''};
+let PART_UI=PART_0(),MIES_UI=PART_0();
 const partL=L=>L.map(p=>PARTIE.N[p].toLowerCase()).join(' i ');
 const partDzieci=()=>!isStart('age')&&num(S.age)>0&&num(S.age)<18;
 const partSerie=v=>CEL.pl(v)+(v===1?' seria':Number.isInteger(v)&&v%10>1&&v%10<5&&(v<10||v>20)?' serie':' serii');
@@ -3415,8 +3432,8 @@ function partHtml(){const o=partDane(),P=PARTIE.porownaj(o),pr=PARTIE.propozycja
 <div class="chips" role="group" aria-label="Partie do rozbudowania, najwyżej dwie">${Object.entries(PARTIE.N).map(([k,n])=>`<button class="chip${v.includes(k)?' inc':''}" data-part="${k}" aria-pressed="${v.includes(k)}"${r?' disabled':''}>${n}</button>`).join('')}</div><p class="small" id="part_info">${PART_UI.info}</p>${partPorow(o,P)}`)}
 const TYDZ_CEL={redukcja:'Cel z profilu: redukcja. Zadaniem jest utrzymać mięśnie i siłę. Wyraźny przyrost jest trudniejszy niż przy masie.',masa:'Cel z profilu: masa. Więcej serii dla wybranych partii, reszta spokojniej.',utrzymanie:'Cel z profilu: utrzymanie. Wybrane partie dostają więcej serii, a reszta tyle, by utrzymać mięśnie.'};
 function tydzHtml(){const T=gymTydz(),v=gymPrio(),r=S.gym.run,m=trMode(),mx=Math.max(12,...Object.values(T.W)),kol=Object.keys(PARTIE.MN).sort((a,b)=>T.P.includes(b)-T.P.includes(a));
-  return fold('gymtydz',`Twój tydzień: ${S.gym.dni} dni`,`<p>${ciaza()&&S.mode==='redukcja'?'W ciąży cel to utrzymanie, bez deficytu.':TYDZ_CEL[m]}</p><h3 id="tydz_d">Dni na siłowni</h3><div class="chips" role="group" aria-labelledby="tydz_d">${PARTIE.DNI.map(x=>`<button class="chip${x===S.gym.dni?' inc':''}" data-gymdni="${x}" aria-pressed="${x===S.gym.dni}"${r?' disabled':''}>${x} dni</button>`).join('')}</div>${partStop()}
-${T.dni.map((L,i)=>`<h3>Sesja ${GYM.LIT[i]}${!r&&GYM.LIT[i]===S.gym.next?' (następna)':''}</h3><ol class="gymol">${L.map(x=>`<li>${GYM.EX[x.id].n} <span class="small muted">${x.s} × 8–12${x.prio?' · do rozbudowy':''}</span></li>`).join('')}</ol>`).join('')}
+  return fold('gymtydz',`Twój tydzień: ${S.gym.dni} dni po ${S.gym.min} min`,`<p>${ciaza()&&S.mode==='redukcja'?'W ciąży cel to utrzymanie, bez deficytu.':TYDZ_CEL[m]}</p><h3 id="tydz_d">Dni na siłowni</h3><div class="chips" role="group" aria-labelledby="tydz_d">${PARTIE.DNI.map(x=>`<button class="chip${x===S.gym.dni?' inc':''}" data-gymdni="${x}" aria-pressed="${x===S.gym.dni}"${r?' disabled':''}>${x} dni</button>`).join('')}</div><h3 id="tydz_m">Czas jednej sesji</h3><div class="chips gymmins" role="group" aria-labelledby="tydz_m">${GYM.MINS.map(x=>`<button class="chip${x===S.gym.min?' inc':''}" data-gymmin="${x}" aria-pressed="${x===S.gym.min}"${r?' disabled':''}>${x} min</button>`).join('')}</div>${partStop()}
+${T.dni.map((L,i)=>`<h3>Sesja ${GYM.LIT[i]}${!r&&GYM.LIT[i]===S.gym.next?' (następna)':''}</h3><ol class="gymol">${L.map(x=>`<li>${GYM.EX[x.id].n} <span class="small muted">${x.s} × 8–12${x.prio?' · do rozbudowy':''}${x.z?' · Twoja zamiana':''}</span></li>`).join('')}</ol>`).join('')}
 <p class="small muted">${v.length?'„Więcej” to ćwiczenia na wybrane partie. Robisz je na początku, z największą siłą. ':'Każda duża partia dostaje podobną liczbę serii. '}Między tymi samymi partiami zostaw dzień przerwy.${S.trPlan!==false&&S.gym.dni>2?' Wykres „Tydzień” ma siłownię w poniedziałek i czwartek, więc kolejne sesje dołóż w inne dni.':''}</p>
 <h3>Serie w tygodniu</h3><ul class="tydzs">${kol.map(k=>`<li${T.P.includes(k)?' class="pr"':''}><span>${PARTIE.MN[k]}</span><i aria-hidden="true"><i style="width:${Math.round(T.W[k]/mx*1000)/10}%"></i></i><span>${partSerie(T.W[k])}</span></li>`).join('')}</ul><p class="small muted">Ćwiczenie, które pracuje na daną partię tylko pomocniczo, liczy się za pół serii.</p>
 <h3>Kiedy zmienić plan</h3><ul class="gymol"><li><b>Co sesję:</b> 12 powtórzeń w każdej serii oznacza większy ciężar następnym razem.</li><li><b>Co 4 tygodnie:</b> zmierz obwody. Częściej nie warto, bo zmiana ginie w błędzie pomiaru.</li><li><b>Po 12 tygodniach:</b> ciężary rosną, więc zostaw plan. Gdy stoją, a śpisz i jesz dobrze, dodaj jedno ćwiczenie na wybraną partię.</li>${m==='redukcja'?'<li><b>W redukcji</b> patrz głównie na ciężary. Obwód może maleć, bo ubywa tłuszczu.</li>':''}</ul><p>W badaniach 67 młodych mężczyzn obwód ramienia wzrósł średnio o 4,9% w 10–12 tygodni. Inni mogą zyskać więcej, mniej albo wcale.</p>
@@ -3426,7 +3443,7 @@ ${T.dni.map((L,i)=>`<h3>Sesja ${GYM.LIT[i]}${!r&&GYM.LIT[i]===S.gym.next?' (nast
 // Bez WebGL albo poza zakresem modelu zostają same przyciski i opis.
 const rysOs=()=>{const o=partDane(),wl=o.cm&&o.w;return {sex:o.sex,cm:wl?o.cm:o.sex==='m'?178:165,w:wl?o.w:o.sex==='m'?88:78}};
 const RYS={part:{f:'gympart',m:'partsc',ui:()=>PART_UI,set:u=>{PART_UI=u},zostaje:u=>({info:u.info}),wybor:k=>partWybierz(k),rys:sc=>{const v=gymPrio();sc.pokaz(rysOs(),v,v.length?'Zaznaczone: '+partL(v):'Bez zaznaczonych partii')}},
-  mies:{f:'gymmies',m:'miessc',ui:()=>MIES_UI,set:u=>{MIES_UI=u},zostaje:u=>({id:u.id}),rys:sc=>{const L=miesTeraz();sc.pokaz(rysOs(),PARTIE.wagi(L),(L.length===1?GYM.EX[L[0]].n+'. ':'')+miesOpis(L))}}};
+  mies:{f:'gymmies',m:'miessc',ui:()=>MIES_UI,set:u=>{MIES_UI=u},zostaje:()=>({}),rys:sc=>{const L=miesTeraz();sc.pokaz(rysOs(),PARTIE.wagi(L),(L.length===1?GYM.EX[L[0]].n+'. ':'')+miesOpis(L))}}};
 function rysMount(R){if(S.tab!=='train'||typeof document==='undefined'||!document.createElement)return;const U=R.ui(),m=document.getElementById(R.m),f=document.getElementById('fold_'+R.f);if(!m||!m.replaceChildren||!f||!f.open)return;
   if(U.el){m.replaceChildren(U.el);try{R.rys(U.sc)}catch(_){rysKoniec(R,'brak')}return}
   if(U.czeka||U.stan)return;U.czeka=true;
@@ -3435,36 +3452,33 @@ function rysMount(R){if(S.tab!=='train'||typeof document==='undefined'||!documen
       U.sc=new ScenaPartii(el,{ciemny:()=>matchMedia('(prefers-color-scheme:dark)').matches,wybor:R.wybor&&(k=>{if(R.ui()===U)R.wybor(k)}),utrata:()=>{if(R.ui()===U)rysKoniec(R,'utrata')}});if(U.sc.martwa)throw new Error('webgl');U.el=el;U.stan='jest';R.rys(U.sc)}catch(_){rysKoniec(R,'brak')}})}
 function rysZwolnij(U){if(U.sc){try{U.sc.zwolnij()}catch(_){}}}
 function rysKoniec(R,stan){const U=R.ui();rysZwolnij(U);R.set({...PART_0(),...R.zostaje(U),stan});renderKeep(document.activeElement)}
-function partMount(){rysMount(RYS.part);rysMount(RYS.mies)}
-function partClose(){for(const R of [RYS.part,RYS.mies]){const U=R.ui();if(U.stan||U.info||U.czeka||U.id){rysZwolnij(U);R.set(PART_0())}}}
+function partMount(){rysMount(RYS.part);rysMount(RYS.mies);if(S.tab==='train')sesMount()}
+function partClose(){for(const R of [RYS.part,RYS.mies]){const U=R.ui();if(U.stan||U.info||U.czeka){rysZwolnij(U);R.set(PART_0())}}}
 // ---------- Mięśnie w ćwiczeniu (28.12.2026): opis i kolor na sylwetce; wagi w partie.js ----------
-const miesL=L=>L.map(m=>PARTIE.MN[m].toLowerCase()).join(', ');
+// Brzuch jest tylko w opisie ćwiczenia: tygodniowy plan serii go nie liczy
+const miesL=L=>L.map(m=>(PARTIE.MN[m]||'Brzuch').toLowerCase()).join(', ');
 // Jedno ćwiczenie: główne i pomocnicze. Cała sesja: także mięśnie, które dziś nie pracują
 function miesOpis(L){const {g,p}=PARTIE.miesnie(...L),nie=L.length>1?Object.keys(PARTIE.MN).filter(m=>!g.includes(m)&&!p.includes(m)):[];
   return g.length?`Głównie: ${miesL(g)}.${p.length?` Pomaga: ${miesL(p)}.`:''}${nie.length?` Dziś bez: ${miesL(nie)}.`:''}`:''}
-// Co pokazuje rysunek: ćwiczenie z trwającej serii, wybrane na liście albo cała sesja
-function miesTeraz(){const r=S.gym.run,v=r&&!GYM_UI.list&&gymVals();if(v)return [v.st.ex];const L=gymPlan().blocks.flat();return L.includes(MIES_UI.id)?[MIES_UI.id]:L}
+const miesTeraz=()=>gymLista().map(x=>x.id);
 function miesScHtml(){if(partDzieci()||MIES_UI.stan==='brak')return '';
   if(MIES_UI.stan==='siec'||MIES_UI.stan==='utrata')return rysBrak(MIES_UI,'mies','Opis mięśni zostaje.');
   return `<div class="partsc" id="miessc">${MIES_UI.el?'':RYS_W}</div><p class="small muted gymp">Mocny kolor: mięśnie główne. Jasny: pomocnicze.</p>`}
-function miesHtml(){const L=gymPlan().blocks.flat(),t=miesTeraz(),jedno=t.length===1?t[0]:'';if(!L.length)return '';
-  return fold('gymmies','Mięśnie w tej sesji',`<p id="mies_o">${miesOpis(t)}</p>${miesScHtml()}<div class="chips" role="group" aria-label="Pokaż mięśnie jednego ćwiczenia">${L.map(id=>`<button class="chip${id===jedno?' inc':''}" data-mies="${id}" aria-pressed="${id===jedno}">${esc(GYM.EX[id].n)}</button>`).join('')}</div>`)}
-function miesWybierz(id,b){MIES_UI.id=MIES_UI.id===id?'':id;renderKeep(b);dopFocus(`[data-mies="${id}"]`);const sr=document.getElementById('sr');if(sr)sr.textContent=miesOpis(miesTeraz())}
+function miesHtml(){const L=miesTeraz();return L.length?fold('gymmies','Mięśnie w tej sesji',`<p id="mies_o">${miesOpis(L)}</p>${miesScHtml()}`):''}
 function partWybierz(k,b){if(S.gym.run||!Object.hasOwn(PARTIE.N,k))return;const v=gymPrio();PART_UI.info='';
   if(v.includes(k))S.gym.prio=v.filter(x=>x!==k);else if(v.length<2)S.gym.prio=[...v,k];else PART_UI.info='Najwyżej dwie partie naraz. Przy większej liczbie żadna nie dostanie wyraźnie więcej serii.';
   save();renderKeep(b||document.activeElement);if(b)dopFocus(`[data-part="${k}"]`);const sr=document.getElementById('sr');if(sr)sr.textContent=PART_UI.info}
-function partClick(d,b){if(trenKlik(d,b))return true;if(d.part){partWybierz(d.part,b);return true}
+function partClick(d,b){if(S.tab==='train'&&sesKlik(d,b))return true;if(trenKlik(d,b)||gymKlik(d,b))return true;if(d.part){partWybierz(d.part,b);return true}
   if(d.partwroc){if(!S.gym.run){S.gym.prio=PARTIE.propozycja(partDane()).length?null:[];PART_UI.info='';save();renderKeep(b);dopFocus('#fold_gympart summary')}return true}
-  if(d.mies){miesWybierz(d.mies,b);return true}
   if(d.partsiec){const R=RYS[d.partsiec]||RYS.part;R.set({...PART_0(),...R.zostaje(R.ui())});renderKeep(b);dopFocus(`#fold_${R.f} summary`);return true}
   if(d.gymdni){if(!S.gym.run){S.gym.dni=+d.gymdni;if(GYM.LIT.indexOf(S.gym.next)>=S.gym.dni)S.gym.next='A';save();renderKeep(b);dopFocus(`[data-gymdni="${d.gymdni}"]`)}return true}
   return false}
 if(typeof document!=='undefined'&&document.addEventListener)document.addEventListener('toggle',e=>{const t=e.target;if(t&&t.open&&t.dataset&&(t.dataset.fold==='gympart'||t.dataset.fold==='gymmies'))partMount()},true);
 if(typeof window!=='undefined'&&window.matchMedia){const q=window.matchMedia('(prefers-color-scheme:dark)');if(q&&q.addEventListener)q.addEventListener('change',partMount)}
-function gymHtml(){if(!gymOn())return '';const nw=S.gym.seen?'':' '+NOWE_H;
-  let h=`<section class="panel gym" aria-labelledby="gym_h"><h2 class="trh" id="gym_h" tabindex="-1">Siłownia dziś: sesja ${gymSes()}${nw}</h2>`;
-  if(gymKneeDay()&&!S.gym.run)h+=`<p class="small gymp">Dziś w planie sesja kolana; zastępuje siłownię.</p><p><button class="btn ghost" data-tab="knee">Program kolana</button></p>`+fold('gymknee','Mimo to siłownia',gymListHtml());
-  else h+=gymListHtml();
+function gymHtml(){if(!gymOn())return '';const nw=(S.seenNew||{}).czemu?'':' '+NOWE_H;
+  let h=`<section class="panel gym" aria-labelledby="gym_h"><h2 class="trh" id="gym_h" tabindex="-1">Siłownia dziś: sesja ${gymSes()}${nw}</h2>`;const pod=!S.gym.run&&GYM_UI.pod&&GYM_UI.pod.d===todayKey()&&gymDoneDay()?GYM_UI.pod.h:'';h+=pod;
+  if(gymKneeDay()&&!S.gym.run)h+=`<p class="small gymp">Dziś w planie sesja kolana; zastępuje siłownię.</p><p><button class="btn ghost" data-tab="knee">Program kolana</button></p>`+fold('gymknee','Mimo to siłownia',sesListaHtml());
+  else h+=sesListaHtml();
   return h+trenPomoc()+miesHtml()+partHtml()+tydzHtml()+fold('gymguide','Jak rośnie ciężar',gymGuideHtml())+'</section>'}
 // „Ile masz dziś czasu?”: opcje w wierszu mają podobny wysiłek (MET × minuty, różnica do 12%) i mieszczą się w wybranym czasie.
 // MET: Compendium 2024 (kody przy pozycjach). Siłownia osobno, bo MET nie mierzy bodźca dla mięśni. Wybór tylko w pamięci (TR_UI.t).
@@ -3726,7 +3740,7 @@ function renderTrain(){
   const t=S.tr;
   let h=resHtml()+gymHtml()+trLogHtml()+trWeekHtml()+warmHtml();
   if(YOGA_UI.run){document.getElementById('main').innerHTML=resHtml()+yogaHtml();yogaDraw();return}
-  if(S.gym.run&&!GYM_UI.list&&gymOn()){document.getElementById('main').innerHTML=gymRunHtml();return}
+  if(gymOn()&&(SES.karta||(S.gym.run&&!GYM_UI.list))){document.getElementById('main').innerHTML=SES.karta?sesKartaHtml(SES.karta):sesRunHtml();przTick();return}
   h+=yogaHtml()+saunaHtml()+swHtml();
   h+=`<h2 id="tr_inny" tabindex="-1">${h.includes('class="panel trrep"')?'Inny trening':'Dodaj trening'}</h2><div class="trtiles" role="group" aria-label="Rodzaj treningu">`
     +TR_CATS.map(([k,n])=>`<button class="trtile${t.cat===k?' on':''}" data-cat="${k}" aria-pressed="${t.cat===k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TR_IC[k]}</svg>${n}</button>`).join('')+'</div>';
@@ -3915,7 +3929,7 @@ function splashOut(){const sp=document.getElementById('splash');if(!sp||!sp.clas
       if(body){const ch=typeof document.querySelectorAll==='function'?[...document.querySelectorAll('#main > :not(.hres)')]:[];ch.forEach((c,i)=>{if(c.style)c.style.transitionDelay=Math.min(i,6)*60+'ms'});
         if(!ENTRY_ON)return;body.classList.add('entered');body.classList.remove('entering');setTimeout(entryEnd,800)}},rm?0:500)},200)}
 function updToast(){if(!S.onb||S.lite||S.nowe===false||S.updToast||DEMO)return;const u=tourUnseen();if(!u.length)return;S.updToast=true;save();toast(nFun(u.length),{act:'tourstart',arg:'new',label:'Pokaż',ms:12000})}
-const NOWE_L=['Liczba kcal w pasku przełącza: zostaje albo zjedzone z celu.','Makra w pasku otwierają rachunek dnia.','Makra w karcie dania otwierają „Dopasuj danie”.','Dania mają warianty: jedna karta, kilka wersji.','„Mam tylko”: dania na sprzęt, który masz, i szybkie dania bez gotowania.','Ustawienia: wartości typowe w Polsce i „Plan na teraz”.','Powitanie w 3 planszach.','Ustawienia: „Cel sylwetki” pokazuje kierunek i docelowe obwody.','Ustawienia: „Zdjęcie na stojąco” porównuje Twoje zdjęcia.','Trening: siłownia układa tydzień pod wybrane partie.','Trening: „Jak dziś z siłami?” skraca sesję albo pomaga zaplanować powrót.'];
+const NOWE_L=['Liczba kcal w pasku przełącza: zostaje albo zjedzone z celu.','Makra w pasku otwierają rachunek dnia.','Makra w karcie dania otwierają „Dopasuj danie”.','Dania mają warianty: jedna karta, kilka wersji.','„Mam tylko”: dania na sprzęt, który masz, i szybkie dania bez gotowania.','Ustawienia: wartości typowe w Polsce i „Plan na teraz”.','Powitanie w 3 planszach.','Ustawienia: „Cel sylwetki” pokazuje kierunek i docelowe obwody.','Ustawienia: „Zdjęcie na stojąco” porównuje Twoje zdjęcia.','Trening: siłownia układa tydzień pod wybrane partie.','Trening: powiedz, ile masz czasu i siły i co boli, a sesja się dostosuje.','Siłownia: karta ćwiczenia z modelem ruchu, każda noga osobno i dobór ćwiczeń z wyjaśnieniem.'];
 function firstHtml(){return `<details class="fold" data-fold="pierwsze"${OPEN_F.has('pierwsze')?' open':''}><summary>Pierwsze kroki i co nowego</summary><div class="panel" style="padding:4px var(--mb) 12px"><p><button class="btn ghost" data-intro="1">Pokaż powitanie</button></p><p><button class="btn ghost" data-tourstart="all">Przejdź samouczek</button></p><p><button class="btn ghost" data-tipsreset="1">Pokaż wskazówki ponownie</button></p><div class="field"><label for="nowe">Oznaczaj nowe funkcje znakiem NOWE</label><input type="checkbox" class="switch" id="nowe" data-k="nowe" ${S.nowe!==false?'checked':''}></div><h3>Co nowego</h3><ul>${NOWE_L.map(x=>'<li>'+x+'</li>').join('')}</ul></div></details>`}
 // Bez ruchu: przełącznik w Miarze, Skupienie albo ustawienie systemu
 function silRm(){return typeof window!=='undefined'&&!!window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches}
@@ -3939,7 +3953,7 @@ ${S.sex==='K'?`<div class="field"><label for="lip">Śledź objawy nóg (lipodemi
   h+=`<div class="panel"><div class="field"><label for="trPlan">Plan tygodnia w Treningu</label><input type="checkbox" class="switch" id="trPlan" data-k="trPlan" ${S.trPlan!==false?'checked':''}></div></div><p class="small muted">Siłownia, basen, marsz i sauna, na start połowa czasu. Bez basenu albo siłowni wyłącz: zostaną najczęstsze treningi i minuty tygodnia.</p>`;
   h+='<h2 id="komunikaty">Komunikaty</h2>'+seg([['std','Zwykły czas'],['long','Dłużej'],['stay','Do zamknięcia']],S.toastLen||'std','toastlen','','Czas wyświetlania komunikatów')+'<p class="small muted">Jak długo widać dymek po zapisie.</p>';
   h+=`<div class="panel"><div class="field"><label for="discreet">Tryb dyskretny: karty o migrenie i antykoncepcji tylko w Zdrowiu</label><input type="checkbox" class="switch" id="discreet" data-k="discreet" ${S.discreet?'checked':''}></div></div>`;
-  h+=`<div class="panel"><div class="field"><label for="pmLeft">Przyciski − i + po lewej</label><input type="checkbox" class="switch" id="pmLeft" data-k="pmLeft" ${S.pmLeft?'checked':''}></div>${typeof navigator!=='undefined'&&typeof navigator.vibrate==='function'?`<div class="field"><label for="vibr">Wibracja po zapisie</label><input type="checkbox" class="switch" id="vibr" data-k="vibr" ${S.vibr!==false?'checked':''}></div>`:''}</div>`;
+  h+=`<div class="panel"><div class="field"><label for="pmLeft">Przyciski − i + po lewej</label><input type="checkbox" class="switch" id="pmLeft" data-k="pmLeft" ${S.pmLeft?'checked':''}></div>${typeof navigator!=='undefined'&&typeof navigator.vibrate==='function'?`<div class="field"><label for="vibr">Wibracja po zapisie</label><input type="checkbox" class="switch" id="vibr" data-k="vibr" ${S.vibr!==false?'checked':''}></div>`:''}<div class="field"><label for="dzw">Dźwięk po przerwie na siłowni</label><input type="checkbox" class="switch" id="dzw" data-k="dzw" ${S.dzw?'checked':''}></div><p class="small muted">Słychać go, gdy Miara jest otwarta na ekranie. Tryb cichy w iPhonie go wycisza.</p></div>`;
   h+='<h2 id="towarzysz">Towarzysz</h2>'+petPickHtml()+(S.pet?`<div class="panel"><div class="field"><label for="body">Sylwetka z pomiarów na ekranie zwierzaka</label><input type="checkbox" class="switch" id="body" data-k="body" ${S.body?'checked':''}></div></div>`:'');
   h+=`
   ${ekranHtml()}
@@ -3998,6 +4012,8 @@ const HELP=[
   ['Mój dzień','Zapisać obwody','Co 2 tygodnie: talia, biodra, udo.','day#m_waist#obwody'],
   ['Mój dzień','Poradzić sobie z ochotą na przekąskę','10 minut z podpowiedziami, bez oceniania.','sos'],
   ['Trening','Skrócić sesję albo ją przełożyć','Wybierz „Słabiej” albo „Nie dziś” pod pytaniem „Jak dziś z siłami?”.','train'],
+  ['Trening','Zamienić ćwiczenie na siłowni','Dotknij ćwiczenia na liście i wybierz inne na te same mięśnie, na dziś albo na stałe.','train'],
+  ['Trening','Poprawić zapisaną serię','W trakcie sesji dotknij zrobionej serii, zmień liczby albo ją usuń.','train'],
   ['Trening','Dodać trening z zegarka','Czas ustaw suwakiem, kalorie przepisz w „Mam kalorie z zegarka”.','train#f_tr.min'],
   ['Zdrowie','Przygotować listę na wizytę','Objawy i pytania do skopiowania dla lekarza.','visit'],
   ['Ustawienia','Zmienić wagę, wzrost, wiek albo cel','Twoje dane. Na końcu naciśnij Zapisz i sprawdź.','set#dane'],
@@ -4040,7 +4056,7 @@ function tileFit(root){if(!root||typeof root.querySelectorAll!=='function'||type
 // Po załadowaniu czcionek szerokość słów jest inna: kolumny kafelków liczone ponownie
 if(typeof document!=='undefined'&&document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>tileFit(document.getElementById('main'))).catch(()=>{});
 if(typeof window!=='undefined'&&window.addEventListener){window.addEventListener('resize',()=>{tileFit(document.getElementById('main'));if(TOUR)tourPlace()});document.addEventListener('toggle',()=>tileFit(document.getElementById('main')),true)}
-function render(){gymStale();toastPad();if(typeof document!=='undefined'&&document.body&&document.body.classList){/* przerysowanie w trakcie wejścia kończy wejście: nowa treść bez przenikania */if(ENTRY_ON)entryEnd();document.body.classList.toggle('hrestop',(['day','meals','train'].includes(S.tab)&&!S.lite&&S.onb)||S.tab==='intro');}if(S.tab!=='day'){LITE_UI.focus='';LITE_UI.say=''}if(S.tab!=='labs')LAB_KEEP=null;if(S.tab!=='nogi')NOGI_UI='';if(S.tab!=='cel')celClose();if(S.tab!=='foto')fotoClose();if(S.tab!=='train')partClose();if(typeof document!=='undefined'&&document.documentElement&&document.documentElement.dataset){document.documentElement.dataset.pm=S.pmLeft?'l':'r';document.documentElement.dataset.tab=S.tab||'';document.documentElement.dataset.still=(S.still||S.focus)?'1':'';document.documentElement.dataset.nowe=S.nowe===false?'0':''}if(S.focus&&typeof PET!=='undefined'&&PET.drop)PET.drop();startSync();renderTabs();{if(S.tab!=='meals')FSH=null;const sh=document.getElementById('sheet');if(sh)sh.innerHTML=SHEET?sheetHtml():DOP?dopHtml():TODAY?todayHtml():FSH?fshHtml():CAL?calHtml():MEDIT?editHtml():'';navH()}({help:renderHelp,meals:renderMeals,train:renderTrain,day:renderDay,set:renderSet,sos:renderSos,health:renderHealth,labs:renderLabs,visit:renderVisit,intro:renderIntro,review:renderReview,krok:renderKrok,import:renderImport,recipe:renderRecipe,knee:renderKnee,mob:renderMob,nogi:renderNogi,cel:renderCel,foto:renderFoto,impact:renderImpact,challenge:renderChallenge,pet:renderPet}[S.tab]||renderDay)();{const t=tipHtml(S.tab),el=document.getElementById('main');if(t){const H=el.innerHTML,e=H.indexOf('<section class="hres"')===0?H.indexOf('</section>')+10:0;el.innerHTML=H.slice(0,e)+t+H.slice(e)}if(S.tab==='health'||S.tab==='set')el.innerHTML=jaSw()+el.innerHTML;if(pastOn()&&['meals','train'].includes(S.tab)&&!S.lite){const H=el.innerHTML,e=H.indexOf('<section class="hres"')===0?H.indexOf('</section>')+10:0;el.innerHTML=H.slice(0,e)+pastHtml()+H.slice(e)}}if(DEMO)document.getElementById('main').insertAdjacentHTML('afterbegin','<div class="note demo">'+(DEMO_N?`<details class="demochk" data-fold="demochk"${OPEN_F.has('demochk')?' open':''}><summary><b>Scenariusz: ${SCEN[DEMO_N].t}</b></summary><p class="small">Sprawdź: ${SCEN[DEMO_N].chk} Nic się nie zapisuje.</p></details>`:'<span><b>Tryb pokazowy</b>, nic się nie zapisuje</span>')+'<button class="btn ghost small" data-demoexit="1">Wyjdź</button></div>');if(S.focus){const mt=skupMain(S.tab);if(mt)SKUP.fold(document.getElementById('main'),mt,'skupmore-'+S.tab,OPEN_F.has('skupmore-'+S.tab),'Więcej na tym ekranie')}if(typeof WPISY!=='undefined')WPISY.mount(document.getElementById('main'),{done:id=>{save();renderKeep((id&&document.getElementById(id))||document.activeElement);liteAfter()},say:t=>{const sr=document.getElementById('sr');if(sr)sr.textContent=t}});tileLabels(document.getElementById('main'));tileLabels(document.getElementById('sheet'));{const mn=document.getElementById('main');if(mn&&typeof mn.insertAdjacentHTML==='function'){const g=skrotyHtml(mn.textContent);if(g)mn.insertAdjacentHTML('beforeend',g)}}{const tw=document.getElementById('tour');if(tw){tw.innerHTML=TOUR?tourHtml():'';if(tw.classList&&tw.classList.toggle)tw.classList.toggle('on',!!TOUR);if(TOUR)tourPlace()}}celMount();fotoMount();partMount();if(FSH&&FSH_FOC&&typeof document!=='undefined'&&document.querySelector){const b=document.querySelector('#sheet '+FSH_FOC);FSH_FOC='';if(b&&b.focus)b.focus()}PET.flush();navSync()}
+function render(){gymStale();toastPad();if(typeof document!=='undefined'&&document.body&&document.body.classList){/* przerysowanie w trakcie wejścia kończy wejście: nowa treść bez przenikania */if(ENTRY_ON)entryEnd();document.body.classList.toggle('hrestop',(['day','meals','train'].includes(S.tab)&&!S.lite&&S.onb)||S.tab==='intro');document.body.classList.toggle('ses',S.tab==='train'&&!!S.gym.run&&gymOn()&&(!!SES.karta||!GYM_UI.list))}if(S.tab!=='day'){LITE_UI.focus='';LITE_UI.say=''}if(S.tab!=='labs')LAB_KEEP=null;if(S.tab!=='nogi')NOGI_UI='';if(S.tab!=='cel')celClose();if(S.tab!=='foto')fotoClose();if(S.tab!=='train'){partClose();sesClose()}if(typeof document!=='undefined'&&document.documentElement&&document.documentElement.dataset){document.documentElement.dataset.pm=S.pmLeft?'l':'r';document.documentElement.dataset.tab=S.tab||'';document.documentElement.dataset.still=(S.still||S.focus)?'1':'';document.documentElement.dataset.nowe=S.nowe===false?'0':''}if(S.focus&&typeof PET!=='undefined'&&PET.drop)PET.drop();startSync();renderTabs();{if(S.tab!=='meals')FSH=null;const sh=document.getElementById('sheet');if(sh)sh.innerHTML=SHEET?sheetHtml():DOP?dopHtml():TODAY?todayHtml():FSH?fshHtml():CAL?calHtml():MEDIT?editHtml():'';navH()}({help:renderHelp,meals:renderMeals,train:renderTrain,day:renderDay,set:renderSet,sos:renderSos,health:renderHealth,labs:renderLabs,visit:renderVisit,intro:renderIntro,review:renderReview,krok:renderKrok,import:renderImport,recipe:renderRecipe,knee:renderKnee,mob:renderMob,nogi:renderNogi,cel:renderCel,foto:renderFoto,impact:renderImpact,challenge:renderChallenge,pet:renderPet}[S.tab]||renderDay)();{const t=tipHtml(S.tab),el=document.getElementById('main');if(t){const H=el.innerHTML,e=H.indexOf('<section class="hres"')===0?H.indexOf('</section>')+10:0;el.innerHTML=H.slice(0,e)+t+H.slice(e)}if(S.tab==='health'||S.tab==='set')el.innerHTML=jaSw()+el.innerHTML;if(pastOn()&&['meals','train'].includes(S.tab)&&!S.lite){const H=el.innerHTML,e=H.indexOf('<section class="hres"')===0?H.indexOf('</section>')+10:0;el.innerHTML=H.slice(0,e)+pastHtml()+H.slice(e)}}if(DEMO)document.getElementById('main').insertAdjacentHTML('afterbegin','<div class="note demo">'+(DEMO_N?`<details class="demochk" data-fold="demochk"${OPEN_F.has('demochk')?' open':''}><summary><b>Scenariusz: ${SCEN[DEMO_N].t}</b></summary><p class="small">Sprawdź: ${SCEN[DEMO_N].chk} Nic się nie zapisuje.</p></details>`:'<span><b>Tryb pokazowy</b>, nic się nie zapisuje</span>')+'<button class="btn ghost small" data-demoexit="1">Wyjdź</button></div>');if(S.focus){const mt=skupMain(S.tab);if(mt)SKUP.fold(document.getElementById('main'),mt,'skupmore-'+S.tab,OPEN_F.has('skupmore-'+S.tab),'Więcej na tym ekranie')}if(typeof WPISY!=='undefined')WPISY.mount(document.getElementById('main'),{done:id=>{save();renderKeep((id&&document.getElementById(id))||document.activeElement);liteAfter()},say:t=>{const sr=document.getElementById('sr');if(sr)sr.textContent=t}});tileLabels(document.getElementById('main'));tileLabels(document.getElementById('sheet'));{const mn=document.getElementById('main');if(mn&&typeof mn.insertAdjacentHTML==='function'){const g=skrotyHtml(mn.textContent);if(g)mn.insertAdjacentHTML('beforeend',g)}}{const tw=document.getElementById('tour');if(tw){tw.innerHTML=TOUR?tourHtml():'';if(tw.classList&&tw.classList.toggle)tw.classList.toggle('on',!!TOUR);if(TOUR)tourPlace()}}celMount();fotoMount();partMount();if(FSH&&FSH_FOC&&typeof document!=='undefined'&&document.querySelector){const b=document.querySelector('#sheet '+FSH_FOC);FSH_FOC='';if(b&&b.focus)b.focus()}PET.flush();navSync()}
 // Komunikat: czas z długości tekstu, 3-12 s, wydłużany albo wyłączany w Ustawieniach (WCAG 2.2.1); zawsze z zamknięciem.
 // Drugi argument: liczba (najkrótszy czas w ms) albo {act,arg,label} (przycisk przejścia), {focus} (pole do pokazania)
 function toastMs(t){const m={std:1,long:2,stay:0}[S.toastLen];return (m==null?1:m)*Math.min(12000,Math.max(3000,1500+String(t).length*60))}
@@ -4319,13 +4335,11 @@ document.addEventListener('click',e=>{
   else if(d.dayplan){const lg=new Set(day().filter(e=>e.kind==='m').map(e=>e.id)),es=planIds().filter(id=>!lg.has(id)&&lg.add(id)).map(id=>{const m=MEALS.find(x=>x.id===id),x=macros(m,carbMult(),num(S.f.portion)||1);return {kind:'m',id,label:m.n,k:x.k,p:x.p,f:x.f,c:x.c,...FIBE(x),plan:true}});es.forEach(e=>day().push(e));const n=es.length;
     if(!n){toast('Plan na dziś jest już zapisany');return}PET.react('meal');actDay('plan',selKey(),es,at);actGuide(`Dodano ${n} ${n===1?'posiłek':'posiłki'} z planu, wartości szacunkowe`);return}
   else if(d.dayother){OPEN_F.add('szybki')}
-  else if(d.gymgo){if(!S.gym.run){const gm=+d.gymmn||S.gym.min;gymUiReset();S.gym.run={d:todayKey(),ses:S.gym.next,min:gm,L:gymDzien(gm).map(x=>[x.id,d.gymkr?1:x.s]),sets:null,t0:Date.now(),i:0,s:{}};TREN_UI=TREN_0();gymUtrwal()}S.gym.seen=true;GYM_UI.list=false;save();render();dopFocus('#gym_ex');return}
+  else if(d.gymgo){if(!S.gym.run){if(d.gymmn)ses().min=+d.gymmn;sesStart(d);if(!S.gym.run)return}S.gym.seen=true;SES.karta='';GYM_UI.list=false;save();render();window.scrollTo(0,0);dopFocus('#gym_done');return}
   else if(d.nogia||d.nogib){NOGI_UI=d.nogia&&Object.prototype.hasOwnProperty.call(NOGI.P,d.nogia)?d.nogia:'';render();window.scrollTo(0,0);dopFocus('#nogi_h');return}
-  else if(d.gymlist){GYM_UI.list=true;render();dopFocus('[data-gymgo]');return}
-  else if(d.gymw||d.gymr){const v=S.gym.run&&gymVals();if(!v)return;if(d.gymw){const st=GYM.step(v.st.ex),w=gymWok(v.w)?num(v.w):0;GYM_UI.w=fmt1(Math.max(0,Math.min(500,Math.round((w+(+d.gymw)*st)*10)/10)))}else GYM_UI.r=Math.max(0,Math.min(100,v.r+(+d.gymr)));render();dopFocus(d.gymw?`[data-gymw="${d.gymw}"]`:`[data-gymr="${d.gymr}"]`);return}
-  else if(d.gymdone){const v=S.gym.run&&gymVals();if(!v)return;if(!gymWok(v.w)){toast('Wpisz ciężar w kg, od 0,5 do 500',{focus:'gym_w'});return}const r=S.gym.run;(r.s[v.st.ex]=r.s[v.st.ex]||[]).push([Math.round(num(v.w)*10)/10,v.r]);r.i++;GYM_UI.key=null;save();render();const sr=document.getElementById('sr');if(sr)sr.textContent='Seria zapisana';dopFocus('#gym_ex');return}
+  else if(d.gymlist){GYM_UI.list=true;render();window.scrollTo(0,0);dopFocus('[data-gymgo]');return}
   else if(d.gymend){gymEnd();save();render();dopFocus('#gym_h');return}
-  else if(d.gymmin){if(S.gym.run)return;S.gym.min=+d.gymmin;save();render();dopFocus(`[data-gymmin="${d.gymmin}"]`);return}
+  else if(d.gymmin){if(S.gym.run)return;S.gym.min=+d.gymmin;ses().min=0;save();renderKeep(at);dopFocus(`[data-gymmin="${d.gymmin}"]`);return}
   else if(d.trrec!=null||d.trplan){const R=trRec(),r=d.trplan?R.find(x=>x.plan):R[+d.trrec];if(!r||r.done)return;const m=trMinOf(r),k=kcal({met:r.met},m),e={kind:'t',label:r.l,min:m,gross:k.gross,net:k.net};TR_UI.open=-1;delete TR_UI.min[r.l];day().push(e);PET.react('train');actDay('train',selKey(),[e],at);actGuide('Dodano do dnia');return}
   else if(d.trczas!=null){const t=+d.trczas,was=trCzas();TR_UI.t=TR_CZAS[t]&&t!==was?t:0;TR_UI.td=todayKey();TR_UI.open=-1;if(TR_UI.t&&!(S.seenNew||{}).czas){S.seenNew=Object.assign({},S.seenNew,{czas:true});save()}render();dopFocus(`[data-trczas="${t||was}"]`);return}
   else if(d.trcz!=null){const o=trCzOpts(trCzas())[+d.trcz];if(!o)return;const x=TR_CK[o[0]],k=kcal({met:x.met},o[1]),e={kind:'t',label:x.l,min:o[1],gross:k.gross,net:k.net};day().push(e);PET.react('train');actDay('train',selKey(),[e],at);actGuide('Dodano do dnia');return}
@@ -4502,7 +4516,7 @@ else if(d.krokrep){kStart(S.krok.step);toast('Powtarzasz krok od tego tygodnia')
 });
 document.addEventListener('input',e=>{
   const el=e.target;
-  if(el.id==='gym_w'){if(S.gym.run){GYM_UI.key=S.gym.run.i;GYM_UI.w=el.value;const b=document.getElementById('gym_done');if(b)b.textContent=gymDoneTxt()}return}
+  if(sesPl(el)){sesWpis(el);return}if(el.type==='range'&&sesSuwak(el))return;
   if(el.id==='help_q'){S.helpQ=el.value;document.getElementById('helpres').innerHTML=helpBody(el.value);return}
   if(el.dataset.r){const k=el.dataset.r,v=num(el.value);S.f[k]=v;save();
     const lab=document.getElementById('l_'+k);
@@ -4511,7 +4525,7 @@ document.addEventListener('input',e=>{
     renderMealList();return}
   const k=el.dataset.k;if(!k)return;
   if(START_K.includes(k))(S.touched=S.touched||{})[k]=true;if(k==='goal')delete S.goalRule;
-  if(el.type==='checkbox'){setPath(k,el.checked);if(k==='muscle'){S.muscleAuto=false;if(el.checked)S.goalWay='talia'}if(k==='body'&&el.checked)toast('Sylwetka pokazuje trend 4 tygodni. Pojedyncze pomiary się wahają.');save();render();return}
+  if(el.type==='checkbox'){setPath(k,el.checked);if(k==='dzw'&&el.checked)dzwGraj();if(k==='muscle'){S.muscleAuto=false;if(el.checked)S.goalWay='talia'}if(k==='body'&&el.checked)toast('Sylwetka pokazuje trend 4 tygodni. Pojedyncze pomiary się wahają.');save();render();return}
   let v=el.value;const im=el.getAttribute('inputmode');
   if(im==='decimal'||im==='numeric'){const c=checkNum(k,v);el.classList.toggle('bad',!!c.err);el.setAttribute('aria-invalid',c.err?'true':'false');el.title=c.err||'';fieldErr(el,c.err||'');if(c.err)return}
   setPath(k,v);save();
@@ -4550,11 +4564,11 @@ document.addEventListener('selectionchange',()=>{const h=SEL_HOLD;if(!h)return;c
 function numScope(el){const sc=el.closest&&el.closest('#sheet')?'#sheet':'#main';return [...document.querySelectorAll(`${sc} input[inputmode="decimal"],${sc} input[inputmode="numeric"]`)].filter(x=>x.offsetParent!==null&&!x.classList.contains('wp-in'))}
 document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;const a=document.activeElement;if(!a||!a.closest)return;const bx=a.closest('.tipx'),id=bx?bx.id.slice(4):a.dataset&&a.dataset.tip;
   if(!id||!OPEN_F.has('tip_'+id))return;OPEN_F.delete('tip_'+id);const x=document.getElementById('tip_'+id),b=document.querySelector('[data-tip="'+id+'"]');if(x)x.hidden=true;if(b){b.setAttribute('aria-expanded','false');b.focus()}});
-document.addEventListener('keydown',e=>{const el=e.target;if(e.key!=='Enter'||!el||el.tagName!=='INPUT'||!/^(decimal|numeric)$/.test(el.getAttribute('inputmode')||''))return;
+document.addEventListener('keydown',e=>{const el=e.target;if(e.key!=='Enter'||e.defaultPrevented||!el||el.tagName!=='INPUT'||!/^(decimal|numeric)$/.test(el.getAttribute('inputmode')||''))return;
   e.preventDefault();const all=numScope(el),i=all.indexOf(el),n=i>=0?all[i+1]:null;
   el.blur();if(n&&n.isConnected){n.focus();if(n.scrollIntoView){const r=n.getBoundingClientRect();if(r.bottom>innerHeight-90)n.scrollIntoView({block:'center'})}}});
 // Klawisz na klawiaturze: „Dalej” w polu liczby, „Gotowe” w ostatnim widocznym polu liczby na ekranie (zgodnie z działaniem Enter powyżej)
-document.addEventListener('focusin',e=>{const el=e.target,im=el&&el.getAttribute&&el.getAttribute('inputmode');if(REDRAW||(im!=='decimal'&&im!=='numeric'))return;const all=numScope(el);if(all.indexOf(el)<0)return;el.setAttribute('enterkeyhint',all[all.length-1]===el?'done':'next')});
+document.addEventListener('focusin',e=>{const el=e.target,im=el&&el.getAttribute&&el.getAttribute('inputmode');if(REDRAW||sesPl(el)||(im!=='decimal'&&im!=='numeric'))return;const all=numScope(el);if(all.indexOf(el)<0)return;el.setAttribute('enterkeyhint',all[all.length-1]===el?'done':'next')});
 // Zaznaczenie wartości po wejściu w pole; opóźnione powtórzenia tylko, gdy nic jeszcze nie wpisano (szybkie pisanie nie traci pierwszego znaku)
 document.addEventListener('focusin',e=>{const el=e.target,im=el&&el.getAttribute&&el.getAttribute('inputmode');if(!el||(im!=='decimal'&&im!=='numeric')||el.id===SEL_ID)return;SEL_ID=el.id;const v0=String(el.value),all=()=>{if(String(el.value)!==v0)return;try{el.setSelectionRange(0,String(el.value).length)}catch(_){}};all();setTimeout(all,0);if(el.addEventListener&&Date.now()-SEL_PTR<1000){el.addEventListener('click',all,{once:true});SEL_HOLD={el,all,until:Date.now()+500}}});
 document.addEventListener('focusout',()=>{if(!REDRAW)SEL_ID=null});

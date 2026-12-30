@@ -21,6 +21,7 @@
     }
     // Przód i tył ramienia oraz uda: z kierunku skóry
     for (const [k, z, s] of [['czworo', 'uda', 1], ['tyl', 'uda', -1], ['biceps', 'ramiona', 1], ['triceps', 'ramiona', -1]]) M[k] = M[z].map((v, i) => v * smooth01(-0.1, 0.35, s * m.N[i * 3 + 2]));
+    M.brzuch = new Float32Array(n); for (let i = 0; i < n; i++) { const x = Math.abs(m.P[i * 3]), y = m.P[i * 3 + 1], ow = (rx, a, b) => 1 - smooth01(0.8, 1.06, Math.hypot(x / rx, (y - (a + b) / 2) / ((b - a) / 2))); if (x < 2.4) M.brzuch[i] = ow(2.1, hip - 0.2, s2 + 1.1) * smooth01(0.1, 0.5, m.N[i * 3 + 2]); M.plecy[i] *= ow(3, s2 - 1.4, s1 + 1.8); }
     return M;
   }
 
@@ -66,5 +67,6 @@
       });
     }
   }
+  ScenaPartii.maski = maski;
   globalThis.ScenaPartii = ScenaPartii;
 })();

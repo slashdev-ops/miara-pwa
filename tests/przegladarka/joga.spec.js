@@ -43,7 +43,7 @@ test('joga: licznik odlicza i sam przechodzi do następnej pozycji; Przerwij nic
   const errors = await open(page);
   // Zegar zatrzymany: liczy się tylko czas przesunięty w teście (płynący zegar pod obciążeniem przeskakiwał do pozycji 3, odtworzone 03.12.2026 jak w stoper.spec.js)
   await page.clock.install();
-  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000));
+  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 10000));
   const n0 = await page.evaluate(() => (S.days[todayKey()] || []).length);
   await page.locator('#main [data-ygo]').click();
   await expect(page.locator('#main .yoga-step > p.small').first()).toContainText('1 z ');

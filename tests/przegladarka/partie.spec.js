@@ -27,12 +27,12 @@ for (const szer of [320, 390]) {
   test(`${szer} px: propozycja, wybór partii i dni zmieniają listę ćwiczeń; fokus zostaje`, async ({ miara, page }) => {
     test.slow();
     const pobrane = []; page.on('request', (r) => { if (MODEL.test(r.url())) pobrane.push(r.url()); });
-    await otworz(miara, {}, { szer }); await uklad(page); expect(pobrane).toEqual([]);
+    await otworz(miara, {}, { szer, tab: 'day' }); expect(pobrane, 'model dopiero w Treningu').toEqual([]); await page.evaluate(() => { S.tab = 'train'; render(); }); await uklad(page);
     await rozwin(page, 'gympart'); await expect(page.locator('#fold_gympart')).toContainText('Propozycja: '); await rysunek(page);
     expect(new Set(pobrane.map((u) => u.split('/').pop())).size).toBe(4); await uklad(page);
     for (const k of await page.evaluate(() => gymPrio())) await partia(page, k).click();
     await partia(page, 'klatka').click(); await expect(partia(page, 'klatka')).toBeFocused(); await expect(partia(page, 'klatka')).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.locator('#main .gymrow').first()).toContainText('do rozbudowy'); await expect(page.locator('#fold_gympart > summary')).toHaveText('Co rozbudować: klatka');
+    await expect(page.locator('#main .scw').first()).toContainText('do rozbudowy'); await expect(page.locator('#fold_gympart > summary')).toHaveText('Co rozbudować: klatka');
     await partia(page, 'plecy').click(); await partia(page, 'uda').click();
     await expect(page.locator('#part_info')).toContainText('Najwyżej dwie partie naraz.'); await expect(page.locator('#sr')).toContainText('Najwyżej dwie partie naraz.'); await expect(partia(page, 'uda')).toHaveAttribute('aria-pressed', 'false'); await uklad(page);
     await page.getByRole('button', { name: 'Użyj propozycji' }).click(); expect(await page.evaluate(() => S.gym.prio)).toBe(null);
@@ -82,19 +82,19 @@ test('nieudane pobranie po wyjściu z Treningu nie przerysowuje innego ekranu', 
 
 test('sesja w toku trzyma swoją listę; po zakończeniu następna litera tygodnia', async ({ miara, page }) => {
   await otworz(miara, { gym: { ...OSOBA.gym, prio: ['klatka'], next: 'C' } });
-  const lista = await page.locator('#main .gymrow b').allTextContents();
-  await page.locator('#main [data-gymgo]').click(); await expect(page.locator('#gym_ex')).toHaveText(lista[0]);
-  await page.locator('#gym_w').fill('30'); await page.locator('#gym_done').click();
+  const lista = await page.locator('#main .scw .sna b').allTextContents();
+  await page.locator('#main [data-gymgo]').click(); await expect(page.locator('#ses_oa')).toHaveText('Wpisz ciężar'); await expect(page.locator('#main .scw .sna b')).toHaveText(lista);
+  await page.locator('#main [data-pole$="|0||w"]').first().fill('30'); await page.locator('#gym_done').click();
   await page.locator('#main [data-gymlist]').click(); await rozwin(page, 'gympart'); await expect(partia(page, 'uda')).toBeDisabled(); await expect(page.locator('#fold_gympart')).toContainText('Trwa sesja.');
-  await page.locator('#main [data-gymgo]').click(); await page.locator('#main [data-gymend]').last().click();
+  await page.locator('#main [data-gymgo]').click(); await page.locator('#main [data-gymend]').click();
   await expect(page.locator('#gym_h')).toContainText('Siłownia dziś: sesja A'); expect(await page.evaluate(() => Object.values(S.gym.log).map((L) => L[0].s))).toEqual([[[30, 8]]]);
 });
 
 test('sesja A rozpoczęta w dawnym układzie daje się dokończyć', async ({ miara, page }) => {
   await page.goto('/index.html'); await otworz(miara);
-  await page.evaluate(() => { S.gym = GYM.fix({ min: 45, next: 'A', log: {}, run: { d: todayKey(), ses: 'A', min: 45, sets: 3, t0: Date.now(), i: 3, s: { legpress: [[80, 8], [80, 8], [80, 8]] } } }); save(); render(); });
-  await expect(page.locator('#gym_ex')).toHaveText('Wyciskanie hantli na ławce'); await expect(page.locator('#main')).toContainText('Superseria z: Wiosłowanie hantlem');
-  await page.locator('#main [data-gymend]').last().click(); await expect(page.locator('#gym_h')).toContainText('sesja B');
+  await page.evaluate(() => { S.gym = GYM.fix({ min: 45, next: 'A', log: {}, run: { d: todayKey(), ses: 'A', min: 45, sets: 3, t0: Date.now(), s: { legpress: [[80, 8], [80, 8], [80, 8]] } } }); save(); render(); });
+  await expect(page.locator('#main .te input').first()).toHaveAttribute('data-pole', 'dbbench|0||w'); await expect(page.locator('#main .scw')).toHaveCount(5);
+  await page.locator('#main [data-gymend]').click(); await expect(page.locator('#gym_h')).toContainText('sesja B');
   expect(await page.evaluate(() => S.gym.log.legpress[0].s.length)).toBe(3);
 });
 

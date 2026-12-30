@@ -29,11 +29,11 @@ for (const id of ['m_w', 'm_sleep', 'm_steps']) {
 test('trwająca siłownia: po ponownym otwarciu od razu bieżąca seria', async ({ page }) => {
   const errors = await open(page, { tab: 'train' });
   await page.locator('[data-gymgo]').first().click();
-  for (let i = 0; i < 2; i++) { await page.locator('#gym_w').fill('40'); await page.locator('[data-gymdone]').click(); }
+  for (let i = 0; i < 2; i++) { await page.locator(`[data-pole="legpress|${i}||w"]`).fill('40'); await page.locator('#gym_done').click(); }
   await page.reload();
   await ready(page);
-  expect(await page.evaluate(() => [S.tab, S.gym.run.i])).toEqual(['train', 2]);
-  await expect(page.locator('[data-gymdone]')).toBeVisible();
+  expect(await page.evaluate(() => [S.tab, S.gym.run.s.legpress.length])).toEqual(['train', 2]);
+  await expect(page.locator('#gym_done')).toBeVisible();
   await expect(page.locator('#main .tip')).toHaveCount(0);
   expect(errors).toEqual([]);
 });
