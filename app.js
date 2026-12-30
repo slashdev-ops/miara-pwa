@@ -692,7 +692,7 @@ function actSave(key,undo,live,at){buzz();toastHide();Object.values(ACTS).forEac
 function actUndo(key,at){const a=ACTS[key];delete ACTS[key];clearTimeout(ACT_T);if(a&&a.undo)a.undo();actSay(key,at)}
 // Po oknie „Cofnij”: napis zmieniany w miejscu, bez przerysowania; ogłaszany, gdy przycisk ma fokus
 function actPaint(){if(typeof document.querySelectorAll!=='function')return;const sr=document.getElementById('sr');
-  document.querySelectorAll('#main button[data-ab]').forEach(b=>{const k=b.dataset.ab;if(!AB[k])return;const l=actOf(k).label,el=b.querySelector('.act-l');if(el&&el.textContent!==l){el.textContent=l;if(sr&&document.activeElement===b)sr.textContent=l}if(k.indexOf('meal:')===0){const n=document.querySelector('#main [data-eatn="'+k.slice(5)+'"]');if(n)n.hidden=actOf(k).st!=='again'}})}
+  document.querySelectorAll('#main button[data-ab]').forEach(b=>{const k=b.dataset.ab;if(!AB[k])return;const l=actOf(k).label,el=b.querySelector('.act-l');if(el&&el.textContent!==l){el.textContent=l;if(sr&&document.activeElement===b)sr.textContent=l}if(k.indexOf('meal:')===0)document.querySelectorAll('#main [data-eatn="'+k.slice(5)+'"] .eatr').forEach(n=>n.classList.toggle('czeka',actOf(k).st!=='again'))})}
 // Usuwany dokładnie dodany wpis: ten sam obiekt, a gdy dane wczytano od nowa (synchronizacja), ostatni identyczny
 function actIdx(arr,e){if(!Array.isArray(arr))return -1;let i=arr.indexOf(e);if(i<0){const s=JSON.stringify(e);for(let j=arr.length-1;j>=0;j--)if(JSON.stringify(arr[j])===s){i=j;break}}return i}
 function actDrop(arr,e){const i=actIdx(arr,e);if(i>=0)arr.splice(i,1)}
@@ -703,9 +703,10 @@ function actGuide(t){const g=guideAct(),k=todayKey();if(!g||S.guide.tDay===k)ret
 let ATE_FLASH='';
 const mealEaten=id=>day().some(e=>e.kind==='m'&&e.id===id);
 function eatBtn(id,lab,cls,sub){return actHtml('meal:'+id,`data-addmeal="${esc(id)}"`,ACT_L.meal(lab),mealEaten(id),cls,sub)}
-// Pod „Zjem jeszcze raz”: ile razy danie jest dziś zapisane i „Usuń” ostatniego wpisu (przez undoable, 8 s „Cofnij”); w oknie „Cofnij” ukryte, bo cofa przycisk
+// Pod „Zjem jeszcze raz”: ile razy danie jest dziś zapisane i „Usuń” ostatniego wpisu (przez undoable, 8 s „Cofnij”).
+// Wiersz jest od razu po zapisie, żeby koniec okna „Cofnij” nie przesuwał ekranu; „Usuń” w oknie niewidoczne, ale z miejscem, bo cofa przycisk
 const eatN=id=>day().filter(e=>e.kind==='m'&&e.id===id).length;
-function eatLine(id){const n=eatN(id);if(!n)return '';return `<p class="small muted eatn" data-eatn="${esc(id)}"${actOf('meal:'+id).st==='again'?'':' hidden'}>Zjedzone dziś: ${n}× · <button class="linkbtn small" data-eatrm="${esc(id)}">Usuń</button></p>`}
+function eatLine(id){const n=eatN(id);if(!n)return '';return `<p class="small muted eatn" data-eatn="${esc(id)}">Zjedzone dziś: ${n}×<span class="eatr${actOf('meal:'+id).st==='again'?'':' czeka'}"> · <button class="linkbtn small" data-eatrm="${esc(id)}">Usuń</button></span></p>`}
 function planHtml(){
   const ids=planIds(),d=day(),cm=carbMult(),por=num(S.f.portion)||1,ms=d.filter(e=>e.kind==='m'),logged=new Set(ms.map(e=>e.id));
   const left=targetKcal()-ms.reduce((a,e)=>a+e.k,0),now=slotNow();

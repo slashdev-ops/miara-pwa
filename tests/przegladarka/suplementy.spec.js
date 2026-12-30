@@ -3,6 +3,8 @@
 const { test, expect } = require('@playwright/test');
 const fs = require('node:fs');
 const path = require('node:path');
+// Test może się skończyć, gdy strona jeszcze pobiera plik: odpowiedź w drodze nie jest wtedy błędem
+test.afterEach(({ page }) => page.unrouteAll({ behavior: 'ignoreErrors' }));
 
 const root = path.join(__dirname, '..', '..');
 const vercel = JSON.parse(fs.readFileSync(path.join(root, 'vercel.json'), 'utf8'));

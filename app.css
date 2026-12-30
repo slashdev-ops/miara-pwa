@@ -1034,6 +1034,7 @@ body.entered #main > *{transition:opacity .32s ease}
 .slim .pname{max-width:100%;overflow-wrap:anywhere;hyphens:auto}
 .prow.slim .pname{text-align:left}
 .prow.slim .eatn{grid-column:1/-1}
+.eatr.czeka{visibility:hidden}
 .teraz .tlab{margin:8px var(--mb) 0}
 .teraz .tdone{margin:4px var(--mb) 12px}
 .entry.wyj{display:block;padding:10px 12px}.wyj p{margin:0 0 4px}.wyjh{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px}
