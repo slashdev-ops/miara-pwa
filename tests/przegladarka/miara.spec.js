@@ -134,16 +134,58 @@ test('dotknięcie pola zaznacza wartość, wpis ją zastępuje', async ({ page }
   expect(errors).toEqual([]);
 });
 
-test('drugie dotknięcie ustawia kursor do poprawki jednej cyfry', async ({ page }) => {
+// Drugie dotknięcie nie może zostawić kursora w środku starej liczby: „82,5” i wpis „75” dawały „8275,5”
+const zaznaczone = (l) => l.evaluate((el) => el.value.slice(el.selectionStart, el.selectionEnd));
+for (const x of ['lewa', 'środek', 'prawa']) test(`drugie dotknięcie pola liczby znowu zaznacza całość: ${x} strona`, async ({ page }) => {
   const errors = await open(page);
   await speedField(page);
   const kg = page.locator('[id="f_prices.twarog.p"]');
   await kg.scrollIntoViewIfNeeded();
-  await kg.click();
-  await expect.poll(() => kg.evaluate((el) => el.selectionEnd - el.selectionStart)).toBe(4);
+  const r = await kg.boundingBox(), position = { x: { lewa: 8, środek: r.width / 2, prawa: r.width - 8 }[x], y: r.height / 2 };
+  await kg.click({ position });
+  await expect.poll(() => zaznaczone(kg)).toBe('12,5');
+  await page.waitForTimeout(700); // dłużej niż ochrona zaznaczenia po pierwszym dotknięciu
+  await kg.click({ position });
+  await page.waitForTimeout(100); // kursor z dotknięcia ustawia się w WebKit po kliknięciu
+  await page.keyboard.type('75');
+  await expect(kg).toHaveValue('75');
+  await page.waitForTimeout(700);
+  await kg.click({ position }); // po wpisie tak samo
   await page.waitForTimeout(100);
-  await kg.click({ position: { x: 8, y: 10 } });
-  await expect.poll(() => kg.evaluate((el) => el.selectionEnd - el.selectionStart)).toBe(0);
+  await page.keyboard.type('80');
+  await expect(kg).toHaveValue('80');
+  expect(errors).toEqual([]);
+});
+
+test('drugie dotknięcie wiersza wartości: wpis zastępuje liczbę', async ({ page }) => {
+  const errors = await open(page);
+  await page.evaluate(() => { S.tab = 'day'; render(); });
+  await page.locator('#m_steps').click();
+  const pole = page.locator('.wp-in');
+  await expect(pole).toBeFocused();
+  await pole.fill('8250');
+  await page.waitForTimeout(700);
+  await pole.click();
+  await page.waitForTimeout(100);
+  await page.keyboard.type('7500');
+  await expect(pole).toHaveValue('7500');
+  expect(errors).toEqual([]);
+});
+
+test('jedną cyfrę można poprawić z klawiatury i zaznaczeniem fragmentu', async ({ page }) => {
+  const errors = await open(page);
+  await speedField(page);
+  const kg = page.locator('[id="f_prices.twarog.p"]');
+  await kg.click();
+  await expect.poll(() => zaznaczone(kg)).toBe('12,5');
+  await page.waitForTimeout(700);
+  await page.keyboard.press('End');
+  await page.keyboard.press('Backspace');
+  await page.keyboard.type('9');
+  await expect(kg).toHaveValue('12,9');
+  // zaznaczony fragment (przeciągnięcie, przytrzymanie palca) zostaje po puszczeniu
+  await kg.evaluate((el) => { el.setSelectionRange(0, 2); el.dispatchEvent(new MouseEvent('click', { bubbles: true })); });
+  expect(await zaznaczone(kg)).toBe('12');
   expect(errors).toEqual([]);
 });
 

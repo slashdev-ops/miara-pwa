@@ -4547,6 +4547,7 @@ let EDIT=null,REDRAW=false;
 // Wejście w pole liczbowe zaznacza całą wartość: wpis zastępuje, wyjście bez wpisu zostawia (WCAG 3.2.1, 3.3.7).
 // Tylko przy wejściu w nowe pole: render() po każdym znaku odtwarza pole i znowu wywołuje focusin
 let SEL_ID=null,SEL_PTR=0,SEL_HOLD=null;
+const selAll=el=>{try{el.setSelectionRange(0,String(el.value).length)}catch(_){}},numIm=el=>/^(decimal|numeric)$/.test(el&&el.getAttribute&&el.getAttribute('inputmode')||'');
 // Zaznaczenie od razu (klawiatura) i przy kliknięciu po dotknięciu, bo kursor z dotknięcia nadpisuje zaznaczenie z fokusu,
 // a zajęty procesor może obsłużyć pierwszy klawisz przed setTimeout(…, 0) (CI 09.11.2026: „8750,1”); setTimeout zostaje dla iOS.
 // WebKit ustawia kursor z dotknięcia już po kliknięciu: przez 500 ms zwinięte zaznaczenie wraca do całości, do wpisu albo kolejnego dotknięcia.
@@ -4570,7 +4571,10 @@ document.addEventListener('keydown',e=>{const el=e.target;if(e.key!=='Enter'||e.
 // Klawisz na klawiaturze: „Dalej” w polu liczby, „Gotowe” w ostatnim widocznym polu liczby na ekranie (zgodnie z działaniem Enter powyżej)
 document.addEventListener('focusin',e=>{const el=e.target,im=el&&el.getAttribute&&el.getAttribute('inputmode');if(REDRAW||sesPl(el)||(im!=='decimal'&&im!=='numeric'))return;const all=numScope(el);if(all.indexOf(el)<0)return;el.setAttribute('enterkeyhint',all[all.length-1]===el?'done':'next')});
 // Zaznaczenie wartości po wejściu w pole; opóźnione powtórzenia tylko, gdy nic jeszcze nie wpisano (szybkie pisanie nie traci pierwszego znaku)
-document.addEventListener('focusin',e=>{const el=e.target,im=el&&el.getAttribute&&el.getAttribute('inputmode');if(!el||(im!=='decimal'&&im!=='numeric')||el.id===SEL_ID)return;SEL_ID=el.id;const v0=String(el.value),all=()=>{if(String(el.value)!==v0)return;try{el.setSelectionRange(0,String(el.value).length)}catch(_){}};all();setTimeout(all,0);if(el.addEventListener&&Date.now()-SEL_PTR<1000){el.addEventListener('click',all,{once:true});SEL_HOLD={el,all,until:Date.now()+500}}});
+document.addEventListener('focusin',e=>{const el=e.target,im=el&&el.getAttribute&&el.getAttribute('inputmode');if(!el||(im!=='decimal'&&im!=='numeric')||el.id===SEL_ID)return;SEL_ID=el.id;const v0=String(el.value),all=()=>{if(String(el.value)===v0)selAll(el)};all();setTimeout(all,0);if(Date.now()-SEL_PTR<1000)SEL_HOLD={el,all,until:Date.now()+500}});
+// Każde dotknięcie pola liczby zaznacza całość, także gdy pole ma już fokus: kursor w środku starej liczby dawał „8275,5” z „82,5” i wpisu „75”.
+// Fragment zaznaczony przeciągnięciem albo przytrzymaniem palca zostaje; pola siłowni mają własną obsługę (sesja.js).
+document.addEventListener('click',e=>{const el=e.target;if(!numIm(el)||sesPl(el)||el!==document.activeElement)return;const n=el.selectionEnd-el.selectionStart;if(n>0&&n<String(el.value).length)return;const v=String(el.value),all=()=>{if(String(el.value)===v)selAll(el)};all();SEL_HOLD={el,all,until:Date.now()+500}});
 document.addEventListener('focusout',()=>{if(!REDRAW)SEL_ID=null});
 document.addEventListener('focusin',e=>{const k=e.target.dataset&&e.target.dataset.k;if(k&&(!EDIT||EDIT.k!==k))EDIT={k,v:k.split('.').reduce((o,x)=>o==null?o:o[x],S)}});
 // Wyjście z pola liczbowego: błędny wpis wraca do wartości sprzed edycji, poprawny jest normalizowany (10 000 -> 10000, 82,4 kg -> 82,4).
