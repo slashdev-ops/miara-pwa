@@ -14,7 +14,8 @@ const otworz = async (miara, page, gym) => {
     S.gym = GYM.fix(Object.assign({ min: 45, dni: 3, next: 'B', seen: true }, g)); save(); render(); window.scrollTo(0, 0);
   }, gym || { log: LOG });
 };
-const sily = (page, k) => page.locator(`#main .trens [data-sily="${k}"]`);
+const slowo = (page) => page.locator('#main [data-swyb="sily"]');
+const sily = async (page, k) => { if (await slowo(page).getAttribute('aria-expanded') !== 'true') await slowo(page).click(); await page.locator(`#main .trens [data-sily="${k}"]`).click(); };
 const cele = async (page) => expect(await page.evaluate(() => [...document.querySelectorAll('#main .gym :is(button, a, summary)')].filter((e) => e.offsetHeight && !e.closest('.srcl')).map((e) => [e.textContent.trim().slice(0, 30), Math.round(e.getBoundingClientRect().width), Math.round(e.getBoundingClientRect().height)]).filter((x) => x[1] < 44 || x[2] < 44))).toEqual([]);
 // ✓ zaznaczenia nie wchodzi na napis, napis nie wychodzi poza kafelek
 const kafelki = async (page) => expect(await page.evaluate(() => [...document.querySelectorAll('#main .gym :is(.trens, .trenc) .chip')].map((t) => {
@@ -23,33 +24,32 @@ const kafelki = async (page) => expect(await page.evaluate(() => [...document.qu
   return [t.textContent, L.some((x) => x.right > b.right - 15 && x.top < b.top + 17), L.some((x) => x.left < b.left || x.right > b.right), L.length];
 }).filter((x) => x[1] || x[2] || x[3] > 1))).toEqual([]);
 
-test('Trzy odpowiedzi w jednym rzędzie i jednym wierszu, „Zaczynam” dalej w górnej połowie ekranu', async ({ miara, page }) => {
+test('Trzy odpowiedzi po dotknięciu słowa w zdaniu, „Zaczynam” dalej w górnej połowie ekranu', async ({ miara, page }) => {
   await otworz(miara, page);
   await page.setViewportSize({ width: page.viewportSize().width, height: 844 });
-  const y = await page.evaluate(() => [...document.querySelectorAll('#main .trens .chip')].map((e) => Math.round(e.getBoundingClientRect().top)));
-  expect(y.length).toBe(3); expect(new Set(y).size).toBe(1);
-  const go = await page.locator('#main .gymgo .btn').boundingBox();
+  const go = await page.locator('#main [data-gymgo]').first().boundingBox();
   expect(go.y + go.height).toBeLessThanOrEqual(422);
-  await kafelki(page); await cele(page);
+  await slowo(page).click(); await expect(slowo(page)).toBeFocused(); await expect(page.locator('#main .trens button')).toHaveCount(3);
+  await cele(page);
   expect(await miara.bezPoziomego()).toBe(true);
 });
 
-test('„Słabiej”: krótsza sesja, fokus na odpowiedzi, sesja z jedną serią przetrwa przeładowanie', async ({ miara, page }) => {
+test('„Mniej siły”: krótsza sesja, fokus na słowie, sesja z jedną serią przetrwa przeładowanie', async ({ miara, page }) => {
   await otworz(miara, page);
-  await sily(page, 'mniej').click();
-  await expect(sily(page, 'mniej')).toBeFocused();
-  await expect(page.locator('#main .gym')).toContainText('Krótsza sesja:');
+  await sily(page, 'mniej');
+  await expect(slowo(page)).toBeFocused();
+  await expect(slowo(page)).toHaveText('mniej siły');
   await expect(page.locator('#sr')).toHaveText('Krótsza sesja, po jednej serii');
-  await page.locator('#main .gymgo .btn').click();
-  await expect(page.locator('#main')).toContainText('seria 1 z 1');
+  await page.locator('#main .gym [data-gymgo]').click();
+  await expect(page.locator('#main .scw').first().locator('.sg1[id]')).toHaveCount(1);
   await page.reload();
   await page.waitForFunction(() => typeof S === 'object' && S.gym);
   expect(await page.evaluate(() => S.gym.run.L.every((x) => x[1] === 1))).toBe(true);
 });
 
-test('„Nie dziś”: wybór planu, fokus na planie, po przeładowaniu plan od razu; usunięcie cofa „Cofnij”', async ({ miara, page }) => {
+test('„Dziś nie dam rady”: wybór planu, fokus na planie, po przeładowaniu plan od razu; usunięcie cofa „Cofnij”', async ({ miara, page }) => {
   await otworz(miara, page);
-  await sily(page, 'nie').click();
+  await sily(page, 'nie');
   await expect(page.locator('#main [data-gymgo]')).toHaveCount(0);
   await kafelki(page); await cele(page);
   await page.locator('#main [data-przesz="stres"]').click();
@@ -62,7 +62,7 @@ test('„Nie dziś”: wybór planu, fokus na planie, po przeładowaniu plan od 
   await page.reload();
   await page.waitForFunction(() => typeof S === 'object' && S.gym);
   await page.evaluate(() => { SHEET = false; S.tab = 'train'; render(); });
-  await sily(page, 'nie').click();
+  await sily(page, 'nie');
   await expect(page.locator('#tren_p')).toContainText('to przejdę się 10 minut i wtedy zdecyduję.');
   await page.locator('#main [data-przesz="stres"]').click();
   await page.locator('#main [data-planz]').click();
@@ -75,13 +75,13 @@ test('„Nie dziś”: wybór planu, fokus na planie, po przeładowaniu plan od 
 
 test('Plan z krótszą sesją: jedno dotknięcie prowadzi do niej i przenosi fokus', async ({ miara, page }) => {
   await otworz(miara, page, { log: LOG, plany: { zmecz: 0 } });
-  await sily(page, 'nie').click();
+  await sily(page, 'nie');
   const k = page.locator('#main').getByRole('button', { name: 'Pokaż krótszą sesję' });
   expect(Math.abs((await k.boundingBox()).x - (await page.locator('#tren_p').boundingBox()).x), 'przycisk równo z planem').toBeLessThanOrEqual(1);
   await k.click();
-  await expect(sily(page, 'mniej')).toBeFocused();
-  await expect(sily(page, 'mniej')).toHaveAttribute('aria-pressed', 'true');
-  await expect(sily(page, 'mniej')).toBeInViewport();
+  await expect(slowo(page)).toBeFocused();
+  await expect(slowo(page)).toHaveText('mniej siły');
+  await expect(slowo(page)).toBeInViewport();
 });
 
 test('Telefony wsparcia: trzy numery z odnośnikiem tel:, cele 44 px, bez przewijania w bok', async ({ miara, page }) => {

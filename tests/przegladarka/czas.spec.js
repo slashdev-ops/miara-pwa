@@ -14,7 +14,7 @@ async function open(page) {
 }
 async function layout(page) {
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
-  for (const b of await page.locator('#main .trrep button:visible').all()) { const r = await b.boundingBox(); expect(r.height, await b.textContent()).toBeGreaterThanOrEqual(44); expect(r.width, await b.textContent()).toBeGreaterThanOrEqual(44); }
+  expect(await page.evaluate(() => [...document.querySelectorAll('#main .trrep button')].map((b) => [b.textContent, b.getBoundingClientRect()]).filter(([, r]) => r.height && (r.height < 44 || r.width < 44)).map((b) => b[0]))).toEqual([]);
 }
 
 for (const width of [320, 390]) {
@@ -62,7 +62,7 @@ test('50 minut: siłownia pierwsza, „Zaczynam” otwiera sesję 45 min bez zmi
   await log.locator('[data-trczas="50"]').click();
   await expect(log.locator('.trczs')).toContainText('W tym tygodniu 0 z 3');
   await log.locator('.trczs button').click();
-  await expect(page.locator('#gym_ex')).toBeFocused();
+  await expect(page.locator('#gym_done')).toBeFocused();
   expect(await page.evaluate(() => [S.gym.run.min, S.gym.min])).toEqual([45, 60]);
   expect(errors).toEqual([]);
 });

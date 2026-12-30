@@ -242,7 +242,7 @@ test('karta: waga zaczyna od wczorajszych 80,4 kg, + dodaje 0,1 kg; wykres 14 dn
 test('karta: przytrzymanie + przy wadze zmienia wartość coraz szybciej', async ({ page }) => {
   // Zegar Playwright zamiast prawdziwego czasu: pod obciążeniem (pełny przebieg, WebKit) timery spóźniały się i krok liczył się źle
   const errors = await open(page);
-  await page.clock.pauseAt(await page.evaluate(() => Date.now()) + 1000);
+  await page.clock.pauseAt(await page.evaluate(() => Date.now()) + 10000);
   const plus = page.getByRole('button', { name: '0,1 kg więcej' });
   await plus.scrollIntoViewIfNeeded();
   const b = await plus.boundingBox();

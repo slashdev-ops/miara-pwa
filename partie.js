@@ -17,8 +17,8 @@
     dbbench: { klatka: 1, triceps: 0.5 }, dbrow: { plecy: 1, biceps: 0.5 }, lat: { plecy: 1, biceps: 0.5 }, cablerow: { plecy: 1, biceps: 0.5 }, dbohp: { barki: 1, triceps: 0.5 },
     fly: { klatka: 1 }, legcurl: { tyl: 1 }, abd: { posladki: 1 }, latraise: { barki: 1 }, curl: { biceps: 1 }, ohext: { triceps: 1 }, calf: { lydki: 1 },
   };
-  // Ćwiczenie z dawnych sesji: opisywane, ale nie trafia do nowego planu
-  const DAWNE = { pushdown: { triceps: 1 } };
+  // Ćwiczenia tylko do wyboru przy zamianie: Miara sama nie układa z nich planu
+  const OPCJE = { legext: { czworo: 1 }, pushdown: { triceps: 1 }, bulgar: { czworo: 1, posladki: 1 }, dip: { klatka: 1, triceps: 1, barki: 0.5 }, podciag: { plecy: 1, biceps: 0.5 }, allah: { brzuch: 1 } };
   // Kolejność w sesji: duże ćwiczenia wcześniej
   const KOL = { legpress: 1, goblet: 1, rdl: 2, hipthrust: 2, dbbench: 3, dbohp: 3, dbrow: 4, lat: 4, cablerow: 4, fly: 5, legcurl: 5, abd: 5, latraise: 6, curl: 6, ohext: 6, calf: 6 };
   const ILE = { 30: 3, 45: 5, 60: 7 }, DNI = [2, 3, 4], DUZE = ['klatka', 'plecy', 'czworo', 'tyl', 'posladki'], CEL = { redukcja: 9, masa: 12, utrzymanie: 9 };
@@ -27,12 +27,27 @@
   // Wagi mięśni w ćwiczeniach (najwyższa z podanych) oraz podział na główne (g) i pomocnicze (p)
   function wagi(ids) {
     const W = {};
-    for (const id of ids) for (const [m, w] of Object.entries(EX[id] || DAWNE[id] || {})) W[m] = Math.max(W[m] || 0, w);
+    for (const id of ids) for (const [m, w] of Object.entries(EX[id] || OPCJE[id] || {})) W[m] = Math.max(W[m] || 0, w);
     return W;
   }
   function miesnie(...ids) {
     const W = wagi(ids), L = Object.keys(W);
     return { g: L.filter((m) => W[m] === 1), p: L.filter((m) => W[m] < 1) };
+  }
+
+  // Zamiana ćwiczenia (reguła Miary): zamiennik ma te same mięśnie główne
+  const zamienniki = (id) => Object.keys({ ...EX, ...OPCJE }).filter((x) => x !== id && miesnie(x).g.join() === miesnie(id).g.join());
+  // L: ćwiczenia dnia, zam: { z planu: na co }. Klucz to zawsze ćwiczenie z planu (z), także po wcześniejszej zamianie.
+  // Bez zmiany, gdy zamiennik jest już w tym dniu albo ćwiczy co innego
+  function zamien(L, zam) {
+    const out = L.map((x) => ({ ...x }));
+    out.forEach((x, i) => {
+      const o = x.z || x.id, t = zam && Object.hasOwn(zam, o) ? zam[o] : null;
+      if (!t || t === x.id || (t !== o && !zamienniki(o).includes(t)) || out.some((y) => y.id === t)) return;
+      out[i] = { ...x, id: t, z: o };
+      if (t === o) delete out[i].z;
+    });
+    return out;
   }
 
   // Obwody na tle osób o tym samym wzroście i talii; z = null, gdy nie porównujemy
@@ -83,8 +98,11 @@
         for (const m of Object.keys(EX[best])) W[m] += EX[best][m] * serie(best);
       }
     }
+    // o.zam: stałe zamiany osoby; serie na mięsień liczone z ćwiczeń po zamianie
+    const plan = D.map((L) => zamien(L.sort((a, b) => wyb(b) - wyb(a) || KOL[a] - KOL[b]).map((id) => ({ id, s: serie(id), prio: wyb(id) })), o.zam));
+    for (const m of Object.keys(W)) W[m] = plan.flat().reduce((s, x) => s + (wagi([x.id])[m] || 0) * x.s, 0);
     return {
-      dni: D.map((L) => L.sort((a, b) => wyb(b) - wyb(a) || KOL[a] - KOL[b]).map((id) => ({ id, s: serie(id), prio: wyb(id) }))),
+      dni: plan,
       W, P, prio, min, brak: DUZE.filter((m) => W[m] < minimum), brakP: P.filter((m) => W[m] < CEL[tryb] - 3),
     };
   }
@@ -93,5 +111,5 @@
     const cel = JSON.stringify(tydzien(o).dni), krocej = Object.keys(ILE).map(Number).filter((m) => m < o.min).sort((a, b) => a - b);
     return krocej.find((min) => JSON.stringify(tydzien({ ...o, min }).dni) === cel) || o.min;
   }
-  globalThis.PARTIE = { N, M, MN, EX, DNI, wagi, miesnie, zakres, porownaj, propozycja, tydzien, wystarczy };
+  globalThis.PARTIE = { N, M, MN, EX, DNI, wagi, miesnie, zamienniki, zamien, zakres, porownaj, propozycja, tydzien, wystarczy };
 })();

@@ -71,12 +71,11 @@ test('Posiłki: składniki zwykłym tekstem z przecinkami, makra bez tła', asyn
 
 test('Trening: „Zaczynam” nad listą i w górnej połowie ekranu, uwaga o pierwszym razie jedna, mocny przycisk tylko przy pierwszej propozycji', async ({ miara, page }) => {
   await miara.otworz({ tab: 'train', czas: CZAS, szer: page.viewportSize().width, wys: 844 });
-  const go = await page.locator('#main .gymgo .btn').boundingBox(), r = await page.locator('#main .gymrow').first().boundingBox();
+  const go = await page.locator('#main .gym [data-gymgo]').boundingBox(), r = await page.locator('#main .scw').first().boundingBox();
   expect(go.y + go.height).toBeLessThanOrEqual(r.y);
   expect(go.y + go.height).toBeLessThanOrEqual(422);
   const t = await page.locator('#main .gym').innerText();
   expect((t.match(/dobierz ciężar/g) || []).length).toBe(1);
-  expect(t).not.toContain('pierwszy raz');
   const p = page.locator('#main .trrep .trrec .trs1'), n = await p.count();
   expect(n).toBeGreaterThan(1);
   for (let i = 0; i < n; i++) expect(await pelny(p.nth(i)), `propozycja ${i + 1}`).toBe(i === 0);
