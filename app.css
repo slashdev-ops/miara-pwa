@@ -56,7 +56,10 @@
 }
 *,*::before,*::after{box-sizing:border-box}
 /* Szybkie dotykanie nie powiększa strony; dwoma palcami nadal można (WCAG 1.4.4) */
-*{touch-action:manipulation}
+/* Ruch w bok należy do cofania (gest.js), w pionie do przewijania; listy przewijane w bok zachowują swój. Strona powiększona palcami przesuwa się jak zwykle */
+*{touch-action:pan-y pinch-zoom}
+html[data-zoom] *{touch-action:manipulation}
+.qstrip,.qstrip *,.fscr,.fscr *{touch-action:pan-x pan-y pinch-zoom}
 html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 80px);scroll-padding-bottom:calc(104px + env(safe-area-inset-bottom,0px));-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-variant-numeric:tabular-nums}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
@@ -863,7 +866,7 @@ p>label:has(>input[type="checkbox"]){display:flex;align-items:center;gap:8px;min
 .gnext .gtx{font-size:15px}
 
 /* Wynik dnia zamiast tytułu na górze Posiłków i Mojego dnia; paleta ciemna Grafit w tokenach wyżej */
-body.hrestop header{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;padding:0}
+body.hrestop>header,.pod.hrestop>header{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;padding:0}
 .hres{position:relative;background:var(--surface);margin:0 calc(-1*var(--mb)) 16px;padding:calc(8px + env(safe-area-inset-top,0px)) var(--mb) 16px;border-radius:var(--r)}
 .htop{display:flex;align-items:flex-start;gap:16px;padding-right:40px}
 .hpet{border:0;background:none;padding:0;width:56px;height:56px;flex:none;position:relative;border-radius:50%;touch-action:manipulation}
@@ -942,26 +945,26 @@ body.entered #main > *{transition:opacity .32s ease}
 .warm-zw{position:absolute;top:8px;right:8px}
 /* Styl „Kompozycja” w Moim dniu, Posiłkach, Treningu, Zdrowiu, Ustawieniach i Pomocy: jedno tło, bez kart i pasów sekcji;
    hierarchię niosą nagłówki 20 px zwykłymi literami, duże liczby i linie; wszystkie zakładki główne przeszły ekran po ekranie */
-:root:is([data-tab="day"],[data-tab="meals"],[data-tab="train"],[data-tab="health"],[data-tab="set"],[data-tab="help"]) #main :is(.panel,details.fold,.note:not(.demo),.stan,.wp-card,.wp-band,.hres,article.meal,ol.steps){background:transparent;box-shadow:none}
-:root:is([data-tab="day"],[data-tab="meals"],[data-tab="train"],[data-tab="health"],[data-tab="set"],[data-tab="help"]) #main .stan{color:var(--ink);padding:0 var(--mb)}
-:root:is([data-tab="day"],[data-tab="meals"],[data-tab="train"],[data-tab="health"],[data-tab="set"],[data-tab="help"]) #main .stan :is(.stan-lab,.stan-src,.stan-val small){color:var(--muted)}
-:root:is([data-tab="day"],[data-tab="meals"],[data-tab="train"],[data-tab="health"],[data-tab="set"],[data-tab="help"]) #main .stan .stan-row{border-top-color:var(--line)}
-:root:is([data-tab="day"],[data-tab="meals"],[data-tab="train"],[data-tab="health"],[data-tab="set"],[data-tab="help"]) #main .hres::before{content:"";position:absolute;inset:0 0 -24px;border-radius:var(--r);background:radial-gradient(120% 90% at 20% 0%,color-mix(in srgb,var(--green) 14%,transparent),transparent 70%);pointer-events:none}
-:root:is([data-tab="day"],[data-tab="meals"],[data-tab="train"],[data-tab="health"],[data-tab="set"],[data-tab="help"]) #main .hres>:not(.hinfo){position:relative}
-:root:is([data-tab="day"],[data-tab="meals"],[data-tab="train"],[data-tab="health"],[data-tab="set"],[data-tab="help"]) #main h2{font-family:inherit;font-size:20px;line-height:26px;letter-spacing:0;text-transform:none;color:var(--ink);font-weight:600;margin:40px 0 16px;padding-left:0}
-:root:is([data-tab="day"],[data-tab="meals"],[data-tab="train"],[data-tab="health"],[data-tab="set"],[data-tab="help"]) #main h2::before{display:none}
-:root:is([data-tab="day"],[data-tab="meals"],[data-tab="train"],[data-tab="health"],[data-tab="set"],[data-tab="help"]) #main .note.warn{color:var(--ink);border-left:2px solid var(--mT);border-radius:0;padding:0 var(--mb)}
-:root:is([data-tab="day"],[data-tab="meals"],[data-tab="train"],[data-tab="health"],[data-tab="set"],[data-tab="help"]) #main p.painrow{display:grid;margin:0}
-:root:is([data-tab="day"],[data-tab="meals"],[data-tab="train"],[data-tab="health"],[data-tab="set"],[data-tab="help"]) #main p.painrow .btn{display:flex;align-items:center;width:100%;min-height:56px;border:0;border-top:1px solid var(--line);border-radius:0;background:transparent;box-shadow:none;outline-offset:-3px;color:var(--ink);justify-content:flex-start;text-align:left;font-weight:400;padding:0 8px;gap:16px}
-:root:is([data-tab="day"],[data-tab="meals"],[data-tab="train"],[data-tab="health"],[data-tab="set"],[data-tab="help"]) #main p.painrow .btn::before{content:"+" / "";width:24px;text-align:center;color:var(--muted);font-size:20px}
+#main:is([data-tab="day"],[data-tab="meals"],[data-tab="train"],[data-tab="health"],[data-tab="set"],[data-tab="help"])[data-tab] :is(.panel,details.fold,.note:not(.demo),.stan,.wp-card,.wp-band,.hres,article.meal,ol.steps){background:transparent;box-shadow:none}
+#main:is([data-tab="day"],[data-tab="meals"],[data-tab="train"],[data-tab="health"],[data-tab="set"],[data-tab="help"])[data-tab] .stan{color:var(--ink);padding:0 var(--mb)}
+#main:is([data-tab="day"],[data-tab="meals"],[data-tab="train"],[data-tab="health"],[data-tab="set"],[data-tab="help"])[data-tab] .stan :is(.stan-lab,.stan-src,.stan-val small){color:var(--muted)}
+#main:is([data-tab="day"],[data-tab="meals"],[data-tab="train"],[data-tab="health"],[data-tab="set"],[data-tab="help"])[data-tab] .stan .stan-row{border-top-color:var(--line)}
+#main:is([data-tab="day"],[data-tab="meals"],[data-tab="train"],[data-tab="health"],[data-tab="set"],[data-tab="help"])[data-tab] .hres::before{content:"";position:absolute;inset:0 0 -24px;border-radius:var(--r);background:radial-gradient(120% 90% at 20% 0%,color-mix(in srgb,var(--green) 14%,transparent),transparent 70%);pointer-events:none}
+#main:is([data-tab="day"],[data-tab="meals"],[data-tab="train"],[data-tab="health"],[data-tab="set"],[data-tab="help"])[data-tab] .hres>:not(.hinfo){position:relative}
+#main:is([data-tab="day"],[data-tab="meals"],[data-tab="train"],[data-tab="health"],[data-tab="set"],[data-tab="help"])[data-tab] h2{font-family:inherit;font-size:20px;line-height:26px;letter-spacing:0;text-transform:none;color:var(--ink);font-weight:600;margin:40px 0 16px;padding-left:0}
+#main:is([data-tab="day"],[data-tab="meals"],[data-tab="train"],[data-tab="health"],[data-tab="set"],[data-tab="help"])[data-tab] h2::before{display:none}
+#main:is([data-tab="day"],[data-tab="meals"],[data-tab="train"],[data-tab="health"],[data-tab="set"],[data-tab="help"])[data-tab] .note.warn{color:var(--ink);border-left:2px solid var(--mT);border-radius:0;padding:0 var(--mb)}
+#main:is([data-tab="day"],[data-tab="meals"],[data-tab="train"],[data-tab="health"],[data-tab="set"],[data-tab="help"])[data-tab] p.painrow{display:grid;margin:0}
+#main:is([data-tab="day"],[data-tab="meals"],[data-tab="train"],[data-tab="health"],[data-tab="set"],[data-tab="help"])[data-tab] p.painrow .btn{display:flex;align-items:center;width:100%;min-height:56px;border:0;border-top:1px solid var(--line);border-radius:0;background:transparent;box-shadow:none;outline-offset:-3px;color:var(--ink);justify-content:flex-start;text-align:left;font-weight:400;padding:0 8px;gap:16px}
+#main:is([data-tab="day"],[data-tab="meals"],[data-tab="train"],[data-tab="health"],[data-tab="set"],[data-tab="help"])[data-tab] p.painrow .btn::before{content:"+" / "";width:24px;text-align:center;color:var(--muted);font-size:20px}
 /* Trening D: rozgrzewka, joga, stoper i „Jak ostatnio” to sekcje z linią u góry (bez tła i zaokrągleń, tekst przy krawędzi treści);
    wynik treningu bez bloku koloru: liczba w kolorze tekstu, przycisk zapisu jak każdy główny przycisk */
-:root[data-tab="train"] #main :is(.warm,.yoga,.trsw,.trrep){background:transparent;box-shadow:none;border-top:1px solid var(--line);border-radius:0}
+#main[data-tab="train"][data-tab] :is(.warm,.yoga,.trsw,.trrep){background:transparent;box-shadow:none;border-top:1px solid var(--line);border-radius:0}
 /* rozgrzewka i joga bez ujemnych marginesów: tekst przy krawędzi treści; stoper i „Jak ostatnio” to panele z ujemnym marginesem, więc zostają z odstępem 16 px */
-:root[data-tab="train"] #main :is(.warm,.yoga){padding-left:0;padding-right:0}
-:root[data-tab="train"] #main .readout{background:transparent;color:var(--ink);border-top:1px solid var(--line);border-radius:0;padding:16px 0}
-:root[data-tab="train"] #main .readout :is(h3,.unit){opacity:1}
-:root[data-tab="train"] #main .readout .btn:not(.ghost):not(.small):not(.sos){background:var(--accent);color:var(--on-accent)}
+#main[data-tab="train"][data-tab] :is(.warm,.yoga){padding-left:0;padding-right:0}
+#main[data-tab="train"][data-tab] .readout{background:transparent;color:var(--ink);border-top:1px solid var(--line);border-radius:0;padding:16px 0}
+#main[data-tab="train"][data-tab] .readout :is(h3,.unit){opacity:1}
+#main[data-tab="train"][data-tab] .readout .btn:not(.ghost):not(.small):not(.sos){background:var(--accent);color:var(--on-accent)}
 /* Pomoc (03.12.2026): na telefonie „Wszystkie tematy” sięga krawędzi ekranu jak każda sekcja zwijana; nagłówki i opisy w środku wracają na krawędź treści (16 px), jak „Najczęściej” */
 /* to samo dla „Więcej ustawień” (Ustawienia, 03.12.2026), także wybór segmentowy (.seg) bezpośrednio w sekcji */
 @media (max-width:600px){:root #main details.fold:is([data-fold="help_all"],[data-fold="set_more"])>:is(h2,h3,.seg,p:not(:has(>.btn))){margin-left:var(--mb);margin-right:var(--mb)}}
@@ -969,7 +972,7 @@ body.entered #main > *{transition:opacity .32s ease}
 #main #helpres>details.fold:last-child{margin-bottom:0;border-bottom-width:0;border-bottom-left-radius:0;border-bottom-right-radius:0}
 #main #helpres:has(>details.fold:last-child)+details.fold{margin-top:0;border-top-left-radius:0;border-top-right-radius:0}
 /* Posiłki i Zdrowie D: karta dania to wiersz z cienką linią u góry, bez zaokrągleń i bez wcięcia od krawędzi */
-:root:is([data-tab="meals"],[data-tab="health"]) #main article.meal{border:0;border-top:1px solid var(--line);border-radius:0}
+#main:is([data-tab="meals"],[data-tab="health"])[data-tab] article.meal{border:0;border-top:1px solid var(--line);border-radius:0}
 /* Joga i rozciąganie (02.12.2026): sekcja w jednej linii jak rozgrzewka, programy jako wiersze, dźwięk w jednym wierszu (etykiety w jednej linii), sesja z rysunkiem silnika sylwetki */
 .yoga{position:relative;background:var(--surface);margin:0 0 16px;padding:12px var(--mb) 16px;border-radius:var(--r)}
 .yoga-c{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:44px;padding-top:6px;padding-bottom:6px;font-weight:600}
@@ -1060,15 +1063,15 @@ body.entered #main > *{transition:opacity .32s ease}
 .trhid{margin:8px 0 0}.trhid .btn{min-height:44px;margin:0}
 .trother{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:8px 0 0}.trother .btn{min-height:44px;margin:0}
 /* Ciaśniej w Treningu: bez pustego pasa nad kartą polecanych; nagłówek karty przebija regułę #main h2 (40 px) */
-:root[data-tab="train"] #main .hres{margin-bottom:0;padding-bottom:8px}
+#main[data-tab="train"][data-tab] .hres{margin-bottom:0;padding-bottom:8px}
 /* Nagłówek tuż pod wynikiem: mniejszy margines niż ogólna reguła #main h2 (40 px), test: odstep.spec.js */
-:root:is([data-tab="day"],[data-tab="meals"],[data-tab="train"]) #main .hres+h2{margin-top:32px}
-:root[data-tab="train"] #main .trrep{margin-top:0;margin-bottom:0;padding:8px var(--mb) 4px}
-:root[data-tab="train"] #main .trrep h2.trh{margin:0 0 16px}
-:root[data-tab="train"] #main .trweek{margin:40px 0 8px}
+#main:is([data-tab="day"],[data-tab="meals"],[data-tab="train"])[data-tab] .hres+h2{margin-top:32px}
+#main[data-tab="train"][data-tab] .trrep{margin-top:0;margin-bottom:0;padding:8px var(--mb) 4px}
+#main[data-tab="train"][data-tab] .trrep h2.trh{margin:0 0 16px}
+#main[data-tab="train"][data-tab] .trweek{margin:40px 0 8px}
 /* Siłownia z progresją (22.12.2026): przegląd jak karta polecanych, ekran serii z dużą nazwą ćwiczenia */
-:root[data-tab="train"] #main .gym{background:transparent;box-shadow:none;border-top:1px solid var(--line);border-radius:0;margin-top:0;margin-bottom:0;padding:8px var(--mb) 4px}
-:root[data-tab="train"] #main .gym h2.trh{margin:0 0 16px}
+#main[data-tab="train"][data-tab] .gym{background:transparent;box-shadow:none;border-top:1px solid var(--line);border-radius:0;margin-top:0;margin-bottom:0;padding:8px var(--mb) 4px}
+#main[data-tab="train"][data-tab] .gym h2.trh{margin:0 0 16px}
 .gymmins{margin:8px 0 0}.gymmins .chip{min-height:44px;min-width:44px}
 .gymp{margin:8px 0}
 /* Trener mentalny: odpowiedź o siłach w jednym rzędzie, przeszkody w dwóch kolumnach, plan na jasnym tle, telefony jako duże cele */
@@ -1119,7 +1122,7 @@ input.sin[style]{background:linear-gradient(var(--k),var(--k)) 50% calc(100% - 4
 .smod{position:relative;height:min(46vh,336px);margin:0 calc(-1*var(--mb));background:var(--surface2);overflow:hidden}#ses_sc{position:absolute;inset:0;display:grid;place-items:center}#ses_sc canvas{display:block;width:100%;height:100%;touch-action:pan-y}#ses_sc p{padding:0 56px;text-align:center}
 .swst,.sgra{position:absolute;z-index:1}.swst{left:4px;top:4px}.sgra{right:4px;bottom:4px}
 .spk{position:absolute;left:0;top:0;display:grid;place-items:center;width:44px;height:44px;border:0;padding:0;font:inherit;font-size:15px;font-weight:700;color:var(--bg);background:radial-gradient(circle,var(--ink) 13px,transparent 13.5px);cursor:pointer}.spk.wsk{background:radial-gradient(circle,var(--ink) 18px,transparent 18.5px)}.spk[hidden]{display:none}
-:root[data-tab="train"] #main h2.ska_h{margin:12px 0 4px;font-size:24px;line-height:1.2}
+#main[data-tab="train"][data-tab] h2.ska_h{margin:12px 0 4px;font-size:24px;line-height:1.2}
 .skr{list-style:none;margin:12px 0;padding:0;display:grid;gap:12px}.skr li{display:flex;gap:12px}.skr b{flex:none;width:16px;text-align:center}.skr .wsk{font-weight:700}
 .ssi path{fill:none;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}.sl1{stroke:var(--h2)}.sl2{stroke:var(--muted)}.ssi text{fill:var(--muted);font-size:15px}.ssi h3{margin:16px 0 8px}
 .swl{width:100%;min-height:52px;border:0;padding:0;color:var(--ink);font:inherit;font-size:20px;font-weight:700;text-align:left;cursor:pointer;background:linear-gradient(90deg,var(--h1),var(--h2) 50%,var(--h3)) 0 100%/100% 4px no-repeat}
@@ -1136,9 +1139,9 @@ body.ses nav.tabs{display:none}body.ses main{padding-bottom:calc(152px + env(saf
 .zmo{display:block;width:100%;min-height:52px;padding:8px 0;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}.zmo .small{display:block}
 .zmo b{color:var(--green)}
 .zmo:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
-:root[data-tab] #main h2.gymh{font-family:var(--serif);font-weight:600;font-size:20px;line-height:26px;letter-spacing:0;text-transform:none;margin:8px 0 0}
+#main[data-tab][data-tab] h2.gymh{font-family:var(--serif);font-weight:600;font-size:20px;line-height:26px;letter-spacing:0;text-transform:none;margin:8px 0 0}
 .gym .trrn .small{display:block}
-:root[data-tab="train"] #main .trweek h2{margin-top:0}
+#main[data-tab="train"][data-tab] .trweek h2{margin-top:0}
 .trweek{margin:16px 0}
 .hwb{position:relative}
 .hpl{position:absolute;left:0;right:0;bottom:0;border:1.5px dashed var(--muted);border-radius:var(--r-s);box-sizing:border-box}
@@ -1201,10 +1204,10 @@ body.ses nav.tabs{display:none}body.ses main{padding-bottom:calc(152px + env(saf
 .parpa{position:relative;height:20px;margin:4px 0}.parpa::before{content:"";position:absolute;inset:8px 0;background:var(--surface2);border-radius:var(--pill)}.parpa i{position:absolute;top:6px;height:8px;border-radius:var(--pill);background:var(--edge)}.parpa u{position:absolute;top:2px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:var(--green);border:2px solid var(--surface)}
 .tydzs{list-style:none;margin:0;padding:0}.tydzs li{display:grid;grid-template-columns:84px 1fr 72px;gap:12px;align-items:center;padding:4px 0}.tydzs li>i{height:12px;border-radius:var(--pill);background:var(--surface2)}.tydzs i i{display:block;height:12px;border-radius:var(--pill);background:var(--edge)}.tydzs .pr{font-weight:600}.tydzs .pr i i{background:var(--green)}.tydzs span:last-child{text-align:right}
 /* Przestrzeń: odstępy z jednego zestawu 8, 16, 24 i 40 px, jasne linie, najwyżej jeden znak NOWE i jeden mocny przycisk na listę */
-:root:is([data-tab="day"],[data-tab="meals"],[data-tab="train"],[data-tab="health"],[data-tab="set"],[data-tab="help"]) #main>.hres{margin-bottom:24px}
-:root[data-tab] #main>.hres+:is(.panel,h2){margin-top:0}
-:root[data-tab="train"] #main>:is(.gym,.trrep){margin-top:40px;padding-top:0;border-top:0}
-:root[data-tab="train"] #main>.hres+.panel{margin-top:0}
+#main:is([data-tab="day"],[data-tab="meals"],[data-tab="train"],[data-tab="health"],[data-tab="set"],[data-tab="help"])[data-tab]>.hres{margin-bottom:24px}
+#main[data-tab][data-tab]>.hres+:is(.panel,h2){margin-top:0}
+#main[data-tab="train"][data-tab]>:is(.gym,.trrep){margin-top:40px;padding-top:0;border-top:0}
+#main[data-tab="train"][data-tab]>.hres+.panel{margin-top:0}
 #main details.fold{border-color:var(--line)}
 #main details.fold>summary{padding-top:20px;padding-bottom:20px}
 #main .trrow{padding-top:16px;padding-bottom:16px}
@@ -1233,9 +1236,17 @@ body.ses nav.tabs{display:none}body.ses main{padding-bottom:calc(152px + env(saf
 #main details.fold[data-fold^="why_"]>summary::after{display:none}
 /* Wąski ekran (do 359 px): sekcje bliżej siebie, żeby „Zaczynam” było w górnej połowie, a Ustawienia nie rosły; dania z odstępem, żeby pierwszy widok nie gęstniał */
 @media (max-width:359px){
-:root:is([data-tab="train"],[data-tab="health"],[data-tab="set"]) #main h2:not(.trh,.gymh){margin-top:24px}
-:root[data-tab="train"] #main>:is(.gym,.trrep){margin-top:24px}
-:root[data-tab="train"] #main>.hres{margin-bottom:16px}
+#main:is([data-tab="train"],[data-tab="health"],[data-tab="set"])[data-tab] h2:not(.trh,.gymh){margin-top:24px}
+#main[data-tab="train"][data-tab]>:is(.gym,.trrep){margin-top:24px}
+#main[data-tab="train"][data-tab]>.hres{margin-bottom:16px}
 #main .gymp{margin:8px 0}
 #main .entry.prow.slim{padding-block:20px}
 }
+
+/* Cofanie ruchem palca (gest.js): poprzedni ekran leży pod przesuwanym */
+html[data-gest],html[data-gest] body{overflow-x:clip}
+html[data-gest] body>main{position:relative;z-index:3}
+.pod,.podt{position:fixed;inset:0;z-index:1;background:var(--bg);overflow:hidden}
+.pod::after{content:"";position:fixed;inset:0;z-index:7;background:rgb(0 0 0 / .12)}
+.podt{z-index:2;box-shadow:-8px 0 24px rgb(0 0 0 / .18)}
+html[data-gestk] :is(body>header,body>main,.podt,.sheetbox){transition:transform .22s cubic-bezier(.2,.7,.2,1)}
