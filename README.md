@@ -162,6 +162,7 @@ Dla osób, które nie chcą wpisywać danych kilka razy dziennie:
 | `foto.js` | „Zdjęcie na stojąco”: miary z punktów na zdjęciu, rysowanie i osobna baza zdjęć w telefonie (IndexedDB); zdjęcia nie trafiają na serwer |
 | `partie.js` | plan siłowy pod sylwetkę: porównanie obwodów (ANSUR II), układ tygodnia na siłowni i mięśnie w ćwiczeniach; czyste funkcje bez DOM, testowane w `tests/smoke.js` |
 | `sesja.js` | ekran siłowni: zdanie o dzisiejszym dniu, lista ćwiczeń, tabela serii, karta ćwiczenia i dolny pasek; odpowiedź o bólu zostaje tylko w pamięci |
+| `gest.js` | cofanie ruchem palca w prawo: rozpoznanie ruchu, poprzedni ekran pod palcem i powrót do miejsca przewinięcia; o jeden poziom cofa historia przeglądarki w `app.js` |
 | `cialo.js`, `cialo-siatka.js` | kształt sylwetki 3D dopasowany do obwodów i jego siatka (MakeHuman, licencja CC0), testowane w `tests/cialo.js` |
 | `cialo-rys.js`, `cialo-scena.js` | rysowanie sylwetki w WebGL i przejście „teraz” → „cel”; ładowane dopiero po otwarciu ekranu |
 | `cialo-partie.js` | sylwetka z przodu i z tyłu: wybór partii i mięśnie w ćwiczeniu; ładowana dopiero w Treningu |

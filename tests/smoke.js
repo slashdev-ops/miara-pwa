@@ -194,7 +194,7 @@ tryc('odznaka świętowana raz (petSeen)', () => {
 });
 tryc('wprowadzenie: 1 ekran danych, Zaczynam, bez kropek postępu i bez wyboru zwierzaka', () => { const a = view('intro', { introStep: 0, wel: null }); return a.includes('Twoje dane') && !a.includes('data-intronext') && a.includes('>Zaczynam<') && !a.includes('Krok 1 z') && !a.includes('data-petkind'); });
 const swSrc = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
-check('sw.js: pet.js, silownia.js i krój pisma w pamięci podręcznej, CACHE miara-v30 (plan pod sylwetkę)', swSrc.includes("'./pet.js'") && swSrc.includes("'./silownia.js'") && swSrc.includes("'./nogi.js'") && swSrc.includes("'./cel.js'") && swSrc.includes("'./foto.js'") && swSrc.includes("'./partie.js'") && swSrc.includes("'./sesja.js'") && swSrc.includes("'miara-v30'") && swSrc.includes("'./fonts/fraunces-latin-ext-600-normal.woff2'"));
+check('sw.js: pet.js, silownia.js i krój pisma w pamięci podręcznej, CACHE miara-v31 (plan pod sylwetkę)', swSrc.includes("'./pet.js'") && swSrc.includes("'./silownia.js'") && swSrc.includes("'./nogi.js'") && swSrc.includes("'./cel.js'") && swSrc.includes("'./foto.js'") && swSrc.includes("'./partie.js'") && swSrc.includes("'./sesja.js'") && swSrc.includes("'./gest.js'") && swSrc.includes("'miara-v31'") && swSrc.includes("'./fonts/fraunces-latin-ext-600-normal.woff2'"));
 check('sw.js: model 3D nie jest pobierany z góry', !/cialo/.test(swSrc));
 check('sw.js: bez sieci strona główna zastępuje tylko stronę, nie skrypt', /req\.mode === 'navigate'/.test(swSrc));
 check('index.html: cel.js przed app.js, model 3D tylko na żądanie', /"cel\.js[\s\S]*src="app\.js/.test(html) && !/cialo/.test(html));
@@ -1381,11 +1381,11 @@ tryc('pasek: cele makr: białko z celu białka, błonnik 25 g, tłuszcz i węglo
 tryc('pasek: makra otwierają arkusz „Dziś” z rachunkiem dnia; Escape zamyka', () => { barDay(); click({ today: '1' }); const h = sheetH(); (lis.keydown || []).forEach((f) => f({ key: 'Escape', preventDefault() {} })); return /role="dialog"/.test(h) && h.includes('Dziś') && h.includes('Cel dziś') && h.includes('Zjedzone') && h.includes('Zostaje') && !/Cel dziś/.test(sheetH()); });
 tryc('pasek: wynik dnia bez znaczków NOWE', () => { barDay(); return !barH().includes('NOWE'); });
 // Gesty systemu (27.11.2026): wpis w historii tylko na czas otwartego arkusza (Wstecz systemu zamyka arkusz, zamknięcie przyciskiem zdejmuje wpis)
-tryc('gesty systemu: arkusz dodaje wpis historii, zamknięcie i wybór z arkusza go zdejmują', () => {
-  const H = []; sandbox.history = { state: null, pushState(st) { H.push(st); this.state = st; }, back() { H.pop(); this.state = H.length ? H[H.length - 1] : null; } };
-  try { view('day', NOW0()); click({ addsheet: '1' }); const a = H.length === 1 && sandbox.history.state.miaraSheet === 1; click({ sheetclose: '1' }); const b = H.length === 0;
-    click({ addsheet: '1' }); click({ tab: 'meals' }); const c = H.length === 0; click({ addsheet: '1' }); click({ addsheet: '1' }); const d = H.length === 1;
-    return a && b && c && d; } finally { delete sandbox.history; }
+tryc('gesty systemu: arkusz dodaje wpis historii, zamknięcie go zdejmuje, a wybór z arkusza zostawia poprzednią zakładkę w drodze powrotnej', () => {
+  const H = []; sandbox.history = { state: null, pushState(st) { H.push(st); this.state = st; }, replaceState(st) { H[H.length - 1] = st; this.state = st; }, back() { H.pop(); this.state = H.length ? H[H.length - 1] : null; } };
+  try { vm.runInContext('NAV_H = []', sandbox); view('day', NOW0()); click({ addsheet: '1' }); const a = H.length === 1 && sandbox.history.state.miaraSheet === 1; click({ sheetclose: '1' }); const b = H.length === 0;
+    click({ addsheet: '1' }); click({ tab: 'meals' }); const c = H.length === 1 && !sandbox.history.state.miaraSheet; click({ addsheet: '1' }); click({ addsheet: '1' }); const d = H.length === 2;
+    return a && b && c && d; } finally { delete sandbox.history; vm.runInContext('NAV_H = []', sandbox); }
 });
 tryc('braki: zakładka Mój dzień pokazuje, ile z listy Dziś zostało, bez liczby przy 0 i w dzień z bólem', () => {
   view('day', NOW0()); const a = tabsH();
@@ -4605,14 +4605,14 @@ tryc('przycisk daty, dni w arkuszu i wiersz wpisu mają co najmniej 44 px', () =
 // Styl D „Kompozycja” w Treningu:
 // te same reguły co w Moim dniu i Posiłkach, karty Treningu (rozgrzewka, joga, stoper, Jak ostatnio, wynik treningu) jako sekcje z linią, bez tła
 tryc('styl D: reguły Kompozycji obejmują Trening, Zdrowie, Ustawienia i Pomoc (jedno tło, nagłówki 20 px zwykłymi literami, poświata wyniku)', () => {
-  const sel = ':root:is([data-tab="day"],[data-tab="meals"],[data-tab="train"],[data-tab="health"],[data-tab="set"],[data-tab="help"])';
-  return CSS9.split(sel + ' #main h2{').length === 2 && /font-size:20px[^}]*text-transform:none/.test(CSS9.split(sel + ' #main h2{')[1].split('}')[0]) && CSS9.includes(sel + ' #main .hres::before{') && !CSS9.includes(':root:is([data-tab="day"],[data-tab="meals"],[data-tab="train"],[data-tab="health"],[data-tab="set"]) #main')
-    && /:root:is\(\[data-tab="meals"\],\[data-tab="health"\]\) #main article\.meal\{border:0;border-top:1px solid var\(--line\);border-radius:0\}/.test(CSS9);
+  const sel = '#main:is([data-tab="day"],[data-tab="meals"],[data-tab="train"],[data-tab="health"],[data-tab="set"],[data-tab="help"])[data-tab]';
+  return CSS9.split(sel + ' h2{').length === 2 && /font-size:20px[^}]*text-transform:none/.test(CSS9.split(sel + ' h2{')[1].split('}')[0]) && CSS9.includes(sel + ' .hres::before{') && !CSS9.includes('#main:is([data-tab="day"],[data-tab="meals"],[data-tab="train"],[data-tab="health"],[data-tab="set"])[data-tab]')
+    && /#main:is\(\[data-tab="meals"\],\[data-tab="health"\]\)\[data-tab\] article\.meal\{border:0;border-top:1px solid var\(--line\);border-radius:0\}/.test(CSS9);
 });
 tryc('styl D w Treningu: karty rozgrzewki, jogi, stopera i Jak ostatnio bez tła, z linią u góry; wynik treningu bez bloku koloru, przycisk zwykły', () =>
-  /:root\[data-tab="train"\] #main :is\(\.warm,\.yoga,\.trsw,\.trrep\)\{[^}]*background:transparent[^}]*border-top:1px solid var\(--line\)[^}]*border-radius:0/.test(CSS9)
-  && /:root\[data-tab="train"\] #main \.readout\{[^}]*background:transparent[^}]*color:var\(--ink\)/.test(CSS9)
-  && /:root\[data-tab="train"\] #main \.readout \.btn:not\(\.ghost\):not\(\.small\):not\(\.sos\)\{[^}]*background:var\(--accent\);color:var\(--on-accent\)/.test(CSS9));
+  /#main\[data-tab="train"\]\[data-tab\] :is\(\.warm,\.yoga,\.trsw,\.trrep\)\{[^}]*background:transparent[^}]*border-top:1px solid var\(--line\)[^}]*border-radius:0/.test(CSS9)
+  && /#main\[data-tab="train"\]\[data-tab\] \.readout\{[^}]*background:transparent[^}]*color:var\(--ink\)/.test(CSS9)
+  && /#main\[data-tab="train"\]\[data-tab\] \.readout \.btn:not\(\.ghost\):not\(\.small\):not\(\.sos\)\{[^}]*background:var\(--accent\);color:var\(--on-accent\)/.test(CSS9));
 // Medycyna chińska: tai chi i qigong jako ruch z MET z Compendium 2024; ostrzeżenie o ziołach
 tryc('TCM: tai chi i qigong w Treningu (Inne) z MET i kodami Compendium 2024: ogólnie 3,3, na siedząco 1,5, styl Yang 6,0', () => {
   const o = (T.ACTD.inne || {}).opts || [], f = (id) => o.find((x) => x.id === id) || {};

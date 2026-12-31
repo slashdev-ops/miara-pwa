@@ -13,7 +13,7 @@ for (const tab of ['day', 'meals', 'train', 'health']) test(`szybkie dotykanie n
       meta: document.querySelector('meta[name=viewport]').content,
     };
   });
-  expect(wynik.strona).toBe('manipulation');
+  expect(wynik.strona).toBe('pan-y pinch-zoom');
   expect(wynik.zle).toEqual([]);
   expect(wynik.meta).not.toMatch(/user-scalable|maximum-scale/);
 });
