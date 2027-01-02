@@ -35,7 +35,14 @@ const SES_IK = { zm: sesIk('<path d="M4 8h15l-4-4M20 16H5l4 4"/>'), ok: sesIk('<
 const SES_0 = () => ({ td: '', min: 0, bol: '', ile: 2, wyb: '', karta: '', czemu: false, kat: false, dod: [], pom: [], w: {}, zap: null, py: '', gra: true, gora: 0 });
 let SES = SES_0();
 function ses() { if (SES.td !== todayKey()) SES = { ...SES_0(), td: todayKey() }; return SES; }
-const sesMin = () => ses().min || S.gym.min;
+// Reguła Miary: po krótkim śnie i przy średnim samopoczuciu sesja jest krótsza. Czas wybrany przez osobę jest ważniejszy
+function sesKrocej() {
+  const sen = wpVal('sleep', ((S.meas || {})[todayKey()] || {}).sleep), a = sen > 0 && sen < 300 ? 20 : sen > 0 && sen < 390 ? 30 : Infinity, b = trenSily() === 'srednio' ? 30 : Infinity;
+  return a <= b ? { m: a, o: a < Infinity ? `sen trwał ${WF.sleep(sen)}` : '', k: a < Infinity ? `lżej po ${WF.sleep(sen).split(' ').join(String.fromCharCode(160))} snu` : '' } : { m: b, o: 'masz dziś mniej sił', k: 'lżej, bo masz mniej sił' };
+}
+const sesMin = () => ses().min || Math.min(S.gym.min, sesKrocej().m);
+// Ile potrwa sesja: po jednej serii liczone z listy (7 min na początek i 2,5 min na serię, jak w GYM.naCzas)
+const sesTrwa = () => (trenSily() === 'mniej' ? Math.min(sesMin(), Math.round((7 + 2.5 * gymLista().reduce((a, x) => a + x.s, 0)) / 5) * 5) : sesMin());
 const sesMc = (id) => (GYM.EX[id].mc ? lastM('w') || num(S.kg) || 0 : 0);
 const sesJed = (id) => (S.gym.run && S.gym.run.L.some((x) => x[0] === id) ? GYM.jed(S.gym.run, id) : !!(GYM.EX[id].jed || (GYM.EX[id].nog && (S.gym.nog || {})[id])));
 const sesK = (id) => (sesJed(id) ? [0, 1] : [null]);
@@ -80,9 +87,10 @@ const sesOpc = (k, x, O) => (ses().wyb === k ? `<div class="opc" role="group">${
 const sesOs = (id, x, lo, hi, Q, et, krok) => { const p = (q) => (q - lo) / (hi - lo) * 100; return `<div class="sslo" style="--ile:${p(x)}%"><input type="range" id="${id}" min="${lo}" max="${hi}" step="${krok}" value="${x}" aria-label="${et}">${Q.map((q) => `<span style="left:${p(q)}%" aria-hidden="true">${q}</span>`).join('')}</div>`; };
 function sesZdanie() {
   const s = ses(), si = trenSily();
-  return `<p class="szd" id="ses_z">Mam ${sesSl('czas', sesMin() + ' minut')}, ${sesSl('sily', si === 'mniej' ? 'mniej siły' : si === 'nie' ? 'dziś nie dam rady' : 'jestem w formie')} i ${s.bol ? `boli mnie ${sesSl('bol', SES_BOL[s.bol])}, ${sesSl('ile', s.ile + ' na 10')}` : sesSl('bol', 'nic nie boli')}.</p>`
+  return `<p class="szd" id="ses_z">Mam ${sesSl('czas', sesMin() + ' minut')}, ${sesSl('sily', si === 'srednio' ? 'czuję się średnio' : si === 'mniej' ? 'mniej siły' : si === 'nie' ? 'dziś nie dam rady' : 'jestem w formie')} i ${s.bol ? `boli mnie ${sesSl('bol', SES_BOL[s.bol])}, ${sesSl('ile', s.ile + ' na 10')}` : sesSl('bol', 'nic nie boli')}.</p>`
+    + (!s.min && si !== 'nie' && sesKrocej().m < S.gym.min ? `<p class="small muted gymp">Krócej, bo ${sesKrocej().o}. Dotknij liczby minut, jeśli chcesz inaczej.</p>` : '')
     + (s.wyb === 'czas' ? sesOs('ses_min', sesMin(), 10, 90, SES_PK, 'Ile mam czasu, w minutach', 5) : '')
-    + (s.wyb === 'sily' ? `<div class="opc trens" role="group">${[['dobrze', 'jestem w formie'], ['mniej', 'mniej siły'], ['nie', 'dziś nie dam rady']].map(([k, n]) => `<button data-sily="${k}" aria-pressed="${(si || 'dobrze') === k}">${n}</button>`).join('')}</div>` : '')
+    + (s.wyb === 'sily' ? `<div class="opc trens" role="group">${[['dobrze', 'jestem w formie'], ['srednio', 'czuję się średnio'], ['mniej', 'mniej siły'], ['nie', 'dziś nie dam rady']].map(([k, n]) => `<button data-sily="${k}" aria-pressed="${(si || 'dobrze') === k}">${n}</button>`).join('')}</div>` : '')
     + sesOpc('bol', s.bol, [['', 'nic nie boli'], ...Object.entries(SES_BOL)]) + (s.wyb === 'ile' && s.bol ? sesOs('ses_ile', s.ile, 0, 10, [0, 3, 5, 10], 'Jak mocno boli, od 0 do 10', 1) : '')
     + (s.bol ? `<p class="gymp">${s.ile > 3 ? 'Ćwiczenia, które obciążają to miejsce, dziś pomijam.' : 'Ćwicz bez dokładania ciężaru.'} Gdy ból przekroczy 3 na 10, przerwij (granica to reguła Miary). Nowy, mocny albo powracający ból pokaż lekarzowi lub fizjoterapeucie.</p>${srcHtml(['silber07'])}` : '');
 }
@@ -91,7 +99,7 @@ function sesCzemu(L) {
   const up = L.filter((x) => sesK(x.id).some((k) => sesCel(x.id, k, x.s).up)).length, T = gymTydz(), m = trMode(), n = SES_NOGI.map((id) => [id, sesNogi(id)]).find((x) => x[1] && !x[1].rowne), start = L.every(sesNowe);
   const w = [['Cel', { redukcja: 'Redukcja. Ciężary pomagają zachować mięśnie, gdy chudniesz.', masa: 'Więcej mięśni.', utrzymanie: 'Utrzymanie siły i mięśni.' }[m]], ['Tydzień', `${S.gym.dni} dni po ${S.gym.min} min. ${gymPrio().length ? 'Więcej serii: ' + partL(gymPrio()) + '.' : 'Całe ciało po równo.'}${T.brak.length ? ' Bez minimum: ' + miesL(T.brak) + '.' : ''}`],
     ['Ciężary', start ? 'Ustali je pierwszy trening.' : `Z ostatniego treningu: ${up || 'żaden'} w górę, ${L.length - up} bez zmian.`], ...(n ? [['Nogi', `${SES_STR[n[1].sl]} słabsza: ${n[1].pr}% siły drugiej. <button class="lk" data-skarta="${n[0]}">Zobacz plan</button>`]] : []),
-    ['Dziś', ses().bol ? (SES.ile > 3 ? 'Bez ćwiczeń na bolące miejsce.' : 'Bez dokładania w ćwiczeniach na bolące miejsce.') : trenSily() === 'mniej' ? 'Mniej siły: po jednej serii, bez dokładania.' : 'Bez zmian.'], ['Zdrowie', 'Chorób i leków plan nie bierze pod uwagę. Zapytaj lekarza, czego unikać.']];
+    ['Dziś', ses().bol ? (SES.ile > 3 ? 'Bez ćwiczeń na bolące miejsce.' : 'Bez dokładania w ćwiczeniach na bolące miejsce.') : trenSily() === 'mniej' ? `Mniej siły: po jednej serii, bez dokładania, około ${sesTrwa()} min.` : !ses().min && sesKrocej().m < S.gym.min ? `Krócej, bo ${sesKrocej().o}.` : 'Bez zmian.'], ['Zdrowie', 'Chorób i leków plan nie bierze pod uwagę. Zapytaj lekarza, czego unikać.']];
   return `<dl class="sef">${w.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>`;
 }
 // Powód przy nazwie: przyrost, cel powtórzeń albo siła nóg

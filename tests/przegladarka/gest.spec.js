@@ -16,7 +16,9 @@ async function przesun(page, browserName, x, y, dx, dy = 3, { kroki = 10, ms = 1
     if (stop) { await page.waitForTimeout(150); await t('touchMove', x + dx, y + dy + 1); await page.waitForTimeout(60); }
     await t('touchEnd');
   } else await page.evaluate(async ([x, y, dx, dy, n, ms, stop]) => {
-    const e = document.elementFromPoint(x, y), f = (t, px, py) => e.dispatchEvent(new PointerEvent(t, { bubbles: true, pointerId: 5, isPrimary: true, pointerType: 'touch', clientX: px, clientY: py }));
+    const e = document.elementFromPoint(x, y), t0 = performance.now(); let nr = 0;
+    // Szybki ruch ma czas zdarzeń co 16 ms, więc tempo gestu nie zależy od obciążenia komputera
+    const f = (t, px, py) => { const q = new PointerEvent(t, { bubbles: true, pointerId: 5, isPrimary: true, pointerType: 'touch', clientX: px, clientY: py }); if (!stop) Object.defineProperty(q, 'timeStamp', { value: t0 + nr++ * 16 }); e.dispatchEvent(q); };
     Element.prototype.setPointerCapture = () => {};
     f('pointerdown', x, y);
     for (let i = 1; i <= n; i++) { f('pointermove', x + dx * i / n, y + dy * i / n); await new Promise((r) => setTimeout(r, ms)); }
@@ -105,6 +107,7 @@ test('gest systemu tuż po własnym nie cofa drugi raz', async ({ miara, page, b
   await miara.otworz({ tab: 'day' });
   await menu(page, 'Posiłki').click();
   await menu(page, 'Trening').click();
+  await page.clock.setFixedTime(new Date()); // „tuż po” także wtedy, gdy komputer jest obciążony
   // system cofa w tej samej chwili, gdy palec od krawędzi zostaje puszczony
   await page.evaluate(() => addEventListener('popstate', () => { setTimeout(() => history.back(), 30); }, { once: true }));
   await przesun(page, browserName, 8, 80, 230);

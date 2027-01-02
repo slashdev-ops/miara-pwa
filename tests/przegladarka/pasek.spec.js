@@ -13,21 +13,21 @@ async function open(page, tab) {
   return errors;
 }
 
-for (const tab of ['meals', 'day']) {
-  test(`wynik H na górze (${tab}): tytuł ukryty wizualnie, cele dotyku 44 px, bez przewijania w poziomie, pasek nad menu pusty`, async ({ page }) => {
+// Posiłki mają wynik H, Dzień kafle z planem i pomiarami
+for (const [tab, wynik, cele] of [['meals', '.hres', ['.hkc', '.hmac', '.hinfo', '.hpet']], ['day', '.dzk', ['.hdzb', '.dz-k', '.dz-s button', '.dz-g .btn', '.dz-m', '.dz-a']]]) {
+  test(`wynik na górze (${tab}): tytuł ukryty wizualnie, cele dotyku 44 px, bez przewijania w poziomie, pasek nad menu pusty`, async ({ page }) => {
     const errors = await open(page, tab);
-    const h = page.locator('#main .hres');
+    const h = page.locator('#main ' + wynik);
     await expect(h).toBeVisible();
     const b = await h.boundingBox();
     // pierwszy element ekranu (nad nim tylko pasek scenariusza trybu pokazu)
-    expect(await page.evaluate(() => document.querySelector('#main > :not(.note.demo)') === document.querySelector('#main .hres'))).toBe(true);
+    expect(await page.evaluate((w) => document.querySelector('#main > :not(.note.demo)') === document.querySelector('#main ' + w), wynik)).toBe(true);
     await expect(page.locator('header h1')).toHaveText(tab === 'meals' ? 'Posiłki' : 'Mój dzień');
     expect((await page.locator('header').boundingBox()).height).toBeLessThanOrEqual(1);
-    for (const sel of ['.hkc', '.hmac', '.hinfo', '.hpet']) { const r = await page.locator('#main .hres ' + sel).boundingBox(); expect(r.height, sel).toBeGreaterThanOrEqual(44); expect(r.width, sel).toBeGreaterThanOrEqual(44); }
-    const i = await page.locator('#main .hres .hinfo').boundingBox();
-    expect(Math.abs(i.x + i.width - (b.x + b.width))).toBeLessThanOrEqual(1);
+    for (const sel of cele) for (const e of await h.locator(sel).all()) { const r = await e.boundingBox(); expect(r.height, sel).toBeGreaterThanOrEqual(44); expect(r.width, sel).toBeGreaterThanOrEqual(44); }
+    if (tab === 'meals') { const i = await h.locator('.hinfo').boundingBox(); expect(Math.abs(i.x + i.width - (b.x + b.width))).toBeLessThanOrEqual(1); }
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
-    expect(await page.evaluate(() => { const d = document.querySelector('#main .hres'); return d.scrollWidth - d.clientWidth; })).toBeLessThanOrEqual(0);
+    expect(await h.evaluate((d) => d.scrollWidth - d.clientWidth)).toBeLessThanOrEqual(0);
     await expect(page.locator('#dbar')).toHaveCount(0); // stary pasek nad menu usunięty 02.12.2026
     expect(errors).toEqual([]);
   });
@@ -67,7 +67,7 @@ for (const [sel, name] of [['.hmac', 'makra'], ['.hinfo', '„i”']]) {
 
 test('Pomoc z arkusza „Dziś” zamyka arkusz i otwiera Pomoc', async ({ page }) => {
   const errors = await open(page, 'day');
-  await page.locator('#main .hres .hinfo').click();
+  await page.locator('#main .dz-k').click();
   await page.locator('#sheet [role="dialog"] [data-tab="help"]').click();
   await expect(page.locator('#sheet [role="dialog"]')).toHaveCount(0);
   await expect(page.locator('header h1')).toHaveText('Pomoc');
@@ -75,7 +75,7 @@ test('Pomoc z arkusza „Dziś” zamyka arkusz i otwiera Pomoc', async ({ page 
 });
 
 test('zwierzak: dotknięcie to pogłaskanie (serduszko, zdanie dla czytnika), nastrój bez zmian', async ({ page }) => {
-  const errors = await open(page, 'day');
+  const errors = await open(page, 'meals');
   const mood = await page.evaluate(() => document.querySelector('#main .hres .pet').getAttribute('class'));
   await page.locator('#main .hres .hpet').click();
   await expect(page.locator('#main .hres .petfx')).toHaveCount(1);

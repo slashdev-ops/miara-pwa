@@ -24,12 +24,12 @@ const kafelki = async (page) => expect(await page.evaluate(() => [...document.qu
   return [t.textContent, L.some((x) => x.right > b.right - 15 && x.top < b.top + 17), L.some((x) => x.left < b.left || x.right > b.right), L.length];
 }).filter((x) => x[1] || x[2] || x[3] > 1))).toEqual([]);
 
-test('Trzy odpowiedzi po dotknięciu słowa w zdaniu, „Zaczynam” dalej w górnej połowie ekranu', async ({ miara, page }) => {
+test('Cztery odpowiedzi po dotknięciu słowa w zdaniu, „Zaczynam” dalej w górnej połowie ekranu', async ({ miara, page }) => {
   await otworz(miara, page);
   await page.setViewportSize({ width: page.viewportSize().width, height: 844 });
   const go = await page.locator('#main [data-gymgo]').first().boundingBox();
   expect(go.y + go.height).toBeLessThanOrEqual(422);
-  await slowo(page).click(); await expect(slowo(page)).toBeFocused(); await expect(page.locator('#main .trens button')).toHaveCount(3);
+  await slowo(page).click(); await expect(slowo(page)).toBeFocused(); await expect(page.locator('#main .trens button')).toHaveCount(4);
   await cele(page);
   expect(await miara.bezPoziomego()).toBe(true);
 });

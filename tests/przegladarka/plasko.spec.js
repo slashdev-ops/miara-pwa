@@ -36,18 +36,13 @@ for (const scheme of ['dark', 'light']) {
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
     expect(errors).toEqual([]);
   });
-  test(`Mój dzień D (${scheme}): jedno tło bez kart sekcji, nagłówki 20 px, Boli mnie głowa jako wiersz, bez przewijania w poziomie`, async ({ page }) => {
+  test(`Mój dzień D (${scheme}): jedno tło, kartą jest tylko plan na dziś, nagłówki 20 px, bez przewijania w poziomie`, async ({ page }) => {
     const errors = await open(page, 'day', scheme);
     await page.evaluate(() => document.querySelectorAll('#main details.fold').forEach((d) => { d.open = true; }));
-    expect(await surfaces(page)).toEqual([]);
+    expect((await surfaces(page)).map((x) => x.split('|')[0])).toEqual(['DIV.dz-d']);
     const h = await page.evaluate(() => [...document.querySelectorAll('#main h2')].filter((x) => x.getBoundingClientRect().height).map((x) => { const s = getComputedStyle(x); return [s.fontSize, s.textTransform]; }));
     expect(h.length).toBeGreaterThan(0);
     h.forEach(([fs, tt]) => { expect(fs).toBe('20px'); expect(tt).toBe('none'); });
-    const p = await page.locator('#main .painrow [data-pain="today"]').boundingBox(), mw = (await page.locator('#main').boundingBox()).width;
-    expect(p.height).toBeGreaterThanOrEqual(44);
-    expect(p.width).toBeGreaterThanOrEqual(mw - 48);
-    expect(await page.locator('#main .painrow [data-pain="today"]').evaluate((e) => getComputedStyle(e).borderTopLeftRadius)).toBe('0px');
-    expect(await page.evaluate(() => getComputedStyle(document.querySelector('#main .hres')).backgroundColor)).toBe('rgba(0, 0, 0, 0)');
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
     expect(errors).toEqual([]);
   });

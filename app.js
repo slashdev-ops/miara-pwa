@@ -509,7 +509,8 @@ function wpOnSaved(key,v){if(key==='w')PET.react('weigh');if(key==='s'&&v>=420)P
 // „Cofnij” tak długo jak komunikat (Ustawienia: czas komunikatów), co najmniej 5 s; „do zamknięcia” = do następnej zmiany (WCAG 2.2.1)
 function wpGrace(){return S.toastLen==='stay'?Infinity:Math.max(5000,toastMs('✓ Zapisane · Cofnij'))}
 const WP_API={commit:wpCommit,restore:wpRestore,onSaved:wpOnSaved,summary:()=>wpSummary(),grace:wpGrace,say:t=>{const sr=document.getElementById('sr');if(sr)sr.textContent=t}};
-function wpCardHtml(){return typeof WPISY!=='undefined'&&wpRows().length?WPISY.card(wpCfg()):''}
+// Karta wpisów jest jedna: gdy wiersz jest otwarty w kaflu ekranu Dzień, tu jej nie ma
+function wpCardHtml(){return typeof WPISY!=='undefined'&&wpRows().length&&!DZIEN.otwarty()?WPISY.card(wpCfg()):''}
 // Zasada z Huangdi Neijing jedną linią przy funkcji, która ją wspiera.
 // Tekst klasyczny, nie badanie: bez zaleceń spoza Miary; „i” rozwija dopisek i od razu link do źródła (bez drugiego zwijania). Bez prostego widoku i trybu innego dnia (uzupełnianie).
 const ZAS={sen:['起居有常','Stałe pory wstawania i snu','Suwen 1','neijing1'],kroki:['久坐傷肉','Długie siedzenie szkodzi mięśniom','Suwen 23','neijing7'],posilki:['食飲有節','Jedz z umiarem i o stałych porach','Suwen 1','neijing1']};
@@ -1054,9 +1055,8 @@ function onceHtml(){const k=todayKey(),m=S.meas[k]||{},ms=day().filter(e=>e.kind
     +row(tr,'Trening',tr?'zapisany':'Tylko jeśli dziś był','<button class="btn small ghost" data-tab="train">Z zegarka</button>')
     +row(st,'Kroki',st?fmt(num(m.steps))+' kroków':'Liczba z telefonu','<button class="btn small ghost" data-goto="m_steps">Wpisz</button>')+'</div>'
     +(ms>0&&(tr||st)?'<div class="note">✓ Dzień zapisany. Do jutra wieczorem.</div><p class="nextbar"><button class="btn" data-tab="pet">Zobacz zwierzaka</button></p>':'')}
-// Osoba wracająca (bez aktywnych pierwszych kroków) widzi jedną rzecz „Teraz” bez podpowiedzi i licznik zrobionych
-function focusHtml(teraz){if(S.once)return onceHtml();const k=todayKey(),m=S.meas[k]||{},ms=day().filter(e=>e.kind==='m').length,tr=day().some(isMove),st=num(m.steps)>0;const items=[[num(m.w)>0,'Zważ się rano',num(m.w)>0?fmt1(num(m.w))+' kg':'','goto','m_w','Wpisz wagę w Pomiarach dnia niżej'],[ms>=3,'Zapisz 3 posiłki',ms+' z 3','tab','meals','Otwórz Posiłki i naciśnij Zjem przy daniu'],[tr||st,(S.knee&&S.knee.start&&S.knee.days.includes(new Date().getDay())?'Ruch: dziś sesja kolana':'Ruch: trening albo kroki'),tr?'trening':(st?fmt(num(m.steps))+' kroków':''),'tab','train','Dodaj trening albo wpisz kroki w Pomiarach dnia']];const done=items.filter(x=>x[0]).length,nx=items.findIndex(x=>!x[0]);
-  if(teraz){const x=items[nx];return '<div class="panel teraz">'+(x?`<p class="small muted tlab">Teraz</p><button class="opt hab next" data-${x[3]}="${x[4]}"><span class="box"></span><span class="lab">${x[1]}</span><span class="met">${x[2]}</span><span class="chev" aria-hidden="true">›</span></button>`:'')+`<p class="small muted tdone">✓ Zrobione ${done} z 3</p></div>`}
+// Lista „Dziś” w pierwszych krokach; później zastępuje ją plan dnia na kaflach (dzien.js)
+function focusHtml(){if(S.once)return onceHtml();const k=todayKey(),m=S.meas[k]||{},ms=day().filter(e=>e.kind==='m').length,tr=day().some(isMove),st=num(m.steps)>0;const items=[[num(m.w)>0,'Zważ się rano',num(m.w)>0?fmt1(num(m.w))+' kg':'','goto','m_w','Wpisz wagę w Pomiarach dnia niżej'],[ms>=3,'Zapisz 3 posiłki',ms+' z 3','tab','meals','Otwórz Posiłki i naciśnij Zjem przy daniu'],[tr||st,(S.knee&&S.knee.start&&S.knee.days.includes(new Date().getDay())?'Ruch: dziś sesja kolana':'Ruch: trening albo kroki'),tr?'trening':(st?fmt(num(m.steps))+' kroków':''),'tab','train','Dodaj trening albo wpisz kroki w Pomiarach dnia']];const done=items.filter(x=>x[0]).length,nx=items.findIndex(x=>!x[0]);
   return `<h2>Dziś: ${done} z 3</h2><div class="panel">`+items.map(([ok,lab,val,act,arg,hint],i)=>`<button class="opt hab ${ok?'on':(i===nx?'next':'')}" data-${act}="${arg}"><span class="box">${ok?'✓':''}</span><span class="lab">${lab}${ok?'':`<small class="hint">${hint}</small>`}</span><span class="met">${val}</span><span class="chev" aria-hidden="true">›</span></button>`).join('')+'</div>'}
 function firstDataDay(){const ks=Object.keys(S.days||{}).filter(k=>(S.days[k]||[]).some(e=>e.kind==='m')).sort();return ks[0]||null}
 function reliability(){const f=firstDataDay();if(!f)return null;const span=Math.max(1,Math.min(14,Math.round((Date.parse(todayKey())-Date.parse(f))/864e5)+1));let md=0,wd=0;lastKeys(span).forEach(k=>{if((S.days[k]||[]).filter(e=>e.kind==='m').length>=3)md++;if(num((S.meas[k]||{}).w)>0)wd++});return {span,md,wd,pct:Math.round(md/span*100)}}
@@ -2357,7 +2357,7 @@ function weekPts(){const d=new Date(),dow=(d.getDay()+6)%7;let s=0;for(let i=0;i
 function level(p){let l=LEVELS[0];for(const x of LEVELS)if(p>=x[0])l=x;return l}
 // Wskazówki pierwszego wejścia: jedna na ekran, raz, do „Rozumiem”
 // Jedno zdanie wskazówki: jedno zdanie, najwyżej 12 słów; szczegóły w Pomocy
-const TIPS={day:'Tu widzisz, ile zostało na dziś i co zrobić dalej.',
+const TIPS={day:'Tu jest plan na dziś, a niżej zapisujesz pomiary.',
   meals:'Przy daniu, które jesz, naciśnij Zjem.',
   train:'Wpisz czas i kalorie z zegarka albo wybierz rodzaj treningu.',
   health:'Nic tu nie jest obowiązkowe, zajrzyj, gdy potrzebujesz.',
@@ -3327,7 +3327,7 @@ function gymKlik(d,b){const sr=t=>{const e=document.getElementById('sr');if(e)e.
 // Odpowiedź i przeszkoda żyją tylko w pamięci i tylko tego dnia. Zapisany jest sam plan (S.gym.plany).
 const TREN_0=()=>({td:'',sily:'',co:'',zm:false});
 let TREN_UI=TREN_0();
-const TREN_S=['dobrze','mniej','nie'];
+const TREN_S=['dobrze','srednio','mniej','nie'];
 const trenSily=()=>TREN_UI.td===todayKey()?TREN_UI.sily:'';
 const trenPl=()=>S.gym.plany||{},trenMa=k=>Object.hasOwn(trenPl(),k);
 const trenZdanie=k=>`${GYM.PRZ[k].j}, to ${GYM.PRZ[k].o[trenPl()[k]]}.`;
@@ -3347,8 +3347,10 @@ const trenPomoc=()=>fold('trenpomoc','Gdy jest naprawdę ciężko','<p>Miara nie
   +[['Dorośli w kryzysie psychicznym','800 70 2222'],['Dzieci i młodzież','116 111'],['Zagrożenie życia','112']].map(([n,t])=>`<p class="trentel"><span>${n}</span><a class="trent" href="tel:${t.replace(/ /g,'')}">${t}</a></p>`).join(''));
 // Kliknięcia trenera; true = obsłużone. Czytnik słyszy zmianę treści pod przyciskiem (WCAG 4.1.3)
 function trenKlik(d,b){const sr=t=>{const e=document.getElementById('sr');if(e)e.textContent=t},po=(f,t)=>{renderKeep(b);dopFocus(f);if(t)sr(t);return true};
-  if(d.sily){if(!TREN_S.includes(d.sily)||S.gym.run)return true;const s=trenSily()===d.sily?'':d.sily;TREN_UI={...TREN_0(),td:todayKey(),sily:s};ses().wyb='';
-    return po('[data-swyb="sily"]',s==='mniej'?'Krótsza sesja, po jednej serii':s==='nie'?'Sesja poczeka':'Pełna sesja')}
+  if(d.sily){if(!TREN_S.includes(d.sily)||S.gym.run)return true;const s=trenSily()===d.sily?'':d.sily;TREN_UI={...TREN_0(),td:todayKey(),sily:s};ses().wyb='';if(s==='srednio')ses().min=0;
+    // Na ekranie Dzień fokus zostaje na wyborze albo przechodzi na przycisk, który go zastąpił
+    if(S.tab==='day'){renderKeep(b);const P=DZIEN.plan();dopFocus(s==='nie'||d.sily==='nie'?'#dz_plan .dz-g .btn':`#dz_plan [data-sily="${d.sily}"]`);sr(`${P.t}, ${P.o}`);return true}
+    return po('[data-swyb="sily"]',s==='srednio'?'Krótsza sesja, najwyżej 30 minut':s==='mniej'?'Krótsza sesja, po jednej serii':s==='nie'?'Sesja poczeka':'Pełna sesja')}
   if(d.przesz){const k=d.przesz;if(k!=='bol'&&!Object.hasOwn(GYM.PRZ,k))return true;TREN_UI.co=TREN_UI.co===k?'':k;TREN_UI.zm=false;return po(`[data-przesz="${k}"]`)}
   const k=TREN_UI.co;if(!d.planw&&!d.planz&&!d.planx)return false;
   if(!Object.hasOwn(GYM.PRZ,k))return true;
@@ -3458,7 +3460,7 @@ function miesHtml(){const L=miesTeraz();return L.length?fold('gymmies','Mięśni
 function partWybierz(k,b){if(S.gym.run||!Object.hasOwn(PARTIE.N,k))return;const v=gymPrio();PART_UI.info='';
   if(v.includes(k))S.gym.prio=v.filter(x=>x!==k);else if(v.length<2)S.gym.prio=[...v,k];else PART_UI.info='Najwyżej dwie partie naraz. Przy większej liczbie żadna nie dostanie wyraźnie więcej serii.';
   save();renderKeep(b||document.activeElement);if(b)dopFocus(`[data-part="${k}"]`);const sr=document.getElementById('sr');if(sr)sr.textContent=PART_UI.info}
-function partClick(d,b){if(S.tab==='train'&&sesKlik(d,b))return true;if(trenKlik(d,b)||gymKlik(d,b))return true;if(d.part){partWybierz(d.part,b);return true}
+function partClick(d,b){if(DZIEN.klik(d,b))return true;if(S.tab==='train'&&sesKlik(d,b))return true;if(trenKlik(d,b)||gymKlik(d,b))return true;if(d.part){partWybierz(d.part,b);return true}
   if(d.partwroc){if(!S.gym.run){S.gym.prio=PARTIE.propozycja(partDane()).length?null:[];PART_UI.info='';save();renderKeep(b);dopFocus('#fold_gympart summary')}return true}
   if(d.partsiec){const R=RYS[d.partsiec]||RYS.part;R.set({...PART_0(),...R.zostaje(R.ui())});renderKeep(b);dopFocus(`#fold_${R.f} summary`);return true}
   if(d.gymdni){if(!S.gym.run){S.gym.dni=+d.gymdni;if(GYM.LIT.indexOf(S.gym.next)>=S.gym.dni)S.gym.next='A';save();renderKeep(b);dopFocus(`[data-gymdni="${d.gymdni}"]`)}return true}
@@ -3491,7 +3493,7 @@ function trCzasList(t){const n=trSila(),D=day(),sil=t>=50&&n<S.gym.dni&&gymOn()&
     +(O.length<TR_CZAS[t].length?'<p class="small trczj">Bez schodów i obwodu: w dzienniku jest ból kolana.</p>':'')
     +`<p class="small trczj"><b>Jedzenie:</b> ${t===90?'po tak długim ruchu możesz dodać porcję, na przykład owoc i jogurt.':'Zwykły posiłek wystarczy.'}</p>`
     +whyFold('trczas','<p>Opcje dają podobny wysiłek w różnym czasie: im mocniejszy ruch, tym krócej trwa. To średnie dla dorosłych, nie pomiar.</p><p>Krótkie części dnia się sumują. Siłownia jest osobno, bo ćwiczy mięśnie, a tego ta miara wysiłku nie pokazuje. Podpowiedź o jedzeniu to reguła Miary.</p>'+srcHtml(['comp24','who2020']),'dobór minut')}
-function trLogHtml(){const R=trRec(),hidN=(S.trHide||[]).filter(l=>TR_REC[trMode()].some(x=>TR_K[x[0]].l===l)).length;if(trCzas())return `<section class="panel trrep"><h2 class="trh">Na dziś: ${trCzas()} min</h2>${trCzasHtml()}${trCzasList(trCzas())}<p class="trother"><button class="btn ghost small" data-trczas="0">Pokaż polecane</button><button class="btn ghost small" data-trother="1">Inny trening ›</button></p></section>`;
+function trLogHtml(){const R=trRec(),hidN=(S.trHide||[]).filter(l=>TR_REC[trMode()].some(x=>TR_K[x[0]].l===l)).length;if(trCzas())return `<section class="panel trrep"><h2 class="trh" id="tr_dzis" tabindex="-1">Na dziś: ${trCzas()} min</h2>${trCzasHtml()}${trCzasList(trCzas())}<p class="trother"><button class="btn ghost small" data-trczas="0">Pokaż polecane</button><button class="btn ghost small" data-trother="1">Inny trening ›</button></p></section>`;
   if(!R.length&&!hidN)return '';
   const dn='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>',up=dn.replace('M6 9l6 6 6-6','M6 15l6-6 6 6');
   const h=R.map((r,i)=>{const n=esc(r.n),m=trMinOf(r),op=TR_UI.open===i,sv=r.plan?'data-trplan="1"':`data-trrec="${i}"`;
@@ -3502,7 +3504,7 @@ function trLogHtml(){const R=trRec(),hidN=(S.trHide||[]).filter(l=>TR_REC[trMode
       +`<div class="trmi"><span><b>Dlaczego?</b> ${esc(r.why)}.</span>${srcHtml(r.src)}</div><button class="trmi" data-trhide="${i}">${r.plan?'Nie dla mnie: wyłącz plan':'Nie dla mnie: nie polecaj'}</button></div>`:'';
     return `<div class="trrow trrec">${head}${act}<span class="small trwhy">${esc(r.why)}</span></div>${menu}`}).join('');
   const hid=hidN?`<p class="small muted trhid">Ukryte polecane: ${hidN}. <button class="btn ghost small" data-trunhide="*">Pokaż wszystkie</button></p>`:'';
-  return `<section class="panel trrep"><h2 class="trh">Polecane na ${TR_GOAL[trMode()]}</h2>${trCzasHtml()}${h}${hid}<p class="trother"><button class="btn ghost small" data-trother="1">Inny trening ›</button><span class="small muted">Cel zmienisz w Ustawieniach.</span></p></section>`}
+  return `<section class="panel trrep"><h2 class="trh" id="tr_dzis" tabindex="-1">Polecane na ${TR_GOAL[trMode()]}</h2>${trCzasHtml()}${h}${hid}<p class="trother"><button class="btn ghost small" data-trother="1">Inny trening ›</button><span class="small muted">Cel zmienisz w Ustawieniach.</span></p></section>`}
 // MET·h ruchu tlenowego: kcal brutto / masa ciała; bez siłowni i programu kolana (trening siłowy), sauny i rozgrzewki (isMove).
 // Próg 10 MET·h tygodniowo z przeglądu Ohkawara 2007 (SRC.ohkawara) dotyczy treningu tlenowego.
 function aeroMetH(es){const k=kg();return k>0?es.filter(e=>isMove(e)&&!e.knee&&!/^Siłownia/.test(e.label||'')).reduce((a,e)=>a+num(e.gross)/k,0):0}
@@ -3827,10 +3829,12 @@ function renderDay(){
   const sos='<p><button class="btn sos" data-tab="sos">Mam ochotę coś przekąsić</button></p>';
   const due=measDue();
   const gh=gutHtml(),sy=sygHtml(),gb=gh?sy+gh:'';
-  const teraz=!guideActive()&&!S.once,rest=stanHtml()+celHtml()+razemHtml()+zdHtml()+krokCardHtml()+reviewPromptHtml()+petCardHtml()+sos;
-  // U osoby wracającej Pomiary dnia zwinięte dopiero po wpisaniu wagi i snu (rano zostają otwarte pod „Teraz”), reszta dnia w „Więcej na dziś”
-  let h=resHtml()+(gh?'':sy)+guideHtml()+modePropHtml()+focusHtml(teraz)+painHtml()+(due?measHtml('top')+gb:'')+cardsHtml('day')+(teraz?(due?legHtml():fold('pomiary','Pomiary dnia',measHtml().replace('<h2>Pomiary dnia</h2>','')+legHtml(),1)):rest+(due?measHtml('rest'):measHtml())+legHtml())+(due?'':gb)+kneeBannerHtml();
-  const top=h;if(teraz)h=rest+(due?measHtml('rest'):'');
+  const teraz=!guideActive()&&!S.once,rest=stanHtml()+celHtml()+razemHtml()+zdHtml()+krokCardHtml()+reviewPromptHtml()+petCardHtml()+(teraz?'':sos);
+  // Sygnał alarmowy jest nad planem dnia, pozostałe pod kaflami. Przy wpisach o brzuchu dymek stoi tuż nad nimi, bo to one go wywołują
+  const pilny=!gh&&/role="(alert|region)"/.test(sy),wczoraj=painAt(todayKey())||painAt(nAgo(1))?'':'<p class="painrow"><button class="btn ghost small" data-pain="yday">Wczoraj bolała mnie głowa</button></p>';
+  let h=teraz?(pilny?sy:'')+DZIEN.html()+(pilny||gh?'':sy)+modePropHtml()+cardsHtml('day')+kneeBannerHtml()+gb+fold('pomiary','Pomiary dnia',measHtml().replace('<h2>Pomiary dnia</h2>','')+legHtml()+wczoraj,1)
+    :resHtml()+(gh?'':sy)+guideHtml()+modePropHtml()+focusHtml()+painHtml()+(due?measHtml('top')+gb:'')+cardsHtml('day')+rest+(due?measHtml('rest'):measHtml())+legHtml()+(due?'':gb)+kneeBannerHtml();
+  const top=h;if(teraz)h=rest;
   let more=modeHtml()+`<h3 class="rh" style="margin:4px 0 8px">Energia i białko dziś</h3><div class="panel" style="padding:8px var(--mb)">${bar('Energia z posiłków',eat.k,target,'kcal')}${bar('Białko',eat.p,pT,'g')}<p class="small muted">Tłuszcz ${fmt(eat.f)} g, węglowodany ${fmt(eat.c)} g. Treningi dziś: ${fmt(net)} kcal netto.${tgtApx()?' Cel: '+tgtApx()+'.':''}</p></div>`;
   more+=fold('nawyki','Nawyki i punkty: '+fmt(dayPts(todayKey()))+' pkt dziś',habitsHtml(tr.length>0));
   more+=fold('prognoza','Prognoza i Twój priorytet',projHtml()+sexHtml());
@@ -4230,14 +4234,14 @@ function todayHtml(){const G=dayGoals(),E=dayEat(),g=G.k,plus=G.plus,row=(a,b,s)
 function navH(){if(typeof document==='undefined'||!document.documentElement||!document.documentElement.style)return;const n=document.getElementById('tabs');if(n&&n.offsetHeight)document.documentElement.style.setProperty('--navh',n.offsetHeight+'px')}
 if(typeof window!=='undefined'&&window.addEventListener)window.addEventListener('resize',navH);
 let TODAY_F='.hinfo';
-function todayClose(){if(!TODAY)return;TODAY=false;render();dopFocus('#main .hres '+TODAY_F)}
+function todayClose(){if(!TODAY)return;TODAY=false;render();dopFocus('#main :is(.hres,.dzk) '+TODAY_F)}
 function sheetFocus(){if(!SHEET||typeof document.querySelector!=='function')return;const f=document.querySelector('#sheet .sheetbox button');if(f&&f.focus)f.focus()}
 function addFocus(){if(typeof document.querySelector!=='function')return;const a=document.querySelector('nav.tabs [data-addsheet]');if(a&&a.focus)a.focus()}
 // Prosty widok: pola, których tam nie ma, nie wyglądają na zepsute; komunikat prowadzi do całej Miary
 function liteMiss(id){if(!S.lite)return false;const u=S.unlock||[];return (id==='m_w'&&!u.includes('waga'))||(id==='m_sleep'&&!u.includes('sen'))||id==='m_steps'||id==='fold_brzuch'}
 function liteMissToast(){toast('To pole jest w całej Miarze',{act:'litefull',arg:'1',label:'Pokaż całą Miarę'})}
 const QUICK={'#dodaj-waga':['day','m_w'],'#dodaj-posilek':['meals','plan'],'#dodaj-trening':['train','']};
-function quickFromHash(h){const q=QUICK[String(h||'')];if(!q)return false;NAV_H=[];S.tab=q[0];QUICK_ID=q[1];SHEET=false;if(q[0]==='day'&&liteMiss(q[1])){QUICK_ID='';liteMissToast()}
+function quickFromHash(h){const q=QUICK[String(h||'')];if(!q)return false;NAV_H=[];S.tab=q[0];QUICK_ID=q[1];DZIEN.otworz(q[0]==='day'?q[1]:'');SHEET=false;if(q[0]==='day'&&liteMiss(q[1])){QUICK_ID='';liteMissToast()}
   try{if(typeof history!=='undefined'&&history.replaceState)history.replaceState(history.state||null,'',location.pathname+location.search)}catch(_){}return true}
 function quickFocus(){if(typeof document.querySelector!=='function')return;window.scrollTo(0,0);const el=QUICK_ID&&document.getElementById(QUICK_ID);
   // Pole wagi u osoby wracającej bywa w zwiniętych „Pomiarach dnia”: skrót otwiera sekcje nad nim (jak data-goto)
@@ -4253,7 +4257,8 @@ function headOf(el){const m=document.getElementById('main');if(!m||!m.querySelec
   for(const h of m.querySelectorAll('h2,h3'))if(h.compareDocumentPosition(el)&4)t=h.textContent;return t}
 // Dolny odstęp strony: komunikat (tpad) dokłada go na chwilę, więc nie liczy się do długości treści
 function mainPad(){const m=document.querySelector&&document.querySelector('main');return m&&typeof getComputedStyle==='function'?parseFloat(getComputedStyle(m).paddingBottom)||0:0}
-function actAt(b){return {tab:S.tab,pad:mainPad(),sel:btnSel(b),y:b.getBoundingClientRect?b.getBoundingClientRect().top:null,sy:window.scrollY,sh:document.documentElement?document.documentElement.scrollHeight:0,head:headOf(b),fold:(()=>{const d=b.closest&&b.closest('details[data-fold]');return d&&d.dataset?d.dataset.fold:''})(),own:!!(b.dataset.goto||b.dataset.nav)}}
+// data-fok: dokąd wraca fokus, gdy akcja zamienia przycisk na inny; miejsce na ekranie pilnowane tylko dla tego samego elementu
+function actAt(b){const fo=b.dataset.fok;return {tab:S.tab,pad:mainPad(),sel:fo||btnSel(b),y:b.getBoundingClientRect&&(!fo||fo==='#'+b.id)?b.getBoundingClientRect().top:null,sy:window.scrollY,sh:document.documentElement?document.documentElement.scrollHeight:0,head:headOf(b),fold:(()=>{const d=b.closest&&b.closest('details[data-fold]');return d&&d.dataset?d.dataset.fold:''})(),own:!!(b.dataset.goto||b.dataset.nav)}}
 function focusEl(el){if(!el||!el.focus)return;if(!/^(BUTTON|INPUT|SELECT|TEXTAREA|A|SUMMARY)$/.test(el.tagName))el.setAttribute('tabindex','-1');el.focus({preventScroll:true})}
 function actDone(at){if(!document.querySelector)return;
   if(S.tab!==at.tab){window.scrollTo(0,0);focusEl(document.querySelector('header h1'));return}
@@ -4272,6 +4277,7 @@ function actDone(at){if(!document.querySelector)return;
   const b=at.sel&&document.querySelector(at.sel);
   // Przewinięcie o pełne piksele (połowa zawsze od zera), drugi przebieg poprawia resztę, gdy przeglądarka przewinęła inaczej (WebKit)
   if(b&&b.getBoundingClientRect&&at.y!=null){for(let i=0;i<2;i++){const dy=b.getBoundingClientRect().top-at.y;if(Math.abs(dy)>=0.5)window.scrollTo(0,window.scrollY+Math.sign(dy)*Math.round(Math.abs(dy)))}focusEl(b);return}
+  if(b&&at.y==null){focusEl(b);return}
   const hs=typeof document.querySelectorAll==='function'?[...(document.querySelectorAll('#main h2,#main h3')||[])]:[],hh=at.head&&hs.find(x=>x.textContent===at.head);
   // Sekcja z przyciskiem zniknęła razem z ostatnim wpisem: fokus na nagłówek zwijanej sekcji, w której była akcja, nie na górę strony (WCAG 2.4.3)
   if(!hh&&at.fold){const s=document.querySelector(`#main details[data-fold="${at.fold}"] > summary`);if(s&&s.getBoundingClientRect){const r=s.getBoundingClientRect();if((r.top<0||r.bottom>innerHeight)&&s.scrollIntoView)s.scrollIntoView({block:'nearest'});focusEl(s);return}}
@@ -4289,7 +4295,7 @@ document.addEventListener('click',e=>{
   if(d.k2){BAR_K2=!BAR_K2;;save();render();dopFocus('#main .hres [data-k2]');return}
   if(d.petpat){PET.react('pat');PET.flush();/* z nagłówka prosto do ekranu zwierzaka */if(S.pet)toast(PET.nameOf(S.pet)+' się cieszy.',{act:'tab',arg:'pet',label:'Zobacz ›',ms:5000});return}
   if(d.trinfo){OPEN_F.add('trinfo');render();const q=document.querySelector('#main [data-fold="trinfo"] summary');if(q){if(q.scrollIntoView)q.scrollIntoView({block:'center'});q.focus()}return}
-  if(d.today&&!TODAY){TODAY_F=b.classList&&b.classList.contains('hkc')?'.hkc':b.classList&&b.classList.contains('hmac')?'.hmac':'.hinfo';save();TODAY=true;render();dopFocus('#td_t');return}
+  if(d.today&&!TODAY){TODAY_F=b.classList&&b.classList.contains('dz-k')?'.dz-k':b.classList&&b.classList.contains('hkc')?'.hkc':b.classList&&b.classList.contains('hmac')?'.hmac':'.hinfo';save();TODAY=true;render();dopFocus('#td_t');return}
   if(TODAY&&d.todayclose){todayClose();return}
   if(d.cal&&!CAL){CAL={mk:mondayOf(kDate(selKey()))};render();dopFocus('#cal_t');return}
   if(CAL&&d.calclose){calClose();return}
@@ -4310,12 +4316,12 @@ document.addEventListener('click',e=>{
   if(d.ab&&AB[d.ab]){const r=actOf(d.ab);if(r.tap==='skip')return;if(r.tap==='undo'){actUndo(d.ab,at);return}}
   if(d.preset||d.datasave)S.touched={kg:true,cm:true,age:true,goal:true};
   if(b.parentNode&&b.parentNode.id==='toast')toastHide();
-  if(d.nav||d.sygsrc){const [tab,id,fd]=(d.nav||'health#syg_'+d.sygsrc).split('#');if(tab==='day'&&liteMiss(id)){S.tab='day';SHEET=false;render();liteMissToast();return}navZakladka(tab);S.tab=tab;if(fd)fd.split(',').forEach(x=>{if(x.slice(0,4)==='fui:')FSH='all';else OPEN_F.add(x)});save();render();const el=id&&document.getElementById(id);
-    if(el){SKUP.reveal(el);if(el.scrollIntoView)el.scrollIntoView({behavior:'smooth',block:'center'});focusEl(el);if(el.classList){el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),2400)}}else window.scrollTo(0,0);return}
+  if(d.nav||d.sygsrc){const [tab,id,fd]=(d.nav||'health#syg_'+d.sygsrc).split('#'),inny=S.tab!==tab;if(tab==='day'&&liteMiss(id)){S.tab='day';SHEET=false;render();liteMissToast();return}navZakladka(tab);S.tab=tab;DZIEN.otworz(tab==='day'?id:'');if(fd)fd.split(',').forEach(x=>{if(x.slice(0,4)==='fui:')FSH='all';else OPEN_F.add(x)});save();render();const el=id&&document.getElementById(id);
+    if(el){SKUP.reveal(el);/* Na innym ekranie od razu: WebKit przerywa płynne przewijanie, gdy strona właśnie zmieniła wysokość */if(el.scrollIntoView)el.scrollIntoView({behavior:inny?'auto':'smooth',block:'center'});focusEl(el);if(el.classList){el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),2400)}}else window.scrollTo(0,0);return}
   if(d.cook){const m=MEALS.find(x=>x.id===d.cook),k=todayKey(),base=planFor(new Date().getDay()),i=m?base.findIndex(id=>MEALS.find(x=>x.id===id).t===m.t):-1;if(i<0)return;
     S.swaps=S.swaps||{};S.swaps[k]=S.swaps[k]||{};if(base[i]===m.id)delete S.swaps[k][i];else S.swaps[k][i]=m.id;save();render();
     toast(`${SLOT_T[m.t]} na dziś: ${m.n}. Wieczorem „Według planu” zapisze to danie.`,{act:'tab',arg:'meals',label:'Plan dnia'});dopFocus(`#main [data-addmeal="${d.cook}"]`);return}
-  if(d.tab){if(TODAY)TODAY=false;if(S.tab==='train'&&d.tab!=='train')S.seenNew=Object.assign({},S.seenNew,{meth:true});navZakladka(d.tab);S.tab=d.tab;if(d.tab==='sos'){S.sosStep='trig';sosEnd=0;clearInterval(sosT)}window.scrollTo(0,0)}
+  if(d.tab){if(TODAY)TODAY=false;if(S.tab==='train'&&d.tab!=='train')S.seenNew=Object.assign({},S.seenNew,{meth:true});navZakladka(d.tab);S.tab=d.tab;DZIEN.zamknij();if(d.tab==='sos'){S.sosStep='trig';sosEnd=0;clearInterval(sosT)}window.scrollTo(0,0)}
   else if(d.trig){S.sosTrig=d.trig;S.sosStep='plan';sosEnd=0;clearInterval(sosT);const w=sosWay();if(w)sosStart(w[1])}
   else if(d.sosstart)sosStart(10);
   else if(d.sosout){const out=d.sosout;S.seenNew=Object.assign({},S.seenNew,{sosend:true});if(out==='inne'){S.sosStep='inne'}else{logUrge(out);PET.react('urge');if(out==='plan'){const pid=PLAN[new Date().getDay()][3],m=MEALS.find(x=>x.id===pid),x=macros(m,1,1);day().push({kind:'m',id:pid,label:m.n,k:x.k,p:x.p,f:x.f,c:x.c,...FIBE(x)})}S.tab='day';sosEnd=0;clearInterval(sosT);toast(out==='minela'?'Zapisano: ochota minęła':'Zapisano przekąskę')}}
