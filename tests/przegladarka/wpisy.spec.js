@@ -38,7 +38,7 @@ test('dodaj: arkusz z paska, fokus w arkuszu, waga jednym wyborem z fokusem w po
   expect(errors).toEqual([]);
 });
 
-test('pasek: 5 pozycji mieści się bez ucinania podpisów, cele dotyku co najmniej 44 px, liczba braków widoczna', async ({ page }) => {
+test('pasek: 5 pozycji mieści się bez ucinania podpisów, cele dotyku co najmniej 44 px', async ({ page }) => {
   await open(page);
   await page.evaluate(() => { S.tab = 'set'; S.meas[todayKey()] = {}; S.days[todayKey()] = []; S.pain = {}; render(); });
   const r = await page.evaluate(() => [...document.querySelectorAll('nav.tabs button')].map((b) => {
@@ -47,7 +47,6 @@ test('pasek: 5 pozycji mieści się bez ucinania podpisów, cele dotyku co najmn
   }));
   expect(r.length).toBe(5);
   for (const b of r) { expect(b.w, b.txt).toBeGreaterThanOrEqual(44); expect(b.h, b.txt).toBeGreaterThanOrEqual(44); expect(b.cut, b.txt).toBe(false); }
-  await expect(page.locator('nav.tabs [data-tab="day"] .badge')).toHaveText('3');
 });
 
 // Skrót z ikony przy otwartej aplikacji zmienia adres (#dodaj-…); nowa osoba bez wprowadzenia zostaje na wprowadzeniu

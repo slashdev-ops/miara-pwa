@@ -2044,7 +2044,7 @@ document.addEventListener('click',e=>{const s=e.target&&e.target.closest&&e.targ
 // ---------- Kopia danych: eksport i import pliku (np. przez iCloud Drive) ----------
 const BK_SKIP=['imp','tab','introStep','sosStep','sosTrig','recipe','recipeBack','labSel'];
 // Kopia bez danych o zdrowiu: lista tego, co zostaje; każde nowe pole stanu jest domyślnie pomijane
-const BK_NH_KEEP=['trPlan','trHide','toastLen','tips','discreet','pet','prices','ord','shopDay','stores','promos','lite','unlock','unlockAt','unlockSnooze','pmLeft','vibr','petNames','focus','still','sez','dzw'];
+const BK_NH_KEEP=['mKm','mKcal','mWaga','mTalia','mZaw','mZyw','trPlan','trHide','toastLen','tips','discreet','pet','prices','ord','shopDay','stores','promos','lite','unlock','unlockAt','unlockSnooze','pmLeft','vibr','petNames','focus','still','sez','dzw'];
 let BK_PENDING=null;
 function bkBuild(noHealth){let d=JSON.parse(JSON.stringify(S));BK_SKIP.forEach(k=>delete d[k]);if(d.kopia)delete d.kopia.token;if(d.knee){d.knee.tmpPain=null;d.knee.tmpCramp=null}if(noHealth){const o={};BK_NH_KEEP.forEach(k=>{if(k in d)o[k]=d[k]});d=o}return JSON.stringify({app:'talerz-i-trening',v:1,created:new Date().toISOString(),noHealth:!!noHealth,data:d})}
 function bkParse(text){try{const o=JSON.parse(text);if(!o||o.app!=='talerz-i-trening'||o.v!==1||!o.data||typeof o.data!=='object'||Array.isArray(o.data))return null;return o}catch(e){return null}}
@@ -2071,7 +2071,7 @@ document.addEventListener('change',e=>{const t=e.target;if(!t||t.id!=='bk_file'|
 
 // ---------- Stan ----------
 const LS='talerz-trening-v1';
-const DEF={fotoKopia:false,gym:{min:45,dni:3,prio:null,next:'A',log:{},run:null,seen:false,plany:{},zam:{},nog:{},umie:{}},trPlan:true,trHide:[],petNames:1,focus:false,still:false,frame:{wrist:'',ankle:''},kg:'70',cm:'165',age:'35',sex:'K',goal:'66,5',touched:{},wizyta:{hp:'brak'},sygSeen:{},wizList:[],suppTake:[],goalWay:'proc',goalRule:null,waistGoal:'',ciaza:false,sez:true,loc:'all',muscle:false,muscleAuto:true,muscleAutoLast:null,bmiCut:'auto',korekta:true,tab:'meals',
+const DEF={fotoKopia:false,gym:{min:45,dni:3,prio:null,next:'A',log:{},run:null,seen:false,plany:{},zam:{},nog:{},umie:{}},trPlan:true,mKm:true,mKcal:false,mWaga:false,mTalia:false,mZaw:false,mZyw:true,trHide:[],petNames:1,focus:false,still:false,frame:{wrist:'',ankle:''},kg:'70',cm:'165',age:'35',sex:'K',goal:'66,5',touched:{},wizyta:{hp:'brak'},sygSeen:{},wizList:[],suppTake:[],goalWay:'proc',goalRule:null,waistGoal:'',ciaza:false,sez:true,loc:'all',muscle:false,muscleAuto:true,muscleAutoLast:null,bmiCut:'auto',korekta:true,tab:'meals',
   f:{type:'obiad',chips:{},tags:{},minP:0,maxK:1000,maxC:130,carb:'auto',portion:1,sort:'p',noeq:[]},
   tr:{wmin:'',wk:'',cat:'silownia',opt:{silownia:'nogi',plywanie:'kraul1',inne:'nordic'},bMode:'marsz',speed:'5',grade:'3',sMode:'w',watts:'100',sClass:'spin',min:'45'},
   days:{},swaps:{},cel:null,modeKeep:'',mob:{done:{}},plan:{items:[],done:{}},insole:{days:{},pain:{}},gut:{},tmpPlan:{n:'',dose:'',days:[1,2,3,4,5,6,0]},hab:{},urges:{},meas:{},labs:[],labSel:'tsh',onb:false,introStep:0,reviews:{},pet:null,lite:false,unlock:[],unlockAt:'',unlockSnooze:'',body:false,once:false,toastLen:'std',pmLeft:false,vibr:true,dzw:false,ord:{dish:'sushi',sushi:12,kurczak:5,tofu:'1',alt:false,add:{}},prof:{cond:{},pill:''},tips:{},pain:{},cardsOk:{},discreet:false,consent:null,kopia:null,visit:null,petSeen:[],petCeleb:null,krok:null,guide:{hidden:false,dataOk:false,seenPet:false},legs:{},lip:false,mode:'redukcja',maintRef:0,maintSince:'',knee:{start:'',sessions:[],morning:{},days:[2,4,6],tmpPain:null,tmpCramp:null},wi:{snack:0,steps:0,train:0},chMode:'wspolpraca',bkNoHealth:false,lastBackup:'',prices:{twarog:{p:'',g:'250'},jajka:{p:'',g:'600'},skyr:{p:'',g:'150'},kurczak:{p:'',g:'1000'},soczewica:{p:'',g:'400'},tunczyk:{p:'',g:'120'},tofu:{p:'',g:'180'},wpc:{p:'',g:'700'}},shopDay:null,stores:[],promos:[],sosStep:'trig',sosTrig:'',ifthen:'Jeśli w pracy czuję stres i ochotę na przekąskę, to najpierw piję herbatę i wychodzę na 5 minut, a potem, jeśli dalej chcę, jem przygotowaną przekąskę białkową.'};
@@ -3122,24 +3122,13 @@ function gutVisitLines(L){const G=S.gut||{},al=Array.from({length:28},(_,i)=>nAg
 function renderVisit(){const v=S.visit||{};document.getElementById('main').innerHTML=`${v.who||v.date?`<h2>${[v.who?esc(v.who):'',v.date?fmtDate(v.date):''].filter(Boolean).join(', ')}</h2>`:''}<div class="panel card">`+visitLines().map(x=>`<p>${esc(x)}</p>`).join('')
   +'<p class="small muted">Liczby z dziennika bólu, cyklu i pomiarów w tym telefonie. Pokaż je lekarzowi albo skopiuj.</p></div><p class="cardact"><button class="btn" data-visitcopy="1">Kopiuj listę</button><button class="btn ghost" data-tab="health">Wróć do Zdrowia</button>'+(Array.isArray(S.wizList)&&S.wizList.length?'<button class="btn ghost" data-wizclear="1">Wyczyść pytania po wizycie</button>':'')+'</p>'}
 // ---------- Widoki ----------
-const TABS=[
-  ['meals','Posiłki','<path d="M4 11h16a8 8 0 0 1-16 0Z"/><path d="M8 7c0-1.5 1-2 1-3.5M12 7c0-1.5 1-2 1-3.5M16 7c0-1.5 1-2 1-3.5"/>'],
-  ['train','Trening','<path d="M2 12h2M20 12h2M6 8v8M18 8v8M9 10v4M15 10v4M9 12h6"/>'],
-  ['day','Mój dzień','<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>'],
-  ['health','Zdrowie','<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/>'],
-  ['set','Ustawienia','<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>']
-];
-// Menu C1+: 5 miejsc, „Dodaj” w środku w zasięgu kciuka, „Ja” = Zdrowie i Ustawienia (wraca do ostatnio otwartego)
-const JA=['health','set','labs','visit'],JA_IC='<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>';
+const TABS=[['meals','Posiłki'],['train','Trening'],['day','Mój dzień'],['health','Zdrowie'],['set','Ustawienia']];
+// Menu (menu.js): 5 miejsc, „Dodaj” w środku w zasięgu kciuka, „Ja” = Zdrowie i Ustawienia (wraca do ostatnio otwartego)
+const JA=['health','set','labs','visit'];
 function jaSw(){return seg([['health','Zdrowie'],['set','Ustawienia']],S.tab,'tab','jasw','Ja: Zdrowie i Ustawienia')}
 function renderTabs(){const tb=document.getElementById('tabs');if(tb&&tb.style)tb.style.display=S.tab==='intro'?'none':'';
   if(S.tab==='health'||S.tab==='set')S.jaTab=S.tab;
-  const SV=ic=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic}</svg>`,left=dayLeft(),T_=k=>TABS.find(x=>x[0]===k),
-    btn=(k,name,lab,ic,on,n)=>`<button class="${on?'on':''}" data-tab="${k}" aria-label="${name}${n?`, ${n} do zrobienia`:''}"${on?' aria-current="page"':''}>${SV(ic)}<span class="l">${lab}</span>${n?`<span class="badge" aria-hidden="true">${n}</span>`:''}</button>`,
-    jt=S.jaTab==='set'?'set':'health';
-  document.getElementById('tabs').innerHTML=btn('meals','Posiłki','Posiłki',T_('meals')[2],S.tab==='meals')+btn('train','Trening','Trening',T_('train')[2],S.tab==='train')
-    +`<button class="add${SHEET?' on':''}" data-addsheet="1" aria-label="Dodaj wpis" aria-haspopup="dialog" aria-expanded="${SHEET}">${SV('<path d="M12 5v14M5 12h14"/>')}<span class="l">Dodaj</span></button>`
-    +btn('day','Mój dzień','Dzień',T_('day')[2],S.tab==='day',S.focus?0:left)+btn(jt,'Ja: Zdrowie i Ustawienia','Ja',JA_IC,JA.includes(S.tab));
+  if(typeof MENU!=='undefined')MENU.rysuj(tb);
   document.getElementById('title').textContent=(TABS.find(x=>x[0]===S.tab)||[0,{help:'Pomoc',sos:'Ochota na przekąskę',labs:'Moje badania',visit:'Lista na wizytę',intro:'Wprowadzenie',review:'Przegląd tygodnia',krok:'Krok po kroku',import:'Dane ze Skrótu',recipe:'Przepis',knee:'Program kolana',mob:'Mobilność',nogi:'Nogi',cel:'Cel sylwetki',foto:'Zdjęcie na stojąco',impact:'Mój wpływ',challenge:'Wspólne wyzwanie',pet:'Mój zwierzak'}[S.tab]||''])[1];
   document.getElementById('who').textContent=new Date().toLocaleDateString('pl-PL',{weekday:'short',day:'numeric',month:'numeric'});
 }
@@ -3952,6 +3941,7 @@ ${S.sex==='K'?`<div class="field"><label for="lip">Śledź objawy nóg (lipodemi
   h+=`<div class="panel"><div class="field"><label for="still">Bez ruchu</label><input type="checkbox" class="switch" id="still" data-k="still" ${S.still?'checked':''}></div></div><p class="small muted">Bez animacji w całej Miarze, a w Skupieniu zawsze.</p>`;
   h+=`<div class="panel"><div class="field"><label for="sez">Plan według pory roku i zwykłego sklepu</label><input type="checkbox" class="switch" id="sez" data-k="sez" ${S.sez!==false?'checked':''}></div></div><p class="small muted">Poza sezonem plan bierze owoce mrożone i pomidory z puszki, a dania ze składnikami z większego sklepu zamienia na inne.</p>`;
   h+=`<div class="panel"><div class="field"><label for="trPlan">Plan tygodnia w Treningu</label><input type="checkbox" class="switch" id="trPlan" data-k="trPlan" ${S.trPlan!==false?'checked':''}></div></div><p class="small muted">Siłownia, basen, marsz i sauna, na start połowa czasu. Bez basenu albo siłowni wyłącz: zostaną najczęstsze treningi i minuty tygodnia.</p>`;
+  if(typeof MENU!=='undefined')h+=MENU.ustawienia();
   h+='<h2 id="komunikaty">Komunikaty</h2>'+seg([['std','Zwykły czas'],['long','Dłużej'],['stay','Do zamknięcia']],S.toastLen||'std','toastlen','','Czas wyświetlania komunikatów')+'<p class="small muted">Jak długo widać dymek po zapisie.</p>';
   h+=`<div class="panel"><div class="field"><label for="discreet">Tryb dyskretny: karty o migrenie i antykoncepcji tylko w Zdrowiu</label><input type="checkbox" class="switch" id="discreet" data-k="discreet" ${S.discreet?'checked':''}></div></div>`;
   h+=`<div class="panel"><div class="field"><label for="pmLeft">Przyciski − i + po lewej</label><input type="checkbox" class="switch" id="pmLeft" data-k="pmLeft" ${S.pmLeft?'checked':''}></div>${typeof navigator!=='undefined'&&typeof navigator.vibrate==='function'?`<div class="field"><label for="vibr">Wibracja po zapisie</label><input type="checkbox" class="switch" id="vibr" data-k="vibr" ${S.vibr!==false?'checked':''}></div>`:''}<div class="field"><label for="dzw">Dźwięk po przerwie na siłowni</label><input type="checkbox" class="switch" id="dzw" data-k="dzw" ${S.dzw?'checked':''}></div><p class="small muted">Słychać go, gdy Miara jest otwarta na ekranie. Tryb cichy w iPhonie go wycisza.</p></div>`;
@@ -4115,8 +4105,6 @@ if(typeof window!=='undefined'&&window.addEventListener)window.addEventListener(
 // Pozycję strony ustawia aplikacja: bez tego przeglądarka po zamknięciu arkusza przywraca starą i kasuje przewinięcie do pola.
 // Po przeładowaniu w podekranie aplikacja startuje od głównej zakładki, a navSync cofa historię o tyle poziomów, ile było otwartych.
 if(typeof history!=='undefined'&&history.replaceState){try{history.scrollRestoration='manual'}catch(_){}}
-function dayLeft(){if(S.lite)return liteFull(todayKey())||painAt(todayKey())?0:1;if(S.once||painAt(todayKey()))return 0;const k=todayKey(),m=(S.meas||{})[k]||{},d=day();
-  return [num(m.w)>0,d.filter(e=>e.kind==='m').length>=3,d.some(e=>e.kind==='t')||num(m.steps)>0].filter(x=>!x).length}
 function yMeals(){return ((S.days||{})[prevKey(selKey())]||[]).filter(e=>e.kind==='m')}
 function repeatHtml(){const y=yMeals();return y.length&&!day().some(e=>e.kind==='m')?`<p><button class="btn ghost" data-repeat="1">Powtórz wczorajsze posiłki (${y.length})</button></p>`:''}
 function sheetHtml(){const gut=!!((S.prof||{}).cond||{}).gut,y=yMeals(),it=(a,t,h)=>`<button class="opt" ${a}><span class="txt">${t}</span>${h?`<span class="small muted">${h}</span>`:''}</button>`;
@@ -4541,7 +4529,7 @@ document.addEventListener('input',e=>{
     renderMealList();return}
   const k=el.dataset.k;if(!k)return;
   if(START_K.includes(k))(S.touched=S.touched||{})[k]=true;if(k==='goal')delete S.goalRule;
-  if(el.type==='checkbox'){setPath(k,el.checked);if(k==='dzw'&&el.checked)dzwGraj();if(k==='muscle'){S.muscleAuto=false;if(el.checked)S.goalWay='talia'}if(k==='body'&&el.checked)toast('Sylwetka pokazuje trend 4 tygodni. Pojedyncze pomiary się wahają.');save();render();return}
+  if(el.type==='checkbox'){setPath(k,el.checked);if(el.checked&&typeof MENU!=='undefined')MENU.wlaczono(k);if(k==='dzw'&&el.checked)dzwGraj();if(k==='muscle'){S.muscleAuto=false;if(el.checked)S.goalWay='talia'}if(k==='body'&&el.checked)toast('Sylwetka pokazuje trend 4 tygodni. Pojedyncze pomiary się wahają.');save();render();return}
   let v=el.value;const im=el.getAttribute('inputmode');
   if(im==='decimal'||im==='numeric'){const c=checkNum(k,v);el.classList.toggle('bad',!!c.err);el.setAttribute('aria-invalid',c.err?'true':'false');el.title=c.err||'';fieldErr(el,c.err||'');if(c.err)return}
   setPath(k,v);save();

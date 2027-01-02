@@ -73,7 +73,10 @@ async function openFolds(page) {
   for (let i = 0; i < 40; i++) {
     const s = page.locator('#main details:not([open]) > summary').first();
     if (!(await s.count())) return;
-    await s.click();
+    // Następna sekcja dopiero po otwarciu tej: inaczej licznik widzi jeszcze zwiniętą, a kliknięcie czeka na element, którego już nie ma
+    const h = await s.elementHandle();
+    await h.click();
+    await page.waitForFunction((e) => !e.isConnected || e.parentElement.open, h);
   }
 }
 
