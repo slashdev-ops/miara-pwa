@@ -2148,6 +2148,8 @@ tryc('sygnały dymek: hp_test bez powtórzonego zdania, sam_zoladek bez pustego 
 // drugie dotknięcie w 700 ms nic nie robi; Cofnij usuwa dokładnie dodany wpis; licznik na zakładce od razu
 const MCOUNT = (id) => (T.S().days[dk(0)] || []).filter((e) => e.kind === 'm' && e.id === id).length;
 const AGO = (key, ms) => { T.acts()[key].at -= ms; };
+// Drugie dotknięcie zaraz po pierwszym: czas liczony od teraz, więc wynik nie zależy od obciążenia komputera
+const ZARAZ = (key) => { T.acts()[key].at = Date.now(); };
 const ACLR = () => { const a = T.acts(); Object.keys(a).forEach((k) => delete a[k]); };
 const PROMIENIE = () => (els.tabs.innerHTML.match(/class="k pr"/g) || []).length; // słońce w menu: promień za każdy dzisiejszy wpis
 const TRW0 = (o) => ({ ...T.S().tr, wmin: '', wk: '', min: '45', cat: 'silownia', ...o });
@@ -2168,7 +2170,7 @@ tryc('przyciski: Zjem → „✓ Zjedzone · Cofnij” → „Zjem jeszcze raz�
   click({ addmeal: id, ab: k });
   if (MCOUNT(id) !== 1 || ABL(mainHtml(), k) !== '✓ Zjedzone · Cofnij' || SR0() !== '✓ Zjedzone · Cofnij') throw new Error('zapis ' + ABL(mainHtml(), k) + ' / ' + SR0());
   if (toastHtml().includes('Dodano do dnia')) throw new Error('komunikat zamiast przycisku');
-  click({ addmeal: id, ab: k }); if (MCOUNT(id) !== 1) throw new Error('podwójne dotknięcie');
+  ZARAZ(k); click({ addmeal: id, ab: k }); if (MCOUNT(id) !== 1) throw new Error('podwójne dotknięcie');
   AGO(k, 1000); click({ addmeal: id, ab: k });
   const d = T.S().days[dk(0)];
   if (MCOUNT(id) !== 0 || d.length !== 1 || d[0] !== old || ABL(mainHtml(), k) !== 'Zjem' || SR0() !== 'Zjem') throw new Error('cofnij ' + JSON.stringify(d) + ' ' + SR0());
@@ -2198,7 +2200,7 @@ tryc('przyciski: trening „Dodaj do dnia” → „✓ Zapisano · Cofnij” �
   const n0 = PROMIENIE(); if (ABL(mainHtml(), 'train') !== 'Dodaj do dnia') throw new Error('start');
   click({ addtrain: '1', ab: 'train' });
   if (nE() !== 1 || ABL(mainHtml(), 'train') !== '✓ Zapisano · Cofnij' || PROMIENIE() !== n0 + 1 || SR0() !== '✓ Zapisano · Cofnij' || toastHtml().includes('Dodano do dnia')) throw new Error('zapis ' + PROMIENIE() + '/' + n0);
-  click({ addtrain: '1', ab: 'train' }); if (nE() !== 1) throw new Error('podwójne dotknięcie');
+  ZARAZ('train'); click({ addtrain: '1', ab: 'train' }); if (nE() !== 1) throw new Error('podwójne dotknięcie');
   AGO('train', 1000); click({ addtrain: '1', ab: 'train' });
   if (nE() !== 0 || PROMIENIE() !== n0 || ABL(mainHtml(), 'train') !== 'Dodaj do dnia') throw new Error('cofnij');
   click({ addtrain: '1', ab: 'train' }); AGO('train', 6000); view('train', {});
@@ -2223,7 +2225,7 @@ tryc('przyciski: „Zapisz wynik” → „✓ Zapisano · Cofnij” → „Doda
   const h = mainHtml();
   if (T.S().labs.length !== 2 || ABL(h, 'lab') !== '✓ Zapisano · Cofnij' || toastHtml().includes('Zapisano wynik')) throw new Error('zapis');
   if (!/id="l_date" value="2026-11-10"/.test(h) || !/id="l_unit" value="mIU\/ml"/.test(h)) throw new Error('data i jednostka');
-  click({ labsave: '1', ab: 'lab' }); if (T.S().labs.length !== 2) throw new Error('podwójne dotknięcie');
+  ZARAZ('lab'); click({ labsave: '1', ab: 'lab' }); if (T.S().labs.length !== 2) throw new Error('podwójne dotknięcie');
   AGO('lab', 1000); click({ labsave: '1', ab: 'lab' });
   if (!(T.S().labs.length === 1 && T.S().labs[0] === old && /id="l_val" value="2,5"/.test(mainHtml()) && ABL(mainHtml(), 'lab') === 'Zapisz wynik')) throw new Error('cofnij');
   fill(); click({ labsave: '1', ab: 'lab' }); AGO('lab', 6000); const h2 = view('labs', {});
