@@ -191,6 +191,8 @@
   }
   function labelOf(cfg, s) {
     const cp = copyRows(cfg, s);
+    // Karta z jednym wierszem w kaflu: bez zmian nie ma czego podsumowywać, więc przycisk ją zamyka
+    if (cfg.api.gotowe && allSaved(cfg) && !changedRows(cfg, s).length && !inGrace(cfg, s)) return 'Gotowe';
     return mainLabel({ changed: changedRows(cfg, s).length, saved: allSaved(cfg) || inGrace(cfg, s), summaryOpen: s.summaryOpen, hasYesterday: cp.length > 0,
       yday: cp.every((R) => R.last.y), msSinceSave: inGrace(cfg, s) ? 0 : Infinity, grace: Infinity });
   }
@@ -215,6 +217,8 @@
       + '<button class="btn wp-main" id="' + P + 'main" data-wp="main">' + labelOf(cfg, s) + '</button><span class="wp-sr" id="' + P + 'live" role="status" aria-live="polite"></span>'
       + '<div class="wp-sum" id="' + P + 'sum"' + (allSaved(cfg) && s.summaryOpen ? '' : ' hidden') + '>' + (cfg.api.summary ? cfg.api.summary() : '') + '</div></article>';
   }
+  // Zapisany wiersz od razu do zmiany, bez przycisku „Zmień”
+  function odblokuj(scope, day, key) { state(scope, day).open[key] = true; }
   // Po zapisie: wartości robocze zapisanych wierszy znikają (także z sessionStorage)
   function markSaved(scope, day, vals) {
     const s = state(scope, day);
@@ -324,6 +328,7 @@
       const ch = changedRows(cfg, s);
       if (ch.length) { const o = commitSet(cfg, s.draft); return commit(c, o.vals, o.copied); }
       if (inGrace(cfg, s)) return undo(c);
+      if (allSaved(cfg) && cfg.api.gotowe) return cfg.api.gotowe();
       if (allSaved(cfg)) { s.summaryOpen = !s.summaryOpen; return paintCard(cfg); }
       const o = commitSet(cfg, s.draft);
       if (Object.keys(o.vals).length) return commit(c, o.vals, o.copied);
@@ -542,5 +547,5 @@
     const s = state(scope, cfg.day);
     return { lastCommit: s.lastCommit, age: s.lastCommit ? Date.now() - s.lastCommit : null, again: AGAIN, inGrace: inGrace(cfg, s) };
   }
-  globalThis.WPISY = { card, rows, mount, tapSave, commitInfo, snapBySpeed, holdOutcome, lastDrag: () => LAST, holdStep, pageStep, editOutcome, busy, reset, draft, edit, markSaved, persistOn, commitSet, enterHint, step, mainLabel, actBtn, rowOrder, spark, FMT, HOLD_DELAY, holdGap };
+  globalThis.WPISY = { card, rows, odblokuj, mount, tapSave, commitInfo, snapBySpeed, holdOutcome, lastDrag: () => LAST, holdStep, pageStep, editOutcome, busy, reset, draft, edit, markSaved, persistOn, commitSet, enterHint, step, mainLabel, actBtn, rowOrder, spark, FMT, HOLD_DELAY, holdGap };
 })();

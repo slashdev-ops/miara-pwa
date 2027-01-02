@@ -14,7 +14,7 @@ async function open(page, w, scheme) {
   await page.goto('about:blank');
   await page.goto('/index.html#demo-pokaz');
   await page.waitForFunction(() => typeof render === 'function' && typeof S === 'object');
-  await page.evaluate(() => { S.tab = 'day'; S.lite = false; SHEET = false; const k = todayKey(); S.meas[k] = { ...(S.meas[k] || {}) }; delete S.meas[k].sleep; delete S.meas[k].steps; WPISY.reset(); render(); });
+  await page.evaluate(() => { OPEN_F.add('pomiary'); S.tab = 'day'; S.lite = false; SHEET = false; const k = todayKey(); S.meas[k] = { ...(S.meas[k] || {}) }; delete S.meas[k].sleep; delete S.meas[k].steps; WPISY.reset(); render(); });
   return errors;
 }
 // Położenie kciuka suwaka na ekranie (x) dla bieżącej wartości

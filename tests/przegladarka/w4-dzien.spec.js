@@ -15,7 +15,7 @@ const ago = (page, n) => page.evaluate((i) => keyAgo(i), n);
 
 test('przycisk z datą otwiera arkusz z fokusem na tytule; Esc zamyka i fokus wraca na przycisk', async ({ page }) => {
   const errors = await open(page);
-  const dz = page.locator('#main .hres .hdzb');
+  const dz = page.locator('#main .dzk .hdzb');
   await expect(dz).toContainText('Dziś, ');
   await dz.click();
   await expect(page.locator('#sheet [role="dialog"]')).toBeVisible();

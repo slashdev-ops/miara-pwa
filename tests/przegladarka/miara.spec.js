@@ -499,7 +499,8 @@ test.describe('po akcji wszystko na miejscu', () => {
   });
   test('gdy przycisk znika, fokus trafia na nagłówek jego sekcji, nie na stronę', async ({ page }) => {
     await open(page);
-    await show(page, 'day');
+    // Nowa osoba: „Boli mnie głowa” na liście „Dziś” znika po zapisie (w zwykłym widoku kafel zostaje i trzyma fokus)
+    await page.evaluate(() => { S.guide = { hidden: false, dataOk: false, seenPet: false }; S.tab = 'day'; render(); });
     await at(page, 'button[data-pain="today"]');
     await page.locator('button[data-pain="today"]').click();
     await page.waitForTimeout(300);
@@ -545,10 +546,10 @@ test.describe('po akcji wszystko na miejscu', () => {
     await page.waitForTimeout(300);
     expect(await page.evaluate(() => document.activeElement.tagName)).toMatch(/^H[123]$/);
   });
-  test('Mój dzień: karta „Teraz” (osoba wracająca) widoczna bez przewijania', async ({ page }) => {
+  test('Mój dzień: plan na dziś (osoba wracająca) widoczny bez przewijania', async ({ page }) => {
     await open(page);
     await show(page, 'day');
-    const top = await page.evaluate(() => document.querySelector('#main .teraz').getBoundingClientRect().top);
+    const top = await page.evaluate(() => document.querySelector('#dz_plan').getBoundingClientRect().top);
     expect(top).toBeLessThan(await page.evaluate(() => innerHeight * 0.6));
   });
 });

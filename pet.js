@@ -317,16 +317,18 @@ var PET = (function () {
     FX = keep ? { id, html, cls, until: Date.now() + ms } : null;
     setTimeout(() => { const f = document.getElementById(id); if (f && f.remove) f.remove(); if (FX && FX.id === id) FX = null; }, ms);
   }
+  // Postać w zwiniętej sekcji jest niewidoczna: reakcja czeka na ekran, na którym ją widać
+  const widoczna = (el) => !!el && !(typeof el.checkVisibility === 'function' && !el.checkVisibility());
   function reshow(now) {
     if (!FX || (now ? now.getTime() : Date.now()) >= FX.until || document.getElementById(FX.id)) return;
-    const el = document.querySelector('#main .pet'), host = el && el.closest('.petcard, .petstage, .hpet');
+    const el = document.querySelector('#main .pet'), host = widoczna(el) && el.closest('.petcard, .petstage, .hpet');
     if (host) host.insertAdjacentHTML('beforeend', `<span class="petfx${FX.cls} again" id="${FX.id}" aria-hidden="true">${FX.html}</span>`);
   }
   function flush(now) {
     if (!pending) { reshow(now); return false; }
     if ((now ? now.getTime() : Date.now()) - pending.t > 10 * 60000) { pending = null; return false; }
     const el = document.querySelector('#main .pet');
-    if (!el) return false;
+    if (!widoczna(el)) return false;
     const { type, pts } = pending, cls = 'react-' + type, host = el.closest('.petcard, .petstage, .hpet');
     pending = null;
     // Ograniczenie ruchu: krótki napis bez animacji zamiast ruchu postaci

@@ -18,14 +18,16 @@ const MENU = (() => {
     // Ta sama zasada co „polecane teraz” w Posiłkach: wpis bez pory (szybki, zamówiony) jej nie zajmuje, a po trzech posiłkach nic nie czeka.
     // Pominiętej pory menu nie wypomina: pyta o bieżącą albo następną
     const wolne = P.length >= PORY.length ? [] : PORY.filter((p) => !P.some((e) => pora(e) === p));
-    return { zjedzone: P.length, nastepny: wolne.find((p) => PORY.indexOf(p) >= PORY.indexOf(slotNow())) || '' };
+    return { zjedzone: P.length, pory: PORY.filter((p) => P.some((e) => pora(e) === p)), nastepny: wolne.find((p) => PORY.indexOf(p) >= PORY.indexOf(slotNow())) || '' };
   }
   function trening() {
     const T = wpisyDnia().filter(isMove), p = TR_PLAN[trWd(todayKey())], m = S.trPlan === false ? 0 : trPlanMin(p);
     if (T.length) return { zrobiony: true, min: T.reduce((a, e) => a + num(e.min), 0) };
     // W dzień siłowni obowiązuje długość sesji, którą osoba wybrała w Treningu. W inny dzień dopisek nazywa ruch, bo ekran otwiera się na siłowni
     const sil = trKind(p) === 'sil';
-    return { zrobiony: false, min: m && sil && !S.lite ? sesMin() : m, co: sil ? 'siłownia' : RUCH.find(([n]) => p.n.toLowerCase().includes(n))?.[1] || '', sil };
+    const D = !m || S.lite ? null : DZIEN.plan();
+    if (D && D.st === 'przerwa') return { zrobiony: false, przerwa: true, min: 0, co: '', sil };
+    return { zrobiony: false, min: D && D.min ? D.min : m, co: sil ? 'siłownia' : RUCH.find(([n]) => p.n.toLowerCase().includes(n))?.[1] || '', sil };
   }
   const wpisow = () => wpisyDnia().length + ['w', 'sleep', 'steps'].filter((k) => num(pomiary()[k]) > 0).length + (painAt(todayKey()) ? 1 : 0);
   const zostaloKcal = () => (pastOn() ? 0 : Math.round(dayGoals().k) - Math.round(dayEat().k));
@@ -47,12 +49,12 @@ const MENU = (() => {
     const kcal = pokazuje('mKcal') ? zostaloKcal() : 0, waga = pokazuje('mWaga') ? ostatni('w') : 0, talia = pokazuje('mTalia') ? ostatni('waist') : 0, wpisy = `${n} ${odmiana(n, 'wpis', 'wpisy', 'wpisów')}`, wPlanie = ['w planie', T.co && `${T.co},`, T.min, 'min'].filter(Boolean).join(' ');
     const DOP = {
       meals: kcal > 0 ? [`zostało ${fmt(kcal)} kcal`, `zostało ${fmt(kcal)} kcal`, true] : !km ? null : P.nastepny ? [PORA[P.nastepny], `następny posiłek: ${PORA[P.nastepny]}`, true] : P.zjedzone ? ['zapisane', 'posiłki zapisane', false] : null,
-      train: !km ? null : T.zrobiony ? ['zrobiony', `zrobiony, ${T.min} min`, false] : T.min ? [T.sil || !T.co ? `${T.min} min` : T.co, wPlanie, true] : null,
+      train: !km ? null : T.przerwa ? ['przerwa', 'dziś przerwa', true] : T.zrobiony ? ['zrobiony', `zrobiony, ${T.min} min`, false] : T.min ? [T.sil || !T.co ? `${T.min} min` : T.co, wPlanie, true] : null,
       day: waga ? [`waga ${fmt1(waga)} kg`, `waga ${fmt1(waga)} kg`, true] : km && n ? [wpisy, wpisy, false] : null,
       ja: talia ? [`talia ${fmt1(talia)} cm`, `talia ${fmt1(talia)} cm`, true] : null,
     };
     // Czytnik słyszy to, co widać: dopisek, a bez niego znaczenie ikony
-    const IKONA = { meals: P.zjedzone ? `${P.zjedzone} ${odmiana(P.zjedzone, 'posiłek zapisany', 'posiłki zapisane', 'posiłków zapisanych')}` : '', train: T.zrobiony ? `zrobiony, ${T.min} min` : T.min ? wPlanie : '', day: n ? wpisy : '', ja: '' };
+    const IKONA = { meals: P.zjedzone ? `${P.zjedzone} ${odmiana(P.zjedzone, 'posiłek zapisany', 'posiłki zapisane', 'posiłków zapisanych')}` : '', train: T.przerwa ? 'dziś przerwa' : T.zrobiony ? `zrobiony, ${T.min} min` : T.min ? wPlanie : '', day: n ? wpisy : '', ja: '' };
     const RYS = { meals: zyw ? talerz(P.zjedzone) + (P.zjedzone && !P.nastepny ? ZROBIONE : '') : talerz(1), train: zyw ? sztanga(ileTalerzy(T.min)) + (T.zrobiony ? ZROBIONE : '') : sztanga(2), day: slonce(zyw ? n : PROMIENI), ja: osoba };
     const ja = S.jaTab === 'set' ? 'set' : 'health', tu = (k) => (k === 'ja' ? JA.includes(S.tab) : S.tab === k);
     return [['meals', 'meals', 'Posiłki', 'Posiłki'], ['train', 'train', 'Trening', 'Trening'], null, ['day', 'day', 'Mój dzień', 'Dzień'], ['ja', ja, 'Ja: Zdrowie i Ustawienia', 'Ja']].map((w) => {
@@ -100,5 +102,5 @@ const MENU = (() => {
   const ustawienia = () => `<h2 id="menu_dop">Menu na dole</h2><div class="panel">${POLA.map(([k, n, o]) => `<div class="field"><label for="${k}">${n}<span class="small muted mopis">${o}</span></label><input type="checkbox" class="switch" id="${k}" data-k="${k}" ${(['mKm', 'mZyw'].includes(k) ? S[k] !== false : S[k]) ? 'checked' : ''}></div>`).join('')}</div>${waski() ? '<p class="small muted">Na tym telefonie mieści się jedna liczba: kalorie, waga albo talia.</p>' : ''}<p class="small muted">Przy bólu głowy, w widoku prostym i w Skupieniu menu pokazuje same ikony i nazwy.</p>`;
   const wlaczono = (k) => { if (waski() && LICZBY.includes(k)) LICZBY.forEach((q) => { if (q !== k) S[q] = false; }); };
   if (typeof addEventListener === 'function') addEventListener('resize', () => { const n = document.getElementById('tabs'); if (n && n.querySelector && n.querySelector('.kaf')) rysuj(n); });
-  return { rysuj, opis, ustawienia, wlaczono };
+  return { rysuj, opis, ustawienia, wlaczono, posilki };
 })();

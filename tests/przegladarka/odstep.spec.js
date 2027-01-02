@@ -1,5 +1,5 @@
 // Odstęp pod wynikiem: na zakładkach z wynikiem na górze (Dzień, Posiłki, Trening) pierwszy tekst pod wynikiem zaczyna się
-// najwyżej 40 px pod jego dolną krawędzią. Ogólna reguła #main h2 ma 40 px marginesu i nie może go powiększyć.
+// najwyżej 40 px pod jego dolną krawędzią (na Dniu wynikiem są kafle). Ogólna reguła #main h2 ma 40 px marginesu i nie może go powiększyć.
 const { test, expect } = require('@playwright/test');
 
 const TABS = ['day', 'meals', 'train'];
@@ -16,7 +16,7 @@ async function open(page, tab) {
 
 // odstęp od dołu wyniku do górnej krawędzi pierwszego widocznego tekstu za wynikiem (pasek trybu pokazowego pomijany)
 const gap = (page) => page.evaluate(() => {
-  const r = document.querySelector('#main .hres');
+  const r = document.querySelector('#main :is(.hres, .dzk)');
   if (!r) return null;
   const bottom = r.getBoundingClientRect().bottom;
   const w = document.createTreeWalker(document.getElementById('main'), NodeFilter.SHOW_TEXT);

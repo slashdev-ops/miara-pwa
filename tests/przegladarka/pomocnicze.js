@@ -36,14 +36,15 @@ async function otworz(page, bledy, o = {}) {
   }, [tab, guide, stan]);
 }
 
-// Słowa (litery i liczby) w #main widoczne w pierwszym widoku, bez banera pokazu i bez treści zwiniętych sekcji.
+// Słowa w #main widoczne w pierwszym widoku, bez banera pokazu, treści zwiniętych sekcji i tekstu schowanego za menu.
+// Liczba z przecinkiem albo odstępem tysięcy („79,9”, „5 200”) to jedno słowo.
 // doNaglowka: liczy tylko tekst nad pierwszym nagłówkiem h2 zaczynającym się od tego napisu.
 const slowa = (page, doNaglowka) => page.evaluate((nag) => {
   const main = document.getElementById('main'), w = document.createTreeWalker(main, NodeFilter.SHOW_TEXT); let n = 0;
-  const h = nag ? [...main.querySelectorAll('h2')].find((x) => x.textContent.startsWith(nag)) : null, lim = h ? h.getBoundingClientRect().top : innerHeight;
+  const h = nag ? [...main.querySelectorAll('h2')].find((x) => x.textContent.startsWith(nag)) : null, menu = document.getElementById('tabs'), lim = h ? h.getBoundingClientRect().top : menu && menu.offsetHeight ? menu.getBoundingClientRect().top : innerHeight;
   while (w.nextNode()) {
     const t = w.currentNode, r = document.createRange(); r.selectNodeContents(t); const b = r.getBoundingClientRect(), el = t.parentElement;
-    if (b.height && b.top < lim && b.bottom > 0 && el.closest('details:not([open]) > :not(summary)') === null && !el.closest('.note.demo')) n += (t.textContent.match(/[\p{L}\p{N}]+/gu) || []).length;
+    if (b.height && b.top < lim && b.bottom > 0 && el.closest('details:not([open]) > :not(summary)') === null && !el.closest('.note.demo')) n += (t.textContent.match(/\p{N}+(?:[.,\u00a0\u202f]\p{N}+)*|\p{L}[\p{L}\p{N}]*/gu) || []).length;
   }
   return n;
 }, doNaglowka || null);
