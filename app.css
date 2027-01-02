@@ -1,15 +1,16 @@
-/* Motyw A „Szałwia” (28.11.2026): jeden kolor działania (zieleń marki), białe karty na rozjaśnionym lnie, ciemny grafit z zielonym odcieniem.
-   System wyglądu Miary: jasny, funkcjonalny, nowoczesny organiczny.
-   Paleta z logo jak materiały: szałwiowa zieleń, mosiądz, przygaszony błękit, len, glina. Siatka 8 px,
+/* Paleta Grafit (02.01.2027): chłodne neutralne tło, białe karty, jeden kolor działania (petrol, --green i --accent).
+   Glina (--clay) znaczy ból, alarm i usuwanie, mosiądz ochotę, a kolory makr zostają bez zmian. Siatka 8 px,
    dwa zaokrąglenia (16 karty, 12 przyciski i pola) i pigułki, cienie zamiast ramek, szeryf w nagłówkach i liczbach.
-   Kontrast tekstu sprawdza tests/smoke.js (WCAG AA) dla obu motywów. */
+   Kontrast sprawdza tests/smoke.js dla obu motywów: tekst 7:1, obramowania pól 3:1. */
 @font-face{font-family:"Fraunces";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/fraunces-latin-ext-600-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
 @font-face{font-family:"Fraunces";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/fraunces-latin-600-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Barlow Condensed";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/barlow-condensed-latin-ext-500-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Barlow Condensed";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/barlow-condensed-latin-500-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 :root{
     /* Margines boczny: jedna krawędź tytułu i treści na wszystkich ekranach */
     --mb:12px;
-  --bg:#EFEBE3; --surface:#FFFFFF; --surface2:#E6E0D4; --ink:#1C2621; --muted:#3A433D; --line:#DDD7CA;--edge:#7F7967;--accent:#194F3E;--on-accent:#FFFFFF;--blob1:rgb(31 92 72 / .08);--blob2:rgb(168 68 31 / .07);--blob3:rgb(31 92 72 / .03); --field:#6A6F66;
-  --green:#194F3E; --on-green:#FFFFFF; --on-green-muted:#E4F1EA; --tint:#E4F1EA; --sel:#1A1F1C; --on-sel:#FFFFFF; --hero:#194F3E; --on-hero:#FFFFFF; --on-hero-muted:#E4F1EA; --brass:#B07D22; --brass-ink:#57390B; --clay:#75341F;
+  --bg:#E6EBEF; --surface:#FFFFFF; --surface2:#DBE2E7; --pas:#DBE2E7; --ink:#12191F; --muted:#3B4751; --line:#D0D8DE;--edge:#6B7882;--accent:#0A4A5C;--on-accent:#FFFFFF;--blob1:rgb(10 74 92 / .06);--blob2:rgb(59 71 81 / .05);--blob3:rgb(10 74 92 / .03); --field:#5F6B75;
+  --green:#0A4A5C; --on-green:#FFFFFF; --on-green-muted:#E0EBEF; --tint:#E0EBEF; --sel:#12191F; --on-sel:#FFFFFF; --hero:#0A4A5C; --on-hero:#FFFFFF; --on-hero-muted:#E0EBEF; --brass:#B07D22; --brass-ink:#57390B; --clay:#75341F;
   --warn-ink:#663E00; --warn-bg:#FBF0DA;
   --shadow:0 1px 2px rgba(34,37,31,.06),0 8px 24px rgba(34,37,31,.05);
   --p:#1F5C48; --f:#C08A2E; --c:#5563B0; --duck:#F2D45C;
@@ -20,7 +21,7 @@
   --zw-capy-hi:#D4A77C; --zw-capy:#B5875C; --zw-capy-sh:#8E6340; --zw-capy-ln:#654225; --zw-capy-mz:#9E7148; --zw-cat-hi:#FFD6A6; --zw-cat:#F2AE6B; --zw-cat-sh:#D8884A; --zw-cat-ln:#A45A26;
   --zw-stone-hi:#F4EFE4; --zw-stone:#CFC3AA; --zw-stone-sh:#A89C82; --zw-stone-ln:#7A7060; --zw-stone-next:#F3EFE6; --zw-lake-a:#A9D3DC; --zw-lake-b:#B5DCC8; --zw-lake-c:#B9C6E6; --zw-lake-hi:#FFFFFF; --zw-lake-ln:#3F7A8C; --zw-reed:#7E9A4A; --zw-reed-ln:#557030; --zw-gold:#E9B92F; --zw-lily:#F2B8C6; --zw-leaf:#8DB05A; --zw-bank:#CFE0B4; --zw-fog:#F3F1EC; --zw-wind:#6B7D83; --zw-fog-o:.55;
   --r:16px; --r-s:12px; --pill:999px;
-  --serif:"Fraunces",Georgia,"Times New Roman",serif;
+  --serif:"Fraunces",Georgia,"Times New Roman",serif; --waski:"Barlow Condensed","Arial Narrow",sans-serif;
   color-scheme:light;
   box-sizing:border-box;
   padding-top:env(safe-area-inset-top,0px);
@@ -28,8 +29,8 @@
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
-    --bg:#111315; --surface:#22272B; --surface2:#30353A; --ink:#F1F0EB; --muted:#C6C8C3; --line:#363B40; --field:#7C8178; --edge:#7A8085; --accent:#A9D8C0; --on-accent:#0D1913; --blob1:rgb(127 196 166 / .07); --blob2:rgb(240 138 93 / .06); --blob3:rgb(127 196 166 / .03);
-    --green:#A9D8C0; --on-green:#0D1913; --on-green-muted:#1F3A2E; --tint:#202A26; --sel:#F1F0EB; --on-sel:#111315; --hero:#1F3A2F; --on-hero:#EDEBE5; --on-hero-muted:#C9D6CE; --brass:#E2AE55; --brass-ink:#F0C47A; --clay:#ECAC96;
+    --bg:#111315; --surface:#22272B; --surface2:#30353A; --pas:#22272B; --ink:#F1F0EB; --muted:#C6C8C3; --line:#363B40; --field:#7C8178; --edge:#7A8085; --accent:#9AD4E6; --on-accent:#0D1619; --blob1:rgb(154 212 230 / .06); --blob2:rgb(198 200 195 / .04); --blob3:rgb(154 212 230 / .03);
+    --green:#9AD4E6; --on-green:#0D1619; --on-green-muted:#17343F; --tint:#1B2A30; --sel:#F1F0EB; --on-sel:#111315; --hero:#17343F; --on-hero:#EDEBE5; --on-hero-muted:#C6D4DA; --brass:#E2AE55; --brass-ink:#F0C47A; --clay:#ECAC96;
     --warn-ink:#F2C77E; --warn-bg:#3A2C14;
     --shadow:0 1px 2px rgba(0,0,0,.35);
     --p:#7FC4A6; --f:#E2AE55; --c:#93A0EE; --duck:#CDB04A;
@@ -42,8 +43,8 @@
   }
 }
 :root[data-theme="dark"]{
-    --bg:#111315; --surface:#22272B; --surface2:#30353A; --ink:#F1F0EB; --muted:#C6C8C3; --line:#363B40; --field:#7C8178; --edge:#7A8085; --accent:#A9D8C0; --on-accent:#0D1913; --blob1:rgb(127 196 166 / .07); --blob2:rgb(240 138 93 / .06); --blob3:rgb(127 196 166 / .03);
-    --green:#A9D8C0; --on-green:#0D1913; --on-green-muted:#1F3A2E; --tint:#202A26; --sel:#F1F0EB; --on-sel:#111315; --hero:#1F3A2F; --on-hero:#EDEBE5; --on-hero-muted:#C9D6CE; --brass:#E2AE55; --brass-ink:#F0C47A; --clay:#ECAC96;
+    --bg:#111315; --surface:#22272B; --surface2:#30353A; --pas:#22272B; --ink:#F1F0EB; --muted:#C6C8C3; --line:#363B40; --field:#7C8178; --edge:#7A8085; --accent:#9AD4E6; --on-accent:#0D1619; --blob1:rgb(154 212 230 / .06); --blob2:rgb(198 200 195 / .04); --blob3:rgb(154 212 230 / .03);
+    --green:#9AD4E6; --on-green:#0D1619; --on-green-muted:#17343F; --tint:#1B2A30; --sel:#F1F0EB; --on-sel:#111315; --hero:#17343F; --on-hero:#EDEBE5; --on-hero-muted:#C6D4DA; --brass:#E2AE55; --brass-ink:#F0C47A; --clay:#ECAC96;
     --warn-ink:#F2C77E; --warn-bg:#3A2C14;
     --shadow:0 1px 2px rgba(0,0,0,.35);
     --p:#7FC4A6; --f:#E2AE55; --c:#93A0EE; --duck:#CDB04A;
@@ -108,7 +109,7 @@ button{font:inherit;color:inherit}
 .switch:checked{background-color:var(--green)}
 .switch:checked::after{left:22px}
 
-/* Panel wyniku: w jasnym ciemna zieleń, w ciemnym przygaszona zieleń zamiast jasnej płyty (przegląd motywu A, 28.11.2026) */
+/* Panel wyniku: w jasnym pełny petrol, w ciemnym przygaszony petrol zamiast jasnej płyty */
 .readout{background:var(--hero);color:var(--on-hero);border-radius:var(--r);padding:16px var(--mb);margin:16px 0}
 .readout h3{font-size:15px;font-weight:600;opacity:.95}
 .trio{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
@@ -163,7 +164,7 @@ main p > .btn:not(.small) + .btn:not(.small){margin-top:8px}
 /* Bez obsługi :has(): kolumny dopasowane do liczby kafelków, bez pustej kolumny */
 @supports not selector(:has(*)){.chips,.seg{grid-template-columns:repeat(auto-fit,minmax(min(100%,88px),1fr))}}
 .chip.exc{background:transparent;color:var(--clay);border-color:var(--clay);text-decoration:line-through}
-/* Wybrany: jasne tło zieleni, obrys 2 px w zieleni (ramka 1 px + cień wewnętrzny 1 px) i pogrubienie; nie wygląda jak przycisk główny (przegląd motywu A, 28.11.2026); bez zmiany rozmiaru */
+/* Wybrany: jasne tło koloru działania, obrys 2 px w kolorze działania (ramka 1 px + cień wewnętrzny 1 px) i pogrubienie; nie wygląda jak przycisk główny (przegląd motywu A, 28.11.2026); bez zmiany rozmiaru */
 .chip.inc,.seg button.on{background:var(--sel);color:var(--on-sel);border-color:var(--sel);font-weight:700}
 
 .slider{padding:8px var(--mb) 12px}
@@ -200,15 +201,44 @@ main p > .btn:not(.small) + .btn:not(.small){margin-top:8px}
 .entry .del{border:0;background:transparent;color:var(--clay);font-size:20px;width:44px;height:44px;line-height:1}
 .empty{padding:16px var(--mb);color:var(--muted);font-size:15px}
 
-/* Menu: 5 miejsc na tle strony, oddzielone linią. Bieżące miejsce ma kreskę u góry, ikonę w zieleni i pogrubiony podpis
-   (nie sam kolor, WCAG 1.4.1). Jedynym wypełnionym elementem jest „Dodaj”, bo to działanie, a nie miejsce. */
-nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;background:var(--bg);border-top:1px solid var(--line);padding:0 var(--mb) env(safe-area-inset-bottom,0px)}
-nav.tabs button{position:relative;flex:1;min-width:0;min-height:60px;border:0;background:transparent;padding:8px 2px;font-size:13px;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:4px}
-nav.tabs svg{width:24px;height:24px;box-sizing:content-box;padding:2px 12px;border-radius:var(--pill)}
-nav.tabs button.on{color:var(--green);font-weight:700}
-nav.tabs button.on:not(.add)::before{content:"";position:absolute;top:-1px;left:calc(50% - 16px);width:32px;border-top:3px solid var(--green)}
+/* Menu (menu.js): pasek o ton ciemniejszy od ekranu, a bieżące miejsce to kafel w kolorze ekranu, otwarty u góry, z pogrubioną nazwą
+   (nie sam kolor, WCAG 1.4.1). „Dodaj” ma koło z samego obrysu, bo najmocniejszy na ekranie jest przycisk główny. Ikony i nazwy się nie przesuwają. */
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--pas);padding:0 8px env(safe-area-inset-bottom,0px)}
+nav.tabs[data-szer*=K]{grid-template-columns:96fr 57fr 46fr 80fr 80fr}
+nav.tabs[data-szer=W]{grid-template-columns:60fr 54fr 47fr 86fr 61fr}
+nav.tabs[data-szer=T]{grid-template-columns:60fr 54fr 47fr 58fr 89fr}
+nav.tabs[data-szer=WT]{grid-template-columns:62fr 58fr 50fr 86fr 90fr}
+nav.tabs button{position:relative;z-index:1;min-width:0;min-height:72px;border:0;background:transparent;padding:6px 0 8px;font-size:13px;line-height:1.1;color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;white-space:nowrap}
+nav.tabs svg{width:26px;height:26px;overflow:visible}
+nav.tabs .l{margin-top:2px}
+nav.tabs b{display:block;height:15px;margin-top:1px;font-family:var(--waski);font-weight:500;font-size:15px;line-height:1}
+nav.tabs :is(.k,.ta,.plus path){fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+nav.tabs .k{stroke-width:2.2}
+nav.tabs .plus path{stroke-width:3}
+nav.tabs .luk{fill:currentColor}
+nav.tabs .ok circle{fill:var(--mB);stroke:var(--pas);stroke-width:1.4}
+nav.tabs .ok path{fill:none;stroke:var(--pas);stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+nav.tabs button.on:not(.add){color:var(--green)}
+nav.tabs button.on:not(.add) .l{font-weight:700}
 nav.tabs button.add{color:var(--ink)}
-nav.tabs button.add svg{background:var(--green);color:var(--on-green)}
+nav.tabs .add i{display:grid;place-items:center;width:28px;height:28px;margin:-1px 0;border:1.5px solid var(--muted);border-radius:50%}
+nav.tabs .add svg{width:20px;height:20px}
+nav.tabs .add::after{content:"";height:16px}
+nav.tabs .kaf{position:absolute;top:-14px;bottom:calc(env(safe-area-inset-bottom,0px) + 1px);left:calc(var(--x,0px) + 1px);width:calc(var(--k,64px) - 2px);background:var(--bg);border:2px solid var(--green);border-radius:var(--r-s);transform:skewX(-5deg);clip-path:inset(14px -20px -2px);pointer-events:none}
+nav.tabs.bez .kaf{display:none}
+/* Z liczbami dopiski mają 13 px jak nazwy, żeby między napisem a obrysem kafla został odstęp */
+nav.tabs[data-szer]:not([data-szer=""]) b{font-size:13px}
+nav.tabs[data-szer]:not([data-szer=""]) .kaf{transform:skewX(-1.5deg)}
+nav.tabs button:focus-visible{outline:2px solid var(--ink);outline-offset:-5px;border-radius:var(--r-s)}
+@media(max-width:374px){nav.tabs{padding-inline:4px}nav.tabs[data-szer*=K]{grid-template-columns:96fr 58fr 46fr 62fr 46fr}nav.tabs[data-szer=W]{grid-template-columns:58fr 60fr 47fr 80fr 63fr}nav.tabs[data-szer=T]{grid-template-columns:58fr 60fr 47fr 62fr 81fr}nav.tabs .kaf{transform:skewX(-3deg)}}
+@media(max-width:300px){nav.tabs b{display:none}}
+@media(prefers-reduced-motion:no-preference){nav.tabs .gra .ta{animation:menuTalerz .2s calc(var(--i)*30ms) backwards ease-out}nav.tabs .gra .pr{animation:menuPromien .16s calc(var(--i)*20ms) backwards ease-out}nav.tabs .gra .luk{transform-box:view-box;transform-origin:14px 14px;animation:menuPelny .26s backwards ease-out}nav.tabs .kaf.gra{animation:menuPromien .16s ease-out}}
+@keyframes menuTalerz{from{translate:0 -9px;opacity:0}}
+@keyframes menuPromien{from{opacity:0}}
+@keyframes menuPelny{from{scale:0}}
+@media(forced-colors:active){nav.tabs .kaf{forced-color-adjust:none;background:Canvas;border-color:Highlight}}
+.field label:has(.mopis){display:block;align-self:center}
+.mopis{display:block;font-weight:400}
 .toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 8px 8px 16px;border-radius:var(--r-s);font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:7;width:min(520px,calc(100% - 32px));box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:8px}
 .toast.show{opacity:1;pointer-events:auto}
 /* Dymek: tekst zawija się w pierwszej kolumnie, przycisk akcji i zamknięcie obok; poniżej 360 px przycisk pod tekstem */
@@ -461,7 +491,6 @@ details.fold:has(+ details.fold){margin-bottom:0;border-bottom-left-radius:0;bor
 details.fold + details.fold{margin-top:0;border-top-left-radius:0;border-top-right-radius:0;box-shadow:none}
 
 /* Szybkie wpisy (11.11.2026): „Dodaj” w pasku, arkusz, liczba braków w neutralnym kolorze, krótkie podpisy na wąskich ekranach */
-nav.tabs .badge{position:absolute;top:4px;left:calc(50% + 10px);min-width:18px;height:18px;padding:0 4px;border-radius:var(--pill);background:var(--surface2);color:var(--ink);border:1px solid var(--edge);font-size:11px;font-weight:700;line-height:16px;box-sizing:border-box}
 .sheetbg{position:fixed;inset:0;z-index:8;border:0;background:rgb(0 0 0 / .35);padding:0}
 .sheetbox{position:fixed;left:0;right:0;bottom:0;z-index:9;max-height:80vh;overflow:auto;background:var(--bg);border-radius:var(--r);padding:16px var(--mb) calc(16px + env(safe-area-inset-bottom,0px));box-shadow:var(--shadow)}
 .sheetbox h2{margin-top:0}
@@ -649,7 +678,7 @@ p>label:has(>input[type="checkbox"]){display:flex;align-items:center;gap:8px;min
 .warm-meta{margin:2px 0 0}
 .warm-mode{display:flex;gap:4px;margin:10px 0 6px;background:var(--bg);padding:3px;border-radius:var(--r-s)}
 .warm-mode button{flex:1;min-height:44px;border:1px solid transparent;border-radius:var(--r-s);background:transparent;color:var(--muted);font:inherit;font-weight:600;cursor:pointer}
-/* Wybrana długość: wspólny wzór zaznaczenia (tło --tint, obrys 2 px w zieleni), przegląd motywu A 29.11.2026 */
+/* Wybrana długość: wspólny wzór zaznaczenia (tło --tint, obrys 2 px w kolorze działania), przegląd motywu A 29.11.2026 */
 .warm-mode button[aria-pressed="true"]{background:var(--sel);color:var(--on-sel);border-color:var(--sel);font-weight:700}
 .warm-part{margin:14px 0 6px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .warm-ex{display:grid;grid-template-columns:88px 1fr;gap:12px;padding:10px 0;border-top:1px solid var(--line);align-items:start}
@@ -728,7 +757,7 @@ p>label:has(>input[type="checkbox"]){display:flex;align-items:center;gap:8px;min
 .eqh,.qh{display:flex;align-items:center;gap:8px}
 .eqf{display:flex;gap:4px;margin:4px 0}
 .eqf button{flex:1 1 0;min-width:0;min-height:44px;padding:0 2px;border:1px solid var(--edge);border-radius:var(--r-s);background:var(--surface);color:var(--ink);font:inherit;font-size:13px;font-weight:600;white-space:nowrap;cursor:pointer}
-/* Wybrany sprzęt: ten sam wzór co kafelek wyboru (tło --tint, obrys 2 px w zieleni), przegląd motywu A 28.11.2026 */
+/* Wybrany sprzęt: ten sam wzór co kafelek wyboru (tło --tint, obrys 2 px w kolorze działania), przegląd motywu A 28.11.2026 */
 .eqf button[aria-pressed="true"]{background:var(--sel);color:var(--on-sel);border-color:var(--sel);font-weight:700}
 .eqn{margin:2px 8px 6px;min-height:1.5em}
 .qstrip{position:relative;display:flex;gap:8px;overflow-x:auto;overscroll-behavior-x:contain;margin:0 calc(-1*var(--mb));padding:2px var(--mb) 8px;scroll-padding-inline:var(--mb);scrollbar-width:none}
@@ -822,7 +851,7 @@ p>label:has(>input[type="checkbox"]){display:flex;align-items:center;gap:8px;min
 .tipx p{line-height:1.5;margin:8px 0}
 .seg.jasw{margin:0 0 12px}
 /* Wzór zaznaczenia: wypełnienie --sel, napis --on-sel, pogrubienie i znacznik ✓ (nie sam kolor, WCAG 1.4.1);
-   zieleń zostaje dla działań. Czytnik zna stan z aria-pressed, więc ✓ ma pusty tekst alternatywny. ✓ w prawym górnym rogu, żeby wybór nie zmieniał rozmiaru
+   petrol zostaje dla działań. Czytnik zna stan z aria-pressed, więc ✓ ma pusty tekst alternatywny. ✓ w prawym górnym rogu, żeby wybór nie zmieniał rozmiaru
    kafelka ani położenia napisu; warianty dania rezerwują miejsce na ✓ przed nazwą. right:2px: ✓ ma w niektórych krojach pełne 12 px szerokości i przy 3 px wchodził na napis. */
 :is(.chip,.seg button,.warm-mode button,.eqf button){position:relative}
 :is(.chip.inc,.seg button.on,.warm-mode button[aria-pressed="true"],.eqf button[aria-pressed="true"])::after{content:"✓" / "";position:absolute;top:2px;right:2px;font-size:12px;line-height:1.2;font-weight:700}

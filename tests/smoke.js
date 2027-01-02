@@ -39,11 +39,13 @@ const celPath = path.join(root, 'cel.js');
 if (fs.existsSync(celPath)) vm.runInContext(fs.readFileSync(celPath, 'utf8'), sandbox);
 const fotoPath = path.join(root, 'foto.js');
 if (fs.existsSync(fotoPath)) vm.runInContext(fs.readFileSync(fotoPath, 'utf8'), sandbox);
+const menuPath = path.join(root, 'menu.js');
+if (fs.existsSync(menuPath)) vm.runInContext(fs.readFileSync(menuPath, 'utf8'), sandbox);
 const skPath = path.join(root, 'skupienie.js');
 if (fs.existsSync(skPath)) vm.runInContext(fs.readFileSync(skPath, 'utf8'), sandbox);
 const wpPath = path.join(root, 'wpisy.js');
 if (fs.existsSync(wpPath)) vm.runInContext(fs.readFileSync(wpPath, 'utf8'), sandbox);
-vm.runInContext(code + '\n;globalThis.__T={ACTD:typeof ACT=="undefined"?{}:ACT,HELPN:typeof HELP=="undefined"?[]:HELP.map(x=>x[3]),GLOSSN:typeof GLOSS=="undefined"?[]:GLOSS.map(x=>x[3]),selKey:()=>typeof selKey=="undefined"?null:selKey(),weekKeys:(m)=>typeof weekKeys=="undefined"?[]:weekKeys(m),undo:()=>UNDO,acts:()=>ACTS,TIPS:()=>TIPS,setDemoN:(v)=>{DEMO_N=v},wpModel:()=>wpCfg(),wpCfg:()=>wpCfg(),wpParse:(k,t)=>wpParse(k,t),wpStore:(k,v)=>wpStore(k,v),wpBand:(w,r)=>wpBand(w,r),wpOnSaved:(k,v)=>wpOnSaved(k,v),wpGrace:()=>wpGrace(),measCp:(m,f)=>measCp(m,f),dataGap:()=>dataGap(),wpCommit:(v,o)=>wpCommit(v,o),wpRestore:(p)=>wpRestore(p),qSet:(a,v,o)=>qSet(a,v,o),sleepAt:(k)=>sleepAt(k),avgAgo:(a,b,k)=>avgAgo(a,b,k),guideActive:()=>guideActive(),S:()=>S,egfrRows:()=>typeof egfrRows=="undefined"?[]:egfrRows(),nonHdlRows:()=>typeof nonHdlRows=="undefined"?[]:nonHdlRows(),egfrCat:(v)=>typeof egfrCat=="undefined"?"":egfrCat(v),muscleRec:()=>typeof muscleRec=="undefined"?undefined:muscleRec(),muscleSync:()=>muscleSync(),fitNow:()=>typeof fitNow=="undefined"?undefined:fitNow(),potKouri:()=>typeof potKouri=="undefined"?undefined:potKouri(),potButt:()=>typeof potButt=="undefined"?undefined:potButt(),muscleFix:(r,x)=>muscleFix(r,x),CHIPS,MOB:()=>typeof MOB=="undefined"?[]:MOB,WARM:()=>typeof WARM=="undefined"?[]:WARM,WARM_SRC:()=>typeof WARM_SRC=="undefined"?{}:WARM_SRC,modeSuggest:()=>modeSuggest(),targetKcal:()=>targetKcal(),protTarget:()=>protTarget(),PROT:()=>PROT,DEF:()=>DEF,SRC:()=>SRC,nhKeep:()=>typeof BK_NH_KEEP=="undefined"?null:BK_NH_KEEP,setPending:(v)=>{BK_PENDING=v},render,MEALS,STEPS,PLAN,ING,LABS,num,checkNum,level,esc,save,setDemo:(v)=>{DEMO=v},setRedraw:(v)=>{REDRAW=v},ch:()=>CH,chSync,petCtx,dayPts,todayKey,guideSteps:()=>guideSteps(),guideToast:(b)=>guideToast(b),streak,bkBuild,kopiaDerive,kopiaEncrypt,kopiaDecrypt,kopiaSetup,KS,kopiaDue,kopiaSend,kopiaAuto,toast,toastMs,filtered,planIds,SCEN,scenS,mealTags,macros,planFor,ioFit,migGap,shopLines,ordCalc,CARDS,SRC,ORD,ORD_ADD,KROKI,kProg,krokMeals,mondayOf,reviewKey,ZAP,helpRes,PET,fixTouched,bmiCutFor,parseImport,impFromHash,setSygAl:(v)=>{SYG_AL=v},quickFromHash:(h)=>typeof quickFromHash=="function"?quickFromHash(h):false,SUPP:typeof SUPP=="undefined"?[]:SUPP,SUPP_PARY:typeof SUPP_PARY=="undefined"?[]:SUPP_PARY,promoParse:typeof promoParse=="undefined"?undefined:promoParse,promoMatch:typeof promoMatch=="undefined"?undefined:promoMatch,nextShop:typeof nextShop=="undefined"?undefined:nextShop,promosActive:typeof promosActive=="undefined"?undefined:promosActive,promoDishes:typeof promoDishes=="undefined"?undefined:promoDishes,promoFix:typeof promoFix=="undefined"?undefined:promoFix,promoPending:()=>typeof PROMO_PENDING=="undefined"?undefined:PROMO_PENDING,labStatus:typeof labStatus=="undefined"?undefined:labStatus,load:typeof load=="undefined"?undefined:load,stepsBand:typeof stepsBand=="undefined"?undefined:stepsBand,liteFull:typeof liteFull=="undefined"?undefined:liteFull,liteCardHtml:typeof liteCardHtml=="undefined"?undefined:liteCardHtml,liteUi:()=>typeof LITE_UI=="undefined"?{}:LITE_UI,liteStanHtml:(k)=>typeof liteStanHtml=="undefined"?"":liteStanHtml(k),unlockTxt:()=>UNLOCK_TXT,dayOk:typeof dayOk=="undefined"?undefined:dayOk,eggCrack:typeof eggCrack=="undefined"?undefined:eggCrack,liteDays:typeof liteDays=="undefined"?undefined:liteDays,dayLeft:typeof dayLeft=="undefined"?undefined:dayLeft,petCardHtml:typeof petCardHtml=="undefined"?undefined:petCardHtml,healthReact:typeof healthReact=="undefined"?undefined:healthReact,bodyDue:typeof bodyDue=="undefined"?undefined:bodyDue,qSet:typeof qSet=="undefined"?undefined:qSet,unlockNext:typeof unlockNext=="undefined"?undefined:unlockNext,unlockHtml:typeof unlockHtml=="undefined"?undefined:unlockHtml,labKeep:()=>LAB_KEEP,KAT:typeof KAT=="undefined"?[]:KAT,FORMY:typeof FORMY=="undefined"?[]:FORMY,mealUi:()=>typeof MEAL_UI=="undefined"?{}:MEAL_UI,rowSpecs:(g)=>typeof rowSpecs=="undefined"?[]:rowSpecs(g),stpFmt:(v,st)=>stpFmt(v,st)};', sandbox);
+vm.runInContext(code + '\n;globalThis.__T={ACTD:typeof ACT=="undefined"?{}:ACT,HELPN:typeof HELP=="undefined"?[]:HELP.map(x=>x[3]),GLOSSN:typeof GLOSS=="undefined"?[]:GLOSS.map(x=>x[3]),selKey:()=>typeof selKey=="undefined"?null:selKey(),weekKeys:(m)=>typeof weekKeys=="undefined"?[]:weekKeys(m),undo:()=>UNDO,acts:()=>ACTS,TIPS:()=>TIPS,setDemoN:(v)=>{DEMO_N=v},wpModel:()=>wpCfg(),wpCfg:()=>wpCfg(),wpParse:(k,t)=>wpParse(k,t),wpStore:(k,v)=>wpStore(k,v),wpBand:(w,r)=>wpBand(w,r),wpOnSaved:(k,v)=>wpOnSaved(k,v),wpGrace:()=>wpGrace(),measCp:(m,f)=>measCp(m,f),dataGap:()=>dataGap(),wpCommit:(v,o)=>wpCommit(v,o),wpRestore:(p)=>wpRestore(p),qSet:(a,v,o)=>qSet(a,v,o),sleepAt:(k)=>sleepAt(k),avgAgo:(a,b,k)=>avgAgo(a,b,k),guideActive:()=>guideActive(),S:()=>S,egfrRows:()=>typeof egfrRows=="undefined"?[]:egfrRows(),nonHdlRows:()=>typeof nonHdlRows=="undefined"?[]:nonHdlRows(),egfrCat:(v)=>typeof egfrCat=="undefined"?"":egfrCat(v),muscleRec:()=>typeof muscleRec=="undefined"?undefined:muscleRec(),muscleSync:()=>muscleSync(),fitNow:()=>typeof fitNow=="undefined"?undefined:fitNow(),potKouri:()=>typeof potKouri=="undefined"?undefined:potKouri(),potButt:()=>typeof potButt=="undefined"?undefined:potButt(),muscleFix:(r,x)=>muscleFix(r,x),CHIPS,MOB:()=>typeof MOB=="undefined"?[]:MOB,WARM:()=>typeof WARM=="undefined"?[]:WARM,WARM_SRC:()=>typeof WARM_SRC=="undefined"?{}:WARM_SRC,modeSuggest:()=>modeSuggest(),targetKcal:()=>targetKcal(),protTarget:()=>protTarget(),PROT:()=>PROT,DEF:()=>DEF,SRC:()=>SRC,nhKeep:()=>typeof BK_NH_KEEP=="undefined"?null:BK_NH_KEEP,setPending:(v)=>{BK_PENDING=v},render,MEALS,STEPS,PLAN,ING,LABS,num,checkNum,level,esc,save,setDemo:(v)=>{DEMO=v},setRedraw:(v)=>{REDRAW=v},ch:()=>CH,chSync,petCtx,dayPts,todayKey,guideSteps:()=>guideSteps(),guideToast:(b)=>guideToast(b),streak,bkBuild,kopiaDerive,kopiaEncrypt,kopiaDecrypt,kopiaSetup,KS,kopiaDue,kopiaSend,kopiaAuto,toast,toastMs,filtered,planIds,SCEN,scenS,mealTags,macros,planFor,ioFit,migGap,shopLines,ordCalc,CARDS,SRC,ORD,ORD_ADD,KROKI,kProg,krokMeals,mondayOf,reviewKey,ZAP,helpRes,PET,fixTouched,bmiCutFor,parseImport,impFromHash,setSygAl:(v)=>{SYG_AL=v},quickFromHash:(h)=>typeof quickFromHash=="function"?quickFromHash(h):false,SUPP:typeof SUPP=="undefined"?[]:SUPP,SUPP_PARY:typeof SUPP_PARY=="undefined"?[]:SUPP_PARY,promoParse:typeof promoParse=="undefined"?undefined:promoParse,promoMatch:typeof promoMatch=="undefined"?undefined:promoMatch,nextShop:typeof nextShop=="undefined"?undefined:nextShop,promosActive:typeof promosActive=="undefined"?undefined:promosActive,promoDishes:typeof promoDishes=="undefined"?undefined:promoDishes,promoFix:typeof promoFix=="undefined"?undefined:promoFix,promoPending:()=>typeof PROMO_PENDING=="undefined"?undefined:PROMO_PENDING,labStatus:typeof labStatus=="undefined"?undefined:labStatus,load:typeof load=="undefined"?undefined:load,stepsBand:typeof stepsBand=="undefined"?undefined:stepsBand,liteFull:typeof liteFull=="undefined"?undefined:liteFull,liteCardHtml:typeof liteCardHtml=="undefined"?undefined:liteCardHtml,liteUi:()=>typeof LITE_UI=="undefined"?{}:LITE_UI,liteStanHtml:(k)=>typeof liteStanHtml=="undefined"?"":liteStanHtml(k),unlockTxt:()=>UNLOCK_TXT,dayOk:typeof dayOk=="undefined"?undefined:dayOk,eggCrack:typeof eggCrack=="undefined"?undefined:eggCrack,liteDays:typeof liteDays=="undefined"?undefined:liteDays,petCardHtml:typeof petCardHtml=="undefined"?undefined:petCardHtml,healthReact:typeof healthReact=="undefined"?undefined:healthReact,bodyDue:typeof bodyDue=="undefined"?undefined:bodyDue,qSet:typeof qSet=="undefined"?undefined:qSet,unlockNext:typeof unlockNext=="undefined"?undefined:unlockNext,unlockHtml:typeof unlockHtml=="undefined"?undefined:unlockHtml,labKeep:()=>LAB_KEEP,KAT:typeof KAT=="undefined"?[]:KAT,FORMY:typeof FORMY=="undefined"?[]:FORMY,mealUi:()=>typeof MEAL_UI=="undefined"?{}:MEAL_UI,rowSpecs:(g)=>typeof rowSpecs=="undefined"?[]:rowSpecs(g),stpFmt:(v,st)=>stpFmt(v,st)};', sandbox);
 const T = sandbox.__T;
 T.S().lite = false; // dotychczasowe testy zakładają pełny widok
 
@@ -194,7 +196,7 @@ tryc('odznaka świętowana raz (petSeen)', () => {
 });
 tryc('wprowadzenie: 1 ekran danych, Zaczynam, bez kropek postępu i bez wyboru zwierzaka', () => { const a = view('intro', { introStep: 0, wel: null }); return a.includes('Twoje dane') && !a.includes('data-intronext') && a.includes('>Zaczynam<') && !a.includes('Krok 1 z') && !a.includes('data-petkind'); });
 const swSrc = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
-check('sw.js: pet.js, silownia.js i krój pisma w pamięci podręcznej, CACHE miara-v31 (plan pod sylwetkę)', swSrc.includes("'./pet.js'") && swSrc.includes("'./silownia.js'") && swSrc.includes("'./nogi.js'") && swSrc.includes("'./cel.js'") && swSrc.includes("'./foto.js'") && swSrc.includes("'./partie.js'") && swSrc.includes("'./sesja.js'") && swSrc.includes("'./gest.js'") && swSrc.includes("'miara-v31'") && swSrc.includes("'./fonts/fraunces-latin-ext-600-normal.woff2'"));
+check('sw.js: pet.js, silownia.js i krój pisma w pamięci podręcznej, CACHE miara-v32 (menu i paleta)', swSrc.includes("'./pet.js'") && swSrc.includes("'./silownia.js'") && swSrc.includes("'./nogi.js'") && swSrc.includes("'./cel.js'") && swSrc.includes("'./foto.js'") && swSrc.includes("'./partie.js'") && swSrc.includes("'./sesja.js'") && swSrc.includes("'./gest.js'") && swSrc.includes("'./menu.js'") && swSrc.includes("'miara-v32'") && ['fraunces-latin-ext-600', 'barlow-condensed-latin-500', 'barlow-condensed-latin-ext-500'].every((f) => swSrc.includes(`'./fonts/${f}-normal.woff2'`)));
 check('sw.js: model 3D nie jest pobierany z góry', !/cialo/.test(swSrc));
 check('sw.js: bez sieci strona główna zastępuje tylko stronę, nie skrypt', /req\.mode === 'navigate'/.test(swSrc));
 check('index.html: cel.js przed app.js, model 3D tylko na żądanie', /"cel\.js[\s\S]*src="app\.js/.test(html) && !/cialo/.test(html));
@@ -529,7 +531,7 @@ tryc('wygląd: kontrast tekstu co najmniej 4,5:1 (WCAG AA) w obu motywach', () =
 });
 tryc('wygląd: krój nagłówków z własnej domeny, pliki istnieją, licencja dołączona', () => {
   const urls = [...sysCss.matchAll(/url\((fonts\/[^)]+\.woff2)\)/g)].map((m) => m[1]);
-  return urls.length === 2 && urls.every((u) => fs.existsSync(path.join(root, u))) && fs.existsSync(path.join(root, 'fonts', 'Fraunces-OFL.txt')) && !/https?:\/\//.test(sysCss);
+  return urls.length === 4 && urls.every((u) => fs.existsSync(path.join(root, u))) && ['Fraunces', 'BarlowCondensed'].every((f) => fs.existsSync(path.join(root, 'fonts', f + '-OFL.txt'))) && !/https?:\/\//.test(sysCss);
 });
 tryc('wygląd: przycisk ochoty w palecie logo (mosiądz), bez fioletu', () => { const r = sysCss.match(/\.btn\.sos\{([^}]*)\}/); return !!r && r[1].includes('var(--brass') && !sysCss.includes('--plum') && !code.includes('--plum'); });
 tryc('wygląd: obramowanie pól i znaczników wyboru co najmniej 3:1 (WCAG 1.4.11) w obu motywach', () => {
@@ -670,7 +672,7 @@ tryc('12 tygodni: tabela 12 tygodni z wagą w przedziale', () => { const h = vie
 tryc('12 tygodni: bez prognoz wyników badań i samopoczucia', () => { const h = view('health', BASE({ ...PROF(['hashi', 'mig'], 'yaz'), kg: '80', goal: '70' })), m = (h.match(/<table class="weeks"[\s\S]*?<\/table>/) || [''])[0]; return !/TSH (spadnie|wyniesie)|samopoczucie (wzro|popraw)/.test(m) && h.includes('nie prognozuje'); });
 tryc('profil: kopia bez danych zdrowotnych usuwa profil', () => { Object.assign(T.S(), PROF(['hashi'], 'yaz')); const d = JSON.parse(T.bkBuild(true)).data; return !d.prof; });
 // Kopia bez danych o zdrowiu: lista tego, co zostaje
-const NH_KEEP = ['trPlan', 'trHide', 'toastLen', 'tips', 'discreet', 'pet', 'prices', 'ord', 'shopDay', 'stores', 'promos', 'lite', 'unlock', 'unlockAt', 'unlockSnooze', 'pmLeft', 'vibr', 'petNames', 'focus', 'still', 'sez', 'dzw'];
+const NH_KEEP = ['mKm', 'mKcal', 'mWaga', 'mTalia', 'mZaw', 'mZyw', 'trPlan', 'trHide', 'toastLen', 'tips', 'discreet', 'pet', 'prices', 'ord', 'shopDay', 'stores', 'promos', 'lite', 'unlock', 'unlockAt', 'unlockSnooze', 'pmLeft', 'vibr', 'petNames', 'focus', 'still', 'sez', 'dzw'];
 const NH_DROP = ['fotoKopia', 'gym', 'kg', 'cm', 'age', 'sex', 'goal', 'touched', 'goalWay', 'goalRule', 'waistGoal', 'ciaza', 'loc', 'muscle', 'muscleAuto', 'muscleAutoLast', 'bmiCut', 'korekta', 'tab', 'f', 'tr', 'days', 'hab', 'urges', 'meas', 'labs', 'labSel', 'onb', 'introStep', 'reviews', 'body', 'once', 'prof', 'cardsOk', 'pain', 'consent', 'kopia', 'visit', 'petSeen', 'petCeleb', 'krok', 'wizyta', 'sygSeen', 'wizList', 'suppTake', 'guide', 'legs', 'lip', 'mode', 'maintRef', 'maintSince', 'knee', 'wi', 'chMode', 'bkNoHealth', 'lastBackup', 'sosStep', 'sosTrig', 'ifthen', 'swaps', 'cel', 'modeKeep', 'mob', 'plan', 'insole', 'tmpPlan', 'gut', 'frame'];
 tryc('kopia bez zdrowia: każde pole stanu ma przypisanie (zostaje albo pomijane)', () => { const bad = Object.keys(T.DEF()).filter((k) => NH_KEEP.includes(k) === NH_DROP.includes(k)); if (bad.length) throw new Error('bez przypisania albo w obu: ' + bad.join(', ')); return JSON.stringify(T.nhKeep()) === JSON.stringify(NH_KEEP); });
 tryc('kopia bez zdrowia: tylko ustawienia i ceny, bez wagi, pomiarów, posiłków, kolana i odpowiedzi', () => {
@@ -1387,13 +1389,33 @@ tryc('gesty systemu: arkusz dodaje wpis historii, zamknięcie go zdejmuje, a wyb
     click({ addsheet: '1' }); click({ tab: 'meals' }); const c = H.length === 1 && !sandbox.history.state.miaraSheet; click({ addsheet: '1' }); click({ addsheet: '1' }); const d = H.length === 2;
     return a && b && c && d; } finally { delete sandbox.history; vm.runInContext('NAV_H = []', sandbox); }
 });
-tryc('braki: zakładka Mój dzień pokazuje, ile z listy Dziś zostało, bez liczby przy 0 i w dzień z bólem', () => {
-  view('day', NOW0()); const a = tabsH();
-  const full = { [dk(0)]: [1, 2, 3].map((i) => ({ kind: 'm', label: 'p' + i, k: 300, p: 20, f: 10, c: 30 })) };
-  view('day', NOW0({ meas: { [dk(0)]: { w: '80', steps: '8000' } }, days: full })); const b = tabsH();
-  view('day', NOW0({ pain: { [dk(0)]: {} } })); const c = tabsH();
-  return /<span class="badge"[^>]*>3<\/span>/.test(a) && /aria-label="Mój dzień, 3 do zrobienia"/.test(a) && !b.includes('class="badge"') && !c.includes('class="badge"');
-});
+// Dolne menu (menu.js): dopiski z dzisiejszych danych, bez wypominania; liczby włącza osoba
+const MENUP = (o) => { view('day', NOW0({ trPlan: false, mKm: true, mKcal: false, mWaga: false, mTalia: false, mZaw: false, mZyw: true, lite: false, focus: false, pain: {}, ...o })); return Object.fromEntries(vm.runInContext('MENU', sandbox).opis().filter((m) => !m.dodaj).map((m) => [m.k, m])); };
+const oGodz = (h, f) => { const org = vm.runInContext('slotNow', sandbox); sandbox.slotNow = () => (h < 11 ? 'sniadanie' : h < 18 ? 'obiad' : 'kolacja'); try { return f(); } finally { sandbox.slotNow = org; } };
+const ZJ = (...L) => ({ [dk(0)]: L.map((t) => ({ kind: 'm', id: t ? T.MEALS.find((m) => m.t === t).id : undefined, label: 'x', k: 300, p: 20, f: 10, c: 30 })) });
+tryc('menu: pięć miejsc w stałej kolejności, „Dodaj” w środku, bez dawnego licznika braków', () => { MENUP(); const h = tabsH(); return [...h.matchAll(/class="l">([^<]+)</g)].map((m) => m[1]).join() === 'Posiłki,Trening,Dodaj,Dzień,Ja' && !h.includes('badge') && !h.includes('do zrobienia') && (h.match(/aria-current="page"/g) || []).length === 1; });
+tryc('menu: następny posiłek według pory; pominiętego śniadania nie wypomina, a wpis bez pory nie zmienia pory, tak jak na ekranie Posiłki', () =>
+  oGodz(8, () => MENUP().meals.dopisek === 'śniadanie') && oGodz(13, () => MENUP().meals.dopisek === 'obiad') && oGodz(13, () => MENUP({ days: ZJ('sniadanie', 'obiad') }).meals.dopisek === 'kolacja')
+  && oGodz(13, () => MENUP({ days: ZJ(null, null) }).meals.dopisek === 'obiad' && /Obiad[^<]*, polecane teraz/.test(view('meals', NOW0({ lite: false, focus: false, pain: {}, days: ZJ(null, null) })))) && oGodz(13, () => MENUP({ days: ZJ(null, null, null) }).meals.dopisek === '') && oGodz(20, () => MENUP({ days: ZJ('sniadanie', 'obiad', 'kolacja') }).meals.dopisek === ''));
+tryc('menu: „Pokazuj też zrobione” dopisuje zapisane posiłki, zrobiony trening i liczbę wpisów z dobrą odmianą', () => oGodz(20, () => {
+  const d = ZJ('sniadanie', 'obiad', 'kolacja'); d[dk(0)].push({ kind: 't', label: 'Marsz', min: 30, gross: 100, net: 80 }); const a = MENUP({ days: d, mZaw: true }), b = MENUP({ days: ZJ('obiad'), mZaw: true }), c = MENUP({ days: { [dk(0)]: [...d[dk(0)], ...d[dk(0)].slice(0, 1)] }, mZaw: true });
+  return a.meals.dopisek === 'zapisane' && a.train.dopisek === 'zrobiony' && a.train.nazwa === 'Trening, zrobiony, 30 min' && a.day.dopisek === '4 wpisy' && b.day.dopisek === '1 wpis' && c.day.dopisek === '5 wpisów'; }));
+tryc('menu: kalorie, waga i talia domyślnie wyłączone, także dla czytnika; włączone mają słowo i jednostkę', () => {
+  const o = { meas: { [dk(1)]: { w: '80,2', waist: '90,2' } } }, a = MENUP(o), b = MENUP({ ...o, mKcal: true, mWaga: true, mTalia: true });
+  return !/kcal|kg|cm/.test(JSON.stringify([a.meals.nazwa, a.day.nazwa, a.ja.nazwa, a.day.dopisek, a.ja.dopisek])) && /^zostało [\d\s\u00a0]+ kcal$/.test(b.meals.dopisek) && b.day.dopisek === 'waga 80,2 kg' && b.ja.dopisek === 'talia 90,2 cm' && b.ja.nazwa === 'Ja: Zdrowie i Ustawienia, talia 90,2 cm'; });
+tryc('menu: kalorie zgadzają się z wynikiem dnia na ekranie, a po przekroczeniu celu znikają', () => {
+  const a = MENUP({ mKcal: true, days: ZJ('obiad') }).meals.dopisek.replace(/\D/g, ''), z = (mainHtml().match(/Zostaje ([\d\s\u00a0]+) z/) || [])[1]; const d = ZJ('obiad'); d[dk(0)][0].k = 9000;
+  return !!z && a === z.replace(/\D/g, '') && !/kcal/.test(MENUP({ mKcal: true, days: d }).meals.dopisek); });
+const wDniu = (d, fn) => { const R = sandbox.Date; class F extends R { constructor(...a) { if (a.length) super(...a); else super(2026, 10, d, 12); } static now() { return new R(2026, 10, d, 12).getTime(); } } sandbox.Date = F; try { return fn(); } finally { sandbox.Date = R; } };
+tryc('menu: w dzień siłowni długość sesji z Treningu, w inne dni nazwa ruchu z planu tygodnia, w niedzielę nic', () => {
+  const W = [16, 17, 18, 19, 20, 21, 22].map((d) => wDniu(d, () => MENUP({ trPlan: true, days: {}, meas: {} }).train)), min = vm.runInContext('sesMin()', sandbox), L = W.map((m) => m.dopisek).join('|');
+  if (L !== `${min} min|basen|marsz|${min} min|interwały|marsz|`) throw new Error(L);
+  return W[5].nazwa === 'Trening, w planie marsz, 40 min' && W[0].nazwa === `Trening, w planie siłownia, ${min} min` && W[6].nazwa === 'Trening'; });
+tryc('menu: brak danych to zwykła ikona i sama nazwa, a nie zero', () => { const a = MENUP({ meas: {}, mKm: true, mWaga: true, mTalia: true, waist: '' }); return a.day.dopisek === '' && a.ja.dopisek === '' && a.train.dopisek === '' && a.day.nazwa === 'Mój dzień' && a.train.nazwa === 'Trening'; });
+tryc('menu: przy bólu głowy, w widoku prostym i w Skupieniu same ikony i nazwy', () => [{ pain: { [dk(0)]: {} } }, { lite: true }, { focus: true }].every((o) => Object.values(MENUP({ mKcal: true, mWaga: true, meas: { [dk(1)]: { w: '80,2' } }, ...o })).every((m) => m.dopisek === '')));
+tryc('menu: wyłączony „Plan i wpisy” gasi dopiski, a wyłączone ikony z danych wracają do stałych', () => { const a = MENUP({ mKm: false }), b = MENUP({ mZyw: false }), c = MENUP({ mZyw: false, days: ZJ('obiad', 'sniadanie') }); return a.meals.dopisek === '' && b.meals.ikona === c.meals.ikona && b.day.ikona === c.day.ikona && c.day.nazwa === 'Mój dzień'; });
+tryc('menu: uzupełnianie wczoraj nie zmienia dopisków, są dzisiejsze', () => oGodz(13, () => { const a = MENUP({ days: { ...ZJ('sniadanie'), [dk(1)]: [] } }).meals; vm.runInContext(`DSEL = '${dk(1)}'`, sandbox); try { const b = vm.runInContext('MENU', sandbox).opis()[0]; return a.dopisek === 'obiad' && b.dopisek === 'obiad' && b.nazwa === a.nazwa; } finally { vm.runInContext('DSEL = null', sandbox); } }));
+tryc('Ustawienia: sześć przełączników menu, domyślnie włączone tylko plan i ikony, a opis mówi, co widać', () => { const h = view('set', BASE({ mKm: true, mKcal: false, mWaga: false, mTalia: false, mZaw: false, mZyw: true })), on = (k) => new RegExp(`data-k="${k}" checked`).test(h); return h.includes('Menu na dole') && on('mKm') && on('mZyw') && !on('mKcal') && !on('mWaga') && !on('mTalia') && !on('mZaw') && h.includes('może ją zobaczyć osoba obok'); });
 tryc('powtórz wczoraj: na górze Posiłków, gdy dziś nic nie zapisano, a wczoraj były posiłki', () => {
   const y = { [dk(1)]: [{ kind: 'm', label: 'Owsianka', k: 400, p: 20, f: 10, c: 50 }] };
   const h = view('meals', NOW0({ days: y })), r = h.indexOf('data-repeat="1"'), z = h.indexOf('data-addmeal');
@@ -2127,7 +2149,7 @@ tryc('sygnały dymek: hp_test bez powtórzonego zdania, sam_zoladek bez pustego 
 const MCOUNT = (id) => (T.S().days[dk(0)] || []).filter((e) => e.kind === 'm' && e.id === id).length;
 const AGO = (key, ms) => { T.acts()[key].at -= ms; };
 const ACLR = () => { const a = T.acts(); Object.keys(a).forEach((k) => delete a[k]); };
-const BADGE = () => { const m = /data-tab="day" aria-label="Mój dzień(?:, (\d+) do zrobienia)?"/.exec((els.tabs || {}).innerHTML || ''); return m ? +(m[1] || 0) : -1; };
+const PROMIENIE = () => (els.tabs.innerHTML.match(/class="k pr"/g) || []).length; // słońce w menu: promień za każdy dzisiejszy wpis
 const TRW0 = (o) => ({ ...T.S().tr, wmin: '', wk: '', min: '45', cat: 'silownia', ...o });
 const SR0 = () => String((els.sr || {}).textContent || '').split('. ')[0];
 tryc('przyciski: WPISY.actBtn, wszystkie przejścia (zapis, okno Cofnij, blokada 700 ms, po oknie, „do zamknięcia”)', () => {
@@ -2153,13 +2175,13 @@ tryc('przyciski: Zjem → „✓ Zjedzone · Cofnij” → „Zjem jeszcze raz�
   click({ addmeal: id, ab: k }); AGO(k, 6000); view('meals', {});
   return MCOUNT(id) === 1 && ABL(mainHtml(), k) === 'Zjem jeszcze raz' && !mainHtml().includes('data-uneat') && !mainHtml().includes('aria-pressed="true">✓');
 });
-tryc('przyciski: Zjem przy dwóch takich samych wpisach cofa tylko nowy; trzeci posiłek od razu zmienia licznik na zakładce', () => {
+tryc('przyciski: Zjem przy dwóch takich samych wpisach cofa tylko nowy; trzeci posiłek od razu dodaje promień słońca w menu', () => {
   ACLR(); const id = T.planIds()[0], k = 'meal:' + id, e = (kc) => ({ kind: 'm', id, label: 'x', k: kc, p: 0, f: 0, c: 0 }), a = e(100), b = { kind: 'm', label: 'inne', k: 50, p: 0, f: 0, c: 0 };
   view('meals', BASE({ days: { [dk(0)]: [a, b] }, meas: {} }));
   if (ABL(mainHtml(), k) !== 'Zjem jeszcze raz') throw new Error('zjedzone wcześniej: ' + ABL(mainHtml(), k));
-  const n0 = BADGE(); click({ addmeal: id, ab: k }); const n1 = BADGE();
+  const n0 = PROMIENIE(); click({ addmeal: id, ab: k }); const n1 = PROMIENIE();
   AGO(k, 1000); click({ addmeal: id, ab: k }); const d = T.S().days[dk(0)];
-  return n1 === n0 - 1 && BADGE() === n0 && d.length === 2 && d[0] === a && d[1] === b && ABL(mainHtml(), k) === 'Zjem jeszcze raz';
+  return n1 === n0 + 1 && PROMIENIE() === n0 && d.length === 2 && d[0] === a && d[1] === b && ABL(mainHtml(), k) === 'Zjem jeszcze raz';
 });
 tryc('przyciski: przepis i lista dań: ten sam automat („Zjem, zapisz”, „Dodaj do dnia”), po oknie „Zjem jeszcze raz”', () => {
   ACLR(); const id = 'o1', k = 'meal:' + id, e = { kind: 'm', id, label: 'x', k: 100, p: 0, f: 0, c: 0 };
@@ -2171,14 +2193,14 @@ tryc('przyciski: przepis i lista dań: ten sam automat („Zjem, zapisz”, „D
   click({ toggle: mid }); click({ toggle: mid });
   return ABL(els.mlist.innerHTML, 'meal:' + mid) === '✓ Zjedzone · Cofnij';
 });
-tryc('przyciski: trening „Dodaj do dnia” → „✓ Zapisano · Cofnij” → „Dodaj kolejny”; licznik na zakładce od razu; Cofnij usuwa dokładnie dodany wpis', () => {
+tryc('przyciski: trening „Dodaj do dnia” → „✓ Zapisano · Cofnij” → „Dodaj kolejny”; promień słońca w menu od razu; Cofnij usuwa dokładnie dodany wpis', () => {
   ACLR(); WP().reset(); view('train', BASE({ days: {}, meas: {}, tr: TRW0({ min: '45' }) })); els.toast.innerHTML = '';
-  const n0 = BADGE(); if (ABL(mainHtml(), 'train') !== 'Dodaj do dnia') throw new Error('start');
+  const n0 = PROMIENIE(); if (ABL(mainHtml(), 'train') !== 'Dodaj do dnia') throw new Error('start');
   click({ addtrain: '1', ab: 'train' });
-  if (nE() !== 1 || ABL(mainHtml(), 'train') !== '✓ Zapisano · Cofnij' || BADGE() !== n0 - 1 || SR0() !== '✓ Zapisano · Cofnij' || toastHtml().includes('Dodano do dnia')) throw new Error('zapis ' + BADGE() + '/' + n0);
+  if (nE() !== 1 || ABL(mainHtml(), 'train') !== '✓ Zapisano · Cofnij' || PROMIENIE() !== n0 + 1 || SR0() !== '✓ Zapisano · Cofnij' || toastHtml().includes('Dodano do dnia')) throw new Error('zapis ' + PROMIENIE() + '/' + n0);
   click({ addtrain: '1', ab: 'train' }); if (nE() !== 1) throw new Error('podwójne dotknięcie');
   AGO('train', 1000); click({ addtrain: '1', ab: 'train' });
-  if (nE() !== 0 || BADGE() !== n0 || ABL(mainHtml(), 'train') !== 'Dodaj do dnia') throw new Error('cofnij');
+  if (nE() !== 0 || PROMIENIE() !== n0 || ABL(mainHtml(), 'train') !== 'Dodaj do dnia') throw new Error('cofnij');
   click({ addtrain: '1', ab: 'train' }); AGO('train', 6000); view('train', {});
   return nE() === 1 && ABL(mainHtml(), 'train') === 'Dodaj kolejny';
 });
@@ -2595,9 +2617,6 @@ tryc('jajko: 2 dni z pełną kartą dają eggCrack 2; przełączenie lite na fal
   const a = T.eggCrack(), b = T.liteDays(), c = T.liteDays('2026-01-01'); S.lite = false;
   return a === 2 && b === 2 && c === 1 && T.eggCrack() >= 2;
 });
-tryc('licznik na zakładce w prostym widoku: 1 przed kartą, 0 po pełnej karcie', () => {
-  liteReset(); const k = LK(); const a = T.dayLeft(); FULL(k); return a === 1 && T.dayLeft() === 0;
-});
 tryc('zwierzak bez zależności od wartości: stan dla redz 2 i stepsB lo równy stanowi dla redz 0 i stepsB hi', () => {
   const st = (o) => { liteReset(); T.S().pet = { kind: 'gaska', name: 'K' }; FULL(LK(), o); const r = T.PET.state(T.petCtx()); return JSON.stringify(r); };
   return st({ redz: 2, stepsB: 'lo' }) === st({ redz: 0, stepsB: 'hi' });
@@ -2710,9 +2729,6 @@ tryc('prosty widok: skrót #dodaj-waga bez odkrytej wagi pokazuje komunikat, z o
   liteReset(); T.S().unlock = []; els.toast.innerHTML = ''; const a = T.quickFromHash('#dodaj-waga'); const m = els.toast.innerHTML.includes('To pole jest w całej Miarze');
   T.S().unlock = ['waga']; els.toast.innerHTML = ''; T.quickFromHash('#dodaj-waga'); const n = els.toast.innerHTML.includes('To pole jest w całej Miarze'); T.S().unlock = [];
   return a && m && !n;
-});
-tryc('licznik na zakładce w prostym widoku: dzień z bólem głowy daje 0', () => {
-  liteReset(); T.S().pain[LK()] = { aura: false, med: false }; return T.dayLeft() === 0;
 });
 tryc('karta: zmiana z Bólu głowy zostawia wpis, gdy ustawiono aurę lub lek', () => {
   liteReset(); view('day', {}); const k = LK();
@@ -3554,7 +3570,22 @@ tryc('wiersze: jedna funkcja liczby z krokiem dla zapisu i wyświetlania (82,5 /
 const CSS9 = fs.readFileSync(path.join(root, 'app.css'), 'utf8');
 const MAC9 = /class="mml"><span aria-hidden="true"><span class="mc" style="--c:var\(--mB\)">B\u00a0<b>\d+<\/b><\/span><span class="mc" style="--c:var\(--mT\)">T\u00a0<b>\d+<\/b><\/span><span class="mc" style="--c:var\(--mW\)">W\u00a0<b>\d+<\/b><\/span><span class="mc" style="--c:var\(--mBl\)">Bł\u00a0<b>\d+\+?<\/b>\u00a0g<\/span><\/span><span class="sr">białko \d+ g, tłuszcz \d+ g, węglowodany \d+ g, błonnik (co najmniej )?\d+ g<\/span><\/span>/;
 tryc('tokeny palety makr w jasnym, w obu ciemnych blokach makro palety Grafit (01.12.2026), odcień --fm 26% i 22%', () => /--mB:#187A52;\s*--mT:#97660F;\s*--mW:#4F5FB5;\s*--mBl:#C2477E;\s*--fm:26%/.test(CSS9) && (CSS9.match(/--mB:#4FC28D;\s*--mT:#DBA746;\s*--mW:#919CF2;\s*--mBl:#E27FBB;\s*--fm:22%/g) || []).length === 2);
-tryc('Grafit: oba ciemne bloki mają tło #111315, kartę #22272B, tekst #F1F0EB i zieleń działania #A9D8C0', () => ['--bg:#111315', '--surface:#22272B', '--ink:#F1F0EB', '--green:#A9D8C0', '--surface2:#30353A'].every((t) => (CSS9.split(t).length - 1) === 2) && !CSS9.includes('--bg:#0D1210'));
+tryc('Grafit: oba ciemne bloki mają tło #111315, kartę #22272B, tekst #F1F0EB i petrol działania #9AD4E6', () => ['--bg:#111315', '--surface:#22272B', '--ink:#F1F0EB', '--green:#9AD4E6', '--surface2:#30353A'].every((t) => (CSS9.split(t).length - 1) === 2) && !CSS9.includes('--bg:#0D1210'));
+tryc('Grafit w jasnym: chłodne neutralne tło, jeden kolor działania (petrol), bez dawnej zieleni, lnu i kolorów na sztywno', () => {
+  const L = themeBlocks().light, bad = [];
+  for (const [k, v] of Object.entries({ bg: '#E6EBEF', surface: '#FFFFFF', surface2: '#DBE2E7', ink: '#12191F', muted: '#3B4751', green: '#0A4A5C', accent: '#0A4A5C', hero: '#0A4A5C', sel: '#12191F' })) if (tok(L, k) !== v) bad.push(`${k} ${tok(L, k)}`);
+  for (const x of ['#194F3E', '#A9D8C0', '#EFEBE3', '#1F3A2F', '#E4F1EA', 'rgb(31 92 72', 'rgb(127 196 166']) if (sysCss.includes(x)) bad.push('zostało ' + x);
+  if (bad.length) throw new Error(bad.join('; ')); return true;
+});
+tryc('Grafit: napis i opis 7:1 na tle, karcie i polu w obu motywach', () => {
+  const b = themeBlocks(), bad = [];
+  for (const [n, x] of [['jasny', b.light], ['ciemny', b.dark]]) { for (const t of ['ink', 'muted', 'green']) for (const g of ['bg', 'surface', 'surface2']) { const c = contrast(tok(x, t), tok(x, g)); if (c < 7) bad.push(`${n} ${t}/${g} ${c.toFixed(2)}`); } const c = contrast(tok(x, 'on-green'), tok(x, 'green')); if (c < 7) bad.push(`${n} on-green ${c.toFixed(2)}`); }
+  if (bad.length) throw new Error(bad.join('; ')); return true;
+});
+tryc('pasek systemu i ekran startowy mają kolor tła aplikacji', () => {
+  const b = themeBlocks(), h = fs.readFileSync(path.join(root, 'index.html'), 'utf8'), m = JSON.parse(fs.readFileSync(path.join(root, 'manifest.webmanifest'), 'utf8')), q = (k) => (h.match(new RegExp(`name="theme-color" content="([^"]+)" media="\\(prefers-color-scheme: ${k}\\)"`)) || [])[1];
+  return q('light') === tok(b.light, 'bg') && q('dark') === tok(b.dark, 'bg') && m.theme_color === tok(b.light, 'bg') && m.background_color === tok(b.light, 'bg');
+});
 tryc('lista propozycji: makra (litera, liczba, „g” raz po błonniku) i pełne słowa dla czytnika', () => { FIBF(); view('meals', BASE()); const h = els.mlist.innerHTML; return (h.match(new RegExp(MAC9.source, 'g')) || []).length >= 3 && !/class="p">B /.test(h); });
 tryc('przepis: makra i pełne słowa dla czytnika', () => { const h = view('recipe', BASE({ recipe: 'o4' })); return MAC9.test(h) && !/class="p">B /.test(h); });
 tryc('brak danych błonnika składnika: „Bł 6+ g” i „co najmniej” dla czytnika', () => { const h = view('recipe', BASE({ recipe: 'o1' })); return /Bł\u00a0<b>\d+\+<\/b>\u00a0g/.test(h) && /błonnik co najmniej \d+ g/.test(h); });
@@ -4356,7 +4387,7 @@ tryc('Posiłki: karta dania pokazuje rodzaj zamiast znacznika Słodkie; stary fi
 const NAVB = () => [...els.tabs.innerHTML.matchAll(/<button([^>]*)>([\s\S]*?)<\/button>/g)].map((m) => ({ a: m[1], l: (/<span class="l">([^<]*)<\/span>/.exec(m[2]) || [])[1] }));
 tryc('menu C1+: 5 miejsc w kolejności Posiłki, Trening, Dodaj, Dzień, Ja; bez skróconych podpisów', () => { view('meals', BASE()); const b = NAVB(); return b.length === 5 && b.map((x) => x.l).join('|') === 'Posiłki|Trening|Dodaj|Dzień|Ja' && /data-addsheet="1"/.test(b[2].a) && /data-tab="day" aria-label="Mój dzień/.test(b[3].a) && !els.tabs.innerHTML.includes('class="s"') && !els.tabs.innerHTML.includes('Ustaw.'); });
 tryc('menu C1+: aktywne miejsce ma aria-current="page", tylko jedno', () => { view('train', BASE()); const t = els.tabs.innerHTML; return (t.match(/aria-current="page"/g) || []).length === 1 && /data-tab="train"[^>]*aria-current="page"/.test(t); });
-tryc('menu C1+: „Ja” aktywne na Zdrowiu, Ustawieniach, badaniach i liście na wizytę; nazwa zawiera podpis', () => ['health', 'set', 'labs', 'visit'].every((k) => { view(k, BASE()); return /class="on" data-tab="(health|set)" aria-label="Ja: Zdrowie i Ustawienia" aria-current="page"/.test(els.tabs.innerHTML); }));
+tryc('menu C1+: „Ja” aktywne na Zdrowiu, Ustawieniach, badaniach i liście na wizytę; nazwa zawiera podpis', () => ['health', 'set', 'labs', 'visit'].every((k) => { view(k, BASE()); return /class="on" data-m="ja" data-tab="(health|set)" aria-label="Ja: Zdrowie i Ustawienia" aria-current="page"/.test(els.tabs.innerHTML); }));
 tryc('menu C1+: „Ja” prowadzi do ostatnio otwartego z Zdrowia i Ustawień (domyślnie Zdrowie)', () => { const S = T.S(); delete S.jaTab; view('meals', BASE()); const a = /data-tab="health" aria-label="Ja:/.test(els.tabs.innerHTML); click({ tab: 'set' }); click({ tab: 'meals' }); const b = /data-tab="set" aria-label="Ja:/.test(els.tabs.innerHTML); click({ tab: 'health' }); click({ tab: 'day' }); const c = /data-tab="health" aria-label="Ja:/.test(els.tabs.innerHTML); return a && b && c; });
 tryc('menu C1+: Zdrowie i Ustawienia zaczynają się przełącznikiem „Zdrowie | Ustawienia” (aria-pressed)', () => { const h = view('health', BASE()), s = view('set', BASE()); const sw = (x, on) => new RegExp(`^(?:<div class="note demo">[\\s\\S]*?</div>)?[\\s\\S]{0,400}<div class="seg jasw" role="group" aria-label="Ja: Zdrowie i Ustawienia"><button class="${on === 'health' ? 'on' : ''}" data-tab="health" aria-pressed="${on === 'health'}">Zdrowie</button><button class="${on === 'set' ? 'on' : ''}" data-tab="set" aria-pressed="${on === 'set'}">Ustawienia</button></div>`).test(x); return sw(h, 'health') && sw(s, 'set'); });
 // Kolacje 1: forma dania zapisana przy daniu, drugi rząd „Forma” w grupie Rodzaj (tylko formy z co najmniej 5 daniami przy porze), 18 sałatek z planów
@@ -4481,7 +4512,9 @@ tryc('tokeny --sel i --on-sel w każdym motywie; napis 7:1, wypełnienie 3:1 do 
   if (bad.length) throw new Error(bad.join('; ')); return true; });
 tryc('kafelek, żeton „chcę”, „Mam tylko” i przełącznik długości zaznaczone wypełnieniem --sel z napisem --on-sel i pogrubieniem', () => ['.chip.inc,.seg button.on', '.eqf button[aria-pressed="true"]', '.warm-mode button[aria-pressed="true"]', '.vsel button[aria-pressed="true"]', '.doptile.on'].every((sel) => { const r = ruleW(sel); return /background:var\(--sel\)/.test(r) && /color:var\(--on-sel\)/.test(r) && /border-color:var\(--sel\)/.test(r) && /font-weight:700/.test(r); }));
 tryc('znacznik ✓ w rogu zaznaczonego kafelka (bez zmiany rozmiaru i położenia napisu), z pustym tekstem dla czytnika; warianty dania z ✓ przed nazwą', () => /:is\(\.chip\.inc,\.seg button\.on,[^)]*\)::after\{content:"✓" \/ "";position:absolute;/.test(sysCss) && /\.vsel button::before\{content:"✓" \/ "";/.test(sysCss));
-tryc('menu na tle strony z marginesem --mb; bieżące miejsce: kreska i ikona w zieleni bez wypełnienia; wypełniony jest tylko przycisk „Dodaj”', () => /background:var\(--bg\)/.test(ruleW('nav.tabs')) && /padding:0 var\(--mb\) /.test(ruleW('nav.tabs')) && /border-top:3px solid var\(--green\)/.test(ruleW('nav.tabs button.on:not(.add)::before')) && /color:var\(--green\)/.test(ruleW('nav.tabs button.on')) && !sysCss.includes('nav.tabs button.on:not(.add) svg') && /background:var\(--green\)/.test(ruleW('nav.tabs button.add svg')));
+tryc('menu: pasek --pas, bieżące miejsce to kafel w kolorze ekranu z obrysem i pogrubioną nazwą, „Dodaj” bez wypełnienia, napisy 7:1', () => {
+  const b = themeBlocks(), K = ruleW('nav.tabs .kaf'), zle = [[b.light, 'jasny'], [b.dark, 'ciemny']].flatMap(([x, n]) => [['muted', 'pas'], ['ink', 'pas'], ['green', 'bg']].filter(([a, c]) => !(contrast(tok(x, a), tok(x, c)) >= 7)).map((q) => n + q)); if (zle.length) throw new Error(zle.join());
+  return /background:var\(--pas\)/.test(ruleW('nav.tabs')) && /background:var\(--bg\)/.test(K) && /border:2px solid var\(--green\)/.test(K) && /font-weight:700/.test(ruleW('nav.tabs button.on:not(.add) .l')) && !/background/.test(ruleW('nav.tabs .add i')); });
 // Pasek filtrów: „Filtry (N)” i „Sortuj” przypięte, szybkie filtry przewijane, dotknięcie otwiera dolny arkusz
 const SH = () => (els.sheet || { innerHTML: '' }).innerHTML, FSHP = (o) => BASE(PFD(o));
 tryc('Pasek filtrów: Filtry i Sortuj przypięte, szybkie filtry Pora, Białko, Forma, Czas, Produkty otwierają arkusz; bez starego paska i pastylek', () => {

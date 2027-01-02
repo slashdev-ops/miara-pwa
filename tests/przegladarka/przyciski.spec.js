@@ -30,20 +30,20 @@ async function expectUnderFinger(loc, box0, at) {
   await expect.poll(async () => { const b = await loc.boundingBox(), x = box0.x + box0.width / 2; return !!b && Math.abs(b.y - box0.y) <= 1 && b.x <= x && b.x + b.width >= x; }, { message: at + ': przycisk pod palcem' }).toBe(true);
 }
 const label = (btn) => btn.locator('.act-l');
-const badge = (page) => page.evaluate(() => { const b = document.querySelector('nav.tabs [data-tab="day"] .badge'); return b ? +b.textContent : 0; });
+const promienie = (page) => page.locator('nav.tabs [data-m="day"] .pr').count(); // słońce w menu: promień za każdy dzisiejszy wpis
 async function noHScroll(page) { const o = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth })); expect(o.sw).toBeLessThanOrEqual(o.cw); }
 // Wspólny przebieg: zapis, drugie dotknięcie, Cofnij, ponowny zapis, koniec okna
 async function cycle(page, btn, L, o) {
   await btn.scrollIntoViewIfNeeded();
   await settled(btn);
   await expect(label(btn)).toHaveText(L[0]);
-  const box0 = await btn.boundingBox(), n0 = await o.count(), b0 = await badge(page);
+  const box0 = await btn.boundingBox(), n0 = await o.count(), b0 = await promienie(page);
   await btn.click();
   await expect(label(btn)).toHaveText(L[1]);
   await expect(btn).toBeFocused();
   await expect(page.locator('#sr')).toHaveText(new RegExp('^' + L[1].replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
   expect(await o.count()).toBe(n0 + 1);
-  if (o.badge) expect(await badge(page)).toBe(b0 - 1); // licznik na zakładce od razu
+  if (o.menu) expect(await promienie(page)).toBe(b0 + 1); // menu od razu
   await (o.wiersz ? expectUnderFinger : expectSameBox)(btn, box0, 'zapis');
   await btn.click(); // drugie dotknięcie zaraz po zapisie: nic nie cofa
   await expect(label(btn)).toHaveText(L[1]);
@@ -54,7 +54,7 @@ async function cycle(page, btn, L, o) {
   await expect(btn).toBeFocused();
   await expect(page.locator('#sr')).toHaveText(new RegExp('^' + L[0]));
   expect(await o.count()).toBe(n0);
-  if (o.badge) expect(await badge(page)).toBe(b0);
+  if (o.menu) expect(await promienie(page)).toBe(b0);
   if (o.afterUndo) await o.afterUndo();
   await expectSameBox(btn, box0, 'cofnij');
   if (o.refill) await o.refill();
@@ -73,7 +73,7 @@ test('przyciski: Posiłki „Zjem” → „✓ Zjedzone · Cofnij” → „Zje
   const id = await page.locator('.prow [data-addmeal]').first().getAttribute('data-addmeal');
   const btn = page.locator(`.prow [data-addmeal="${id}"]`);
   const count = { count: () => page.evaluate((i) => (S.days[todayKey()] || []).filter((e) => e.id === i).length, id) };
-  await cycle(page, btn, ['Zjem', '✓ Zjedzone · Cofnij', 'Zjem jeszcze raz'], { ...count, badge: true, wiersz: true });
+  await cycle(page, btn, ['Zjem', '✓ Zjedzone · Cofnij', 'Zjem jeszcze raz'], { ...count, menu: true, wiersz: true });
   expect(await page.evaluate(() => S.days[todayKey()].slice(0, 2).map((e) => e.label))).toEqual(['inne 1', 'inne 2']);
   expect((await btn.boundingBox()).height).toBeGreaterThanOrEqual(44);
   await expect(page.locator('#toast')).not.toContainText('Dodano do dnia');
@@ -83,7 +83,7 @@ test('przyciski: Posiłki „Zjem” → „✓ Zjedzone · Cofnij” → „Zje
 test('przyciski: Trening „Dodaj do dnia” → „✓ Zapisano · Cofnij” → „Dodaj kolejny”, licznik na zakładce od razu, Cofnij usuwa dokładnie dodany wpis', async ({ page }) => {
   const errors = await open(page, 'train', () => { S.days[todayKey()] = []; S.meas[todayKey()] = {}; S.tr.min = '45'; S.tr.cat = 'silownia'; });
   const btn = page.locator('[data-addtrain="1"]');
-  await cycle(page, btn, ['Dodaj do dnia', '✓ Zapisano · Cofnij', 'Dodaj kolejny'], { count: () => page.evaluate(() => (S.days[todayKey()] || []).filter((e) => e.kind === 't').length), badge: true });
+  await cycle(page, btn, ['Dodaj do dnia', '✓ Zapisano · Cofnij', 'Dodaj kolejny'], { count: () => page.evaluate(() => (S.days[todayKey()] || []).filter((e) => e.kind === 't').length), menu: true });
   // zegarek: ten sam automat; nowy zapis kończy okno „Dodaj do dnia”
   await page.evaluate(() => { S.tr.min = '45'; S.tr.wk = '400'; OPEN_F.add('zegarek'); render(); }); // Trening B: zegarek w zwiniętej sekcji, czas z suwaka
   const w = page.locator('[data-addwatch="1"]');
